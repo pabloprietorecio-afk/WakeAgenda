@@ -1,0 +1,56 @@
+name: Build WakeAgenda APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Aceptar licencias del Android SDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Dar permisos a Gradle
+        run: chmod +x gradlew
+
+      - name: Pruebas unitarias
+        run: |
+          set -o pipefail
+          ./gradlew testDebugUnitTest --stacktrace 2>&1 | tee test.log
+
+      - name: Compilar APK
+        run: |
+          set -o pipefail
+          ./gradlew assembleDebug --stacktrace 2>&1 | tee build.log
+
+      - name: Publicar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: WakeAgenda-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Publicar logs e informes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: WakeAgenda-logs
+          path: |
+            test.log
+            build.log
+            app/build/reports/tests/
+          if-no-files-found: ignore
