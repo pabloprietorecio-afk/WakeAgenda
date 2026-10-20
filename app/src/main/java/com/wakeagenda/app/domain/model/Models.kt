@@ -1,0 +1,77 @@
+package com.wakeagenda.app.domain.model
+
+import java.time.DayOfWeek
+
+enum class RepeatMode(val label: String) {
+    ONCE("Una vez"),
+    DAILY("Diaria"),
+    WEEKDAYS("Lun a vie"),
+    WEEKENDS("Fines de semana"),
+    CUSTOM("Personalizada"),
+}
+
+/** Bit 0 = lunes ... bit 6 = domingo. */
+object DaysMask {
+    const val ALL = 0b1111111
+    const val WEEKDAYS = 0b0011111
+    const val WEEKENDS = 0b1100000
+
+    fun bitFor(day: DayOfWeek): Int = 1 shl (day.value - 1)
+    fun has(mask: Int, day: DayOfWeek): Boolean = (mask and bitFor(day)) != 0
+}
+
+data class Alarm(
+    val id: Long = 0,
+    val hour: Int,
+    val minute: Int,
+    val label: String = "",
+    val soundUri: String? = null, // null = tono de alarma por defecto del sistema
+    val volume: Float = 0.8f,
+    val vibrate: Boolean = true,
+    val repeatMode: RepeatMode = RepeatMode.ONCE,
+    val customDaysMask: Int = 0,
+    val enabled: Boolean = true,
+) {
+    /** Máscara efectiva de días según el modo de repetición. Para ONCE devuelve 0. */
+    val daysMask: Int
+        get() = when (repeatMode) {
+            RepeatMode.ONCE -> 0
+            RepeatMode.DAILY -> DaysMask.ALL
+            RepeatMode.WEEKDAYS -> DaysMask.WEEKDAYS
+            RepeatMode.WEEKENDS -> DaysMask.WEEKENDS
+            RepeatMode.CUSTOM -> customDaysMask
+        }
+}
+
+enum class EventCategory(val label: String) {
+    PERSONAL("Personal"),
+    WORK("Trabajo"),
+    HEALTH("Salud"),
+    TRAVEL("Viajes"),
+    STUDIES("Estudios"),
+    FAMILY("Familia"),
+    BIRTHDAY("Cumpleaños"),
+    ANNIVERSARY("Aniversarios"),
+}
+
+data class Event(
+    val id: Long = 0,
+    val title: String,
+    val startMillis: Long,
+    val location: String = "",
+    val description: String = "",
+    val category: EventCategory = EventCategory.PERSONAL,
+    val reminderMinutes: Int = 15,
+    val weatherAdvice: String? = null,
+)
+
+/** Opciones de recordatorio previstas en la especificación. */
+object ReminderOptions {
+    val presets: List<Pair<Int, String>> = listOf(
+        5 to "5 minutos antes",
+        15 to "15 minutos antes",
+        30 to "30 minutos antes",
+        60 to "1 hora antes",
+        1440 to "1 día antes",
+    )
+}

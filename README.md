@@ -1,0 +1,56 @@
+# WakeAgenda
+
+Despertador inteligente + agenda con previsión del tiempo. Android nativo (Kotlin, Jetpack Compose, Material 3).
+
+## Estado (v0.1.0, sin compilar)
+
+> **Este código se ha escrito sin Android SDK disponible: no se ha compilado ni ejecutado nunca.**
+> Espera algunos errores de compilación al primer `Sync`. Las pruebas unitarias de `app/src/test`
+> tampoco se han podido ejecutar. Tratar todo como borrador revisado a mano.
+
+### Hecho
+- **Despertador**: crear/editar/borrar alarmas (hora, nombre, sonido, volumen, vibración, repetición
+  única/diaria/lun-vie/fin de semana/personalizada), programación con `AlarmManager.setAlarmClock`,
+  reprogramación tras reinicio, servicio en primer plano con sonido + vibración, pantalla a pantalla
+  completa sin botón atrás, **3 preguntas obligatorias** (acierte o falle), progreso 1/3–3/3,
+  animación de éxito, **suspender 3 min fijos**, suspensión automática si nadie responde en 15 min.
+- **Preguntas**: generador determinista por día y alarma (cálculo y secuencias procedurales + bancos de
+  cultura general, curiosidades y lógica). Cambian cada día.
+- **Agenda**: eventos con título, fecha, hora, ubicación, descripción y categoría; recordatorios
+  (5/15/30 min, 1 h, 1 día, personalizado); consulta de tiempo (temperatura, lluvia, cielo) al elegir
+  ubicación y fecha, con consejos tipo «Posibilidad de lluvia del 70 %».
+- **Diseño**: tema claro/oscuro con la paleta de la especificación, botones de ≥72 dp, tarjetas
+  «glass» ligeras, microanimaciones, transiciones entre pantallas.
+
+### Pendiente (según la especificación)
+- Ideas de regalo (cumpleaños) y sugerencias para aniversarios (restaurantes, escapadas…).
+- IA opcional, versión Premium, anuncios, sincronización en la nube, estadísticas de sueño.
+- Banco de preguntas grande (hoy ~35 de banco; los ciclos sin repetición son cortos). Pasar a JSON en `assets`.
+- Fuente Inter, icono de la app, pantallas específicas para tablet, accesibilidad (TalkBack, tamaños de texto).
+- Política de privacidad y ficha de Play Store. Tests de UI.
+
+## Riesgos a validar antes de publicar
+1. **Open-Meteo gratuito es solo no comercial**: una app con anuncios o Premium cuenta como comercial.
+   Contratar su plan de pago o cambiar de proveedor (`weather/WeatherService.kt` está aislado).
+2. **Servicio en primer plano desde la alarma** (Android 14–16): probar en dispositivos reales que
+   arranca `mediaPlayback` al disparar `setAlarmClock`, con la pantalla bloqueada y en Doze.
+3. **Notificación a pantalla completa** (Android 14+): puede requerir activación manual (hay un aviso
+   en la pantalla de alarmas). Revisar en Play Console la declaración de `USE_FULL_SCREEN_INTENT` y
+   `FOREGROUND_SERVICE_MEDIA_PLAYBACK`.
+4. **«No se puede apagar» tiene límites**: el usuario siempre puede forzar el cierre, apagar el móvil o
+   quitar volumen/energía. No prometerlo como garantía absoluta en la ficha de Play.
+5. **Fabricantes (Xiaomi, Samsung, Huawei…)** pueden matar procesos por ahorro de batería: probar y
+   guiar al usuario con ajustes de excepción.
+6. Los recordatorios de agenda usan alarma **no exacta** (pueden retrasarse unos minutos en Doze).
+7. Las «alertas meteorológicas» oficiales no se obtienen de la API; los avisos son reglas sobre la previsión.
+8. Versiones de librerías: stack conservador (AGP 8.13, Kotlin 2.0.21, Compose BOM 2024.10.01).
+   Actualizar desde Android Studio. `targetSdk = 36` (requisito de Play desde el 31/08/2026).
+
+## Arrancar
+1. Abrir la carpeta en Android Studio (JDK 17).
+2. El wrapper (`gradlew`) ya está incluido y apunta a Gradle 8.13.
+3. Sync, ejecutar `./gradlew test` y después `./gradlew assembleDebug`.
+
+## Arquitectura
+`domain` (modelos, repositorios, casos de uso) · `data` (Room) · `alarm` (programación, servicio,
+reto) · `agenda` (recordatorios) · `weather` · `ui` (Compose, navegación, tema) · `di` (Hilt).

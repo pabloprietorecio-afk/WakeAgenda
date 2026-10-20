@@ -1,0 +1,264 @@
+package com.wakeagenda.app.ui.alarmring
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.background
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Snooze
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.wakeagenda.app.alarm.Question
+import com.wakeagenda.app.alarm.RingUiState
+import com.wakeagenda.app.ui.components.AppBackground
+import com.wakeagenda.app.ui.components.BigButton
+import com.wakeagenda.app.ui.components.BigControlHeight
+import com.wakeagenda.app.ui.components.GlassCard
+import com.wakeagenda.app.ui.theme.SuccessGreen
+import kotlinx.coroutines.delay
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+
+@Composable
+fun AlarmRingScreen(
+    state: RingUiState,
+    onAnswer: (Int) -> Unit,
+    onSnooze: () -> Unit,
+    onDone: () -> Unit,
+) {
+    val time by rememberCurrentTime()
+
+    AppBackground(Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 12.dp)
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(time, style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.onBackground)
+            Text(
+                state.label.ifBlank { "Despierta" },
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Spacer(Modifier.height(16.dp))
+
+            ProgressDots(done = if (state.finished) state.total else state.index, total = state.total)
+            Text(
+                "${minOf(state.index + 1, state.total)}/${state.total}",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
+                modifier = Modifier.padding(top = 6.dp),
+            )
+            Spacer(Modifier.height(16.dp))
+
+            AnimatedContent(
+                targetState = state.index,
+                transitionSpec = {
+                    (slideInHorizontally { it } + fadeIn()) togetherWith (slideOutHorizontally { -it } + fadeOut())
+                },
+                label = "questionTransition",
+            ) { index ->
+                val question = state.questions.getOrNull(index)
+                if (question != null) {
+                    QuestionBlock(
+                        question = question,
+                        selected = if (index == state.index) state.selected else null,
+                        onAnswer = onAnswer,
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(24.dp))
+            if (!state.finished) {
+                BigButton(
+                    text = "SUSPENDER · 3 MIN",
+                    onClick = onSnooze,
+                    icon = Icons.Rounded.Snooze,
+                    container = MaterialTheme.colorScheme.tertiary,
+                    content = MaterialTheme.colorScheme.onTertiary,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+
+        AnimatedVisibility(
+            visible = state.finished,
+            enter = fadeIn() + scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy)),
+            exit = fadeOut(),
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            SuccessOverlay(onDone = onDone)
+        }
+    }
+}
+
+@Composable
+private fun QuestionBlock(question: Question, selected: Int?, onAnswer: (Int) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth()) {
+        GlassCard {
+            Column {
+                Text(
+                    question.category.label.uppercase(),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    question.text,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
+        question.options.forEachIndexed { i, option ->
+            AnswerButton(
+                text = option,
+                state = when {
+                    selected == null -> AnswerState.Idle
+                    i == selected -> AnswerState.Chosen
+                    i == question.correctIndex -> AnswerState.Correct
+                    else -> AnswerState.Dimmed
+                },
+                onClick = { onAnswer(i) },
+            )
+        }
+    }
+}
+
+private enum class AnswerState { Idle, Chosen, Correct, Dimmed }
+
+@Composable
+private fun AnswerButton(text: String, state: AnswerState, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val container = when (state) {
+        AnswerState.Idle -> colors.surface
+        AnswerState.Chosen -> colors.primary
+        AnswerState.Correct -> colors.secondary
+        AnswerState.Dimmed -> colors.surfaceVariant.copy(alpha = 0.5f)
+    }
+    val content = when (state) {
+        AnswerState.Chosen -> colors.onPrimary
+        AnswerState.Correct -> colors.onSecondary
+        else -> colors.onSurface
+    }
+    val scale by animateFloatAsState(
+        targetValue = if (state == AnswerState.Chosen) 1.03f else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+        label = "answerScale",
+    )
+    Surface(
+        onClick = onClick,
+        enabled = state == AnswerState.Idle,
+        shape = RoundedCornerShape(28.dp),
+        color = container,
+        contentColor = content,
+        shadowElevation = 2.dp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(BigControlHeight + 8.dp)
+            .scale(scale),
+    ) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 20.dp)) {
+            Text(text, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+@Composable
+private fun ProgressDots(done: Int, total: Int) {
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        repeat(total) { i ->
+            val filled = i < done
+            val width by animateFloatAsState(if (i == done) 56f else 36f, label = "dotWidth")
+            Box(
+                Modifier
+                    .size(width = width.dp, height = 10.dp)
+                    .background(
+                        if (filled) SuccessGreen else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.2f),
+                        RoundedCornerShape(50),
+                    ),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SuccessOverlay(onDone: () -> Unit) {
+    LaunchedEffect(Unit) {
+        delay(1800)
+        onDone()
+    }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background.copy(alpha = 0.96f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(
+                Icons.Rounded.CheckCircle,
+                contentDescription = null,
+                tint = SuccessGreen,
+                modifier = Modifier.size(160.dp),
+            )
+            Spacer(Modifier.height(16.dp))
+            Text("¡Buenos días!", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
+            Text(
+                "Alarma desactivada",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun rememberCurrentTime(): State<String> = produceState(initialValue = formatNow()) {
+    while (true) {
+        value = formatNow()
+        delay(1000)
+    }
+}
+
+private val timeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+private fun formatNow(): String = LocalTime.now().format(timeFormatter)

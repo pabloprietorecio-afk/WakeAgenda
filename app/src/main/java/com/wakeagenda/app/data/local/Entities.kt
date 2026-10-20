@@ -1,0 +1,60 @@
+package com.wakeagenda.app.data.local
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+import com.wakeagenda.app.domain.model.Alarm
+import com.wakeagenda.app.domain.model.Event
+import com.wakeagenda.app.domain.model.EventCategory
+import com.wakeagenda.app.domain.model.RepeatMode
+
+@Entity(tableName = "alarms")
+data class AlarmEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val hour: Int,
+    val minute: Int,
+    val label: String,
+    val soundUri: String?,
+    val volume: Float,
+    val vibrate: Boolean,
+    val repeatMode: String,
+    val customDaysMask: Int,
+    val enabled: Boolean,
+)
+
+@Entity(tableName = "events")
+data class EventEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val title: String,
+    val startMillis: Long,
+    val location: String,
+    val description: String,
+    val category: String,
+    val reminderMinutes: Int,
+    val weatherAdvice: String?,
+)
+
+fun AlarmEntity.toDomain() = Alarm(
+    id = id, hour = hour, minute = minute, label = label, soundUri = soundUri,
+    volume = volume, vibrate = vibrate,
+    repeatMode = runCatching { RepeatMode.valueOf(repeatMode) }.getOrDefault(RepeatMode.ONCE),
+    customDaysMask = customDaysMask, enabled = enabled,
+)
+
+fun Alarm.toEntity() = AlarmEntity(
+    id = id, hour = hour, minute = minute, label = label, soundUri = soundUri,
+    volume = volume, vibrate = vibrate, repeatMode = repeatMode.name,
+    customDaysMask = customDaysMask, enabled = enabled,
+)
+
+fun EventEntity.toDomain() = Event(
+    id = id, title = title, startMillis = startMillis, location = location,
+    description = description,
+    category = runCatching { EventCategory.valueOf(category) }.getOrDefault(EventCategory.PERSONAL),
+    reminderMinutes = reminderMinutes, weatherAdvice = weatherAdvice,
+)
+
+fun Event.toEntity() = EventEntity(
+    id = id, title = title, startMillis = startMillis, location = location,
+    description = description, category = category.name,
+    reminderMinutes = reminderMinutes, weatherAdvice = weatherAdvice,
+)

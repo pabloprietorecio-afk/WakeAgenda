@@ -1,0 +1,43 @@
+package com.wakeagenda.app.di
+
+import android.content.Context
+import androidx.room.Room
+import com.wakeagenda.app.agenda.EventReminderSchedulerImpl
+import com.wakeagenda.app.alarm.AlarmSchedulerImpl
+import com.wakeagenda.app.data.local.AlarmDao
+import com.wakeagenda.app.data.local.AppDatabase
+import com.wakeagenda.app.data.local.EventDao
+import com.wakeagenda.app.data.repository.AlarmRepositoryImpl
+import com.wakeagenda.app.data.repository.EventRepositoryImpl
+import com.wakeagenda.app.domain.repository.AlarmRepository
+import com.wakeagenda.app.domain.repository.EventRepository
+import com.wakeagenda.app.domain.scheduling.AlarmScheduler
+import com.wakeagenda.app.domain.scheduling.EventReminderScheduler
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object DatabaseModule {
+    @Provides
+    @Singleton
+    fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
+        Room.databaseBuilder(context, AppDatabase::class.java, "wakeagenda.db").build()
+
+    @Provides fun provideAlarmDao(db: AppDatabase): AlarmDao = db.alarmDao()
+    @Provides fun provideEventDao(db: AppDatabase): EventDao = db.eventDao()
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class BindingsModule {
+    @Binds @Singleton abstract fun bindAlarmRepository(impl: AlarmRepositoryImpl): AlarmRepository
+    @Binds @Singleton abstract fun bindEventRepository(impl: EventRepositoryImpl): EventRepository
+    @Binds @Singleton abstract fun bindAlarmScheduler(impl: AlarmSchedulerImpl): AlarmScheduler
+    @Binds @Singleton abstract fun bindEventScheduler(impl: EventReminderSchedulerImpl): EventReminderScheduler
+}

@@ -1,0 +1,35 @@
+package com.wakeagenda.app.alarm
+
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+object AlarmConstants {
+    const val CHANNEL_ALARMS = "wakeagenda_alarms"
+    const val CHANNEL_EVENTS = "wakeagenda_events"
+
+    const val ACTION_FIRE = "com.wakeagenda.app.action.FIRE"
+    const val ACTION_START = "com.wakeagenda.app.action.START_RING"
+    const val ACTION_STOP = "com.wakeagenda.app.action.STOP_RING"
+    const val ACTION_SNOOZE = "com.wakeagenda.app.action.SNOOZE"
+
+    /** Misma clave que lee el SavedStateHandle del ViewModel de la pantalla de alarma. */
+    const val EXTRA_ALARM_ID = "alarm_id"
+    const val EXTRA_IS_SNOOZE = "is_snooze"
+
+    /** Suspensión fija de 3 minutos según la especificación. */
+    const val SNOOZE_MINUTES = 3
+
+    /** Si nadie interactúa, tras este tiempo la alarma se suspende automáticamente. */
+    const val MAX_RING_MILLIS = 15 * 60 * 1000L
+
+    const val NOTIFICATION_ID_RING = 4001
+}
+
+/** Estado en proceso de la alarma que está sonando; la pantalla lo observa para cerrarse. */
+object RingingState {
+    private val _alarmId = MutableStateFlow<Long?>(null)
+    val alarmId: StateFlow<Long?> = _alarmId.asStateFlow()
+
+    fun set(id: Long?) { _alarmId.value = id }
+}

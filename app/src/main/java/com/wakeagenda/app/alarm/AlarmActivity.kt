@@ -1,0 +1,85 @@
+package com.wakeagenda.app.alarm
+
+import android.content.Intent
+import android.os.Bundle
+import android.view.WindowManager
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.wakeagenda.app.ui.alarmring.AlarmRingScreen
+import com.wakeagenda.app.ui.theme.WakeAgendaTheme
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/** Pantalla a pantalla completa que bloquea el apagado hasta responder las 3 preguntas. */
+@AndroidEntryPoint
+class AlarmActivity : ComponentActivity() {
+
+    private val viewModel: AlarmRingViewModel by viewModels()
+    private var sawRinging = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setShowWhenLocked(true)
+        setTurnScreenOn(true)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        enableEdgeToEdge()
+
+        // Sin salida con el botón/gesto atrás: hay que completar el reto o suspender.
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = Unit
+        })
+
+        viewModel.load(alarmIdFrom(intent))
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                RingingState.alarmId.collect { id ->
+                    if (id != null) sawRinging = true else if (sawRinging) finish()
+                }
+            }
+        }
+        // Si se abre sin alarma sonando (p. ej. desde una notificación antigua), se cierra.
+        lifecycleScope.launch {
+            delay(3_000)
+            if (!sawRinging) finish()
+        }
+
+        setContent {
+            WakeAgendaTheme {
+                val state by viewModel.state.collectAsStateWithLifecycle()
+                AlarmRingScreen(
+                    state = state,
+                    onAnswer = viewModel::onAnswer,
+                    onSnooze = { sendToService(AlarmConstants.ACTION_SNOOZE) },
+                    onDone = { sendToService(AlarmConstants.ACTION_STOP) },
+                )
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        viewModel.load(alarmIdFrom(intent))
+    }
+
+    private fun alarmIdFrom(intent: Intent): Long =
+        intent.getLongExtra(AlarmConstants.EXTRA_ALARM_ID, -1L)
+
+    private fun sendToService(action: String) {
+        startService(
+            Intent(this, AlarmService::class.java)
+                .setAction(action)
+                .putExtra(AlarmConstants.EXTRA_ALARM_ID, alarmIdFrom(intent)),
+        )
+    }
+}

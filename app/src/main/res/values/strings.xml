@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WakeAgenda</string>
+    <string name="channel_alarm">Alarmas</string>
+    <string name="channel_events">Recordatorios de agenda</string>
+</resources>
