@@ -1,0 +1,383 @@
+package com.wakeagenda.app.ui.home
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Alarm
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Eco
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import com.wakeagenda.app.alarm.NextAlarmCalculator
+import com.wakeagenda.app.data.prefs.UserPrefs
+import com.wakeagenda.app.domain.model.Alarm
+import com.wakeagenda.app.domain.model.Event
+import com.wakeagenda.app.domain.repository.AlarmRepository
+import com.wakeagenda.app.domain.repository.EventRepository
+import com.wakeagenda.app.domain.usecase.SetAlarmEnabledUseCase
+import com.wakeagenda.app.ui.agenda.EventTimeline
+import com.wakeagenda.app.ui.alarms.repeatSummary
+import com.wakeagenda.app.ui.alarms.timeText
+import com.wakeagenda.app.ui.components.BigButton
+import com.wakeagenda.app.ui.components.ButtonStyle
+import com.wakeagenda.app.ui.components.IconBadge
+import com.wakeagenda.app.ui.components.SoftCard
+import com.wakeagenda.app.ui.components.SunriseHeader
+import com.wakeagenda.app.ui.components.WakeLogo
+import com.wakeagenda.app.ui.components.appSwitchColors
+import com.wakeagenda.app.ui.theme.Amber
+import com.wakeagenda.app.ui.theme.Blue
+import com.wakeagenda.app.ui.theme.BlueSoft
+import com.wakeagenda.app.ui.theme.Green
+import com.wakeagenda.app.ui.theme.GreenSoft
+import com.wakeagenda.app.ui.theme.Orange
+import com.wakeagenda.app.ui.util.dailyQuote
+import com.wakeagenda.app.ui.util.greetingFor
+import com.wakeagenda.app.ui.util.relativeLabel
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import javax.inject.Inject
+
+data class NextAlarm(val alarm: Alarm, val at: ZonedDateTime)
+
+data class HomeUiState(
+    val name: String = "",
+    val nextAlarm: NextAlarm? = null,
+    val nextEvent: Event? = null,
+    val todayEvents: List<Event> = emptyList(),
+)
+
+@HiltViewModel
+class HomeViewModel @Inject constructor(
+    alarms: AlarmRepository,
+    events: EventRepository,
+    prefs: UserPrefs,
+    private val setEnabled: SetAlarmEnabledUseCase,
+) : ViewModel() {
+
+    val state: StateFlow<HomeUiState> = combine(
+        alarms.observeAlarms(),
+        events.observeEvents(),
+        prefs.name,
+    ) { alarmList, eventList, name ->
+        val now = ZonedDateTime.now()
+        val zone = ZoneId.systemDefault()
+        val nextAlarm = alarmList
+            .filter { it.enabled }
+            .mapNotNull { alarm -> NextAlarmCalculator.next(alarm, now)?.let { NextAlarm(alarm, it) } }
+            .minByOrNull { it.at }
+        val nowMillis = System.currentTimeMillis()
+        val nextEvent = eventList.filter { it.startMillis >= nowMillis }.minByOrNull { it.startMillis }
+        val today = LocalDate.now()
+        val todayEvents = eventList
+            .filter { Instant.ofEpochMilli(it.startMillis).atZone(zone).toLocalDate() == today }
+            .sortedBy { it.startMillis }
+        HomeUiState(name, nextAlarm, nextEvent, todayEvents)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
+
+    fun disable(alarm: Alarm) {
+        viewModelScope.launch { setEnabled(alarm, false) }
+    }
+}
+
+@Composable
+fun HomeScreen(
+    onNewAlarm: () -> Unit,
+    onNewEvent: () -> Unit,
+    onEditAlarm: (Long) -> Unit,
+    onEditEvent: (Long) -> Unit,
+    onOpenAgenda: () -> Unit,
+    onOpenMore: () -> Unit,
+    viewModel: HomeViewModel = hiltViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
+    ) {
+        // Cabecera con amanecer, saludo y logo
+        Box(Modifier.fillMaxWidth()) {
+            SunriseHeader(Modifier.matchParentSize())
+            Column(
+                Modifier
+                    .statusBarsPadding()
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    WakeLogo(Modifier.weight(1f))
+                    Box(
+                        Modifier
+                            .size(48.dp)
+                            .shadow(4.dp, CircleShape)
+                            .clip(CircleShape)
+                            .background(Color.White)
+                            .clickable(onClick = onOpenMore),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(Icons.Rounded.Person, contentDescription = "Perfil", tint = Blue, modifier = Modifier.size(28.dp))
+                    }
+                }
+                Spacer(Modifier.height(18.dp))
+                val hour = LocalTime.now().hour
+                if (state.name.isBlank()) {
+                    Text(greetingFor(hour), style = MaterialTheme.typography.headlineLarge.copy(fontSize = 40.sp), color = MaterialTheme.colorScheme.onBackground)
+                } else {
+                    Text("${greetingFor(hour)},", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            state.name,
+                            style = MaterialTheme.typography.displayMedium.copy(fontSize = 46.sp),
+                            color = MaterialTheme.colorScheme.onBackground,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Icon(Icons.Rounded.WbSunny, contentDescription = null, tint = Amber, modifier = Modifier.size(34.dp))
+                    }
+                }
+                Text(
+                    dailyQuote(),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp, bottom = 28.dp, end = 80.dp),
+                )
+            }
+        }
+
+        Column(
+            Modifier.padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Max),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                NextAlarmCard(
+                    next = state.nextAlarm,
+                    onClick = { state.nextAlarm?.let { onEditAlarm(it.alarm.id) } ?: onNewAlarm() },
+                    onDisable = viewModel::disable,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                )
+                NextEventCard(
+                    event = state.nextEvent,
+                    onClick = { state.nextEvent?.let { onEditEvent(it.id) } ?: onNewEvent() },
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                )
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth()) {
+                BigButton(
+                    text = "Nueva alarma",
+                    onClick = onNewAlarm,
+                    icon = Icons.Rounded.Add,
+                    style = ButtonStyle.Orange,
+                    modifier = Modifier.weight(1f),
+                )
+                BigButton(
+                    text = "Nuevo evento",
+                    onClick = onNewEvent,
+                    icon = Icons.Rounded.Add,
+                    style = ButtonStyle.Blue,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("Hoy", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f))
+                Row(
+                    Modifier
+                        .clip(MaterialTheme.shapes.medium)
+                        .clickable(onClick = onOpenAgenda)
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("Ver agenda completa", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+
+            if (state.todayEvents.isEmpty()) {
+                SoftCard {
+                    Text(
+                        "Hoy no tienes eventos. Buen momento para planificar.",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            } else {
+                EventTimeline(state.todayEvents, onEventClick = { onEditEvent(it.id) })
+            }
+
+            SoftCard {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconBadge(Icons.Rounded.Eco, tint = Green, background = GreenSoft, size = 52.dp)
+                    Spacer(Modifier.width(14.dp))
+                    Text(
+                        "“${dailyQuote(LocalDate.now().plusDays(3))}”",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+            }
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun NextAlarmCard(
+    next: NextAlarm?,
+    onClick: () -> Unit,
+    onDisable: (Alarm) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    SoftCard(modifier = modifier, onClick = onClick, container = Color(0xFFFFF1E4)) {
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Alarm, contentDescription = null, tint = Orange, modifier = Modifier.size(24.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Próxima alarma", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            }
+            Spacer(Modifier.height(8.dp))
+            if (next != null) {
+                Text(
+                    next.alarm.timeText(),
+                    style = MaterialTheme.typography.displayMedium.copy(fontSize = 44.sp),
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    next.alarm.label.ifBlank { next.alarm.repeatSummary() },
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+                    Text(
+                        next.at.toLocalDate().relativeLabel(),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Switch(
+                        checked = true,
+                        onCheckedChange = { onDisable(next.alarm) },
+                        colors = appSwitchColors(Orange),
+                    )
+                }
+            } else {
+                Text("Sin alarmas activas", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                Text(
+                    "Crea una y despierta a tiempo",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun NextEventCard(event: Event?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    SoftCard(modifier = modifier, onClick = onClick, container = BlueSoft.copy(alpha = 0.55f)) {
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = Blue, modifier = Modifier.size(24.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Próximo evento", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            }
+            Spacer(Modifier.height(8.dp))
+            if (event != null) {
+                val start = Instant.ofEpochMilli(event.startMillis).atZone(ZoneId.systemDefault())
+                Text(
+                    event.title,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    "${start.toLocalDate().relativeLabel()} · ${"%02d:%02d".format(start.hour, start.minute)}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+                event.weatherAdvice?.let {
+                    Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.Top) {
+                        Icon(Icons.Rounded.WbSunny, contentDescription = null, tint = Amber, modifier = Modifier.size(18.dp))
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 3,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(start = 6.dp),
+                        )
+                    }
+                }
+            } else {
+                Text("Sin eventos próximos", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                Text(
+                    "Añade uno y verás el tiempo previsto",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}

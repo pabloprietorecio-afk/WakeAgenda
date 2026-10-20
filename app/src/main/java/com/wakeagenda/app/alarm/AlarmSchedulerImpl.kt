@@ -14,7 +14,8 @@ import javax.inject.Inject
 
 /**
  * Usa AlarmManager.setAlarmClock: es la API pensada para despertadores, dispara con exactitud
- * incluso en Doze y no requiere el permiso SCHEDULE_EXACT_ALARM.
+ * incluso en Doze. Requiere USE_EXACT_ALARM (Android 13+) o SCHEDULE_EXACT_ALARM (Android 12);
+ * si el sistema lo deniega, se usa una alarma aproximada en lugar de cerrar la app.
  */
 class AlarmSchedulerImpl @Inject constructor(
     @ApplicationContext private val context: Context,

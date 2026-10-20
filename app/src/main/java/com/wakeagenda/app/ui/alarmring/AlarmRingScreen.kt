@@ -41,6 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -49,7 +50,8 @@ import com.wakeagenda.app.alarm.RingUiState
 import com.wakeagenda.app.ui.components.AppBackground
 import com.wakeagenda.app.ui.components.BigButton
 import com.wakeagenda.app.ui.components.BigControlHeight
-import com.wakeagenda.app.ui.components.GlassCard
+import com.wakeagenda.app.ui.components.ButtonStyle
+import com.wakeagenda.app.ui.components.SoftCard
 import com.wakeagenda.app.ui.theme.SuccessGreen
 import kotlinx.coroutines.delay
 import java.time.LocalTime
@@ -114,8 +116,7 @@ fun AlarmRingScreen(
                     text = "SUSPENDER · 3 MIN",
                     onClick = onSnooze,
                     icon = Icons.Rounded.Snooze,
-                    container = MaterialTheme.colorScheme.tertiary,
-                    content = MaterialTheme.colorScheme.onTertiary,
+                    style = ButtonStyle.Blue,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -135,12 +136,12 @@ fun AlarmRingScreen(
 @Composable
 private fun QuestionBlock(question: Question, selected: Int?, onAnswer: (Int) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth()) {
-        GlassCard {
+        SoftCard {
             Column {
                 Text(
                     question.category.label.uppercase(),
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.secondary,
+                    color = MaterialTheme.colorScheme.primary,
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
@@ -173,12 +174,12 @@ private fun AnswerButton(text: String, state: AnswerState, onClick: () -> Unit) 
     val container = when (state) {
         AnswerState.Idle -> colors.surface
         AnswerState.Chosen -> colors.primary
-        AnswerState.Correct -> colors.secondary
+        AnswerState.Correct -> SuccessGreen
         AnswerState.Dimmed -> colors.surfaceVariant.copy(alpha = 0.5f)
     }
     val content = when (state) {
         AnswerState.Chosen -> colors.onPrimary
-        AnswerState.Correct -> colors.onSecondary
+        AnswerState.Correct -> Color.White
         else -> colors.onSurface
     }
     val scale by animateFloatAsState(

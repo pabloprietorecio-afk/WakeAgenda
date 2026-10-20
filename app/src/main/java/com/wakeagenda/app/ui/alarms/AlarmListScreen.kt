@@ -1,10 +1,10 @@
 package com.wakeagenda.app.ui.alarms
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -32,10 +33,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
@@ -46,7 +47,14 @@ import com.wakeagenda.app.domain.model.Alarm
 import com.wakeagenda.app.domain.repository.AlarmRepository
 import com.wakeagenda.app.domain.usecase.SetAlarmEnabledUseCase
 import com.wakeagenda.app.ui.components.BigButton
-import com.wakeagenda.app.ui.components.GlassCard
+import com.wakeagenda.app.ui.components.ButtonStyle
+import com.wakeagenda.app.ui.components.DayCircles
+import com.wakeagenda.app.ui.components.IconBadge
+import com.wakeagenda.app.ui.components.ScreenHeader
+import com.wakeagenda.app.ui.components.SoftCard
+import com.wakeagenda.app.ui.components.appSwitchColors
+import com.wakeagenda.app.ui.theme.Orange
+import com.wakeagenda.app.ui.theme.OrangeSoft
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -75,81 +83,73 @@ fun AlarmListScreen(
 ) {
     val alarms by viewModel.alarms.collectAsStateWithLifecycle()
 
-    Box(Modifier.fillMaxSize()) {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .padding(horizontal = 20.dp),
-        ) {
-            Text(
-                "Alarmas",
-                style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.padding(top = 16.dp, bottom = 12.dp),
-            )
-            FullScreenIntentBanner()
+    Column(
+        Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .padding(horizontal = 20.dp),
+    ) {
+        ScreenHeader("Alarmas", "Tus despertadores, siempre a tiempo")
+        FullScreenIntentBanner()
 
-            if (alarms.isEmpty()) {
-                EmptyAlarms(Modifier.weight(1f))
-            } else {
-                LazyColumn(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    items(alarms, key = { it.id }) { alarm ->
-                        AlarmCard(
-                            alarm = alarm,
-                            onClick = { onEdit(alarm.id) },
-                            onToggle = { viewModel.toggle(alarm, it) },
-                        )
-                    }
-                    item { Spacer(Modifier.height(8.dp)) }
+        if (alarms.isEmpty()) {
+            EmptyAlarms(Modifier.weight(1f))
+        } else {
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                items(alarms, key = { it.id }) { alarm ->
+                    AlarmCard(
+                        alarm = alarm,
+                        onClick = { onEdit(alarm.id) },
+                        onToggle = { viewModel.toggle(alarm, it) },
+                    )
                 }
+                item { Spacer(Modifier.height(8.dp)) }
             }
-
-            BigButton(
-                text = "Nueva alarma",
-                onClick = { onEdit(-1L) },
-                icon = Icons.Rounded.Add,
-                container = MaterialTheme.colorScheme.tertiary,
-                content = MaterialTheme.colorScheme.onTertiary,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 12.dp),
-            )
         }
+
+        BigButton(
+            text = "Nueva alarma",
+            onClick = { onEdit(-1L) },
+            icon = Icons.Rounded.Add,
+            style = ButtonStyle.Orange,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 12.dp),
+        )
     }
 }
 
 @Composable
 private fun AlarmCard(alarm: Alarm, onClick: () -> Unit, onToggle: (Boolean) -> Unit) {
-    GlassCard(Modifier.animateContentSize()) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onClick),
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    alarm.timeText(),
-                    style = MaterialTheme.typography.displayMedium,
-                    color = if (alarm.enabled) MaterialTheme.colorScheme.onSurface
-                    else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
-                )
-                val title = alarm.label.ifBlank { "Alarma" }
-                Text(
-                    "$title · ${alarm.repeatSummary()}",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (alarm.enabled) 0.75f else 0.4f),
+    val alpha = if (alarm.enabled) 1f else 0.45f
+    SoftCard(Modifier.animateContentSize(), onClick = onClick) {
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconBadge(Icons.Rounded.Alarm, tint = Orange, background = OrangeSoft, size = 52.dp)
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        alarm.timeText(),
+                        style = MaterialTheme.typography.displayMedium.copy(fontSize = 40.sp),
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha),
+                    )
+                    Text(
+                        "${alarm.label.ifBlank { "Alarma" }} · ${alarm.repeatSummary()}",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha),
+                    )
+                }
+                Switch(
+                    checked = alarm.enabled,
+                    onCheckedChange = onToggle,
+                    colors = appSwitchColors(Orange),
                 )
             }
-            Switch(
-                checked = alarm.enabled,
-                onCheckedChange = onToggle,
-                modifier = Modifier.scale(1.45f).padding(end = 12.dp),
-            )
+            Spacer(Modifier.height(12.dp))
+            DayCircles(mask = alarm.daysMask, textSize = 13)
         }
     }
 }
@@ -161,13 +161,8 @@ private fun EmptyAlarms(modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Icon(
-            Icons.Rounded.Alarm,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-            modifier = Modifier.size(120.dp),
-        )
-        Spacer(Modifier.height(12.dp))
+        IconBadge(Icons.Rounded.Alarm, tint = Orange, background = OrangeSoft, size = 120.dp)
+        Spacer(Modifier.height(16.dp))
         Text(
             "Aún no tienes alarmas",
             style = MaterialTheme.typography.titleLarge,
@@ -176,7 +171,7 @@ private fun EmptyAlarms(modifier: Modifier = Modifier) {
         Text(
             "Crea la primera en un toque",
             style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
     }
@@ -192,12 +187,13 @@ private fun FullScreenIntentBanner() {
     var tick by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { tick++ }
 
-    @Suppress("UNUSED_EXPRESSION") tick
-    val blocked = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+    // Leer `tick` hace que se reevalúe al volver de los ajustes.
+    val blocked = tick >= 0 &&
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
         !context.getSystemService(android.app.NotificationManager::class.java).canUseFullScreenIntent()
     if (!blocked) return
 
-    GlassCard(Modifier.padding(bottom = 14.dp)) {
+    SoftCard(Modifier.padding(bottom = 14.dp), container = OrangeSoft) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
                 "Activa las notificaciones a pantalla completa para que la alarma pueda abrirse con el móvil bloqueado.",
@@ -210,7 +206,7 @@ private fun FullScreenIntentBanner() {
                     context.startActivity(
                         Intent(
                             Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
-                            android.net.Uri.parse("package:${context.packageName}"),
+                            Uri.parse("package:${context.packageName}"),
                         ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                     )
                 },

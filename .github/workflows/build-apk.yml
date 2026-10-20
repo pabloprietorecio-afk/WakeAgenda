@@ -58,6 +58,23 @@ jobs:
           n=$(grep -cE '^w: ' build.log || true)
           echo "::notice title=Avisos del compilador::${n:-0} avisos de Kotlin"
 
+      - name: Errores de compilación
+        if: failure()
+        run: |
+          python3 - <<'EOF'
+          import re
+          lines = []
+          for f in ("test.log", "build.log"):
+              try:
+                  for l in open(f, errors="ignore"):
+                      if re.match(r"^e: |.*error: |.*FAILED|.*AAPT: error", l):
+                          lines.append(l.strip()[:300])
+              except FileNotFoundError:
+                  pass
+          msg = "%0A".join(dict.fromkeys(lines[:40])) or "sin líneas de error reconocibles"
+          print("::error title=Errores de compilación::" + msg)
+          EOF
+
       - name: Publicar APK
         uses: actions/upload-artifact@v4
         with:

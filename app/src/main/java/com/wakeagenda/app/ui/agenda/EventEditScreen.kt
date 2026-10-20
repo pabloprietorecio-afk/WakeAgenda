@@ -3,6 +3,7 @@ package com.wakeagenda.app.ui.agenda
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,6 +17,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.Notes
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Done
 import androidx.compose.material.icons.rounded.Event
@@ -57,7 +62,14 @@ import com.wakeagenda.app.domain.usecase.DeleteEventUseCase
 import com.wakeagenda.app.domain.usecase.SaveEventUseCase
 import com.wakeagenda.app.ui.components.BigButton
 import com.wakeagenda.app.ui.components.BigChoiceRow
-import com.wakeagenda.app.ui.components.GlassCard
+import com.wakeagenda.app.ui.components.ButtonStyle
+import com.wakeagenda.app.ui.components.IconBadge
+import com.wakeagenda.app.ui.components.SectionTitle
+import com.wakeagenda.app.ui.components.SoftCard
+import com.wakeagenda.app.ui.theme.Blue
+import com.wakeagenda.app.ui.theme.BlueSoft
+import com.wakeagenda.app.ui.theme.Amber
+import com.wakeagenda.app.ui.theme.AmberSoft
 import com.wakeagenda.app.weather.WeatherResult
 import com.wakeagenda.app.weather.WeatherService
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -225,111 +237,140 @@ fun EventEditScreen(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onClose, modifier = Modifier.size(56.dp)) {
-                Icon(Icons.Rounded.Close, contentDescription = "Cerrar", modifier = Modifier.size(32.dp))
+                Icon(Icons.Rounded.ArrowBack, contentDescription = "Volver", modifier = Modifier.size(30.dp))
             }
             Text(
-                if (state.isNew) "Nuevo evento" else "Editar evento",
-                style = MaterialTheme.typography.headlineMedium,
+                if (state.isNew) "Crear evento" else "Editar evento",
+                style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.padding(start = 8.dp),
             )
         }
 
-        OutlinedTextField(
-            value = state.title,
-            onValueChange = { v -> viewModel.update { it.copy(title = v) } },
-            label = { Text("Título") },
-            singleLine = true,
-            shape = MaterialTheme.shapes.medium,
-            textStyle = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-            BigButton(
-                text = state.date.format(dateFormatter),
-                onClick = { showDate = true },
-                icon = Icons.Rounded.Event,
-                container = MaterialTheme.colorScheme.primaryContainer,
-                content = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.weight(1.4f),
-            )
-            BigButton(
-                text = state.time.format(timeFormatter),
-                onClick = { showTime = true },
-                icon = Icons.Rounded.Schedule,
-                container = MaterialTheme.colorScheme.primaryContainer,
-                content = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.weight(1f),
-            )
-        }
-
-        OutlinedTextField(
-            value = state.location,
-            onValueChange = { v -> viewModel.update { it.copy(location = v) } },
-            label = { Text("Ubicación (ciudad o población)") },
-            singleLine = true,
-            shape = MaterialTheme.shapes.medium,
-            textStyle = MaterialTheme.typography.bodyLarge,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { viewModel.refreshWeather() }),
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        WeatherCard(state, onRefresh = viewModel::refreshWeather)
-
-        OutlinedTextField(
-            value = state.description,
-            onValueChange = { v -> viewModel.update { it.copy(description = v) } },
-            label = { Text("Descripción") },
-            minLines = 2,
-            shape = MaterialTheme.shapes.medium,
-            textStyle = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        Text("Categoría", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
-        BigChoiceRow(
-            options = EventCategory.entries.map { it to it.label },
-            selected = state.category,
-            onSelect = { c -> viewModel.update { it.copy(category = c) } },
-        )
-
-        Text("Recordatorio", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
-        BigChoiceRow(
-            options = ReminderOptions.presets + (CUSTOM_REMINDER to "Personalizado"),
-            selected = state.reminderChoice,
-            onSelect = { c -> viewModel.update { it.copy(reminderChoice = c) } },
-        )
-        if (state.reminderChoice == CUSTOM_REMINDER) {
+        SoftCard {
             OutlinedTextField(
-                value = state.customReminderText,
-                onValueChange = { v -> viewModel.update { it.copy(customReminderText = v.filter(Char::isDigit).take(5)) } },
-                label = { Text("Minutos antes") },
+                value = state.title,
+                onValueChange = { v -> viewModel.update { it.copy(title = v) } },
+                label = { Text("Título del evento") },
                 singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 shape = MaterialTheme.shapes.medium,
-                textStyle = MaterialTheme.typography.bodyLarge,
+                textStyle = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
 
+        SoftCard {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SectionTitle("Cuándo")
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                    BigButton(
+                        text = state.date.format(dateFormatter),
+                        onClick = { showDate = true },
+                        icon = Icons.Rounded.Event,
+                        style = ButtonStyle.Soft,
+                        modifier = Modifier.weight(1.4f),
+                    )
+                    BigButton(
+                        text = state.time.format(timeFormatter),
+                        onClick = { showTime = true },
+                        icon = Icons.Rounded.Schedule,
+                        style = ButtonStyle.Soft,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        }
+
+        SoftCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconBadge(Icons.Rounded.LocationOn, tint = Blue, background = BlueSoft, size = 44.dp)
+                Spacer(Modifier.width(12.dp))
+                OutlinedTextField(
+                    value = state.location,
+                    onValueChange = { v -> viewModel.update { it.copy(location = v) } },
+                    label = { Text("Ubicación (ciudad o población)") },
+                    singleLine = true,
+                    shape = MaterialTheme.shapes.medium,
+                    textStyle = MaterialTheme.typography.bodyLarge,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { viewModel.refreshWeather() }),
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+
+        WeatherCard(state, onRefresh = viewModel::refreshWeather)
+
+        SoftCard {
+            Row(verticalAlignment = Alignment.Top) {
+                IconBadge(Icons.Rounded.Notes, tint = Blue, background = BlueSoft, size = 44.dp)
+                Spacer(Modifier.width(12.dp))
+                OutlinedTextField(
+                    value = state.description,
+                    onValueChange = { v -> viewModel.update { it.copy(description = v) } },
+                    label = { Text("Descripción") },
+                    minLines = 2,
+                    shape = MaterialTheme.shapes.medium,
+                    textStyle = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+
+        SoftCard {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SectionTitle("Categoría")
+                BigChoiceRow(
+                    options = EventCategory.entries.map { it to it.label },
+                    selected = state.category,
+                    onSelect = { c -> viewModel.update { it.copy(category = c) } },
+                    accent = Blue,
+                )
+            }
+        }
+
+        SoftCard {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconBadge(Icons.Rounded.Notifications, tint = Amber, background = AmberSoft, size = 40.dp)
+                    Spacer(Modifier.width(10.dp))
+                    SectionTitle("Recordatorio")
+                }
+                BigChoiceRow(
+                    options = ReminderOptions.presets + (CUSTOM_REMINDER to "Personalizado"),
+                    selected = state.reminderChoice,
+                    onSelect = { c -> viewModel.update { it.copy(reminderChoice = c) } },
+                    accent = Blue,
+                )
+                if (state.reminderChoice == CUSTOM_REMINDER) {
+                    OutlinedTextField(
+                        value = state.customReminderText,
+                        onValueChange = { v -> viewModel.update { it.copy(customReminderText = v.filter(Char::isDigit).take(5)) } },
+                        label = { Text("Minutos antes") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        shape = MaterialTheme.shapes.medium,
+                        textStyle = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+        }
+
         Spacer(Modifier.height(4.dp))
         BigButton(
-            text = "Guardar",
+            text = "Guardar evento",
             onClick = { viewModel.save(onClose) },
             icon = Icons.Rounded.Done,
-            container = MaterialTheme.colorScheme.secondary,
-            content = MaterialTheme.colorScheme.onSecondary,
+            style = ButtonStyle.Blue,
             modifier = Modifier.fillMaxWidth(),
         )
         if (!state.isNew) {
             BigButton(
-                text = "Eliminar",
+                text = "Eliminar evento",
                 onClick = { viewModel.delete(onClose) },
                 icon = Icons.Rounded.Delete,
-                container = MaterialTheme.colorScheme.error,
-                content = MaterialTheme.colorScheme.onError,
+                style = ButtonStyle.Danger,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -376,13 +417,13 @@ fun EventEditScreen(
 
 @Composable
 private fun WeatherCard(state: EventEditState, onRefresh: () -> Unit) {
-    GlassCard {
+    SoftCard(container = AmberSoft) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     Icons.Rounded.WbSunny,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.tertiary,
+                    tint = Amber,
                     modifier = Modifier.size(30.dp),
                 )
                 Text(
@@ -399,16 +440,16 @@ private fun WeatherCard(state: EventEditState, onRefresh: () -> Unit) {
                 state.weatherMessage != null -> Text(
                     state.weatherMessage,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 else -> Text(
                     "Indica ubicación y fecha para ver la previsión.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             state.weatherAdvice?.let {
-                Text(it, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.tertiary)
+                Text(it, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
             }
         }
     }
