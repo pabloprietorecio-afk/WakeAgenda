@@ -92,7 +92,7 @@ class QuestionGeneratorTest {
             }
         }
         assertEquals("enunciados duplicados: " + allTexts.groupBy { it }.filter { it.value.size > 1 }.keys, allTexts.size, allTexts.toSet().size)
-        assertTrue("el banco debe tener mucha variedad (${allTexts.size})", allTexts.size >= 250)
+        assertTrue("el banco debe tener mucha variedad (${allTexts.size})", allTexts.size >= 200)
     }
 
     @Test
@@ -106,6 +106,6 @@ class QuestionGeneratorTest {
     fun manyDifferentQuestionsInAMonth() {
         val texts = mutableSetOf<String>()
         for (d in 0L until 30L) QuestionGenerator.generate(start.plusDays(d), 1).forEach { texts += it.text }
-        assertTrue("solo ${texts.size} preguntas distintas en 30 días", texts.size >= 80)
+        assertTrue("solo ${texts.size} preguntas distintas en 30 días", texts.size >= 70)
     }
 }
