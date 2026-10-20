@@ -1,0 +1,81 @@
+package com.wakeagenda.app.agenda
+
+import android.app.NotificationManager
+import android.content.Intent
+import android.os.Bundle
+import android.view.WindowManager
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import com.wakeagenda.app.MainActivity
+import com.wakeagenda.app.domain.model.Event
+import com.wakeagenda.app.domain.repository.EventRepository
+import com.wakeagenda.app.ui.agenda.EventPopupScreen
+import com.wakeagenda.app.ui.theme.WakeAgendaTheme
+import dagger.hilt.android.AndroidEntryPoint
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class EventPopupViewModel @Inject constructor(
+    private val repository: EventRepository,
+) : ViewModel() {
+    private val _event = MutableStateFlow<Event?>(null)
+    val event: StateFlow<Event?> = _event.asStateFlow()
+
+    fun load(id: Long) {
+        viewModelScope.launch { _event.value = if (id >= 0) repository.getEvent(id) else null }
+    }
+}
+
+/** Ventana emergente a pantalla completa que avisa de un evento, incluso con el móvil bloqueado. */
+@AndroidEntryPoint
+class EventPopupActivity : ComponentActivity() {
+
+    private val viewModel: EventPopupViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setShowWhenLocked(true)
+        setTurnScreenOn(true)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        enableEdgeToEdge()
+        viewModel.load(eventIdFrom(intent))
+
+        setContent {
+            WakeAgendaTheme {
+                val event by viewModel.event.collectAsStateWithLifecycle()
+                EventPopupScreen(
+                    event = event,
+                    onDismiss = { dismiss() },
+                    onOpen = {
+                        startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        dismiss()
+                    },
+                )
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        viewModel.load(eventIdFrom(intent))
+    }
+
+    private fun eventIdFrom(intent: Intent) = intent.getLongExtra(EXTRA_EVENT_ID, -1L)
+
+    private fun dismiss() {
+        getSystemService(NotificationManager::class.java).cancel(eventNotificationId(eventIdFrom(intent)))
+        finish()
+    }
+}

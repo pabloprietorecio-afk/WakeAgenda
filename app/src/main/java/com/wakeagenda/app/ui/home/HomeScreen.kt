@@ -69,7 +69,13 @@ import com.wakeagenda.app.ui.theme.Green
 import com.wakeagenda.app.ui.theme.GreenSoft
 import com.wakeagenda.app.ui.theme.Orange
 import com.wakeagenda.app.ui.util.dailyQuote
+import com.wakeagenda.app.ui.util.DayPeriod
+import com.wakeagenda.app.ui.util.dayPeriodFor
 import com.wakeagenda.app.ui.util.greetingFor
+import androidx.compose.material.icons.rounded.NightsStay
+import androidx.compose.runtime.produceState
+import kotlinx.coroutines.delay
+import com.wakeagenda.app.ui.theme.Violet
 import com.wakeagenda.app.ui.util.relativeLabel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -145,7 +151,14 @@ fun HomeScreen(
     ) {
         // Cabecera con amanecer, saludo y logo
         Box(Modifier.fillMaxWidth()) {
-            SunriseHeader(Modifier.matchParentSize())
+            val hour by produceState(LocalTime.now().hour) {
+                while (true) {
+                    delay(60_000)
+                    value = LocalTime.now().hour
+                }
+            }
+            val period = dayPeriodFor(hour)
+            SunriseHeader(Modifier.matchParentSize(), period = period, hour = hour)
             Column(
                 Modifier
                     .statusBarsPadding()
@@ -166,7 +179,6 @@ fun HomeScreen(
                     }
                 }
                 Spacer(Modifier.height(18.dp))
-                val hour = LocalTime.now().hour
                 if (state.name.isBlank()) {
                     Text(greetingFor(hour), style = MaterialTheme.typography.headlineLarge.copy(fontSize = 40.sp), color = MaterialTheme.colorScheme.onBackground)
                 } else {
@@ -181,7 +193,12 @@ fun HomeScreen(
                             modifier = Modifier.weight(1f, fill = false),
                         )
                         Spacer(Modifier.width(8.dp))
-                        Icon(Icons.Rounded.WbSunny, contentDescription = null, tint = Amber, modifier = Modifier.size(34.dp))
+                        Icon(
+                            if (period == DayPeriod.NIGHT) Icons.Rounded.NightsStay else Icons.Rounded.WbSunny,
+                            contentDescription = null,
+                            tint = if (period == DayPeriod.NIGHT) Violet else Amber,
+                            modifier = Modifier.size(34.dp),
+                        )
                     }
                 }
                 Text(

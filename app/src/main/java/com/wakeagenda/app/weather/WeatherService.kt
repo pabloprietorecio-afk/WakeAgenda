@@ -3,8 +3,6 @@ package com.wakeagenda.app.weather
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
 import java.net.URLEncoder
 import java.time.LocalDate
 import javax.inject.Inject
@@ -31,19 +29,26 @@ sealed interface WeatherResult {
 @Singleton
 class WeatherService @Inject constructor() {
 
-    suspend fun forecastFor(location: String, date: LocalDate): WeatherResult = withContext(Dispatchers.IO) {
+    suspend fun forecastFor(location: String, date: LocalDate, place: Place? = null): WeatherResult = withContext(Dispatchers.IO) {
         val today = LocalDate.now()
         if (date.isBefore(today) || date.isAfter(today.plusDays(MAX_DAYS_AHEAD))) {
             return@withContext WeatherResult.OutOfRange
         }
         try {
-            val geo = getJson(
-                "https://geocoding-api.open-meteo.com/v1/search?name=${enc(location)}&count=1&language=es&format=json",
-            )
-            val place = geo.optJSONArray("results")?.optJSONObject(0)
-                ?: return@withContext WeatherResult.LocationNotFound(location)
-            val lat = place.getDouble("latitude")
-            val lon = place.getDouble("longitude")
+            val lat: Double
+            val lon: Double
+            if (place != null) {
+                lat = place.latitude
+                lon = place.longitude
+            } else {
+                val geo = getJson(
+                    "https://geocoding-api.open-meteo.com/v1/search?name=${enc(location)}&count=1&language=es&format=json",
+                )
+                val found = geo.optJSONArray("results")?.optJSONObject(0)
+                    ?: return@withContext WeatherResult.LocationNotFound(location)
+                lat = found.getDouble("latitude")
+                lon = found.getDouble("longitude")
+            }
 
             val forecast = getJson(
                 "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
@@ -91,18 +96,7 @@ class WeatherService @Inject constructor() {
         else -> "Variable"
     }
 
-    private fun getJson(url: String): JSONObject {
-        val connection = (URL(url).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 8_000
-            readTimeout = 8_000
-        }
-        try {
-            if (connection.responseCode !in 200..299) error("HTTP ${connection.responseCode}")
-            return JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
-        } finally {
-            connection.disconnect()
-        }
-    }
+    private fun getJson(url: String): JSONObject = httpGetJson(url)
 
     private fun enc(value: String) = URLEncoder.encode(value, "UTF-8")
 

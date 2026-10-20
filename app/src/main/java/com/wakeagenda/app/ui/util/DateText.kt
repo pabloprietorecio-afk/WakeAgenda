@@ -25,6 +25,16 @@ fun LocalDate.relativeLabel(today: LocalDate = LocalDate.now()): String = when (
     else -> longLabel()
 }
 
+enum class DayPeriod { MORNING, AFTERNOON, NIGHT }
+
+/** Franja del día: mañana 6-12 h, tarde 13-20 h, noche 21-5 h (coincide con el saludo). */
+fun dayPeriodFor(hour: Int): DayPeriod = when {
+    hour < 6 -> DayPeriod.NIGHT
+    hour < 13 -> DayPeriod.MORNING
+    hour < 21 -> DayPeriod.AFTERNOON
+    else -> DayPeriod.NIGHT
+}
+
 fun greetingFor(hour: Int): String = when {
     hour < 6 -> "Buenas noches"
     hour < 13 -> "Buenos días"

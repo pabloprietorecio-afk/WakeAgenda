@@ -76,6 +76,17 @@ class AlarmService : Service() {
         )
         acquireWakeLock()
 
+        // Con «Mostrar sobre otras apps» la pantalla del reto se abre ya, aunque la app esté cerrada.
+        if (android.provider.Settings.canDrawOverlays(this)) {
+            runCatching {
+                startActivity(
+                    Intent(this, AlarmActivity::class.java)
+                        .putExtra(AlarmConstants.EXTRA_ALARM_ID, alarmId)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                )
+            }
+        }
+
         scope.launch {
             val alarm = withContext(Dispatchers.IO) { repository.getAlarm(alarmId) }
             if (alarm != null) {

@@ -46,23 +46,66 @@ class QuestionGeneratorTest {
 
     @Test
     fun mathAnswersAreCorrect() {
-        // Revisa que la opción marcada como correcta coincide con la operación del enunciado.
-        val regex = Regex("""^(\d+) ([+−×]) (\d+) =$""")
+        // Evalúa de forma independiente el enunciado y compara con la opción marcada como correcta.
+        fun evaluate(text: String): Int {
+            Regex("""^(\d+) ([+−×÷]) (\d+) =$""").matchEntire(text)?.let { m ->
+                val a = m.groupValues[1].toInt(); val b = m.groupValues[3].toInt()
+                return when (m.groupValues[2]) { "+" -> a + b; "−" -> a - b; "×" -> a * b; else -> a / b }
+            }
+            Regex("""^(\d+)% de (\d+) =$""").matchEntire(text)?.let { m ->
+                val p = m.groupValues[1].toInt(); val n = m.groupValues[2].toInt()
+                require(n * p % 100 == 0) { "porcentaje no exacto: $text" }
+                return n * p / 100
+            }
+            Regex("""^(\d+)² =$""").matchEntire(text)?.let { return it.groupValues[1].toInt().let { n -> n * n } }
+            Regex("""^(\d+) \+ (\d+) × (\d+) =$""").matchEntire(text)?.let { m ->
+                return m.groupValues[1].toInt() + m.groupValues[2].toInt() * m.groupValues[3].toInt()
+            }
+            Regex("""^(\d+) × (\d+) − (\d+) =$""").matchEntire(text)?.let { m ->
+                return m.groupValues[1].toInt() * m.groupValues[2].toInt() - m.groupValues[3].toInt()
+            }
+            error("formato inesperado: $text")
+        }
+
         var checked = 0
-        for (d in 0L until 300L) {
-            QuestionGenerator.generate(start.plusDays(d), 3).filter { it.category == QuestionCategory.MATH }.forEach { q ->
-                val m = regex.matchEntire(q.text) ?: error("formato inesperado: ${q.text}")
-                val a = m.groupValues[1].toInt()
-                val b = m.groupValues[3].toInt()
-                val expected = when (m.groupValues[2]) {
-                    "+" -> a + b
-                    "−" -> a - b
-                    else -> a * b
+        for (d in 0L until 600L) {
+            for (alarmId in 1L..4L) {
+                QuestionGenerator.generate(start.plusDays(d), alarmId).filter { it.category == QuestionCategory.MATH }.forEach { q ->
+                    assertEquals(q.text, evaluate(q.text).toString(), q.options[q.correctIndex])
+                    checked++
                 }
-                assertEquals(expected.toString(), q.options[q.correctIndex])
-                checked++
             }
         }
         assertNotEquals("no se generó ninguna pregunta de cálculo", 0, checked)
+    }
+
+    @Test
+    fun bankItemsAreWellFormed() {
+        val allTexts = mutableListOf<String>()
+        QuestionBank.byCategory.forEach { (category, items) ->
+            items.forEach { item ->
+                assertEquals("3 incorrectas en ${item.text}", 3, item.wrong.size)
+                val all = item.wrong + item.correct
+                assertEquals("opciones distintas en ${item.text}", 4, all.toSet().size)
+                assertTrue("enunciado vacío en $category", item.text.isNotBlank())
+                allTexts += item.text
+            }
+        }
+        assertEquals("enunciados duplicados: " + allTexts.groupBy { it }.filter { it.value.size > 1 }.keys, allTexts.size, allTexts.toSet().size)
+        assertTrue("el banco debe tener mucha variedad (${allTexts.size})", allTexts.size >= 250)
+    }
+
+    @Test
+    fun everyCategoryAppearsOverTime() {
+        val seen = mutableSetOf<QuestionCategory>()
+        for (d in 0L until 120L) QuestionGenerator.generate(start.plusDays(d), 1).forEach { seen += it.category }
+        assertEquals(QuestionCategory.entries.toSet(), seen)
+    }
+
+    @Test
+    fun manyDifferentQuestionsInAMonth() {
+        val texts = mutableSetOf<String>()
+        for (d in 0L until 30L) QuestionGenerator.generate(start.plusDays(d), 1).forEach { texts += it.text }
+        assertTrue("solo ${texts.size} preguntas distintas en 30 días", texts.size >= 80)
     }
 }

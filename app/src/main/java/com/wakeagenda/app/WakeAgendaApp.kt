@@ -32,8 +32,13 @@ class WakeAgendaApp : Application() {
             NotificationChannel(
                 AlarmConstants.CHANNEL_EVENTS,
                 getString(R.string.channel_events),
-                NotificationManager.IMPORTANCE_DEFAULT,
-            ),
+                NotificationManager.IMPORTANCE_HIGH,
+            ).apply {
+                enableVibration(true)
+                vibrationPattern = longArrayOf(0, 400, 200, 400)
+                lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+            },
         )
+        manager.deleteNotificationChannel("wakeagenda_events")
     }
 }

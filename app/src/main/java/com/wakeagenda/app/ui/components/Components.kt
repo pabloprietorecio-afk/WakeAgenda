@@ -53,6 +53,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
+import com.wakeagenda.app.ui.util.DayPeriod
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wakeagenda.app.ui.theme.BlueLight
@@ -247,22 +248,90 @@ fun WakeLogo(modifier: Modifier = Modifier) {
     }
 }
 
-/** Ilustración de amanecer (montañas y sol) dibujada con Canvas; se funde con el fondo. */
+private class HeaderPalette(
+    val sky: List<Color>,
+    val sunColor: Color,
+    val sunGlow: Color,
+    val sunAt: Offset,
+    val backRange: Color,
+    val frontRange: Color,
+    val isNight: Boolean = false,
+)
+
+private fun paletteFor(period: DayPeriod, hour: Int): HeaderPalette = when (period) {
+    DayPeriod.MORNING -> HeaderPalette(
+        sky = listOf(Color(0xFFBFDDFF), Color(0xFFFFE3C8), Color(0xFFFFF3E6)),
+        sunColor = Color(0xFFFFD36B), sunGlow = Color(0xFFFFE08A),
+        sunAt = Offset(0.78f, 0.55f),
+        backRange = Color(0xFFB4D2F2), frontRange = Color(0xFF93BDE8),
+    )
+    DayPeriod.AFTERNOON ->
+        if (hour >= 19) HeaderPalette(
+            // Atardecer: sol bajo y cielo cálido
+            sky = listOf(Color(0xFFB7C8F5), Color(0xFFFFC9A3), Color(0xFFFFE8D6)),
+            sunColor = Color(0xFFFF9A5B), sunGlow = Color(0xFFFFB27A),
+            sunAt = Offset(0.74f, 0.66f),
+            backRange = Color(0xFFC3BCE6), frontRange = Color(0xFF9F9ACF),
+        ) else HeaderPalette(
+            // Tarde: cielo azul claro y sol alto
+            sky = listOf(Color(0xFF9CCBFF), Color(0xFFD3E9FF), Color(0xFFF4FAFF)),
+            sunColor = Color(0xFFFFC94D), sunGlow = Color(0xFFFFE9A0),
+            sunAt = Offset(0.74f, 0.32f),
+            backRange = Color(0xFFA9CCEB), frontRange = Color(0xFF86B3DD),
+        )
+    DayPeriod.NIGHT -> HeaderPalette(
+        sky = listOf(Color(0xFFA9B5E8), Color(0xFFD0D6F4), Color(0xFFEEF0FB)),
+        sunColor = Color(0xFFFFF4D6), sunGlow = Color(0xFFFFFFFF),
+        sunAt = Offset(0.78f, 0.36f),
+        backRange = Color(0xFF99A5D8), frontRange = Color(0xFF7886C2),
+        isNight = true,
+    )
+}
+
+/** Posiciones relativas (x, y, tamaño) de las estrellas de la noche. */
+private val stars = listOf(
+    Triple(0.08f, 0.14f, 1.0f), Triple(0.20f, 0.30f, 0.7f), Triple(0.31f, 0.10f, 0.9f),
+    Triple(0.42f, 0.24f, 0.6f), Triple(0.55f, 0.12f, 1.1f), Triple(0.64f, 0.30f, 0.7f),
+    Triple(0.90f, 0.14f, 0.8f), Triple(0.95f, 0.46f, 0.6f), Triple(0.14f, 0.50f, 0.6f),
+    Triple(0.48f, 0.42f, 0.5f),
+)
+
+/** Ilustración de cabecera (montañas, sol o luna) que cambia con la franja: mañana, tarde o noche. */
 @Composable
-fun SunriseHeader(modifier: Modifier = Modifier) {
+fun SunriseHeader(modifier: Modifier = Modifier, period: DayPeriod = DayPeriod.MORNING, hour: Int = 9) {
     val fade = MaterialTheme.colorScheme.background
+    val palette = paletteFor(period, hour)
     Canvas(modifier) {
         val w = size.width
         val h = size.height
-        drawRect(Brush.verticalGradient(listOf(Color(0xFFBFDDFF), Color(0xFFFFE3C8), Color(0xFFFFF3E6))))
+        drawRect(Brush.verticalGradient(palette.sky))
 
-        val sun = Offset(w * 0.78f, h * 0.55f)
+        if (palette.isNight) {
+            stars.forEach { (x, y, s) ->
+                drawCircle(Color.White.copy(alpha = 0.9f), radius = h * 0.008f * s + 1.5f, center = Offset(w * x, h * y))
+            }
+        }
+
+        val sun = Offset(w * palette.sunAt.x, h * palette.sunAt.y)
         drawCircle(
-            brush = Brush.radialGradient(listOf(Color(0xCCFFE08A), Color(0x00FFE08A)), center = sun, radius = h * 0.75f),
+            brush = Brush.radialGradient(
+                listOf(palette.sunGlow.copy(alpha = if (palette.isNight) 0.55f else 0.8f), palette.sunGlow.copy(alpha = 0f)),
+                center = sun, radius = h * 0.75f,
+            ),
             radius = h * 0.75f,
             center = sun,
         )
-        drawCircle(Color(0xFFFFD36B), radius = h * 0.085f, center = sun)
+        if (palette.isNight) {
+            // Media luna: círculo menos otro desplazado (sin tapar el cielo con un color plano)
+            val r = h * 0.085f
+            val moon = Path().apply { addOval(androidx.compose.ui.geometry.Rect(sun, r)) }
+            val cut = Path().apply {
+                addOval(androidx.compose.ui.geometry.Rect(Offset(sun.x + r * 0.55f, sun.y - r * 0.2f), r * 0.9f))
+            }
+            drawPath(Path.combine(androidx.compose.ui.graphics.PathOperation.Difference, moon, cut), palette.sunColor)
+        } else {
+            drawCircle(palette.sunColor, radius = h * 0.085f, center = sun)
+        }
 
         val back = Path().apply {
             moveTo(0f, h * 0.78f)
@@ -276,7 +345,7 @@ fun SunriseHeader(modifier: Modifier = Modifier) {
             lineTo(0f, h)
             close()
         }
-        drawPath(back, Color(0xFFB4D2F2))
+        drawPath(back, palette.backRange)
 
         val front = Path().apply {
             moveTo(0f, h * 0.88f)
@@ -289,7 +358,7 @@ fun SunriseHeader(modifier: Modifier = Modifier) {
             lineTo(0f, h)
             close()
         }
-        drawPath(front, Color(0xFF93BDE8))
+        drawPath(front, palette.frontRange)
 
         drawRect(
             Brush.verticalGradient(

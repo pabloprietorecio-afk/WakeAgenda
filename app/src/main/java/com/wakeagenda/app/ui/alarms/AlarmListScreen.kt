@@ -91,6 +91,7 @@ fun AlarmListScreen(
     ) {
         ScreenHeader("Alarmas", "Tus despertadores, siempre a tiempo")
         FullScreenIntentBanner()
+        OverlayBanner()
 
         if (alarms.isEmpty()) {
             EmptyAlarms(Modifier.weight(1f))
@@ -208,6 +209,38 @@ private fun FullScreenIntentBanner() {
                             Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
                             Uri.parse("package:${context.packageName}"),
                         ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
+
+/**
+ * Con «Mostrar sobre otras apps» la ventana de alarma y de eventos se abre directamente,
+ * aunque estés usando el móvil o la app esté cerrada. Es opcional.
+ */
+@Composable
+private fun OverlayBanner() {
+    val context = LocalContext.current
+    var tick by remember { mutableIntStateOf(0) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { tick++ }
+    if (tick < 0 || Settings.canDrawOverlays(context)) return
+
+    SoftCard(Modifier.padding(bottom = 14.dp), container = OrangeSoft) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                "Para que la alarma y los avisos aparezcan como ventana aunque uses otra app, activa «Mostrar sobre otras apps».",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            BigButton(
+                text = "Activar ventana emergente",
+                onClick = {
+                    context.startActivity(
+                        Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                     )
                 },
                 modifier = Modifier.fillMaxWidth(),

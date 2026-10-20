@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 object AlarmConstants {
     const val CHANNEL_ALARMS = "wakeagenda_alarms"
-    const val CHANNEL_EVENTS = "wakeagenda_events"
+    const val CHANNEL_EVENTS = "wakeagenda_events_v2"
 
     const val ACTION_FIRE = "com.wakeagenda.app.action.FIRE"
     const val ACTION_START = "com.wakeagenda.app.action.START_RING"

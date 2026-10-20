@@ -1,5 +1,16 @@
 package com.wakeagenda.app.ui.agenda
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -70,10 +81,13 @@ import com.wakeagenda.app.ui.theme.Blue
 import com.wakeagenda.app.ui.theme.BlueSoft
 import com.wakeagenda.app.ui.theme.Amber
 import com.wakeagenda.app.ui.theme.AmberSoft
+import com.wakeagenda.app.weather.Place
+import com.wakeagenda.app.weather.PlaceService
 import com.wakeagenda.app.weather.WeatherResult
 import com.wakeagenda.app.weather.WeatherService
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -106,6 +120,9 @@ data class EventEditState(
     val weatherSummary: String? = null,
     val weatherAdvice: String? = null,
     val weatherMessage: String? = null,
+    val place: Place? = null,
+    val locating: Boolean = false,
+    val locationMessage: String? = null,
 ) {
     val isNew: Boolean get() = id == 0L
     val reminderMinutes: Int
@@ -120,7 +137,63 @@ class EventEditViewModel @Inject constructor(
     private val saveEvent: SaveEventUseCase,
     private val deleteEvent: DeleteEventUseCase,
     private val weather: WeatherService,
+    private val places: PlaceService,
 ) : ViewModel() {
+
+    private val _suggestions = MutableStateFlow<List<Place>>(emptyList())
+    val suggestions: StateFlow<List<Place>> = _suggestions.asStateFlow()
+    private var searchJob: Job? = null
+
+    /** El usuario escribe: se buscan sugerencias tras una breve pausa. */
+    fun onLocationTyped(text: String) {
+        _state.update { it.copy(location = text, place = null, locationMessage = null) }
+        searchJob?.cancel()
+        if (text.trim().length < 2) {
+            _suggestions.value = emptyList()
+            return
+        }
+        searchJob = viewModelScope.launch {
+            delay(350)
+            _suggestions.value = places.search(text.trim())
+        }
+    }
+
+    fun pickPlace(place: Place) {
+        searchJob?.cancel()
+        _suggestions.value = emptyList()
+        _state.update { it.copy(location = place.label, place = place, locationMessage = null) }
+        refreshWeather()
+    }
+
+    /** Tecla «buscar» del teclado: se elige la sugerencia más probable (la primera). */
+    fun acceptTopSuggestion() {
+        val top = _suggestions.value.firstOrNull()
+        if (top != null) pickPlace(top) else refreshWeather()
+    }
+
+    fun locationPermissionDenied() {
+        _state.update { it.copy(locationMessage = "Sin permiso de ubicación. Puedes escribir el lugar a mano.") }
+    }
+
+    fun useCurrentLocation() {
+        searchJob?.cancel()
+        _suggestions.value = emptyList()
+        viewModelScope.launch {
+            _state.update { it.copy(locating = true, locationMessage = null) }
+            val fix = places.currentLocation()
+            if (fix == null) {
+                _state.update { it.copy(locating = false, locationMessage = "No se pudo obtener tu ubicación. Activa la ubicación del móvil e inténtalo de nuevo.") }
+                return@launch
+            }
+            val place = places.reverse(fix.latitude, fix.longitude)
+            if (place == null) {
+                _state.update { it.copy(locating = false, locationMessage = "Ubicación obtenida, pero no se pudo averiguar el nombre del lugar. Escríbelo a mano.") }
+                return@launch
+            }
+            _state.update { it.copy(locating = false, location = place.label, place = place) }
+            refreshWeather()
+        }
+    }
 
     private val _state = MutableStateFlow(EventEditState())
     val state: StateFlow<EventEditState> = _state.asStateFlow()
@@ -157,7 +230,7 @@ class EventEditViewModel @Inject constructor(
         }
         weatherJob = viewModelScope.launch {
             _state.update { it.copy(weatherLoading = true, weatherMessage = null) }
-            val result = weather.forecastFor(s.location.trim(), s.date)
+            val result = weather.forecastFor(s.location.trim(), s.date, s.place)
             _state.update { st ->
                 when (result) {
                     is WeatherResult.Success -> st.copy(
@@ -224,6 +297,11 @@ fun EventEditScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     var showDate by remember { mutableStateOf(false) }
     var showTime by remember { mutableStateOf(false) }
+    val suggestions by viewModel.suggestions.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val locationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        if (result.values.any { it }) viewModel.useCurrentLocation() else viewModel.locationPermissionDenied()
+    }
 
     if (!state.loaded) return
 
@@ -282,20 +360,59 @@ fun EventEditScreen(
         }
 
         SoftCard {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconBadge(Icons.Rounded.LocationOn, tint = Blue, background = BlueSoft, size = 44.dp)
-                Spacer(Modifier.width(12.dp))
-                OutlinedTextField(
-                    value = state.location,
-                    onValueChange = { v -> viewModel.update { it.copy(location = v) } },
-                    label = { Text("Ubicación (ciudad o población)") },
-                    singleLine = true,
-                    shape = MaterialTheme.shapes.medium,
-                    textStyle = MaterialTheme.typography.bodyLarge,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { viewModel.refreshWeather() }),
-                    modifier = Modifier.weight(1f),
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconBadge(Icons.Rounded.LocationOn, tint = Blue, background = BlueSoft, size = 44.dp)
+                    Spacer(Modifier.width(12.dp))
+                    OutlinedTextField(
+                        value = state.location,
+                        onValueChange = viewModel::onLocationTyped,
+                        label = { Text("Ubicación (ciudad o población)") },
+                        singleLine = true,
+                        shape = MaterialTheme.shapes.medium,
+                        textStyle = MaterialTheme.typography.bodyLarge,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        keyboardActions = KeyboardActions(onSearch = { viewModel.acceptTopSuggestion() }),
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                BigButton(
+                    text = if (state.locating) "Buscando tu ubicación…" else "Usar mi ubicación (GPS)",
+                    onClick = {
+                        val fine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                        val coarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                        if (fine || coarse) viewModel.useCurrentLocation()
+                        else locationPermission.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
+                    },
+                    icon = Icons.Rounded.MyLocation,
+                    style = ButtonStyle.Soft,
+                    enabled = !state.locating,
+                    modifier = Modifier.fillMaxWidth(),
                 )
+                state.locationMessage?.let {
+                    Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                }
+                suggestions.forEachIndexed { index, place ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(if (index == 0) BlueSoft else androidx.compose.ui.graphics.Color.Transparent)
+                            .clickable { viewModel.pickPlace(place) }
+                            .padding(horizontal = 12.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(Icons.Rounded.LocationOn, contentDescription = null, tint = Blue)
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(place.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                            if (place.subtitle.isNotBlank()) {
+                                Text(place.subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                        if (index == 0) Text("Más probable", style = MaterialTheme.typography.bodyMedium, color = Blue)
+                    }
+                }
             }
         }
 

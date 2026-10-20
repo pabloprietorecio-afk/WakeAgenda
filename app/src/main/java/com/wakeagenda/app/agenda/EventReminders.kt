@@ -8,7 +8,6 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import com.wakeagenda.app.MainActivity
 import com.wakeagenda.app.alarm.AlarmConstants
 import com.wakeagenda.app.domain.model.Event
 import com.wakeagenda.app.domain.repository.EventRepository
@@ -25,9 +24,12 @@ import javax.inject.Inject
 
 const val EXTRA_EVENT_ID = "event_id"
 
+private const val EVENT_NOTIFICATION_BASE = 100_000
+fun eventNotificationId(eventId: Long): Int = EVENT_NOTIFICATION_BASE + eventId.toInt()
+
 /**
- * Recordatorios con setAndAllowWhileIdle (no exacto: puede retrasarse unos minutos en Doze).
- * Si se necesita precisión de minuto, valorar USE_EXACT_ALARM y su declaración en Play Console.
+ * Recordatorios exactos (setExactAndAllowWhileIdle, cubierto por USE_EXACT_ALARM). Si el sistema
+ * deniega el permiso se usa una alarma aproximada para no cerrar la app.
  */
 class EventReminderSchedulerImpl @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -41,7 +43,11 @@ class EventReminderSchedulerImpl @Inject constructor(
             cancel(event.id)
             return
         }
-        alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent(event.id))
+        try {
+            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent(event.id))
+        } catch (e: SecurityException) {
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent(event.id))
+        }
     }
 
     override fun cancel(eventId: Long) {
@@ -79,8 +85,11 @@ class EventReminderReceiver : BroadcastReceiver() {
                     if (event.location.isNotBlank()) append(" · ${event.location}")
                     event.weatherAdvice?.let { append("\n$it") }
                 }
+                val popupIntent = Intent(context, EventPopupActivity::class.java)
+                    .putExtra(EXTRA_EVENT_ID, eventId)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 val open = PendingIntent.getActivity(
-                    context, eventId.toInt(), Intent(context, MainActivity::class.java),
+                    context, eventId.toInt(), popupIntent,
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
                 )
                 val notification = NotificationCompat.Builder(context, AlarmConstants.CHANNEL_EVENTS)
@@ -88,17 +97,20 @@ class EventReminderReceiver : BroadcastReceiver() {
                     .setContentTitle(event.title)
                     .setContentText(details.lineSequence().first())
                     .setStyle(NotificationCompat.BigTextStyle().bigText(details))
+                    .setCategory(NotificationCompat.CATEGORY_REMINDER)
+                    .setPriority(NotificationCompat.PRIORITY_MAX)
                     .setContentIntent(open)
+                    .setFullScreenIntent(open, true)
                     .setAutoCancel(true)
                     .build()
-                manager.notify(NOTIFICATION_BASE + eventId.toInt(), notification)
+                manager.notify(eventNotificationId(eventId), notification)
+                // Con el permiso «Mostrar sobre otras apps» la ventana se abre directamente.
+                if (android.provider.Settings.canDrawOverlays(context)) {
+                    runCatching { context.startActivity(popupIntent) }
+                }
             } finally {
                 pending.finish()
             }
         }
-    }
-
-    private companion object {
-        const val NOTIFICATION_BASE = 100_000
     }
 }

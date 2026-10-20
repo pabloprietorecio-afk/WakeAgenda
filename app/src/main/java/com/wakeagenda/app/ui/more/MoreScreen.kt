@@ -119,6 +119,15 @@ fun MoreScreen(viewModel: MoreViewModel = hiltViewModel()) {
                         )
                     }
                 }
+                MoreRow(
+                    Icons.Rounded.Fullscreen, "Ventana emergente",
+                    value = if (Settings.canDrawOverlays(context)) "Activada" else "Desactivada",
+                ) {
+                    context.startActivity(
+                        Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                }
                 MoreRow(Icons.Rounded.LightMode, "Tema", value = "Claro") {}
                 MoreRow(Icons.Rounded.Info, "Acerca de", value = "Versión ${BuildConfig.VERSION_NAME}") {}
             }
