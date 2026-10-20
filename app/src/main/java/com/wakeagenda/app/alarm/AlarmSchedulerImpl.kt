@@ -4,6 +4,7 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import com.wakeagenda.app.MainActivity
 import com.wakeagenda.app.domain.model.Alarm
 import com.wakeagenda.app.domain.scheduling.AlarmScheduler
@@ -28,10 +29,7 @@ class AlarmSchedulerImpl @Inject constructor(
             return
         }
         val triggerAt = next.toInstant().toEpochMilli()
-        alarmManager.setAlarmClock(
-            AlarmManager.AlarmClockInfo(triggerAt, showAppIntent()),
-            firePendingIntent(alarm.id, snooze = false),
-        )
+        setClock(triggerAt, firePendingIntent(alarm.id, snooze = false))
     }
 
     override fun cancel(alarmId: Long) {
@@ -40,14 +38,25 @@ class AlarmSchedulerImpl @Inject constructor(
 
     override fun scheduleSnooze(alarmId: Long, delayMinutes: Int) {
         val triggerAt = System.currentTimeMillis() + delayMinutes * 60_000L
-        alarmManager.setAlarmClock(
-            AlarmManager.AlarmClockInfo(triggerAt, showAppIntent()),
-            firePendingIntent(alarmId, snooze = true),
-        )
+        setClock(triggerAt, firePendingIntent(alarmId, snooze = true))
     }
 
     override fun cancelSnooze(alarmId: Long) {
         alarmManager.cancel(firePendingIntent(alarmId, snooze = true))
+    }
+
+    /**
+     * setAlarmClock lanza SecurityException si la app no tiene permiso de alarma exacta.
+     * El permiso se declara en el manifiesto; esto es solo una red de seguridad para no
+     * cerrar la app: la alarma sonaría con retraso (aproximada) hasta corregirlo.
+     */
+    private fun setClock(triggerAt: Long, operation: PendingIntent) {
+        try {
+            alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(triggerAt, showAppIntent()), operation)
+        } catch (e: SecurityException) {
+            Log.e(TAG, "Sin permiso de alarma exacta; se usa una alarma aproximada", e)
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, operation)
+        }
     }
 
     private fun showAppIntent(): PendingIntent = PendingIntent.getActivity(
@@ -65,5 +74,9 @@ class AlarmSchedulerImpl @Inject constructor(
             context, requestCode, intent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+    }
+
+    private companion object {
+        const val TAG = "AlarmScheduler"
     }
 }
