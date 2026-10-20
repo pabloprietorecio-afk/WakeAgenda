@@ -15,7 +15,10 @@ private val dayNames = listOf("Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom")
 fun Alarm.timeText(): String = "%02d:%02d".format(hour, minute)
 
 fun Alarm.repeatSummary(): String = when (repeatMode) {
-    RepeatMode.ONCE -> "Una vez"
+    RepeatMode.ONCE -> dateEpochDay?.let {
+        val d = java.time.LocalDate.ofEpochDay(it)
+        if (d.isBefore(java.time.LocalDate.now())) "Fecha pasada" else d.relativeLabel()
+    } ?: "Una vez"
     RepeatMode.DAILY -> "Todos los días"
     RepeatMode.WEEKDAYS -> "Lun a vie"
     RepeatMode.WEEKENDS -> "Sáb y dom"
@@ -27,7 +30,8 @@ fun Alarm.repeatSummary(): String = when (repeatMode) {
 
 /** Texto del editor: cuándo sonará la alarma la próxima vez (hoy si la hora aún no ha pasado, si no mañana o el siguiente día válido). */
 fun Alarm.nextRingText(now: ZonedDateTime = ZonedDateTime.now()): String {
-    val next = NextAlarmCalculator.next(this, now) ?: return "Elige al menos un día"
+    val next = NextAlarmCalculator.next(this, now)
+        ?: return if (repeatMode == RepeatMode.ONCE) "Esa fecha y hora ya han pasado" else "Elige al menos un día"
     val minutes = Duration.between(now, next).toMinutes().coerceAtLeast(1)
     val remaining = when {
         minutes < 60 -> "$minutes min"

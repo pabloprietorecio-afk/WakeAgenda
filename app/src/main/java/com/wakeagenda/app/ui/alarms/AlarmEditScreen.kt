@@ -78,6 +78,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.wakeagenda.app.alarm.NextAlarmCalculator
 import com.wakeagenda.app.domain.model.Alarm
 import com.wakeagenda.app.domain.model.DaysMask
 import com.wakeagenda.app.domain.model.RepeatMode
@@ -102,7 +103,17 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import androidx.compose.material.icons.rounded.Event
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.rememberDatePickerState
+import com.wakeagenda.app.ui.util.relativeLabel
 import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 import javax.inject.Inject
 
 data class AlarmEditState(
@@ -116,6 +127,7 @@ data class AlarmEditState(
     val vibrate: Boolean = true,
     val repeatMode: RepeatMode = RepeatMode.ONCE,
     val customDays: Int = 0,
+    val date: LocalDate? = null,
 ) {
     val isNew: Boolean get() = id == 0L
 
@@ -129,13 +141,23 @@ data class AlarmEditState(
             RepeatMode.CUSTOM -> customDays
         }
 
+    /** Al elegir días repetidos se descarta la fecha concreta; "Una vez" la conserva. */
     fun withMask(m: Int): AlarmEditState = when (m) {
         0 -> copy(repeatMode = RepeatMode.ONCE, customDays = 0)
-        DaysMask.ALL -> copy(repeatMode = RepeatMode.DAILY, customDays = m)
-        DaysMask.WEEKDAYS -> copy(repeatMode = RepeatMode.WEEKDAYS, customDays = m)
-        DaysMask.WEEKENDS -> copy(repeatMode = RepeatMode.WEEKENDS, customDays = m)
-        else -> copy(repeatMode = RepeatMode.CUSTOM, customDays = m)
+        DaysMask.ALL -> copy(repeatMode = RepeatMode.DAILY, customDays = m, date = null)
+        DaysMask.WEEKDAYS -> copy(repeatMode = RepeatMode.WEEKDAYS, customDays = m, date = null)
+        DaysMask.WEEKENDS -> copy(repeatMode = RepeatMode.WEEKENDS, customDays = m, date = null)
+        else -> copy(repeatMode = RepeatMode.CUSTOM, customDays = m, date = null)
     }
+
+    fun withDate(d: LocalDate?): AlarmEditState = copy(date = d, repeatMode = if (d != null) RepeatMode.ONCE else repeatMode, customDays = if (d != null) 0 else customDays)
+
+    fun toAlarm(enabled: Boolean = true) = Alarm(
+        id = id, hour = hour, minute = minute, label = label.trim(), soundUri = soundUri,
+        volume = volume, vibrate = vibrate, repeatMode = repeatMode, customDaysMask = customDays,
+        enabled = enabled,
+        dateEpochDay = if (repeatMode == RepeatMode.ONCE) date?.toEpochDay() else null,
+    )
 }
 
 @HiltViewModel
@@ -158,6 +180,7 @@ class AlarmEditViewModel @Inject constructor(
                     loaded = true, id = alarm.id, hour = alarm.hour, minute = alarm.minute,
                     label = alarm.label, soundUri = alarm.soundUri, volume = alarm.volume,
                     vibrate = alarm.vibrate, repeatMode = alarm.repeatMode, customDays = alarm.customDaysMask,
+                    date = alarm.dateEpochDay?.let(LocalDate::ofEpochDay),
                 )
             } else AlarmEditState(loaded = true)
         }
@@ -168,18 +191,13 @@ class AlarmEditViewModel @Inject constructor(
     fun stepHour(delta: Int) = update { it.copy(hour = (it.hour + delta + 24) % 24) }
     fun stepMinute(delta: Int) = update { it.copy(minute = (it.minute + delta + 60) % 60) }
     fun setMask(mask: Int) = update { it.withMask(mask) }
+    fun setDate(date: LocalDate?) = update { it.withDate(date) }
     fun toggleDay(day: DayOfWeek) = update { it.withMask(it.mask xor DaysMask.bitFor(day)) }
 
     fun save(onSaved: () -> Unit) {
         val s = _state.value
         viewModelScope.launch {
-            saveAlarm(
-                Alarm(
-                    id = s.id, hour = s.hour, minute = s.minute, label = s.label.trim(),
-                    soundUri = s.soundUri, volume = s.volume, vibrate = s.vibrate,
-                    repeatMode = s.repeatMode, customDaysMask = s.customDays, enabled = true,
-                ),
-            )
+            saveAlarm(s.toAlarm())
             onSaved()
         }
     }
@@ -193,6 +211,7 @@ class AlarmEditViewModel @Inject constructor(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AlarmEditScreen(
     onClose: () -> Unit,
@@ -201,6 +220,7 @@ fun AlarmEditScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var showLabel by remember { mutableStateOf(false) }
+    var showDate by remember { mutableStateOf(false) }
 
     val ringtonePicker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
@@ -265,10 +285,7 @@ fun AlarmEditScreen(
         }
 
         Text(
-            Alarm(
-                hour = state.hour, minute = state.minute,
-                repeatMode = state.repeatMode, customDaysMask = state.customDays,
-            ).nextRingText(),
+            state.toAlarm().nextRingText(),
             style = MaterialTheme.typography.titleMedium,
             color = Orange,
             textAlign = TextAlign.Center,
@@ -287,6 +304,15 @@ fun AlarmEditScreen(
             PresetChip("Diaria", state.mask == DaysMask.ALL, Modifier.weight(1f)) { viewModel.setMask(DaysMask.ALL) }
             PresetChip("Lun-Vie", state.mask == DaysMask.WEEKDAYS, Modifier.weight(1f)) { viewModel.setMask(DaysMask.WEEKDAYS) }
             PresetChip("Fin de sem.", state.mask == DaysMask.WEEKENDS, Modifier.weight(1f)) { viewModel.setMask(DaysMask.WEEKENDS) }
+        }
+
+        SoftCard(contentPadding = 6.dp) {
+            SettingRow(
+                icon = Icons.Rounded.Event,
+                title = "Fecha",
+                value = state.date?.relativeLabel() ?: "Próxima vez",
+                onClick = { showDate = true },
+            )
         }
 
         SoftCard(contentPadding = 6.dp) {
@@ -343,6 +369,7 @@ fun AlarmEditScreen(
             onClick = { viewModel.save(onClose) },
             icon = Icons.Rounded.Done,
             style = ButtonStyle.Orange,
+            enabled = NextAlarmCalculator.next(state.toAlarm(), java.time.ZonedDateTime.now()) != null,
             modifier = Modifier.fillMaxWidth(),
         )
         if (!state.isNew) {
@@ -355,6 +382,38 @@ fun AlarmEditScreen(
             )
         }
         Spacer(Modifier.height(24.dp))
+    }
+
+    if (showDate) {
+        val today = LocalDate.now()
+        val pickerState = rememberDatePickerState(
+            initialSelectedDateMillis = (state.date ?: today).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean =
+                    !Instant.ofEpochMilli(utcTimeMillis).atZone(ZoneOffset.UTC).toLocalDate().isBefore(today)
+            },
+        )
+        DatePickerDialog(
+            onDismissRequest = { showDate = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    pickerState.selectedDateMillis?.let { millis ->
+                        viewModel.setDate(Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate())
+                    }
+                    showDate = false
+                }) { Text("Aceptar", style = MaterialTheme.typography.titleMedium) }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = { viewModel.setDate(null); showDate = false }) {
+                        Text("Sin fecha", style = MaterialTheme.typography.titleMedium)
+                    }
+                    TextButton(onClick = { showDate = false }) {
+                        Text("Cancelar", style = MaterialTheme.typography.titleMedium)
+                    }
+                }
+            },
+        ) { DatePicker(state = pickerState) }
     }
 
     if (showLabel) {

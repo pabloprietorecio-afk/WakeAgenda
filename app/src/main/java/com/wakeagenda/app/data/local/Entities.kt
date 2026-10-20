@@ -19,6 +19,7 @@ data class AlarmEntity(
     val repeatMode: String,
     val customDaysMask: Int,
     val enabled: Boolean,
+    val dateEpochDay: Long? = null,
 )
 
 @Entity(tableName = "events")
@@ -37,13 +38,13 @@ fun AlarmEntity.toDomain() = Alarm(
     id = id, hour = hour, minute = minute, label = label, soundUri = soundUri,
     volume = volume, vibrate = vibrate,
     repeatMode = runCatching { RepeatMode.valueOf(repeatMode) }.getOrDefault(RepeatMode.ONCE),
-    customDaysMask = customDaysMask, enabled = enabled,
+    customDaysMask = customDaysMask, enabled = enabled, dateEpochDay = dateEpochDay,
 )
 
 fun Alarm.toEntity() = AlarmEntity(
     id = id, hour = hour, minute = minute, label = label, soundUri = soundUri,
     volume = volume, vibrate = vibrate, repeatMode = repeatMode.name,
-    customDaysMask = customDaysMask, enabled = enabled,
+    customDaysMask = customDaysMask, enabled = enabled, dateEpochDay = dateEpochDay,
 )
 
 fun EventEntity.toDomain() = Event(

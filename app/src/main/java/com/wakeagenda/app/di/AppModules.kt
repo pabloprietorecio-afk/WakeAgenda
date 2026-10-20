@@ -27,7 +27,9 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
-        Room.databaseBuilder(context, AppDatabase::class.java, "wakeagenda.db").build()
+        Room.databaseBuilder(context, AppDatabase::class.java, "wakeagenda.db")
+            .addMigrations(com.wakeagenda.app.data.local.MIGRATION_1_2)
+            .build()
 
     @Provides fun provideAlarmDao(db: AppDatabase): AlarmDao = db.alarmDao()
     @Provides fun provideEventDao(db: AppDatabase): EventDao = db.eventDao()

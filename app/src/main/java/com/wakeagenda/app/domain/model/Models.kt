@@ -31,6 +31,8 @@ data class Alarm(
     val repeatMode: RepeatMode = RepeatMode.ONCE,
     val customDaysMask: Int = 0,
     val enabled: Boolean = true,
+    /** Día concreto (epoch day) para alarmas de una sola vez; null = la próxima vez que llegue la hora. */
+    val dateEpochDay: Long? = null,
 ) {
     /** Máscara efectiva de días según el modo de repetición. Para ONCE devuelve 0. */
     val daysMask: Int

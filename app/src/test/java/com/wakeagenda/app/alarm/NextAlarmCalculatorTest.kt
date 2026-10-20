@@ -56,4 +56,22 @@ class NextAlarmCalculatorTest {
         val alarm = Alarm(hour = 6, minute = 0, repeatMode = RepeatMode.CUSTOM, customDaysMask = 0)
         assertNull(NextAlarmCalculator.next(alarm, at(20, 12, 0)))
     }
+
+    @Test
+    fun fixedDateInFutureFiresThatDay() {
+        val alarm = Alarm(hour = 7, minute = 0, dateEpochDay = java.time.LocalDate.of(2026, 10, 25).toEpochDay())
+        assertEquals(at(25, 7, 0), NextAlarmCalculator.next(alarm, at(20, 12, 0)))
+    }
+
+    @Test
+    fun fixedDateTodayLaterFiresToday() {
+        val alarm = Alarm(hour = 21, minute = 30, dateEpochDay = java.time.LocalDate.of(2026, 10, 20).toEpochDay())
+        assertEquals(at(20, 21, 30), NextAlarmCalculator.next(alarm, at(20, 21, 0)))
+    }
+
+    @Test
+    fun fixedDateInPastHasNoNextTrigger() {
+        val alarm = Alarm(hour = 20, minute = 25, dateEpochDay = java.time.LocalDate.of(2026, 10, 20).toEpochDay())
+        assertNull(NextAlarmCalculator.next(alarm, at(20, 21, 23)))
+    }
 }
