@@ -2,11 +2,13 @@
 
 Despertador inteligente + agenda con previsión del tiempo. Android nativo (Kotlin, Jetpack Compose, Material 3).
 
-## Estado (v0.1.0, sin compilar)
+## Estado (v0.1.0)
 
-> **Este código se ha escrito sin Android SDK disponible: no se ha compilado ni ejecutado nunca.**
-> Espera algunos errores de compilación al primer `Sync`. Las pruebas unitarias de `app/src/test`
-> tampoco se han podido ejecutar. Tratar todo como borrador revisado a mano.
+> **Compila en GitHub Actions** (`.github/workflows/build-apk.yml`) y pasan las 11 pruebas unitarias
+> (próxima activación de alarma y generador de preguntas). El APK debug se publica como artefacto
+> de cada ejecución.
+> **Lo que NO está probado**: el comportamiento en un móvil real (sonido con pantalla bloqueada,
+> servicio en primer plano en Android 14-16, Doze, ahorro de batería de cada fabricante) ni la UI.
 
 ### Hecho
 - **Despertador**: crear/editar/borrar alarmas (hora, nombre, sonido, volumen, vibración, repetición
@@ -46,8 +48,9 @@ Despertador inteligente + agenda con previsión del tiempo. Android nativo (Kotl
 8. Versiones de librerías: stack conservador (AGP 8.13, Kotlin 2.0.21, Compose BOM 2024.10.01).
    Actualizar desde Android Studio. `targetSdk = 36` (requisito de Play desde el 31/08/2026).
 
-## Arrancar
-1. Abrir la carpeta en Android Studio (JDK 17).
+## Compilar
+- **En GitHub**: cada push a `main` (o *Run workflow*) genera el artefacto `WakeAgenda-debug`.
+- **En local**: abrir en Android Studio (JDK 17).
 2. El wrapper (`gradlew`) ya está incluido y apunta a Gradle 8.13.
 3. Sync, ejecutar `./gradlew test` y después `./gradlew assembleDebug`.
 
