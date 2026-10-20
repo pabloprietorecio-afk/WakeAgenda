@@ -3,7 +3,11 @@ package com.wakeagenda.app.ui.alarms
 import com.wakeagenda.app.domain.model.Alarm
 import com.wakeagenda.app.domain.model.DaysMask
 import com.wakeagenda.app.domain.model.RepeatMode
+import com.wakeagenda.app.alarm.NextAlarmCalculator
+import com.wakeagenda.app.ui.util.relativeLabel
 import java.time.DayOfWeek
+import java.time.Duration
+import java.time.ZonedDateTime
 
 val shortDayNames = listOf("L", "M", "X", "J", "V", "S", "D")
 private val dayNames = listOf("Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom")
@@ -19,4 +23,15 @@ fun Alarm.repeatSummary(): String = when (repeatMode) {
         val days = DayOfWeek.entries.filter { DaysMask.has(customDaysMask, it) }
         if (days.isEmpty()) "Una vez" else days.joinToString(" · ") { dayNames[it.value - 1] }
     }
+}
+
+/** Texto del editor: cuándo sonará la alarma la próxima vez (hoy si la hora aún no ha pasado, si no mañana o el siguiente día válido). */
+fun Alarm.nextRingText(now: ZonedDateTime = ZonedDateTime.now()): String {
+    val next = NextAlarmCalculator.next(this, now) ?: return "Elige al menos un día"
+    val minutes = Duration.between(now, next).toMinutes().coerceAtLeast(1)
+    val remaining = when {
+        minutes < 60 -> "$minutes min"
+        else -> "${minutes / 60} h ${minutes % 60} min"
+    }
+    return "Sonará en $remaining · ${next.toLocalDate().relativeLabel(now.toLocalDate())}"
 }

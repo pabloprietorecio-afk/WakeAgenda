@@ -68,6 +68,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -262,6 +263,17 @@ fun AlarmEditScreen(
                 TimeSpinner(value = state.minute, onStep = viewModel::stepMinute, unit = "minutos")
             }
         }
+
+        Text(
+            Alarm(
+                hour = state.hour, minute = state.minute,
+                repeatMode = state.repeatMode, customDaysMask = state.customDays,
+            ).nextRingText(),
+            style = MaterialTheme.typography.titleMedium,
+            color = Orange,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
 
         SectionTitle("Repetir")
         Text(
