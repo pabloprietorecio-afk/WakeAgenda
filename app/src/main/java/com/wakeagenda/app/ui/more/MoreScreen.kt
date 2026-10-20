@@ -44,6 +44,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wakeagenda.app.BuildConfig
@@ -69,6 +71,9 @@ fun MoreScreen(viewModel: MoreViewModel = hiltViewModel()) {
     val name by viewModel.name.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var editing by remember { mutableStateOf(false) }
+    // Se vuelve a leer el permiso cada vez que la app regresa de los ajustes del sistema.
+    var overlayEnabled by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { overlayEnabled = Settings.canDrawOverlays(context) }
 
     Column(
         Modifier
@@ -121,7 +126,7 @@ fun MoreScreen(viewModel: MoreViewModel = hiltViewModel()) {
                 }
                 MoreRow(
                     Icons.Rounded.Fullscreen, "Ventana emergente",
-                    value = if (Settings.canDrawOverlays(context)) "Activada" else "Desactivada",
+                    value = if (overlayEnabled) "Activada" else "Desactivada",
                 ) {
                     context.startActivity(
                         Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
