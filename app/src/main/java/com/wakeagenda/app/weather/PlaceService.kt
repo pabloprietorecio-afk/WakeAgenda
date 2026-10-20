@@ -127,7 +127,8 @@ class PlaceService @Inject constructor(
             @Suppress("DEPRECATION")
             runCatching { geocoder.getFromLocation(lat, lon, 1)?.firstOrNull() }.getOrNull()
         }
-        val name = address?.locality ?: address?.subAdminArea ?: address?.adminArea
+        if (address == null) return@withContext null
+        val name = address.locality ?: address.subAdminArea ?: address.adminArea
             ?: return@withContext null
         Place(name, address.adminArea.orEmpty(), address.countryName.orEmpty(), lat, lon)
     }
