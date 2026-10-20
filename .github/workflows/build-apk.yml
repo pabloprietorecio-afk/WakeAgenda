@@ -15,7 +15,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Configurar Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -32,10 +32,31 @@ jobs:
           set -o pipefail
           ./gradlew testDebugUnitTest --stacktrace 2>&1 | tee test.log
 
+      - name: Resumen de pruebas
+        if: always()
+        run: |
+          python3 - <<'EOF'
+          import glob, xml.etree.ElementTree as ET
+          t = f = e = s = 0
+          classes = []
+          for p in glob.glob("app/build/test-results/**/TEST-*.xml", recursive=True):
+              r = ET.parse(p).getroot()
+              t += int(r.get("tests", 0)); f += int(r.get("failures", 0))
+              e += int(r.get("errors", 0)); s += int(r.get("skipped", 0))
+              classes.append(r.get("name") + "=" + r.get("tests", "0"))
+          print("::notice title=Resumen de pruebas::%d ejecutadas, %d fallos, %d errores, %d omitidas. Clases: %s" % (t, f, e, s, ", ".join(classes) or "ninguna"))
+          EOF
+
       - name: Compilar APK
         run: |
           set -o pipefail
           ./gradlew assembleDebug --stacktrace 2>&1 | tee build.log
+
+      - name: Resumen de avisos
+        if: always()
+        run: |
+          n=$(grep -cE '^w: ' build.log || true)
+          echo "::notice title=Avisos del compilador::${n:-0} avisos de Kotlin"
 
       - name: Publicar APK
         uses: actions/upload-artifact@v4
