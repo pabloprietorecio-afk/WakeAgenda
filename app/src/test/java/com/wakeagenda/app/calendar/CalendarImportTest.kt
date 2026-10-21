@@ -60,4 +60,19 @@ class CalendarImportTest {
         val moved = Event(title = "X", startMillis = 5000, externalId = "cal:1:1000")
         assertEquals(0L, CalendarImport.merge(listOf(old), listOf(moved)).single().weatherUpdatedAt)
     }
+
+    @Test
+    fun categoryIsGuessedFromTitleWords() {
+        val f = CalendarImport::categoryFor
+        org.junit.Assert.assertEquals(com.wakeagenda.app.domain.model.EventCategory.BIRTHDAY, f("Cumpleaños de Ana"))
+        org.junit.Assert.assertEquals(com.wakeagenda.app.domain.model.EventCategory.HEALTH, f("Cita médica 10:30"))
+        org.junit.Assert.assertEquals(com.wakeagenda.app.domain.model.EventCategory.HEALTH, f("Dentista"))
+        org.junit.Assert.assertEquals(com.wakeagenda.app.domain.model.EventCategory.WORK, f("Reunión equipo"))
+        org.junit.Assert.assertEquals(com.wakeagenda.app.domain.model.EventCategory.TRAVEL, f("Vuelo a Roma"))
+        org.junit.Assert.assertEquals(com.wakeagenda.app.domain.model.EventCategory.STUDIES, f("Curso fármacos PAM"))
+        org.junit.Assert.assertEquals(com.wakeagenda.app.domain.model.EventCategory.FAMILY, f("Comida con mamá"))
+        org.junit.Assert.assertEquals(com.wakeagenda.app.domain.model.EventCategory.ANNIVERSARY, f("Aniversario de boda"))
+        org.junit.Assert.assertEquals(com.wakeagenda.app.domain.model.EventCategory.PERSONAL, f("Aperitivo casa?"))
+        org.junit.Assert.assertEquals(com.wakeagenda.app.domain.model.EventCategory.PERSONAL, f("Entrenamiento"))
+    }
 }

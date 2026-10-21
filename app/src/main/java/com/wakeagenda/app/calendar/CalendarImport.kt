@@ -1,6 +1,8 @@
 package com.wakeagenda.app.calendar
 
 import com.wakeagenda.app.domain.model.Event
+import com.wakeagenda.app.domain.model.EventCategory
+import java.text.Normalizer
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
@@ -36,8 +38,59 @@ object CalendarImport {
 
     fun externalId(raw: RawInstance): String = "cal:${raw.eventId}:${raw.beginMillis}"
 
+    // Palabras del título que delatan la categoría. «prefijos» admite plurales y derivados («reuniones», «viajar»);
+    // «exactas» se usan para palabras cortas que, como prefijo, darían falsos positivos («tren», «papa»).
+    private class Rule(val category: EventCategory, val prefixes: List<String>, val exact: List<String> = emptyList())
+
+    // El orden importa: gana la primera categoría que coincide.
+    private val rules = listOf(
+        Rule(EventCategory.BIRTHDAY, listOf("cumple", "birthday", "bday")),
+        Rule(EventCategory.ANNIVERSARY, listOf("aniversario", "anniversary")),
+        Rule(
+            EventCategory.HEALTH,
+            listOf("medic", "dentist", "doctor", "hospital", "analitica", "fisio", "oculist", "oftalm", "psicolog", "vacuna",
+                "urgencia", "clinica", "enfermer", "cardiolog", "dermat", "ginecolog", "pediatr", "traumat", "rehabilit", "podolog"),
+            listOf("cita medica", "medico", "revision medica"),
+        ),
+        Rule(
+            EventCategory.TRAVEL,
+            listOf("vuelo", "viaj", "avion", "aeropuerto", "hotel", "vacacion", "flight", "embarque", "billete", "crucero", "excursion"),
+            listOf("tren", "trenes", "ave"),
+        ),
+        Rule(
+            EventCategory.STUDIES,
+            listOf("clase", "examen", "curso", "tutor", "universid", "colegio", "tesis", "estudi", "academia", "seminario", "oposicion"),
+        ),
+        Rule(
+            EventCategory.WORK,
+            listOf("reunion", "meeting", "trabajo", "oficina", "client", "proyecto", "entrevista", "presentacion", "sprint",
+                "videollamada", "comite", "empresa", "jefe"),
+            listOf("call", "standup"),
+        ),
+        Rule(
+            EventCategory.FAMILY,
+            listOf("familia", "abuel", "padres", "sobrin", "suegr", "cunad", "nieto", "hermano", "hermana"),
+            listOf("mama", "papa", "madre", "padre", "hijo", "hija", "tio", "tia", "primo", "prima"),
+        ),
+    )
+
+    private fun normalized(text: String): String =
+        Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")
+
+    /** Adivina la categoría por las palabras del título; sin pistas, «Personal». */
+    fun categoryFor(title: String): EventCategory {
+        val tokens = normalized(title).split(Regex("[^a-z0-9]+")).filter { it.isNotEmpty() }
+        val text = tokens.joinToString(" ")
+        for (rule in rules) {
+            if (rule.prefixes.any { p -> tokens.any { it.startsWith(p) } }) return rule.category
+            if (rule.exact.any { e -> if (' ' in e) text.contains(e) else e in tokens }) return rule.category
+        }
+        return EventCategory.PERSONAL
+    }
+
     fun toEvent(raw: RawInstance, zone: ZoneId): Event = Event(
         title = raw.title?.trim().orEmpty().ifBlank { "(Sin título)" },
+        category = categoryFor(raw.title.orEmpty()),
         startMillis = startMillis(raw, zone),
         location = raw.location?.trim().orEmpty(),
         description = raw.description?.trim().orEmpty().take(500),
@@ -47,7 +100,8 @@ object CalendarImport {
 
     /**
      * Reimportar no duplica: si ya hay un evento con el mismo [Event.externalId] se actualiza título, hora,
-     * lugar y notas, pero se conservan su categoría, recordatorio y datos del tiempo.
+     * lugar y notas, pero se conservan su categoría, recordatorio y datos del tiempo. Excepción: un evento que
+     * seguía en «Personal» (la de por defecto) toma la categoría que ahora se deduce del título.
      */
     fun merge(existingImported: List<Event>, incoming: List<Event>): List<Event> {
         val byExternal = existingImported.filter { it.externalId != null }.associateBy { it.externalId }
@@ -59,6 +113,7 @@ object CalendarImport {
                 startMillis = new.startMillis,
                 location = new.location,
                 description = new.description,
+                category = if (old.category == EventCategory.PERSONAL) new.category else old.category,
                 // Si cambió de hora o de lugar, la previsión guardada ya no vale.
                 weatherUpdatedAt = if (old.startMillis != new.startMillis || old.location != new.location) 0L else old.weatherUpdatedAt,
             )
