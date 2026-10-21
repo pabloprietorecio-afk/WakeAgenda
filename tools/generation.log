@@ -1,6 +1,6 @@
-  !! consulta fallida: JSONDecodeError('Invalid control character at: line 23618 column 63 (char 589348)')
+  !! consulta fallida: JSONDecodeError('Invalid control character at: line 4735 column 36 (char 114539)')
   !! consulta fallida: HTTP 504: upstream request timeout
-  !! consulta fallida: HTTP 504: upstream request timeout
+  !! consulta fallida: JSONDecodeError('Invalid control character at: line 7715 column 35 (char 204720)')
   !! consulta fallida: HTTP 504: upstream request timeout
 == capital de país
    filas=204 preguntas=181
@@ -11,7 +11,7 @@
 == moneda del país
    filas=221 preguntas=120
 == idioma oficial
-   filas=378 preguntas=100
+   filas=0 preguntas=0
 == país de la ciudad
    filas=1568 preguntas=450
 == país de la montaña
@@ -33,7 +33,7 @@
 == autor del cuadro
    filas=1049 preguntas=450
 == autor de la obra literaria
-   filas=0 preguntas=0
+   filas=2514 preguntas=650
 == director de la película
    filas=1427 preguntas=600
 == intérprete del álbum
@@ -74,13 +74,4 @@
    filas=274 preguntas=200
 == desarrollador del videojuego
    filas=1895 preguntas=250
-Traceback (most recent call last):
-  File "/home/runner/work/WakeAgenda/WakeAgenda/tools/build_question_bank.py", line 543, in <module>
-    main()
-  File "/home/runner/work/WakeAgenda/WakeAgenda/tools/build_question_bank.py", line 537, in main
-    total = write_outputs(all_q, report, args.out, args.report)
-            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/WakeAgenda/WakeAgenda/tools/build_question_bank.py", line 496, in write_outputs
-    with open(out_path, "w", encoding="utf-8") as f:
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: 'app/src/main/assets/questions_es.tsv'
+Total 6397 preguntas; informe en tools/question_report.md
