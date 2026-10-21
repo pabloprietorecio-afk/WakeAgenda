@@ -14,6 +14,7 @@ import android.os.PowerManager
 import android.os.VibrationEffect
 import android.os.VibratorManager
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.wakeagenda.app.domain.model.Alarm
 import com.wakeagenda.app.domain.repository.AlarmRepository
@@ -43,6 +44,19 @@ class AlarmService : Service() {
     private var wakeLock: PowerManager.WakeLock? = null
     private var currentAlarmId: Long = -1L
     private var timeoutRunnable: Runnable? = null
+    private var startedAtMillis = 0L
+
+    // Botón de encendido: si se pulsa mientras suena (la pantalla se apaga), la alarma se suspende.
+    private val screenOffReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            val sinceStart = android.os.SystemClock.elapsedRealtime() - startedAtMillis
+            if (currentAlarmId >= 0 && sinceStart > 2_000) {
+                scheduler.scheduleSnooze(currentAlarmId, AlarmConstants.SNOOZE_MINUTES)
+                stopRinging()
+            }
+        }
+    }
+    private var screenOffRegistered = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -65,6 +79,11 @@ class AlarmService : Service() {
 
     private fun startRinging(alarmId: Long) {
         currentAlarmId = alarmId
+        startedAtMillis = android.os.SystemClock.elapsedRealtime()
+        if (!screenOffRegistered) {
+            ContextCompat.registerReceiver(this, screenOffReceiver, android.content.IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED)
+            screenOffRegistered = true
+        }
         RingingState.set(alarmId)
         startForeground(
             AlarmConstants.NOTIFICATION_ID_RING,
@@ -141,6 +160,10 @@ class AlarmService : Service() {
     }
 
     private fun stopRinging() {
+        if (screenOffRegistered) {
+            runCatching { unregisterReceiver(screenOffReceiver) }
+            screenOffRegistered = false
+        }
         timeoutRunnable?.let(handler::removeCallbacks)
         timeoutRunnable = null
         soundPlayer.stop()

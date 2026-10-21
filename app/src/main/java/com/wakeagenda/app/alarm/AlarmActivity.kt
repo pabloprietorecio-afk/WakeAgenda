@@ -90,6 +90,22 @@ class AlarmActivity : ComponentActivity() {
         }
     }
 
+    /** Botones de volumen (o auriculares): suspenden la alarma mientras suena el reto, sin apagarla. */
+    override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent): Boolean {
+        val isHardwareButton = keyCode in setOf(
+            android.view.KeyEvent.KEYCODE_VOLUME_UP,
+            android.view.KeyEvent.KEYCODE_VOLUME_DOWN,
+            android.view.KeyEvent.KEYCODE_VOLUME_MUTE,
+            android.view.KeyEvent.KEYCODE_HEADSETHOOK,
+            android.view.KeyEvent.KEYCODE_CAMERA,
+        )
+        if (isHardwareButton && RingingState.alarmId.value != null && !viewModel.state.value.briefing) {
+            if (event.repeatCount == 0) sendToService(AlarmConstants.ACTION_SNOOZE)
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
