@@ -50,7 +50,8 @@ sealed interface NearbyResult {
     ) : NearbyResult
 
     data object Empty : NearbyResult
-    data object NetworkError : NearbyResult
+    /** [detail] dice qué servidor falló y con qué error, para poder diagnosticarlo. */
+    data class NetworkError(val detail: String = "") : NearbyResult
 }
 
 /**
@@ -78,7 +79,7 @@ class NearbyPlacesService @Inject constructor() {
             if (places.isEmpty()) NearbyResult.Empty
             else NearbyResult.Success(places, NearbySource.OPENSTREETMAP, googleFailed)
         } catch (e: Exception) {
-            NearbyResult.NetworkError
+            NearbyResult.NetworkError(e.message.orEmpty())
         }
     }
 
@@ -145,21 +146,39 @@ class NearbyPlacesService @Inject constructor() {
 
     // --- OpenStreetMap / Overpass --------------------------------------------------------------
 
+    /** Servidores públicos de Overpass: si el principal está saturado se prueba el siguiente. */
+    private val overpassServers = listOf(
+        "https://overpass-api.de/api/interpreter",
+        "https://overpass.kumi.systems/api/interpreter",
+        "https://overpass.private.coffee/api/interpreter",
+    )
+
     private fun searchOsm(kind: PlaceKind, lat: Double, lon: Double): List<NearbyPlace> {
-        for (radius in listOf(2_500, 6_000)) {
-            val places = overpass(kind, lat, lon, radius)
-            if (places.isNotEmpty()) return places
+        var lastError = ""
+        var anyAnswered = false
+        for (radius in listOf(1_500, 4_000)) {
+            for (server in overpassServers) {
+                try {
+                    val places = overpass(server, kind, lat, lon, radius)
+                    anyAnswered = true
+                    if (places.isNotEmpty()) return places
+                    break // este servidor respondió sin resultados: se amplía el radio
+                } catch (e: Exception) {
+                    lastError = "${server.substringAfter("//").substringBefore("/")}: ${e.message ?: e.javaClass.simpleName}"
+                }
+            }
         }
+        if (!anyAnswered) error(lastError)
         return emptyList()
     }
 
-    private fun overpass(kind: PlaceKind, lat: Double, lon: Double, radius: Int): List<NearbyPlace> {
+    private fun overpass(server: String, kind: PlaceKind, lat: Double, lon: Double, radius: Int): List<NearbyPlace> {
         val filters = kind.osmFilters.joinToString("") { "nwr$it[\"name\"](around:$radius,$lat,$lon);" }
-        val query = "[out:json][timeout:20];($filters);out center 80;"
-        val connection = (URL("https://overpass-api.de/api/interpreter").openConnection() as HttpURLConnection).apply {
+        val query = "[out:json][timeout:15];($filters);out center 60;"
+        val connection = (URL(server).openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
-            connectTimeout = 12_000
-            readTimeout = 25_000
+            connectTimeout = 7_000
+            readTimeout = 18_000
             doOutput = true
             setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
             setRequestProperty("User-Agent", "WakeAgenda/${BuildConfig.VERSION_NAME} (Android)")

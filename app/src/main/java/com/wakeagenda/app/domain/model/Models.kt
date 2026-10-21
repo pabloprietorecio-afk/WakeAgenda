@@ -75,6 +75,8 @@ data class Event(
     val weatherTempC: Int? = null,
     /** Cuándo se consultó la previsión por última vez (0 = nunca). */
     val weatherUpdatedAt: Long = 0L,
+    /** Si viene del calendario del móvil: «cal:<id del evento>:<inicio>». Sirve para no duplicar al reimportar. */
+    val externalId: String? = null,
 )
 
 /** Opciones de recordatorio previstas en la especificación. */

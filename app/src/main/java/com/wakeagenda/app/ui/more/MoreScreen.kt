@@ -32,6 +32,8 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.LocationCity
+import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Fullscreen
@@ -117,7 +119,11 @@ class MoreViewModel @Inject constructor(
 }
 
 @Composable
-fun MoreScreen(viewModel: MoreViewModel = hiltViewModel()) {
+fun MoreScreen(
+    onOpenStats: () -> Unit = {},
+    onOpenTrivia: () -> Unit = {},
+    viewModel: MoreViewModel = hiltViewModel(),
+) {
     val name by viewModel.name.collectAsStateWithLifecycle()
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     var pickingTheme by remember { mutableStateOf(false) }
@@ -168,6 +174,8 @@ fun MoreScreen(viewModel: MoreViewModel = hiltViewModel()) {
 
         SoftCard(contentPadding = 6.dp) {
             Column {
+                MoreRow(Icons.Rounded.EmojiEvents, "Estadísticas y nivel", onClick = onOpenStats)
+                MoreRow(Icons.Rounded.SportsEsports, "Trivial", onClick = onOpenTrivia)
                 MoreRow(
                     Icons.Rounded.LocationCity, "Mi ciudad",
                     value = homePlace?.name ?: "Sin elegir",

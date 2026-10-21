@@ -31,11 +31,13 @@ object DatabaseModule {
             .addMigrations(
                 com.wakeagenda.app.data.local.MIGRATION_1_2,
                 com.wakeagenda.app.data.local.MIGRATION_2_3,
+                com.wakeagenda.app.data.local.MIGRATION_3_4,
             )
             .build()
 
     @Provides fun provideAlarmDao(db: AppDatabase): AlarmDao = db.alarmDao()
     @Provides fun provideEventDao(db: AppDatabase): EventDao = db.eventDao()
+    @Provides fun provideAnswerDao(db: AppDatabase): com.wakeagenda.app.data.local.AnswerDao = db.answerDao()
 }
 
 @Module

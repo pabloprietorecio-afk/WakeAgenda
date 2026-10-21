@@ -38,6 +38,19 @@ data class EventEntity(
     val weatherCode: Int? = null,
     val weatherTempC: Int? = null,
     val weatherUpdatedAt: Long = 0L,
+    /** Identificador del evento en el calendario del móvil si se importó de allí (null = creado en la app). */
+    val externalId: String? = null,
+)
+
+/** Una respuesta a una pregunta (de la alarma o del Trivial), para XP y estadísticas. */
+@Entity(tableName = "answer_records")
+data class AnswerRecordEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val timestamp: Long,
+    val category: String,
+    val correct: Boolean,
+    val source: String,
+    val points: Int,
 )
 
 fun AlarmEntity.toDomain() = Alarm(
@@ -62,6 +75,7 @@ fun EventEntity.toDomain() = Event(
     reminderMinutes = reminderMinutes, weatherAdvice = weatherAdvice,
     latitude = latitude, longitude = longitude, weatherCode = weatherCode,
     weatherTempC = weatherTempC, weatherUpdatedAt = weatherUpdatedAt,
+    externalId = externalId,
 )
 
 fun Event.toEntity() = EventEntity(
@@ -70,4 +84,5 @@ fun Event.toEntity() = EventEntity(
     reminderMinutes = reminderMinutes, weatherAdvice = weatherAdvice,
     latitude = latitude, longitude = longitude, weatherCode = weatherCode,
     weatherTempC = weatherTempC, weatherUpdatedAt = weatherUpdatedAt,
+    externalId = externalId,
 )

@@ -42,12 +42,25 @@ interface EventDao {
 
     @Query("DELETE FROM events WHERE id = :id")
     suspend fun delete(id: Long)
+
+    @Query("SELECT * FROM events WHERE externalId IS NOT NULL")
+    suspend fun getImported(): List<EventEntity>
 }
 
-@Database(entities = [AlarmEntity::class, EventEntity::class], version = 3, exportSchema = true)
+@Dao
+interface AnswerDao {
+    @Insert
+    suspend fun insert(entity: AnswerRecordEntity)
+
+    @Query("SELECT * FROM answer_records ORDER BY timestamp, id")
+    fun observeAll(): Flow<List<AnswerRecordEntity>>
+}
+
+@Database(entities = [AlarmEntity::class, EventEntity::class, AnswerRecordEntity::class], version = 4, exportSchema = true)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun alarmDao(): AlarmDao
     abstract fun eventDao(): EventDao
+    abstract fun answerDao(): AnswerDao
 }
 
 /** v1 -> v2: fecha concreta opcional para alarmas de una sola vez. */
@@ -66,5 +79,21 @@ val MIGRATION_2_3 = object : androidx.room.migration.Migration(2, 3) {
         db.execSQL("ALTER TABLE events ADD COLUMN weatherCode INTEGER")
         db.execSQL("ALTER TABLE events ADD COLUMN weatherTempC INTEGER")
         db.execSQL("ALTER TABLE events ADD COLUMN weatherUpdatedAt INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
+/** v3 -> v4: respuestas (XP y estadísticas) e identificador externo de eventos importados del calendario. */
+val MIGRATION_3_4 = object : androidx.room.migration.Migration(3, 4) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE events ADD COLUMN externalId TEXT")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS answer_records (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "timestamp INTEGER NOT NULL, " +
+                "category TEXT NOT NULL, " +
+                "correct INTEGER NOT NULL, " +
+                "source TEXT NOT NULL, " +
+                "points INTEGER NOT NULL)",
+        )
     }
 }

@@ -1,0 +1,250 @@
+package com.wakeagenda.app.ui.trivia
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import com.wakeagenda.app.alarm.Question
+import com.wakeagenda.app.alarm.QuestionCategory
+import com.wakeagenda.app.alarm.QuestionGenerator
+import com.wakeagenda.app.quiz.AnswerSource
+import com.wakeagenda.app.quiz.QuestionHistory
+import com.wakeagenda.app.quiz.Scoring
+import com.wakeagenda.app.quiz.Stats
+import com.wakeagenda.app.quiz.StatsRepository
+import com.wakeagenda.app.quiz.StatsSummary
+import com.wakeagenda.app.ui.components.BigButton
+import com.wakeagenda.app.ui.components.ButtonStyle
+import com.wakeagenda.app.ui.components.SoftCard
+import com.wakeagenda.app.ui.theme.Amber
+import com.wakeagenda.app.ui.theme.Orange
+import com.wakeagenda.app.ui.theme.SuccessGreen
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+import kotlin.random.Random
+
+enum class TriviaPhase { MENU, PLAYING, RESULT }
+
+data class TriviaUiState(
+    val phase: TriviaPhase = TriviaPhase.MENU,
+    /** null = mezcla de todas las categorías. */
+    val category: QuestionCategory? = null,
+    val question: Question? = null,
+    val index: Int = 0,
+    val selected: Int? = null,
+    /** Puntos de la última respuesta (+10 / −5), para mostrarlos al instante. */
+    val lastDelta: Int? = null,
+    val correct: Int = 0,
+    val points: Int = 0,
+) {
+    val total: Int get() = Scoring.TRIVIA_ROUND_SIZE
+}
+
+@HiltViewModel
+class TriviaViewModel @Inject constructor(
+    private val stats: StatsRepository,
+    private val history: QuestionHistory,
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(TriviaUiState())
+    val state: StateFlow<TriviaUiState> = _state.asStateFlow()
+
+    val summary: StateFlow<StatsSummary> = stats.observeSummary()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Stats.summarize(emptyList()))
+
+    private val rnd = Random(System.nanoTime())
+    private val roundTexts = mutableSetOf<String>()
+
+    fun start(category: QuestionCategory?) {
+        roundTexts.clear()
+        _state.value = TriviaUiState(phase = TriviaPhase.PLAYING, category = category, question = nextQuestion(category))
+    }
+
+    private fun nextQuestion(category: QuestionCategory?): Question {
+        val cat = category ?: QuestionCategory.entries.random(rnd)
+        val q = QuestionGenerator.random(cat, rnd, history.recentTexts() + roundTexts)
+        roundTexts += q.text
+        history.markSeen(q.text)
+        return q
+    }
+
+    fun answer(option: Int) {
+        val s = _state.value
+        val q = s.question ?: return
+        if (s.selected != null || s.phase != TriviaPhase.PLAYING) return
+        val ok = option == q.correctIndex
+        _state.update { it.copy(selected = option) }
+        viewModelScope.launch {
+            val delta = stats.record(q.category, ok, AnswerSource.TRIVIA)
+            _state.update {
+                it.copy(lastDelta = delta, correct = it.correct + if (ok) 1 else 0, points = it.points + delta)
+            }
+            delay(1200)
+            _state.update { st ->
+                if (st.index + 1 >= st.total) st.copy(phase = TriviaPhase.RESULT, selected = null, lastDelta = null)
+                else st.copy(index = st.index + 1, question = nextQuestion(st.category), selected = null, lastDelta = null)
+            }
+        }
+    }
+
+    fun backToMenu() {
+        _state.value = TriviaUiState()
+    }
+}
+
+@Composable
+fun TriviaScreen(onBack: () -> Unit, viewModel: TriviaViewModel = hiltViewModel()) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val summary by viewModel.summary.collectAsStateWithLifecycle()
+    Column(
+        Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(
+                onClick = { if (state.phase == TriviaPhase.PLAYING) viewModel.backToMenu() else onBack() },
+                modifier = Modifier.size(52.dp),
+            ) {
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Volver", modifier = Modifier.size(30.dp))
+            }
+            Text("Trivial", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground)
+        }
+        when (state.phase) {
+            TriviaPhase.MENU -> Menu(summary, viewModel::start)
+            TriviaPhase.PLAYING -> Playing(state, viewModel::answer)
+            TriviaPhase.RESULT -> Result(state, onAgain = { viewModel.start(state.category) }, onMenu = viewModel::backToMenu)
+        }
+        Spacer(Modifier.height(16.dp))
+    }
+}
+
+@Composable
+private fun Menu(summary: StatsSummary, onStart: (QuestionCategory?) -> Unit) {
+    Text(
+        "Rondas de ${Scoring.TRIVIA_ROUND_SIZE} preguntas. Acertar suma ${Scoring.TRIVIA_CORRECT} puntos en la categoría; fallar resta ${-Scoring.TRIVIA_WRONG}.",
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    BigButton("Mezcla de todo", { onStart(null) }, Modifier.fillMaxWidth(), ButtonStyle.Orange)
+    summary.byCategory.forEach { stat ->
+        SoftCard(onClick = { onStart(stat.category) }, contentPadding = 14.dp) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(stat.category.emoji(), style = MaterialTheme.typography.headlineMedium)
+                Spacer(Modifier.width(14.dp))
+                Text(
+                    stat.category.label,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f),
+                )
+                Text("${stat.score} pts", style = MaterialTheme.typography.titleMedium, color = stat.category.accent())
+            }
+        }
+    }
+}
+
+@Composable
+private fun Playing(state: TriviaUiState, onAnswer: (Int) -> Unit) {
+    val q = state.question ?: return
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            "${q.category.emoji()} ${q.category.label}",
+            style = MaterialTheme.typography.titleMedium,
+            color = q.category.accent(),
+            modifier = Modifier.weight(1f),
+        )
+        Text("${state.index + 1}/${state.total}", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    SoftCard {
+        Text(q.text, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+    }
+    q.options.forEachIndexed { i, option ->
+        val answered = state.selected != null
+        val container = when {
+            !answered -> MaterialTheme.colorScheme.surface
+            i == q.correctIndex -> SuccessGreen.copy(alpha = 0.22f)
+            i == state.selected -> MaterialTheme.colorScheme.error.copy(alpha = 0.22f)
+            else -> MaterialTheme.colorScheme.surface
+        }
+        SoftCard(
+            onClick = { if (!answered) onAnswer(i) },
+            container = container,
+            contentPadding = 16.dp,
+        ) {
+            Text(
+                option,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 36.dp),
+            )
+        }
+    }
+    state.lastDelta?.let { delta ->
+        Text(
+            if (delta >= 0) "+$delta puntos" else "$delta puntos",
+            style = MaterialTheme.typography.headlineMedium,
+            color = if (delta >= 0) SuccessGreen else MaterialTheme.colorScheme.error,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+private fun Result(state: TriviaUiState, onAgain: () -> Unit, onMenu: () -> Unit) {
+    SoftCard {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("¡Ronda terminada!", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
+            Spacer(Modifier.height(8.dp))
+            Text("${state.correct} de ${state.total} aciertos", style = MaterialTheme.typography.titleLarge, color = Amber)
+            Text(
+                if (state.points >= 0) "+${state.points} puntos" else "${state.points} puntos",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+    BigButton("Otra ronda", onAgain, Modifier.fillMaxWidth(), ButtonStyle.Orange, Icons.Rounded.Refresh)
+    BigButton("Elegir categoría", onMenu, Modifier.fillMaxWidth(), ButtonStyle.Soft)
+}

@@ -262,15 +262,20 @@ internal object QuestionBank {
         BankItem("¿Cuántas patas tienen 3 perros en total?", "12", listOf("8", "9", "10")),
     )
 
+    /** Banco completo de una categoría (base + ampliación, sin enunciados repetidos). */
+    private fun merged(base: List<BankItem>, extra: List<BankItem>): List<BankItem> = (base + extra).distinctBy { it.text }
+
+    val allLogic: List<BankItem> = merged(logic, QuestionBankExtra.logic)
+
     val byCategory: Map<QuestionCategory, List<BankItem>> = mapOf(
-        QuestionCategory.GENERAL to general,
-        QuestionCategory.GEOGRAPHY to geography,
-        QuestionCategory.HISTORY to history,
-        QuestionCategory.SCIENCE to science,
-        QuestionCategory.ARTS to arts,
-        QuestionCategory.LANGUAGE to language,
-        QuestionCategory.SPORTS to sports,
-        QuestionCategory.TRIVIA to trivia,
-        QuestionCategory.LOGIC to logic,
+        QuestionCategory.GENERAL to merged(general, QuestionBankExtra.general),
+        QuestionCategory.GEOGRAPHY to merged(geography, QuestionBankExtra.geography),
+        QuestionCategory.HISTORY to merged(history, QuestionBankExtra.history),
+        QuestionCategory.SCIENCE to merged(science, QuestionBankExtra.science),
+        QuestionCategory.ARTS to merged(arts, QuestionBankExtra.arts),
+        QuestionCategory.LANGUAGE to merged(language, QuestionBankExtra.language),
+        QuestionCategory.SPORTS to merged(sports, QuestionBankExtra.sports),
+        QuestionCategory.TRIVIA to merged(trivia, QuestionBankExtra.trivia),
+        QuestionCategory.LOGIC to allLogic,
     )
 }

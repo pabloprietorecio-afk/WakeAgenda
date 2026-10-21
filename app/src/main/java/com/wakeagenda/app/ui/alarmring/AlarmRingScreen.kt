@@ -128,7 +128,7 @@ fun AlarmRingScreen(
             exit = fadeOut(),
             modifier = Modifier.fillMaxSize(),
         ) {
-            SuccessOverlay(onDone = onDone)
+            SuccessOverlay(correct = state.correctCount, total = state.total, onDone = onDone)
         }
     }
 }
@@ -224,7 +224,7 @@ private fun ProgressDots(done: Int, total: Int) {
 }
 
 @Composable
-private fun SuccessOverlay(onDone: () -> Unit) {
+private fun SuccessOverlay(correct: Int, total: Int, onDone: () -> Unit) {
     LaunchedEffect(Unit) {
         delay(1800)
         onDone()
@@ -249,6 +249,14 @@ private fun SuccessOverlay(onDone: () -> Unit) {
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
             )
+            if (correct > 0) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "+${correct * com.wakeagenda.app.quiz.Scoring.ALARM_CORRECT} XP · $correct de $total aciertos",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = com.wakeagenda.app.ui.theme.Amber,
+                )
+            }
         }
     }
 }

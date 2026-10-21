@@ -3,6 +3,9 @@ package com.wakeagenda.app.alarm
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wakeagenda.app.domain.repository.AlarmRepository
+import com.wakeagenda.app.quiz.AnswerSource
+import com.wakeagenda.app.quiz.QuestionHistory
+import com.wakeagenda.app.quiz.StatsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,6 +24,8 @@ data class RingUiState(
     val finished: Boolean = false,
     /** Reto superado y alarma apagada: se muestra el resumen del día en lugar de cerrar la pantalla. */
     val briefing: Boolean = false,
+    /** Aciertos del reto de hoy (cada uno da XP). */
+    val correctCount: Int = 0,
 ) {
     val current: Question? get() = questions.getOrNull(index)
     val total: Int get() = questions.size
@@ -29,6 +34,8 @@ data class RingUiState(
 @HiltViewModel
 class AlarmRingViewModel @Inject constructor(
     private val repository: AlarmRepository,
+    private val stats: StatsRepository,
+    private val history: QuestionHistory,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(RingUiState())
@@ -40,7 +47,9 @@ class AlarmRingViewModel @Inject constructor(
     fun load(alarmId: Long) {
         if (loadedAlarmId == alarmId) return
         loadedAlarmId = alarmId
-        _state.value = RingUiState(questions = QuestionGenerator.generate(LocalDate.now(), alarmId))
+        val questions = QuestionGenerator.generate(LocalDate.now(), alarmId)
+        questions.forEach { history.markSeen(it.text) }
+        _state.value = RingUiState(questions = questions)
         viewModelScope.launch {
             val alarm = repository.getAlarm(alarmId)
             _state.update { it.copy(label = alarm?.label.orEmpty()) }
@@ -51,7 +60,9 @@ class AlarmRingViewModel @Inject constructor(
     fun onAnswer(optionIndex: Int) {
         val s = _state.value
         if (s.selected != null || s.finished || s.current == null) return
-        _state.update { it.copy(selected = optionIndex) }
+        val correct = optionIndex == s.current?.correctIndex
+        _state.update { it.copy(selected = optionIndex, correctCount = it.correctCount + if (correct) 1 else 0) }
+        s.current?.let { q -> viewModelScope.launch { stats.record(q.category, correct, AnswerSource.ALARM) } }
         viewModelScope.launch {
             delay(FEEDBACK_MILLIS)
             _state.update { st ->

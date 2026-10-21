@@ -156,6 +156,7 @@ class HomeViewModel @Inject constructor(
             _tip.value = TipState.Loading
             val today = LocalDate.now()
             // Si la categoría de hoy no tiene resultados se prueba la siguiente (máx. 3).
+            var networkDetail: String? = null
             repeat(3) { attempt ->
                 val kind = DailyTip.kindFor(today, tipShift + attempt)
                 when (val result = nearby.search(kind, home.latitude, home.longitude)) {
@@ -168,10 +169,18 @@ class HomeViewModel @Inject constructor(
                             return@launch
                         }
                     }
+                    is NearbyResult.NetworkError -> networkDetail = result.detail
                     else -> Unit
                 }
             }
-            _tip.value = TipState.Failed("No he encontrado planes cerca ahora mismo. Prueba de nuevo en un rato.")
+            _tip.value = TipState.Failed(
+                if (networkDetail != null) {
+                    "No he podido consultar los lugares. Comprueba tu conexión e inténtalo de nuevo." +
+                        if (networkDetail!!.isBlank()) "" else "\n($networkDetail)"
+                } else {
+                    "No he encontrado planes cerca de tu ciudad ahora mismo."
+                },
+            )
         }
     }
 

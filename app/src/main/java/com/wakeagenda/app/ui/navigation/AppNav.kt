@@ -30,6 +30,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.wakeagenda.app.ui.stats.StatsScreen
+import com.wakeagenda.app.ui.trivia.TriviaScreen
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,6 +64,8 @@ object Routes {
     const val AGENDA = "agenda"
     const val IDEAS = "ideas"
     const val MORE = "more"
+    const val STATS = "stats"
+    const val TRIVIA = "trivia"
     const val ALARM_EDIT = "alarm_edit/{id}"
     const val EVENT_EDIT = "event_edit/{id}"
     fun alarmEdit(id: Long) = "alarm_edit/$id"
@@ -129,7 +133,16 @@ fun AppNav() {
                     AgendaScreen(onEdit = { nav.navigate(Routes.eventEdit(it)) })
                 }
                 composable(Routes.IDEAS) { IdeasScreen() }
-                composable(Routes.MORE) { MoreScreen() }
+                composable(Routes.MORE) {
+                    MoreScreen(
+                        onOpenStats = { nav.navigate(Routes.STATS) },
+                        onOpenTrivia = { nav.navigate(Routes.TRIVIA) },
+                    )
+                }
+                composable(Routes.STATS) {
+                    StatsScreen(onBack = { nav.popBackStack() }, onPlay = { nav.navigate(Routes.TRIVIA) })
+                }
+                composable(Routes.TRIVIA) { TriviaScreen(onBack = { nav.popBackStack() }) }
                 composable(Routes.ALARM_EDIT, arguments = idArg) {
                     AlarmEditScreen(onClose = { nav.popBackStack() })
                 }

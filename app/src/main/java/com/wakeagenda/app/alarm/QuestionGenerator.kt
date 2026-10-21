@@ -48,6 +48,36 @@ object QuestionGenerator {
         }
     }
 
+    /**
+     * Una pregunta al azar de [category] para el Trivial. Evita los enunciados de [exclude] (vistos hace
+     * poco) siempre que queden otros; las de cálculo y lógica son generadas, así que casi nunca coinciden.
+     */
+    fun random(category: QuestionCategory, rnd: Random, exclude: Set<String> = emptySet()): Question {
+        var last: Question? = null
+        repeat(8) {
+            val q = when (category) {
+                QuestionCategory.MATH -> mathQuestion(rnd)
+                QuestionCategory.LOGIC -> when (rnd.nextInt(6)) {
+                    0 -> sequenceQuestion(rnd)
+                    1 -> letterSequenceQuestion(rnd)
+                    2 -> dayShiftQuestion(rnd)
+                    3 -> clockQuestion(rnd)
+                    else -> bankPick(category, QuestionBank.allLogic, exclude, rnd)
+                }
+                else -> bankPick(category, QuestionBank.byCategory.getValue(category), exclude, rnd)
+            }
+            if (q.text !in exclude) return q
+            last = q
+        }
+        return last!!
+    }
+
+    private fun bankPick(category: QuestionCategory, bank: List<BankItem>, exclude: Set<String>, rnd: Random): Question {
+        val fresh = bank.filter { it.text !in exclude }.ifEmpty { bank }
+        val item = fresh[rnd.nextInt(fresh.size)]
+        return buildQuestion(category, item.text, item.correct, item.wrong, rnd)
+    }
+
     // --- Matemáticas ---------------------------------------------------------------------
 
     /** Enunciado y resultado de una operación aleatoria (formatos que el test sabe evaluar). */
@@ -90,7 +120,7 @@ object QuestionGenerator {
         1 -> letterSequenceQuestion(rnd)
         2 -> dayShiftQuestion(rnd)
         3 -> clockQuestion(rnd)
-        else -> fromBank(QuestionCategory.LOGIC, QuestionBank.logic, day, slot, rnd)
+        else -> fromBank(QuestionCategory.LOGIC, QuestionBank.allLogic, day, slot, rnd)
     }
 
     private fun letterSequenceQuestion(rnd: Random): Question {

@@ -240,7 +240,13 @@ class IdeasViewModel @Inject constructor(
             when (val result = nearby.search(kind, fix.latitude, fix.longitude)) {
                 is NearbyResult.Success -> set(category, SuggestState.Result(result.places, 0, result.source, result.googleFailed))
                 NearbyResult.Empty -> set(category, SuggestState.Message("No he encontrado sitios de este tipo cerca de ti."))
-                NearbyResult.NetworkError -> set(category, SuggestState.Message("No se pudo consultar. Comprueba tu conexión e inténtalo de nuevo."))
+                is NearbyResult.NetworkError -> set(
+                    category,
+                    SuggestState.Message(
+                        "No se pudo consultar. Comprueba tu conexión e inténtalo de nuevo." +
+                            if (result.detail.isBlank()) "" else "\n(${result.detail})",
+                    ),
+                )
             }
         }
     }
