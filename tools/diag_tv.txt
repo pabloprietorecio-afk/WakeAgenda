@@ -1,0 +1,82 @@
+== https://www.tdtchannels.com/epg/TV.json
+status 200 bytes 559320 segundos 1.8
+  Content-Type = application/json
+  Content-Encoding = gzip
+  Last-Modified = Wed, 21 Oct 2026 19:00:34 GMT
+  Cache-Control = max-age=180
+  Server = cloudflare
+descomprimido bytes 4046101
+tipo raíz list len 184
+ list len 184
+  [0] dict ['name', 'events']
+    name 'La1.TV'
+    events list len 35
+      events[0] dict ['hi', 'hf', 't', 'd', 'g', 'c']
+== https://www.tdtchannels.com/epg/TV.xml.gz
+status 200 bytes 593301 segundos 0.5
+  Content-Type = application/octet-stream
+  Content-Encoding = None
+  Last-Modified = Wed, 21 Oct 2026 19:00:35 GMT
+  Cache-Control = max-age=180
+  Server = cloudflare
+descomprimido bytes 5154262
+<?xml version='1.0' encoding='utf-8'?>
+<tv>
+	<channel id="La1.TV">
+		<display-name>La1.TV</display-name>
+	</channel>
+	<channel id="La2.TV">
+		<display-name>La2.TV</display-name>
+	</channel>
+	<channel id="Cuatro.TV">
+		<display-name>Cuatro.TV</display-name>
+	</channel>
+	<channel id="Telecinco.TV">
+		<display-name>Telecinco.TV</display-name>
+	</channel>
+	<channel id="FDF.TV">
+		<display-name>FDF.TV</display-name>
+	</channel>
+	<channel id="Energy.TV">
+		<display-name>Energy.TV</display-name>
+	</channel>
+	<channel id="Divinity.TV">
+		<display-name>Divinity.TV</display-name>
+	</channel>
+	<channel id="Bemad.TV">
+		<display-name>Bemad.TV</display-name>
+	</channel>
+	<channel id="DMax.TV">
+		<display-name>DMax.TV</display-name>
+	</channel>
+	<channel id="13.TV">
+		<display-name>13.TV</display-name>
+	</channel>
+	<channel id="ElToroTV.TV">
+		<display-name>ElToroTV.TV</display-name>
+	</channel>
+	<channel id="TEN.TV">
+		<display-name>TEN.TV</display-name>
+	</channel>
+	<channel id="DKISS.TV">
+		<display-name>DKISS.TV</display-name>
+	</channel>
+	<channel id="24Horas.TV">
+		<display-name>24Horas.TV</display-name>
+	</channel>
+	<channel id="Negocios.TV">
+		<display-name>Negocios.TV</display-name>
+	</channel>
+	<channel id="TDP.TV">
+		<display-name>TDP.TV</display-name>
+	</channel>
+	<channel id="GOL.TV">
+		<display-name>GOL.TV</display-name>
+	</channel>
+	<channel id="E3.TV">
+		<display-name>E3.TV</display-name>
+	</channel>
+	<channel id="RMTV.TV">
+		<display-name>RMTV.TV</display-name>
+	</channel>
+canales 184 programas 12306
