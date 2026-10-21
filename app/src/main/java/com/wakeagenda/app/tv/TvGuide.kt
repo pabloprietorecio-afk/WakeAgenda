@@ -49,7 +49,7 @@ object TvSelection {
     private val skipGenres = setOf("NEWS", "KIDS", "SPORTS")
     private val skipWords = listOf(
         "telediario", "noticias", "informativo", "teletienda", "shopping", "meteo", "el tiempo", "sorteo", "loteria",
-        "programa de venta", "publicidad", "cierre", "carta de ajuste",
+        "programa de venta", "publicidad", "cierre", "carta de ajuste", "debate", "actualidad",
     )
 
     /** Lee el JSON de TDTChannels: lista de canales `{name, events:[{hi, hf, t, d, g}]}`. Solo guarda los canales de [channels]. */
