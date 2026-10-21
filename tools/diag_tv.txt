@@ -1,5 +1,5 @@
 == https://www.tdtchannels.com/epg/TV.json
-status 200 bytes 559320 segundos 1.8
+status 200 bytes 559232 segundos 1.9
   Content-Type = application/json
   Content-Encoding = gzip
   Last-Modified = Wed, 21 Oct 2026 19:00:34 GMT
@@ -12,71 +12,23 @@ tipo raíz list len 184
     name 'La1.TV'
     events list len 35
       events[0] dict ['hi', 'hf', 't', 'd', 'g', 'c']
-== https://www.tdtchannels.com/epg/TV.xml.gz
-status 200 bytes 593301 segundos 0.5
-  Content-Type = application/octet-stream
-  Content-Encoding = None
-  Last-Modified = Wed, 21 Oct 2026 19:00:35 GMT
-  Cache-Control = max-age=180
-  Server = cloudflare
-descomprimido bytes 5154262
-<?xml version='1.0' encoding='utf-8'?>
-<tv>
-	<channel id="La1.TV">
-		<display-name>La1.TV</display-name>
-	</channel>
-	<channel id="La2.TV">
-		<display-name>La2.TV</display-name>
-	</channel>
-	<channel id="Cuatro.TV">
-		<display-name>Cuatro.TV</display-name>
-	</channel>
-	<channel id="Telecinco.TV">
-		<display-name>Telecinco.TV</display-name>
-	</channel>
-	<channel id="FDF.TV">
-		<display-name>FDF.TV</display-name>
-	</channel>
-	<channel id="Energy.TV">
-		<display-name>Energy.TV</display-name>
-	</channel>
-	<channel id="Divinity.TV">
-		<display-name>Divinity.TV</display-name>
-	</channel>
-	<channel id="Bemad.TV">
-		<display-name>Bemad.TV</display-name>
-	</channel>
-	<channel id="DMax.TV">
-		<display-name>DMax.TV</display-name>
-	</channel>
-	<channel id="13.TV">
-		<display-name>13.TV</display-name>
-	</channel>
-	<channel id="ElToroTV.TV">
-		<display-name>ElToroTV.TV</display-name>
-	</channel>
-	<channel id="TEN.TV">
-		<display-name>TEN.TV</display-name>
-	</channel>
-	<channel id="DKISS.TV">
-		<display-name>DKISS.TV</display-name>
-	</channel>
-	<channel id="24Horas.TV">
-		<display-name>24Horas.TV</display-name>
-	</channel>
-	<channel id="Negocios.TV">
-		<display-name>Negocios.TV</display-name>
-	</channel>
-	<channel id="TDP.TV">
-		<display-name>TDP.TV</display-name>
-	</channel>
-	<channel id="GOL.TV">
-		<display-name>GOL.TV</display-name>
-	</channel>
-	<channel id="E3.TV">
-		<display-name>E3.TV</display-name>
-	</channel>
-	<channel id="RMTV.TV">
-		<display-name>RMTV.TV</display-name>
-	</channel>
-canales 184 programas 12306
+CANALES: ['La1.TV', 'La2.TV', 'Cuatro.TV', 'Telecinco.TV', 'FDF.TV', 'Energy.TV', 'Divinity.TV', 'Bemad.TV', 'DMax.TV', '13.TV', 'ElToroTV.TV', 'TEN.TV', 'DKISS.TV', '24Horas.TV', 'Negocios.TV', 'TDP.TV', 'GOL.TV', 'E3.TV', 'RMTV.TV', 'Boing.TV', 'Clan.TV', 'CanalSurA.TV', 'AragonTV_INT.TV', 'AragonTV.TV', 'Canarias.TV', 'CMM.TV', 'La7.TV', 'TV3.TV', '324.TV', 'C33.TV', 'SX3.TV', 'BTV.TV', 'Telemadrid.TV', 'LaOtra.TV', 'NaTV.TV', 'APUNT.TV', '8M.TV', 'Extremadura.TV', 'TVGAL.TV', 'TVG2.TV', 'IB3.TV', 'TPA.TV', '7RM.TV', 'ETB1.TV', 'ETB2.TV', 'TVC.TV', 'TeleMadridInt.TV', 'ETBSAT.TV', 'CNNInt.TV', 'AlJQ.TV', 'France24.TV', 'TV5Monde.TV', 'CGTN.TV', 'Cubavision.TV', 'TeleSUR.TV', 'Euronews.TV', 'Veo7.TV', 'Squirrel.TV', 'AtlánticoTV.TV', 'CanalRed.TV', 'RTVE_Promesa.TV', 'RTVE_Epoca.TV', 'RTVE_SomosCine.TV', 'RTVE_Cuentame.TV', 'RTVE_Series.TV', 'RTVE_Cocina.TV', 'RTVE_Moderna.TV', 'Mitele_Calle.TV', 'Mitele_Viajes.TV', 'Mitele_Comedia.TV', 'Mitele_Series.TV', 'Xarxa_Televisio_BDN.TV', 'Xarxa_Canal_Terres_Ebre.TV', 'Xarxa_Canal_Taronja_Anoia.TV', 'Xarxa_El_9_TV.TV', 'Xarxa_Canal21_Ebre.TV', 'Xarxa_Canal_Taronja_Central.TV', 'Xarxa_TAC12.TV', 'Xarxa_Canal_Blau.TV', 'Xarxa_Televisio_Ripolles.TV', 'Xarxa_Cugat_Media.TV', 'Xarxa_ETV.TV', 'Xarxa_TV_Sabadell_Valles.TV', 'Xarxa_Canal_Reus_TV.TV', 'Xarxa_TV_Girona.TV', 'Xarxa_VOTV.TV', 'Xarxa_TV_Bergueda.TV', 'Xarxa_Televisio_Hospitalet.TV', 'Xarxa_LleidaTV.TV', 'Xarxa_EmpordaTV.TV', 'Xarxa_Canal_10_Emporda.TV', 'Xarxa_Olot_TV.TV', 'Xarxa_Penedes_TV.TV', 'Xarxa_Banyoles_TV.TV', 'Xarxa_TVMataro.TV', 'Xarxa_TV_Costa_Brava.TV', 'Xarxa_Valles_Visio.TV', 'Xarxa_Canal_Terrassa.TV', 'ElConfidencial.TV', 'ElPais.TV', 'La1_CAT.TV', 'La2_CAT.TV', 'La1_CAN.TV', 'La2_CAN.TV', '24H_CAT.TV', '7Televalencia.TV', 'OndaAlgeciras.TV', 'TeleElx.TV', 'Informacion.TV', 'Levante.TV', '7Rioja.TV', 'PopularMU.TV', 'Pirineus.TV', 'OndaCadiz.TV', 'La8CYL_Valla.TV', 'La8CYL_Burgos.TV', 'Betis.TV', 'SolMusica.TV', 'BOM.TV', '24H_CAN.TV', 'Squirrel2.TV', 'TVE_INTER.TV', 'TVE_STAR.TV', 'RNE.TV', 'RNE_Radio3.TV', 'RNE_Radio4.TV', 'RNE_Radio5.TV', 'Alacanti.TV', 'Imas.TV', 'Punt3.TV', 'Vinx.TV', 'Medi1.TV', 'TeleVigo.TV', 'ATVHD.TV', 'MelillaTV.TV', 'Distrito.TV', 'EsTuTele.TV', 'Canal4_Tenerife.TV', '7TV_Andalucía.TV', 'Elche7.TV', 'MirameTV.TV', 'ETB1ON.TV', 'ETB2ON.TV', 'ETBON_Vascos_mundo.TV', 'ETBON_Conquistador.TV', 'ETBON_Herritxiki.TV', 'ETBON_VayaSemanita.TV', 'ETBON_Oca1.TV', 'ETBON_Oca2.TV', 'RTVE_PopUp.TV', 'RTVE_PopUp2.TV', 'RTVE_Conciertos_R3.TV', 'RTVE_En_Play.TV', 'Top_Barça.TV', 'InterAlmeria.TV', 'El_Campo_Nuestro.TV', 'Aragón_Noticias.TV', 'Aragón_Deporte1.TV', 'Aragón_Deporte2.TV', 'HOLA_Play.TV', 'Solidaria.TV', 'La8CYL.TV', 'PTV_Granada.TV', 'PTV_Sevilla.TV', 'PTV_Linares.TV', 'PTV_Malaga.TV', 'HuelvaTV.TV', 'Vision6.TV', 'Almería_24h.TV', 'TuyaLaJanda.TV', 'DiezTV_Ubeda.TV', 'DiezTV_LasVillas.TV', 'DiezTV_Andujar.TV', 'EnergeekRetro.TV', 'EnergeekFan.TV', 'PopularTV_S.TV', 'BonDiaTV_CAT.TV', 'OndaCero.TV', 'Teleonuba.TV', 'CanalCosta.TV', 'Condavision.TV', '9LaLoma.TV', 'Mitele_Eventos.TV', 'Mitele_Eventos_2.TV']
+-- La1.TV eventos 35
+    {"hi": 1792561740, "hf": 1792571700, "t": "La hora de La 1: La hora de la actualidad", "d": "La hora de la 1. Magazine matinal de la 1 presentado por Mónica López en el que se reúne información de actualidad social. El programa cuenta con voces autorizadas que tratan temas que fomenten el pensamiento crítico y el servició público para ayudar a los ciudadanos en su día a día.", "g": "NEWS", "c": "h
+    {"hi": 1792571700, "hf": 1792587300, "t": "Mañaneros 360", "d": "Magazín de actualidad conducido por Jesús Cintora, Adela González y Miriam Moreno, que combina noticias y entretenimiento de la mano de sus colaboradores.", "c": "https://www.movistarplus.es/recorte/n/caratula5/MTVEP4432071"}
+    {"hi": 1792587300, "hf": 1792589400, "t": "Telediario 1", "d": "El noticiario audiovisual más veterano de la historia de la televisión en España. Alejandra Herranz hace un repaso diario a la actualidad general de España y el mundo, además de una sección dedicada al deporte.", "g": "NEWS", "c": "https://www.movistarplus.es/recorte/n/caratula5/M24HP518438"}
+    {"hi": 1792589400, "hf": 1792589700, "t": "Deportes 1", "d": "Actualidad deportiva diaria nacional e internacional.", "g": "SPORTS", "c": "https://www.movistarplus.es/recorte/n/caratula5/MTVEP3921384"}
+-- La2.TV eventos 61
+    {"hi": 1792556940, "hf": 1792557780, "t": "That's English", "d": "Programa divulgativo que ofrece un curso de inglés a distancia, creado por el Ministerio de Educación en colaboración con la BBC británica y Televisión Española. El curso permite obtener el Certificado del Ciclo Elemental de la Escuela Oficial de Idiomas.", "g": "CULTURE", "c": "https://www.movistarplus.es/recorte/n/caratula5/MLA2P4
+    {"hi": 1792557780, "hf": 1792558500, "t": "That's English", "d": "Programa divulgativo que ofrece un curso de inglés a distancia, creado por el Ministerio de Educación en colaboración con la BBC británica y Televisión Española. El curso permite obtener el Certificado del Ciclo Elemental de la Escuela Oficial de Idiomas.", "g": "CULTURE", "c": "https://www.movistarplus.es/recorte/n/caratula5/MLA2P4
+    {"hi": 1792558500, "hf": 1792559880, "t": "Zoom tendencias", "d": "Espacio semanal dedicado a destacar y analizar el estilo de vida actual proponiendo reportajes de interiorismo, moda, restauración o cosmética. Aquellas tendencias que marcan la forma de ser hoy en día, serán tratadas en el programa.", "g": "ENTERTAINMENT", "c": "https://www.movistarplus.es/recorte/n/caratula5/MLA2P799936"}
+    {"hi": 1792559880, "hf": 1792561740, "t": "Caravana educativa", "d": "Magia. Ana Polo y Caravana Educativa se detienen en el pueblo sevillano de Albaida de Aljarafe, donde la pizarra se convierte en escenario y el aprendizaje; en pura magia.", "g": "CULTURE", "c": "https://www.movistarplus.es/recorte/n/caratula5/MLA2P4429238"}
+-- Cuatro.TV eventos 36
+    {"hi": 1792558800, "hf": 1792560600, "t": "Love Shopping TV Cuatro", "d": "Espacio de teletienda en el que se ofrecen demostraciones de productos, que se pueden adquirir llamando por teléfono.", "g": "ENTERTAINMENT", "c": "https://www.movistarplus.es/recorte/n/caratula5/MC4P3342272"}
+    {"hi": 1792560600, "hf": 1792561740, "t": "¡Toma Salami!", "d": "Espacio vespertino que ofrece en tira diaria los momentos más destacados de los 30 años de historia de Mediaset España. Se recuperan momentos míticos y estará narrado por Javier Capitán.", "g": "ENTERTAINMENT", "c": "https://www.movistarplus.es/recorte/n/caratula5/MFDFICP1832791"}
+    {"hi": 1792561740, "hf": 1792563660, "t": "¡Toma Salami!: La tv que nos parió", "d": "Espacio vespertino que ofrece en tira diaria los momentos más destacados de los 30 años de historia de Mediaset España. Se recuperan momentos míticos y estará narrado por Javier Capitán.", "g": "ENTERTAINMENT", "c": "https://www.movistarplus.es/recorte/n/caratula5/MENERGYP1753366"}
+    {"hi": 1792563660, "hf": 1792566240, "t": "Alerta Cobra", "d": "Trucos. En la Europa del año 2000 las autopistas alemanas se han convertido en los lugares de paso de multitud de personajes siniestros, cargas peligrosas y conductores temerarios que cruzan el continente de un lado a otro. La brigada especial de carreteras se encarga de luchar contra el crimen en estos lugares y de tratar de mantener
+valores g: [('None', 5440), ('NEWS', 2687), ('ENTERTAINMENT', 939), ('SPORTS', 664), ('KIDS', 614), ('SERIES', 603), ('DOCUMENTARY', 562), ('MUSIC', 356), ('CULTURE', 222), ('FILM', 219)]
+valores c: [('https://www.movistarplus.es/re', 3841), ('https://d22hf6hy3vcb1o.cloudfr', 1183), ('https://d1ct4xqmptmdqh.cloudfr', 1111), ('https://cdn.sincroguia.tv/stor', 906), ('https://cdnstorage.primeran.eu', 596), ('https://pbs.twimg.com/profile_', 579), ('https://pc.orangetv.orange.es/', 367), ('https://img-prod-api2.mediaset', 252), ('None', 244), ('https://media.tvup.cloud/epg/s', 235), ('https://metadata.agiletv.es/_a', 201), ('https://img2.rtve.es/css/rtve.', 182), ('https://img.rtve.es/imagenes/l', 162), ('https://img2.rtve.es/p/1750?im', 123), ('https://i.ibb.co/bj9WMfKQ/Ener', 120)]
+hi min/max 1792533600 1792875600 2026-10-20 22:00:00 2026-10-24 21:00:00
+ahora UTC 2026-10-21 19:09:10.370630
