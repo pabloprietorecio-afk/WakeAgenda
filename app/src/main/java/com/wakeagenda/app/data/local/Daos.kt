@@ -44,7 +44,7 @@ interface EventDao {
     suspend fun delete(id: Long)
 }
 
-@Database(entities = [AlarmEntity::class, EventEntity::class], version = 2, exportSchema = true)
+@Database(entities = [AlarmEntity::class, EventEntity::class], version = 3, exportSchema = true)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun alarmDao(): AlarmDao
     abstract fun eventDao(): EventDao
@@ -54,5 +54,17 @@ abstract class AppDatabase : RoomDatabase() {
 val MIGRATION_1_2 = object : androidx.room.migration.Migration(1, 2) {
     override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE alarms ADD COLUMN dateEpochDay INTEGER")
+    }
+}
+
+/** v2 -> v3: volumen progresivo en alarmas y datos del tiempo (código, temperatura, coordenadas) en eventos. */
+val MIGRATION_2_3 = object : androidx.room.migration.Migration(2, 3) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE alarms ADD COLUMN gradualVolume INTEGER NOT NULL DEFAULT 1")
+        db.execSQL("ALTER TABLE events ADD COLUMN latitude REAL")
+        db.execSQL("ALTER TABLE events ADD COLUMN longitude REAL")
+        db.execSQL("ALTER TABLE events ADD COLUMN weatherCode INTEGER")
+        db.execSQL("ALTER TABLE events ADD COLUMN weatherTempC INTEGER")
+        db.execSQL("ALTER TABLE events ADD COLUMN weatherUpdatedAt INTEGER NOT NULL DEFAULT 0")
     }
 }

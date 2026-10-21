@@ -4,7 +4,11 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,17 +26,28 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Alarm
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -45,6 +60,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.wakeagenda.app.domain.model.Alarm
 import com.wakeagenda.app.domain.repository.AlarmRepository
+import com.wakeagenda.app.domain.usecase.DeleteAlarmUseCase
 import com.wakeagenda.app.domain.usecase.SetAlarmEnabledUseCase
 import com.wakeagenda.app.ui.components.BigButton
 import com.wakeagenda.app.ui.components.ButtonStyle
@@ -53,12 +69,16 @@ import com.wakeagenda.app.ui.components.IconBadge
 import com.wakeagenda.app.ui.components.ScreenHeader
 import com.wakeagenda.app.ui.components.SoftCard
 import com.wakeagenda.app.ui.components.appSwitchColors
+import com.wakeagenda.app.ui.theme.ErrorRed
 import com.wakeagenda.app.ui.theme.Orange
 import com.wakeagenda.app.ui.theme.OrangeSoft
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -66,13 +86,34 @@ import javax.inject.Inject
 class AlarmListViewModel @Inject constructor(
     repository: AlarmRepository,
     private val setEnabled: SetAlarmEnabledUseCase,
+    private val deleteAlarm: DeleteAlarmUseCase,
 ) : ViewModel() {
 
     val alarms: StateFlow<List<Alarm>> = repository.observeAlarms()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    private val _selected = MutableStateFlow<Set<Long>>(emptySet())
+
+    /** Alarmas marcadas con la pulsación larga; vacío = modo normal. Solo cuenta las que siguen existiendo. */
+    val selected: StateFlow<Set<Long>> = combine(alarms, _selected) { list, sel ->
+        val existing = list.map { it.id }.toSet()
+        sel.filter { it in existing }.toSet()
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
     fun toggle(alarm: Alarm, enabled: Boolean) {
         viewModelScope.launch { setEnabled(alarm, enabled) }
+    }
+
+    fun toggleSelection(id: Long) = _selected.update { if (id in it) it - id else it + id }
+    fun selectAll() = _selected.update { alarms.value.map { a -> a.id }.toSet() }
+    fun clearSelection() = _selected.update { emptySet() }
+
+    fun deleteSelected() {
+        val ids = selected.value
+        viewModelScope.launch {
+            ids.forEach { deleteAlarm(it) }
+            _selected.update { emptySet() }
+        }
     }
 }
 
@@ -82,6 +123,13 @@ fun AlarmListScreen(
     viewModel: AlarmListViewModel = hiltViewModel(),
 ) {
     val alarms by viewModel.alarms.collectAsStateWithLifecycle()
+    val selected by viewModel.selected.collectAsStateWithLifecycle()
+    val selecting = selected.isNotEmpty()
+    val haptic = LocalHapticFeedback.current
+    var confirmDelete by remember { mutableStateOf(false) }
+
+    // Con alarmas marcadas, «atrás» sale de la selección en vez de cerrar la pantalla.
+    BackHandler(enabled = selecting) { viewModel.clearSelection() }
 
     Column(
         Modifier
@@ -89,9 +137,21 @@ fun AlarmListScreen(
             .statusBarsPadding()
             .padding(horizontal = 20.dp),
     ) {
-        ScreenHeader("Alarmas", "Tus despertadores, siempre a tiempo")
-        FullScreenIntentBanner()
-        OverlayBanner()
+        if (selecting) {
+            SelectionHeader(
+                count = selected.size,
+                allSelected = selected.size == alarms.size,
+                onSelectAll = viewModel::selectAll,
+                onCancel = viewModel::clearSelection,
+            )
+        } else {
+            ScreenHeader(
+                "Alarmas",
+                if (alarms.size >= 2) "Mantén pulsada una alarma para seleccionar varias" else "Tus despertadores, siempre a tiempo",
+            )
+            FullScreenIntentBanner()
+            OverlayBanner()
+        }
 
         if (alarms.isEmpty()) {
             EmptyAlarms(Modifier.weight(1f))
@@ -101,9 +161,16 @@ fun AlarmListScreen(
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 items(alarms, key = { it.id }) { alarm ->
+                    val isSelected = alarm.id in selected
                     AlarmCard(
                         alarm = alarm,
-                        onClick = { onEdit(alarm.id) },
+                        selecting = selecting,
+                        selected = isSelected,
+                        onClick = { if (selecting) viewModel.toggleSelection(alarm.id) else onEdit(alarm.id) },
+                        onLongClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            viewModel.toggleSelection(alarm.id)
+                        },
                         onToggle = { viewModel.toggle(alarm, it) },
                     )
                 }
@@ -111,25 +178,118 @@ fun AlarmListScreen(
             }
         }
 
-        BigButton(
-            text = "Nueva alarma",
-            onClick = { onEdit(-1L) },
-            icon = Icons.Rounded.Add,
-            style = ButtonStyle.Orange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 12.dp),
+        if (selecting) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 12.dp),
+            ) {
+                BigButton(
+                    text = "Cancelar",
+                    onClick = viewModel::clearSelection,
+                    icon = Icons.Rounded.Close,
+                    style = ButtonStyle.Soft,
+                    modifier = Modifier.weight(1f),
+                )
+                BigButton(
+                    text = "Eliminar (${selected.size})",
+                    onClick = { confirmDelete = true },
+                    icon = Icons.Rounded.Delete,
+                    style = ButtonStyle.Danger,
+                    modifier = Modifier.weight(1.3f),
+                )
+            }
+        } else {
+            BigButton(
+                text = "Nueva alarma",
+                onClick = { onEdit(-1L) },
+                icon = Icons.Rounded.Add,
+                style = ButtonStyle.Orange,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 12.dp),
+            )
+        }
+    }
+
+    if (confirmDelete) {
+        val n = selected.size
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(if (n == 1) "¿Eliminar 1 alarma?" else "¿Eliminar $n alarmas?") },
+            text = { Text("Esta acción no se puede deshacer.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.deleteSelected()
+                    confirmDelete = false
+                }) { Text("Eliminar", style = MaterialTheme.typography.titleMedium, color = ErrorRed) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) {
+                    Text("Cancelar", style = MaterialTheme.typography.titleMedium)
+                }
+            },
         )
     }
 }
 
 @Composable
-private fun AlarmCard(alarm: Alarm, onClick: () -> Unit, onToggle: (Boolean) -> Unit) {
+private fun SelectionHeader(
+    count: Int,
+    allSelected: Boolean,
+    onSelectAll: () -> Unit,
+    onCancel: () -> Unit,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = 16.dp, bottom = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(onClick = onCancel, modifier = Modifier.size(52.dp)) {
+            Icon(Icons.Rounded.Close, contentDescription = "Salir de la selección", modifier = Modifier.size(30.dp))
+        }
+        Text(
+            if (count == 1) "1 seleccionada" else "$count seleccionadas",
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 4.dp),
+        )
+        if (!allSelected) {
+            TextButton(onClick = onSelectAll) {
+                Text("Todas", style = MaterialTheme.typography.titleMedium, color = Orange)
+            }
+        }
+    }
+}
+
+@Composable
+private fun AlarmCard(
+    alarm: Alarm,
+    selecting: Boolean,
+    selected: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    onToggle: (Boolean) -> Unit,
+) {
     val alpha = if (alarm.enabled) 1f else 0.45f
-    SoftCard(Modifier.animateContentSize(), onClick = onClick) {
+    SoftCard(
+        Modifier.animateContentSize(),
+        onClick = onClick,
+        onLongClick = onLongClick,
+        container = if (selected) OrangeSoft else MaterialTheme.colorScheme.surface,
+        borderColor = if (selected) Orange else null,
+    ) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconBadge(Icons.Rounded.Alarm, tint = Orange, background = OrangeSoft, size = 52.dp)
+                if (selecting) {
+                    SelectionMark(selected)
+                } else {
+                    IconBadge(Icons.Rounded.Alarm, tint = Orange, background = OrangeSoft, size = 52.dp)
+                }
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
@@ -143,14 +303,33 @@ private fun AlarmCard(alarm: Alarm, onClick: () -> Unit, onToggle: (Boolean) -> 
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha),
                     )
                 }
-                Switch(
-                    checked = alarm.enabled,
-                    onCheckedChange = onToggle,
-                    colors = appSwitchColors(Orange),
-                )
+                if (!selecting) {
+                    Switch(
+                        checked = alarm.enabled,
+                        onCheckedChange = onToggle,
+                        colors = appSwitchColors(Orange),
+                    )
+                }
             }
             Spacer(Modifier.height(12.dp))
             DayCircles(mask = alarm.daysMask, textSize = 13)
+        }
+    }
+}
+
+/** Círculo grande de marcado: vacío o relleno con una marca, fácil de ver y de pulsar. */
+@Composable
+private fun SelectionMark(selected: Boolean) {
+    Box(
+        Modifier
+            .size(52.dp)
+            .clip(CircleShape)
+            .background(if (selected) Orange else MaterialTheme.colorScheme.surface)
+            .border(2.dp, if (selected) Orange else MaterialTheme.colorScheme.outline, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (selected) {
+            Icon(Icons.Rounded.Check, contentDescription = "Seleccionada", tint = Color.White, modifier = Modifier.size(32.dp))
         }
     }
 }

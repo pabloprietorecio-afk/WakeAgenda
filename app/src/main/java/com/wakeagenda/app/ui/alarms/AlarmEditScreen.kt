@@ -40,6 +40,9 @@ import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Label
 import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
@@ -54,6 +57,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -64,6 +69,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -78,6 +94,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.wakeagenda.app.alarm.AlarmSoundPlayer
 import com.wakeagenda.app.alarm.NextAlarmCalculator
 import com.wakeagenda.app.domain.model.Alarm
 import com.wakeagenda.app.domain.model.DaysMask
@@ -110,6 +127,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.rememberDatePickerState
 import com.wakeagenda.app.ui.util.relativeLabel
+import android.os.VibrationEffect
+import android.os.VibratorManager
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -128,6 +147,7 @@ data class AlarmEditState(
     val repeatMode: RepeatMode = RepeatMode.ONCE,
     val customDays: Int = 0,
     val date: LocalDate? = null,
+    val gradualVolume: Boolean = true,
 ) {
     val isNew: Boolean get() = id == 0L
 
@@ -157,6 +177,7 @@ data class AlarmEditState(
         volume = volume, vibrate = vibrate, repeatMode = repeatMode, customDaysMask = customDays,
         enabled = enabled,
         dateEpochDay = if (repeatMode == RepeatMode.ONCE) date?.toEpochDay() else null,
+        gradualVolume = gradualVolume,
     )
 }
 
@@ -181,6 +202,7 @@ class AlarmEditViewModel @Inject constructor(
                     label = alarm.label, soundUri = alarm.soundUri, volume = alarm.volume,
                     vibrate = alarm.vibrate, repeatMode = alarm.repeatMode, customDays = alarm.customDaysMask,
                     date = alarm.dateEpochDay?.let(LocalDate::ofEpochDay),
+                    gradualVolume = alarm.gradualVolume,
                 )
             } else AlarmEditState(loaded = true)
         }
@@ -190,6 +212,7 @@ class AlarmEditViewModel @Inject constructor(
 
     fun stepHour(delta: Int) = update { it.copy(hour = (it.hour + delta + 24) % 24) }
     fun stepMinute(delta: Int) = update { it.copy(minute = (it.minute + delta + 60) % 60) }
+    fun setTime(hour: Int, minute: Int) = update { it.copy(hour = hour, minute = minute) }
     fun setMask(mask: Int) = update { it.withMask(mask) }
     fun setDate(date: LocalDate?) = update { it.withDate(date) }
     fun toggleDay(day: DayOfWeek) = update { it.withMask(it.mask xor DaysMask.bitFor(day)) }
@@ -221,6 +244,20 @@ fun AlarmEditScreen(
     val context = LocalContext.current
     var showLabel by remember { mutableStateOf(false) }
     var showDate by remember { mutableStateOf(false) }
+    var showTimeInput by remember { mutableStateOf(false) }
+
+    // «Prueba ahora»: suena unos segundos con los ajustes actuales y se para sola.
+    val scope = rememberCoroutineScope()
+    val previewPlayer = remember { AlarmSoundPlayer(context.applicationContext, scope) }
+    var previewing by remember { mutableStateOf(false) }
+    DisposableEffect(Unit) { onDispose { previewPlayer.stop() } }
+    LaunchedEffect(previewing) {
+        if (previewing) {
+            delay(PREVIEW_MILLIS)
+            previewPlayer.stop()
+            previewing = false
+        }
+    }
 
     val ringtonePicker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
@@ -228,6 +265,8 @@ fun AlarmEditScreen(
                 IntentCompat.getParcelableExtra(it, RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri::class.java)
             }
             viewModel.update { it.copy(soundUri = uri?.toString()) }
+            previewPlayer.stop()
+            previewing = false
         }
     }
 
@@ -273,16 +312,24 @@ fun AlarmEditScreen(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TimeSpinner(value = state.hour, onStep = viewModel::stepHour, unit = "horas")
+                TimeSpinner(value = state.hour, onStep = viewModel::stepHour, unit = "horas", onTap = { showTimeInput = true })
                 Text(
                     ":",
                     style = MaterialTheme.typography.displayMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(horizontal = 14.dp),
                 )
-                TimeSpinner(value = state.minute, onStep = viewModel::stepMinute, unit = "minutos")
+                TimeSpinner(value = state.minute, onStep = viewModel::stepMinute, unit = "minutos", onTap = { showTimeInput = true })
             }
         }
+
+        Text(
+            "Toca los números para escribir la hora",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
 
         Text(
             state.toAlarm().nextRingText(),
@@ -352,13 +399,55 @@ fun AlarmEditScreen(
                 Text("Volumen", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                 Slider(
                     value = state.volume,
-                    onValueChange = { v -> viewModel.update { it.copy(volume = v) } },
+                    onValueChange = { v ->
+                        viewModel.update { it.copy(volume = v) }
+                        previewPlayer.setTargetVolume(v)
+                    },
                     valueRange = 0.1f..1f,
                     colors = SliderDefaults.colors(
                         thumbColor = Orange,
                         activeTrackColor = Orange,
                         inactiveTrackColor = OrangeSoft,
                     ),
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(vertical = 4.dp))
+                SettingRow(
+                    icon = Icons.Rounded.VolumeUp,
+                    title = "Subir volumen poco a poco",
+                    value = null,
+                    onClick = { viewModel.update { it.copy(gradualVolume = !it.gradualVolume) } },
+                    trailing = {
+                        Switch(
+                            checked = state.gradualVolume,
+                            onCheckedChange = { v -> viewModel.update { it.copy(gradualVolume = v) } },
+                            colors = appSwitchColors(Orange),
+                        )
+                    },
+                )
+                Spacer(Modifier.height(8.dp))
+                BigButton(
+                    text = if (previewing) "Parar prueba" else "Prueba ahora",
+                    onClick = {
+                        if (previewing) {
+                            previewPlayer.stop()
+                            previewing = false
+                        } else {
+                            val sound = state.soundUri?.let(Uri::parse)
+                            val ramp = if (state.gradualVolume) AlarmSoundPlayer.PREVIEW_RAMP_MILLIS else 0L
+                            previewPlayer.start(sound, state.volume, ramp)
+                            if (state.vibrate) vibrateOnce(context)
+                            previewing = true
+                        }
+                    },
+                    icon = if (previewing) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
+                    style = if (previewing) ButtonStyle.Danger else ButtonStyle.Blue,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text(
+                    "Suena unos segundos. Si no oyes nada, sube el volumen de alarmas del móvil. En la alarma real el volumen sube en 30 s.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 8.dp),
                 )
             }
         }
@@ -416,6 +505,18 @@ fun AlarmEditScreen(
         ) { DatePicker(state = pickerState) }
     }
 
+    if (showTimeInput) {
+        TimeInputDialog(
+            hour = state.hour,
+            minute = state.minute,
+            onDismiss = { showTimeInput = false },
+            onConfirm = { h, m ->
+                viewModel.setTime(h, m)
+                showTimeInput = false
+            },
+        )
+    }
+
     if (showLabel) {
         var text by remember { mutableStateOf(state.label) }
         AlertDialog(
@@ -443,8 +544,91 @@ fun AlarmEditScreen(
     }
 }
 
+private const val PREVIEW_MILLIS = 10_000L
+
+private fun vibrateOnce(context: Context) {
+    runCatching {
+        context.getSystemService(VibratorManager::class.java).defaultVibrator
+            .vibrate(VibrationEffect.createOneShot(400, VibrationEffect.DEFAULT_AMPLITUDE))
+    }
+}
+
+/** Ventana para escribir la hora con el teclado numérico: dos campos grandes, hora y minutos. */
 @Composable
-private fun TimeSpinner(value: Int, onStep: (Int) -> Unit, unit: String) {
+private fun TimeInputDialog(
+    hour: Int,
+    minute: Int,
+    onDismiss: () -> Unit,
+    onConfirm: (Int, Int) -> Unit,
+) {
+    var h by remember { mutableStateOf(TextFieldValue("%02d".format(hour), TextRange(0, 2))) }
+    var m by remember { mutableStateOf(TextFieldValue("%02d".format(minute))) }
+    val parsed = parseTimeInput(h.text, m.text)
+    val focusRequester = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
+    val fieldStyle = MaterialTheme.typography.displayMedium.copy(fontSize = 40.sp, textAlign = TextAlign.Center)
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Escribe la hora") },
+        text = {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                    OutlinedTextField(
+                        value = h,
+                        onValueChange = { v ->
+                            val digits = v.text.filter(Char::isDigit).take(2)
+                            h = v.copy(text = digits)
+                            if (digits.length == 2) focusManager.moveFocus(FocusDirection.Next)
+                        },
+                        singleLine = true,
+                        textStyle = fieldStyle,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
+                        shape = MaterialTheme.shapes.medium,
+                        modifier = Modifier.width(104.dp).focusRequester(focusRequester),
+                    )
+                    Text(
+                        ":",
+                        style = MaterialTheme.typography.displayMedium,
+                        modifier = Modifier.padding(horizontal = 8.dp),
+                    )
+                    OutlinedTextField(
+                        value = m,
+                        onValueChange = { v -> m = v.copy(text = v.text.filter(Char::isDigit).take(2)) },
+                        singleLine = true,
+                        textStyle = fieldStyle,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { parsed?.let { onConfirm(it.first, it.second) } }),
+                        shape = MaterialTheme.shapes.medium,
+                        modifier = Modifier
+                            .width(104.dp)
+                            .onFocusChanged { if (it.isFocused) m = m.copy(selection = TextRange(0, m.text.length)) },
+                    )
+                }
+                if (parsed == null) {
+                    Text(
+                        "La hora va de 00:00 a 23:59",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { parsed?.let { onConfirm(it.first, it.second) } }, enabled = parsed != null) {
+                Text("Aceptar", style = MaterialTheme.typography.titleMedium)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancelar", style = MaterialTheme.typography.titleMedium) }
+        },
+    )
+}
+
+@Composable
+private fun TimeSpinner(value: Int, onStep: (Int) -> Unit, unit: String, onTap: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         RepeatChevron(Icons.Rounded.KeyboardArrowUp, "Más $unit") { onStep(1) }
         Box(
@@ -452,7 +636,8 @@ private fun TimeSpinner(value: Int, onStep: (Int) -> Unit, unit: String) {
                 .size(width = 112.dp, height = 96.dp)
                 .shadow(4.dp, RoundedCornerShape(28.dp))
                 .clip(RoundedCornerShape(28.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant),
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .clickable(onClickLabel = "Escribir $unit", onClick = onTap),
             contentAlignment = Alignment.Center,
         ) {
             Text(

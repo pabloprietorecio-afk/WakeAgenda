@@ -17,7 +17,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,10 +25,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wakeagenda.app.domain.model.Event
 import com.wakeagenda.app.ui.components.IconBadge
+import com.wakeagenda.app.ui.components.WeatherBadge
+import com.wakeagenda.app.ui.components.weatherVisual
 import com.wakeagenda.app.ui.components.style
 import java.time.Instant
 import java.time.ZoneId
@@ -50,11 +52,15 @@ fun EventTimeline(
             val style = event.category.style()
             val time = Instant.ofEpochMilli(event.startMillis).atZone(zone).format(timeFormatter)
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                // Hora en una sola línea, con columna más ancha y más contraste.
                 Text(
                     time,
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.width(54.dp).padding(top = 20.dp),
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier = Modifier.width(66.dp).padding(top = 20.dp),
                 )
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -100,10 +106,11 @@ fun EventTimeline(
                             )
                             event.weatherAdvice?.let {
                                 Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.Top) {
+                                    val visual = weatherVisual(event.weatherCode ?: 0)
                                     Icon(
-                                        Icons.Rounded.WbSunny,
+                                        visual.icon,
                                         contentDescription = null,
-                                        tint = style.accent,
+                                        tint = visual.tint,
                                         modifier = Modifier.size(16.dp).padding(top = 2.dp),
                                     )
                                     Text(
@@ -114,6 +121,14 @@ fun EventTimeline(
                                     )
                                 }
                             }
+                        }
+                        if (event.location.isNotBlank()) {
+                            WeatherBadge(
+                                code = event.weatherCode,
+                                tempC = event.weatherTempC,
+                                iconSize = 26.dp,
+                                modifier = Modifier.padding(horizontal = 6.dp),
+                            )
                         }
                         Icon(
                             Icons.Rounded.ChevronRight,

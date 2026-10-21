@@ -33,6 +33,8 @@ data class Alarm(
     val enabled: Boolean = true,
     /** Día concreto (epoch day) para alarmas de una sola vez; null = la próxima vez que llegue la hora. */
     val dateEpochDay: Long? = null,
+    /** El volumen sube poco a poco al sonar, en vez de arrancar al máximo. */
+    val gradualVolume: Boolean = true,
 ) {
     /** Máscara efectiva de días según el modo de repetición. Para ONCE devuelve 0. */
     val daysMask: Int
@@ -65,6 +67,14 @@ data class Event(
     val category: EventCategory = EventCategory.PERSONAL,
     val reminderMinutes: Int = 15,
     val weatherAdvice: String? = null,
+    /** Coordenadas del lugar elegido; permiten renovar la previsión sin volver a buscar el nombre. */
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    /** Código WMO del tiempo previsto a la hora del evento y temperatura en °C (null = sin datos). */
+    val weatherCode: Int? = null,
+    val weatherTempC: Int? = null,
+    /** Cuándo se consultó la previsión por última vez (0 = nunca). */
+    val weatherUpdatedAt: Long = 0L,
 )
 
 /** Opciones de recordatorio previstas en la especificación. */

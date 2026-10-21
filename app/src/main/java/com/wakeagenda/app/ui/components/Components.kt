@@ -5,6 +5,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -150,13 +152,20 @@ fun BigButton(
     }
 }
 
-/** Tarjeta clara con esquinas amplias y sombra suave azulada. */
+/**
+ * Tarjeta clara con esquinas amplias y sombra suave azulada.
+ * [onLongClick] añade la pulsación larga (por ejemplo para empezar a seleccionar) y
+ * [borderColor] resalta la tarjeta con un borde grueso (tarjeta seleccionada).
+ */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SoftCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     container: Color = MaterialTheme.colorScheme.surface,
     contentPadding: Dp = 18.dp,
+    onLongClick: (() -> Unit)? = null,
+    borderColor: Color? = null,
     content: @Composable () -> Unit,
 ) {
     val shape = RoundedCornerShape(28.dp)
@@ -169,7 +178,14 @@ fun SoftCard(
             .clip(shape)
             .background(container)
             .then(if (dark) Modifier.border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f), shape) else Modifier)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(
+                when {
+                    onLongClick != null -> Modifier.combinedClickable(onClick = onClick ?: {}, onLongClick = onLongClick)
+                    onClick != null -> Modifier.clickable(onClick = onClick)
+                    else -> Modifier
+                },
+            )
+            .then(if (borderColor != null) Modifier.border(3.dp, borderColor, shape) else Modifier)
             .padding(contentPadding),
     ) { content() }
 }

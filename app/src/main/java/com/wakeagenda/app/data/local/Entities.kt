@@ -20,6 +20,7 @@ data class AlarmEntity(
     val customDaysMask: Int,
     val enabled: Boolean,
     val dateEpochDay: Long? = null,
+    val gradualVolume: Boolean = true,
 )
 
 @Entity(tableName = "events")
@@ -32,6 +33,11 @@ data class EventEntity(
     val category: String,
     val reminderMinutes: Int,
     val weatherAdvice: String?,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    val weatherCode: Int? = null,
+    val weatherTempC: Int? = null,
+    val weatherUpdatedAt: Long = 0L,
 )
 
 fun AlarmEntity.toDomain() = Alarm(
@@ -39,12 +45,14 @@ fun AlarmEntity.toDomain() = Alarm(
     volume = volume, vibrate = vibrate,
     repeatMode = runCatching { RepeatMode.valueOf(repeatMode) }.getOrDefault(RepeatMode.ONCE),
     customDaysMask = customDaysMask, enabled = enabled, dateEpochDay = dateEpochDay,
+    gradualVolume = gradualVolume,
 )
 
 fun Alarm.toEntity() = AlarmEntity(
     id = id, hour = hour, minute = minute, label = label, soundUri = soundUri,
     volume = volume, vibrate = vibrate, repeatMode = repeatMode.name,
     customDaysMask = customDaysMask, enabled = enabled, dateEpochDay = dateEpochDay,
+    gradualVolume = gradualVolume,
 )
 
 fun EventEntity.toDomain() = Event(
@@ -52,10 +60,14 @@ fun EventEntity.toDomain() = Event(
     description = description,
     category = runCatching { EventCategory.valueOf(category) }.getOrDefault(EventCategory.PERSONAL),
     reminderMinutes = reminderMinutes, weatherAdvice = weatherAdvice,
+    latitude = latitude, longitude = longitude, weatherCode = weatherCode,
+    weatherTempC = weatherTempC, weatherUpdatedAt = weatherUpdatedAt,
 )
 
 fun Event.toEntity() = EventEntity(
     id = id, title = title, startMillis = startMillis, location = location,
     description = description, category = category.name,
     reminderMinutes = reminderMinutes, weatherAdvice = weatherAdvice,
+    latitude = latitude, longitude = longitude, weatherCode = weatherCode,
+    weatherTempC = weatherTempC, weatherUpdatedAt = weatherUpdatedAt,
 )

@@ -24,6 +24,13 @@ Despertador inteligente + agenda con previsión del tiempo. Android nativo (Kotl
 - **Diseño**: tema claro/oscuro con la paleta de la especificación, botones de ≥72 dp, tarjetas
   «glass» ligeras, microanimaciones, transiciones entre pantallas.
 
+### Fase 1 (rama `fase-1-uso-y-alarma`, **sin compilar ni probar aún**)
+- Alarmas: pulsación larga para seleccionar varias y eliminarlas; hora que se puede escribir con el teclado;
+  volumen progresivo (30 s, activable por alarma); botón «Prueba ahora».
+- Pantalla de inicio: hora actual bajo el icono de usuario.
+- Eventos: hora más ancha y con más contraste; icono del tiempo y temperatura a la hora exacta del evento
+  (lista, inicio y ficha), renovados en segundo plano cada 3 h. La base de datos pasa a la versión 3.
+
 ### Pendiente (según la especificación)
 - Ideas de regalo (cumpleaños) y sugerencias para aniversarios (restaurantes, escapadas…).
 - IA opcional, versión Premium, anuncios, sincronización en la nube, estadísticas de sueño.

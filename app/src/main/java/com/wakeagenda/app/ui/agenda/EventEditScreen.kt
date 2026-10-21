@@ -77,6 +77,7 @@ import com.wakeagenda.app.ui.components.ButtonStyle
 import com.wakeagenda.app.ui.components.IconBadge
 import com.wakeagenda.app.ui.components.SectionTitle
 import com.wakeagenda.app.ui.components.SoftCard
+import com.wakeagenda.app.ui.components.WeatherBadge
 import com.wakeagenda.app.ui.theme.Blue
 import com.wakeagenda.app.ui.theme.BlueSoft
 import com.wakeagenda.app.ui.theme.Amber
@@ -123,6 +124,10 @@ data class EventEditState(
     val place: Place? = null,
     val locating: Boolean = false,
     val locationMessage: String? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    val weatherCode: Int? = null,
+    val weatherTempC: Int? = null,
 ) {
     val isNew: Boolean get() = id == 0L
     val reminderMinutes: Int
@@ -146,7 +151,12 @@ class EventEditViewModel @Inject constructor(
 
     /** El usuario escribe: se buscan sugerencias tras una breve pausa. */
     fun onLocationTyped(text: String) {
-        _state.update { it.copy(location = text, place = null, locationMessage = null) }
+        _state.update {
+            it.copy(
+                location = text, place = null, locationMessage = null,
+                latitude = null, longitude = null, weatherCode = null, weatherTempC = null,
+            )
+        }
         searchJob?.cancel()
         if (text.trim().length < 2) {
             _suggestions.value = emptyList()
@@ -161,7 +171,12 @@ class EventEditViewModel @Inject constructor(
     fun pickPlace(place: Place) {
         searchJob?.cancel()
         _suggestions.value = emptyList()
-        _state.update { it.copy(location = place.label, place = place, locationMessage = null) }
+        _state.update {
+            it.copy(
+                location = place.label, place = place, locationMessage = null,
+                latitude = place.latitude, longitude = place.longitude,
+            )
+        }
         refreshWeather()
     }
 
@@ -190,7 +205,12 @@ class EventEditViewModel @Inject constructor(
                 _state.update { it.copy(locating = false, locationMessage = "Ubicación obtenida, pero no se pudo averiguar el nombre del lugar. Escríbelo a mano.") }
                 return@launch
             }
-            _state.update { it.copy(locating = false, location = place.label, place = place) }
+            _state.update {
+                it.copy(
+                    locating = false, location = place.label, place = place,
+                    latitude = place.latitude, longitude = place.longitude,
+                )
+            }
             refreshWeather()
         }
     }
@@ -213,8 +233,15 @@ class EventEditViewModel @Inject constructor(
                     reminderChoice = if (isPreset) event.reminderMinutes else CUSTOM_REMINDER,
                     customReminderText = if (isPreset) "" else event.reminderMinutes.toString(),
                     weatherAdvice = event.weatherAdvice,
+                    latitude = event.latitude, longitude = event.longitude,
+                    weatherCode = event.weatherCode, weatherTempC = event.weatherTempC,
+                    place = if (event.latitude != null && event.longitude != null) {
+                        Place(event.location, "", "", event.latitude, event.longitude)
+                    } else null,
                 )
             } else EventEditState(loaded = true)
+            // Al abrir un evento con ubicación se consulta el tiempo de su día y hora exactos.
+            if (event != null && event.location.isNotBlank()) refreshWeather()
         }
     }
 
@@ -225,12 +252,17 @@ class EventEditViewModel @Inject constructor(
         val s = _state.value
         weatherJob?.cancel()
         if (s.location.isBlank()) {
-            _state.update { it.copy(weatherMessage = "Añade una ubicación para consultar el tiempo.", weatherSummary = null, weatherAdvice = null) }
+            _state.update {
+                it.copy(
+                    weatherMessage = "Añade una ubicación para consultar el tiempo.",
+                    weatherSummary = null, weatherAdvice = null, weatherCode = null, weatherTempC = null,
+                )
+            }
             return
         }
         weatherJob = viewModelScope.launch {
             _state.update { it.copy(weatherLoading = true, weatherMessage = null) }
-            val result = weather.forecastFor(s.location.trim(), s.date, s.place)
+            val result = weather.forecastFor(s.location.trim(), s.date, s.place, s.time)
             _state.update { st ->
                 when (result) {
                     is WeatherResult.Success -> st.copy(
@@ -238,9 +270,12 @@ class EventEditViewModel @Inject constructor(
                         weatherSummary = result.forecast.summary,
                         weatherAdvice = result.forecast.advice,
                         weatherMessage = null,
+                        weatherCode = result.forecast.code,
+                        weatherTempC = result.forecast.tempC,
                     )
                     is WeatherResult.LocationNotFound -> st.copy(
                         weatherLoading = false, weatherSummary = null, weatherAdvice = null,
+                        weatherCode = null, weatherTempC = null,
                         weatherMessage = "No encuentro «${result.query}». Prueba con ciudad o población.",
                     )
                     WeatherResult.OutOfRange -> st.copy(
@@ -270,6 +305,11 @@ class EventEditViewModel @Inject constructor(
                     category = s.category,
                     reminderMinutes = s.reminderMinutes,
                     weatherAdvice = s.weatherAdvice,
+                    latitude = s.place?.latitude ?: s.latitude,
+                    longitude = s.place?.longitude ?: s.longitude,
+                    weatherCode = s.weatherCode,
+                    weatherTempC = s.weatherTempC,
+                    weatherUpdatedAt = if (s.weatherCode != null) System.currentTimeMillis() else 0L,
                 ),
             )
             onSaved()
@@ -523,6 +563,7 @@ fun EventEditScreen(
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.update { it.copy(time = LocalTime.of(pickerState.hour, pickerState.minute)) }
+                    if (state.location.isNotBlank()) viewModel.refreshWeather()
                     showTime = false
                 }) { Text("Aceptar") }
             },
@@ -537,16 +578,20 @@ private fun WeatherCard(state: EventEditState, onRefresh: () -> Unit) {
     SoftCard(container = AmberSoft) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Rounded.WbSunny,
-                    contentDescription = null,
-                    tint = Amber,
-                    modifier = Modifier.size(30.dp),
-                )
+                if (state.weatherCode == null) {
+                    Icon(
+                        Icons.Rounded.WbSunny,
+                        contentDescription = null,
+                        tint = Amber,
+                        modifier = Modifier.size(30.dp),
+                    )
+                } else {
+                    WeatherBadge(code = state.weatherCode, tempC = state.weatherTempC, iconSize = 40.dp, big = true)
+                }
                 Text(
                     "Tiempo previsto",
                     style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.weight(1f).padding(start = 10.dp),
+                    modifier = Modifier.weight(1f).padding(start = 12.dp),
                 )
                 TextButton(onClick = onRefresh) {
                     Text(if (state.weatherLoading) "Consultando…" else "Consultar", style = MaterialTheme.typography.titleMedium)

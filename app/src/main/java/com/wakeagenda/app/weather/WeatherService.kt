@@ -5,6 +5,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.URLEncoder
 import java.time.LocalDate
+import java.time.LocalTime
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.roundToInt
@@ -12,6 +13,10 @@ import kotlin.math.roundToInt
 data class WeatherForecast(
     val summary: String,
     val advice: String?,
+    /** Código WMO del tiempo a la hora pedida (para elegir el icono). */
+    val code: Int = 0,
+    /** Temperatura prevista a esa hora, en °C; null si no hay dato horario. */
+    val tempC: Int? = null,
 )
 
 sealed interface WeatherResult {
@@ -29,7 +34,12 @@ sealed interface WeatherResult {
 @Singleton
 class WeatherService @Inject constructor() {
 
-    suspend fun forecastFor(location: String, date: LocalDate, place: Place? = null): WeatherResult = withContext(Dispatchers.IO) {
+    suspend fun forecastFor(
+        location: String,
+        date: LocalDate,
+        place: Place? = null,
+        time: LocalTime = LocalTime.NOON,
+    ): WeatherResult = withContext(Dispatchers.IO) {
         val today = LocalDate.now()
         if (date.isBefore(today) || date.isAfter(today.plusDays(MAX_DAYS_AHEAD))) {
             return@withContext WeatherResult.OutOfRange
@@ -42,7 +52,7 @@ class WeatherService @Inject constructor() {
                 lon = place.longitude
             } else {
                 val geo = getJson(
-                    "https://geocoding-api.open-meteo.com/v1/search?name=${enc(location)}&count=1&language=es&format=json",
+                    "https://geocoding-api.open-meteo.com/v1/search?name=${enc(location.substringBefore(",").trim())}&count=1&language=es&format=json",
                 )
                 val found = geo.optJSONArray("results")?.optJSONObject(0)
                     ?: return@withContext WeatherResult.LocationNotFound(location)
@@ -53,6 +63,7 @@ class WeatherService @Inject constructor() {
             val forecast = getJson(
                 "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
                     "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+                    "&hourly=weather_code,temperature_2m" +
                     "&timezone=auto&start_date=$date&end_date=$date",
             )
             val daily = forecast.getJSONObject("daily")
@@ -62,7 +73,21 @@ class WeatherService @Inject constructor() {
             val rain = if (daily.getJSONArray("precipitation_probability_max").isNull(0)) 0
             else daily.getJSONArray("precipitation_probability_max").getInt(0)
 
-            WeatherResult.Success(buildForecast(code, tMax, tMin, rain))
+            // Dato horario para la hora exacta del evento; si falta, se usa el del día completo.
+            val hourly = forecast.optJSONObject("hourly")
+            val hourIndex = time.hour
+            val hourCode = hourly?.optJSONArray("weather_code")
+                ?.takeIf { !it.isNull(hourIndex) }?.getInt(hourIndex)
+            val hourTemp = hourly?.optJSONArray("temperature_2m")
+                ?.takeIf { !it.isNull(hourIndex) }?.getDouble(hourIndex)
+
+            val base = buildForecast(code, tMax, tMin, rain)
+            WeatherResult.Success(
+                base.copy(
+                    code = hourCode ?: code,
+                    tempC = (hourTemp ?: ((tMax + tMin) / 2)).roundToInt(),
+                ),
+            )
         } catch (e: Exception) {
             WeatherResult.NetworkError
         }
@@ -80,7 +105,7 @@ class WeatherService @Inject constructor() {
             min <= 2 -> "Se esperan mínimas de $min°C. Abrígate bien."
             else -> null
         }
-        return WeatherForecast(summary, advice)
+        return WeatherForecast(summary, advice, code = code)
     }
 
     private fun skyDescription(code: Int): String = when (code) {

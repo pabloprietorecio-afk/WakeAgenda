@@ -6,9 +6,6 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
-import android.media.AudioAttributes
-import android.media.MediaPlayer
-import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Handler
 import android.os.IBinder
@@ -42,7 +39,7 @@ class AlarmService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val handler = Handler(Looper.getMainLooper())
-    private var player: MediaPlayer? = null
+    private val soundPlayer by lazy { AlarmSoundPlayer(applicationContext, scope) }
     private var wakeLock: PowerManager.WakeLock? = null
     private var currentAlarmId: Long = -1L
     private var timeoutRunnable: Runnable? = null
@@ -124,30 +121,11 @@ class AlarmService : Service() {
             .build()
     }
 
-    private suspend fun playSound(alarm: Alarm?) {
-        val uri: Uri = alarm?.soundUri?.toUri()
-            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
-        val volume = (alarm?.volume ?: 0.8f).coerceIn(0.05f, 1f)
-        withContext(Dispatchers.IO) {
-            runCatching {
-                MediaPlayer().apply {
-                    setAudioAttributes(
-                        AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_ALARM)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                            .build(),
-                    )
-                    setDataSource(this@AlarmService, uri)
-                    isLooping = true
-                    setVolume(volume, volume)
-                    prepare()
-                }
-            }.onSuccess { mp ->
-                player = mp
-                mp.start()
-            }
-        }
+    private fun playSound(alarm: Alarm?) {
+        val uri: Uri? = alarm?.soundUri?.toUri()
+        val volume = (alarm?.volume ?: 0.8f).coerceIn(AlarmSoundPlayer.MIN_VOLUME, 1f)
+        val ramp = if (alarm?.gradualVolume != false) AlarmSoundPlayer.ALARM_RAMP_MILLIS else 0L
+        soundPlayer.start(uri, volume, ramp)
     }
 
     private fun vibrate(enabled: Boolean) {
@@ -165,9 +143,7 @@ class AlarmService : Service() {
     private fun stopRinging() {
         timeoutRunnable?.let(handler::removeCallbacks)
         timeoutRunnable = null
-        runCatching { player?.stop() }
-        player?.release()
-        player = null
+        soundPlayer.stop()
         getSystemService(VibratorManager::class.java).defaultVibrator.cancel()
         wakeLock?.takeIf { it.isHeld }?.release()
         wakeLock = null
@@ -177,8 +153,8 @@ class AlarmService : Service() {
     }
 
     override fun onDestroy() {
+        if (soundPlayer.isPlaying) stopRinging()
         scope.cancel()
-        if (player != null) stopRinging()
         super.onDestroy()
     }
 }

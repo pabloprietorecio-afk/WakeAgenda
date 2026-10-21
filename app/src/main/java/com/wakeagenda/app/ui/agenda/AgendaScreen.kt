@@ -50,7 +50,9 @@ import com.wakeagenda.app.ui.theme.BlueSoft
 import com.wakeagenda.app.ui.util.longLabel
 import com.wakeagenda.app.ui.util.monthYearLabel
 import com.wakeagenda.app.ui.util.spanishLocale
+import com.wakeagenda.app.weather.EventWeatherRefresher
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -80,8 +82,16 @@ private fun Event.date(): LocalDate =
 
 @HiltViewModel
 class AgendaViewModel @Inject constructor(
-    repository: EventRepository,
+    private val repository: EventRepository,
+    private val weatherRefresher: EventWeatherRefresher,
 ) : ViewModel() {
+
+    init {
+        // Renueva el tiempo previsto de los eventos próximos con ubicación (en segundo plano).
+        viewModelScope.launch {
+            weatherRefresher.refresh(repository.getUpcoming(System.currentTimeMillis()))
+        }
+    }
 
     private val selected = MutableStateFlow(LocalDate.now())
 

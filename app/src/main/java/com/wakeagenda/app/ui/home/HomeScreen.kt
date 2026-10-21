@@ -78,6 +78,11 @@ import androidx.compose.runtime.produceState
 import kotlinx.coroutines.delay
 import com.wakeagenda.app.ui.theme.Violet
 import com.wakeagenda.app.ui.util.relativeLabel
+import com.wakeagenda.app.ui.util.rememberClockText
+import com.wakeagenda.app.ui.components.WeatherBadge
+import com.wakeagenda.app.ui.components.weatherVisual
+import androidx.compose.ui.text.font.FontWeight
+import com.wakeagenda.app.weather.EventWeatherRefresher
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -106,7 +111,16 @@ class HomeViewModel @Inject constructor(
     events: EventRepository,
     prefs: UserPrefs,
     private val setEnabled: SetAlarmEnabledUseCase,
+    private val eventRepository: EventRepository,
+    private val weatherRefresher: EventWeatherRefresher,
 ) : ViewModel() {
+
+    init {
+        // Renueva el tiempo previsto de los eventos próximos con ubicación (en segundo plano).
+        viewModelScope.launch {
+            weatherRefresher.refresh(eventRepository.getUpcoming(System.currentTimeMillis()))
+        }
+    }
 
     val state: StateFlow<HomeUiState> = combine(
         alarms.observeAlarms(),
@@ -167,16 +181,28 @@ fun HomeScreen(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     WakeLogo(Modifier.weight(1f))
-                    Box(
-                        Modifier
-                            .size(48.dp)
-                            .shadow(4.dp, CircleShape)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surface)
-                            .clickable(onClick = onOpenMore),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(Icons.Rounded.Person, contentDescription = "Perfil", tint = Blue, modifier = Modifier.size(28.dp))
+                    val clock by rememberClockText()
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(
+                            Modifier
+                                .size(48.dp)
+                                .shadow(4.dp, CircleShape)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.surface)
+                                .clickable(onClick = onOpenMore),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(Icons.Rounded.Person, contentDescription = "Perfil", tint = Blue, modifier = Modifier.size(28.dp))
+                        }
+                        Text(
+                            clock,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
                     }
                 }
                 Spacer(Modifier.height(18.dp))
@@ -375,9 +401,18 @@ private fun NextEventCard(event: Event?, onClick: () -> Unit, modifier: Modifier
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 2.dp),
                 )
+                if (event.location.isNotBlank()) {
+                    WeatherBadge(
+                        code = event.weatherCode,
+                        tempC = event.weatherTempC,
+                        iconSize = 26.dp,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
                 event.weatherAdvice?.let {
                     Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.Top) {
-                        Icon(Icons.Rounded.WbSunny, contentDescription = null, tint = Amber, modifier = Modifier.size(18.dp))
+                        val adviceVisual = weatherVisual(event.weatherCode ?: 0)
+                        Icon(adviceVisual.icon, contentDescription = null, tint = adviceVisual.tint, modifier = Modifier.size(18.dp))
                         Text(
                             it,
                             style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
