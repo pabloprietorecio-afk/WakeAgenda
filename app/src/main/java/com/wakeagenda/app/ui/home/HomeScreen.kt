@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -256,11 +257,7 @@ fun HomeScreen(
         )
     }
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
-    ) {
+    Column(Modifier.fillMaxSize()) {
         // Cabecera con amanecer, saludo y logo
         Box(Modifier.fillMaxWidth()) {
             val hour by produceState(LocalTime.now().hour) {
@@ -319,40 +316,38 @@ fun HomeScreen(
                         )
                     }
                 }
-                Spacer(Modifier.height(18.dp))
-                if (state.name.isBlank()) {
-                    Text(greetingFor(hour), style = MaterialTheme.typography.headlineLarge.copy(fontSize = 40.sp), color = MaterialTheme.colorScheme.onBackground)
-                } else {
-                    Text("${greetingFor(hour)},", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            state.name,
-                            style = MaterialTheme.typography.displayMedium.copy(fontSize = 46.sp),
-                            color = MaterialTheme.colorScheme.onBackground,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false),
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Icon(
-                            if (period == DayPeriod.NIGHT) Icons.Rounded.NightsStay else Icons.Rounded.WbSunny,
-                            contentDescription = null,
-                            tint = if (period == DayPeriod.NIGHT) Violet else Amber,
-                            modifier = Modifier.size(34.dp),
-                        )
-                    }
+                Spacer(Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // Mismo tamaño que el título «WakeAgenda»: una sola línea, nombre incluido.
+                    Text(
+                        if (state.name.isBlank()) greetingFor(hour) else "${greetingFor(hour)}, ${state.name}",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Icon(
+                        if (period == DayPeriod.NIGHT) Icons.Rounded.NightsStay else Icons.Rounded.WbSunny,
+                        contentDescription = null,
+                        tint = if (period == DayPeriod.NIGHT) Violet else Amber,
+                        modifier = Modifier.size(26.dp),
+                    )
                 }
                 RotatingQuoteText(
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp, bottom = 28.dp, end = 80.dp),
+                    modifier = Modifier.padding(top = 2.dp, bottom = 16.dp, end = 80.dp),
                 )
             }
         }
 
         Column(
-            Modifier.padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            Modifier
+                .weight(1f)
+                .padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(
                 Modifier
@@ -408,34 +403,40 @@ fun HomeScreen(
                 }
             }
 
-            if (state.todayEvents.isEmpty()) {
-                SoftCard {
-                    Text(
-                        "Hoy no tienes eventos. Buen momento para planificar.",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+            // Lo que cabe: la pantalla no se desplaza, así que se enseñan tantos eventos como espacio quede.
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                val slots = (maxHeight / EVENT_SLOT_HEIGHT).toInt()
+                val events = state.todayEvents
+                when {
+                    slots <= 0 -> Unit
+                    events.isEmpty() -> SoftCard {
+                        Text(
+                            "Hoy no tienes eventos. Buen momento para planificar.",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    else -> {
+                        val shown = if (events.size <= slots) events.size else (slots - 1).coerceAtLeast(1)
+                        Column {
+                            EventTimeline(events.take(shown), onEventClick = { onEditEvent(it.id) })
+                            if (events.size > shown) {
+                                Text(
+                                    "+${events.size - shown} más en la agenda",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.clickable(onClick = onOpenAgenda).padding(vertical = 6.dp),
+                                )
+                            }
+                        }
+                    }
                 }
-            } else {
-                EventTimeline(state.todayEvents, onEventClick = { onEditEvent(it.id) })
             }
-
-            SoftCard {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconBadge(Icons.Rounded.Eco, tint = Green, background = GreenSoft, size = 52.dp)
-                    Spacer(Modifier.width(14.dp))
-                    RotatingQuoteText(
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        offset = Quotes.all.size / 2,
-                        quoted = true,
-                    )
-                }
-            }
-            Spacer(Modifier.height(24.dp))
         }
     }
 }
+
+private val EVENT_SLOT_HEIGHT = 84.dp
 
 @Composable
 private fun NextAlarmCard(
