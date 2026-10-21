@@ -1,6 +1,7 @@
-  !! consulta fallida: JSONDecodeError('Invalid control character at: line 4735 column 36 (char 114539)')
+  !! consulta fallida: JSONDecodeError('Expecting value: line 4678 column 22 (char 114544)')
+  !! consulta fallida: JSONDecodeError('Invalid control character at: line 18908 column 52 (char 458246)')
   !! consulta fallida: HTTP 504: upstream request timeout
-  !! consulta fallida: JSONDecodeError('Invalid control character at: line 7715 column 35 (char 204720)')
+  !! consulta fallida: HTTP 504: upstream request timeout
   !! consulta fallida: HTTP 504: upstream request timeout
 == capital de país
    filas=204 preguntas=181
@@ -9,11 +10,11 @@
 == continente del país
    filas=205 preguntas=150
 == moneda del país
-   filas=221 preguntas=120
-== idioma oficial
    filas=0 preguntas=0
+== idioma oficial
+   filas=378 preguntas=100
 == país de la ciudad
-   filas=1568 preguntas=450
+   filas=0 preguntas=0
 == país de la montaña
    filas=1007 preguntas=150
 == país de la isla
@@ -33,7 +34,7 @@
 == autor del cuadro
    filas=1049 preguntas=450
 == autor de la obra literaria
-   filas=2514 preguntas=650
+   filas=2516 preguntas=650
 == director de la película
    filas=1427 preguntas=600
 == intérprete del álbum
@@ -74,4 +75,12 @@
    filas=274 preguntas=200
 == desarrollador del videojuego
    filas=1895 preguntas=250
-Total 6397 preguntas; informe en tools/question_report.md
+Total 5927 preguntas; informe en tools/question_report.md
+Conservadas 5158, descartadas 769
+  ARTS: 2321
+  GEOGRAPHY: 932
+  HISTORY: 612
+  LANGUAGE: 100
+  SCIENCE: 693
+  SPORTS: 250
+  TRIVIA: 250
