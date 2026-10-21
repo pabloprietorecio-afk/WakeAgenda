@@ -98,6 +98,7 @@ fun StatsScreen(onBack: () -> Unit, onPlay: () -> Unit, viewModel: StatsViewMode
 @Composable
 private fun LevelCard(s: StatsSummary) {
     SoftCard {
+      Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(76.dp).clip(CircleShape).background(Amber),
@@ -121,6 +122,7 @@ private fun LevelCard(s: StatsSummary) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 6.dp),
         )
+      }
     }
 }
 
@@ -140,8 +142,10 @@ private fun Bar(fraction: Float, color: Color) {
 @Composable
 private fun StatTile(label: String, value: String, modifier: Modifier) {
     SoftCard(modifier = modifier) {
-        Text(value, style = MaterialTheme.typography.headlineLarge, color = Orange, fontWeight = FontWeight.Bold)
-        Text(label, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column {
+            Text(value, style = MaterialTheme.typography.headlineLarge, color = Orange, fontWeight = FontWeight.Bold)
+            Text(label, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 
