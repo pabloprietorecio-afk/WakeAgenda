@@ -217,7 +217,7 @@ internal fun MonthView(
                             repeat(7) { col ->
                                 val day = row * 7 + col - leadingBlanks(month) + 1
                                 if (day < 1 || day > month.lengthOfMonth()) {
-                                    Box(Modifier.weight(1f).aspectRatio(1f))
+                                    Box(Modifier.weight(1f).height(44.dp))
                                 } else {
                                     val date = month.atDay(day)
                                     DayCell(
@@ -264,10 +264,10 @@ private fun DayCell(
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
+    Box(modifier.height(44.dp), contentAlignment = Alignment.Center) {
     Box(
-        modifier
-            .aspectRatio(1f)
-            .padding(2.dp)
+        Modifier
+            .size(42.dp)
             .clip(CircleShape)
             .background(
                 when {
@@ -297,6 +297,7 @@ private fun DayCell(
                 }
             }
         }
+    }
     }
 }
 

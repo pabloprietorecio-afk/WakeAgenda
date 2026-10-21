@@ -105,6 +105,7 @@ fun BigButton(
     style: ButtonStyle = ButtonStyle.Orange,
     icon: ImageVector? = null,
     enabled: Boolean = true,
+    compact: Boolean = false,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -117,7 +118,7 @@ fun BigButton(
     val contentColor = if (style == ButtonStyle.Soft) MaterialTheme.colorScheme.onSurface else Color.White
     Box(
         modifier = modifier
-            .heightIn(min = BigControlHeight)
+            .heightIn(min = if (compact) 52.dp else BigControlHeight)
             .scale(scale)
             .alpha(if (enabled) 1f else 0.5f)
             .shadow(
@@ -135,7 +136,7 @@ fun BigButton(
                 role = Role.Button,
                 onClick = onClick,
             )
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 16.dp, vertical = if (compact) 8.dp else 14.dp),
         contentAlignment = Alignment.Center,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {

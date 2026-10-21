@@ -206,9 +206,10 @@ fun AgendaScreen(
             onClick = { onEdit(-1L) },
             icon = Icons.Rounded.Add,
             style = ButtonStyle.Blue,
+            compact = true,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 12.dp),
+                .padding(vertical = 8.dp),
         )
     }
 }
