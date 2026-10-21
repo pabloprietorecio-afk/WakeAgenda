@@ -189,6 +189,7 @@ fun AgendaScreen(
                 onPrev = { viewModel.shift(-1) },
                 onNext = { viewModel.shift(1) },
                 onSelect = viewModel::select,
+                onOpenDay = viewModel::openDay,
                 onEdit = onEdit,
                 modifier = Modifier.weight(1f),
             )
