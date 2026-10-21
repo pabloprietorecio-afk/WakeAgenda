@@ -73,3 +73,13 @@ reto) · `agenda` (recordatorios) · `weather` · `ui` (Compose, navegación, te
 - **Cabecera de Inicio** con cielo animado según el tiempo (estrellas, nubes, rayos de sol, lluvia, nieve, niebla, hojas con viento).
 - **Bombilla** con la sugerencia del día: un lugar real cercano a tu ciudad según el día de la semana.
 - Pendiente de comprobar en un móvil real: volumen de la voz, comportamiento con la pantalla bloqueada y Doze.
+
+## Fase 3 · XP, Trivial e importación (sin anuncios ni Premium, aparcados)
+
+- **XP y niveles**: cada acierto en el reto de la alarma da 10 XP. Nivel n a partir de 50·n·(n−1) XP.
+- **Estadísticas** (Más → Estadísticas y nivel): nivel, XP, % de aciertos y barras por categoría.
+- **Trivial** (Más → Trivial): rondas de 10 preguntas por categoría o mezcla; acertar suma 10 puntos a la categoría, fallar resta 5 (sin bajar de 0). En la alarma fallar no resta.
+- **Banco de preguntas** ampliado (≈370 de banco + cálculo y lógica generados). Las preguntas mostradas (alarma y Trivial) no se repiten durante 7 días mientras queden otras.
+- **Importar calendario del móvil** (Más → Importar calendario del móvil): lee los calendarios del teléfono (Google, Outlook/Hotmail… los que estén añadidos en los ajustes). Solo lectura, una vez al pulsar; reimportar no duplica.
+- Base de datos en versión 4 (migración 3→4).
+- Pendiente: AdMob (banner + intersticial tras apagar la alarma), `isPremiumUser` y Google Play Billing.
