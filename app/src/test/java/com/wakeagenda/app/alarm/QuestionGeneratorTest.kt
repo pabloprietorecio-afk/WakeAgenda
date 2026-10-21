@@ -108,4 +108,18 @@ class QuestionGeneratorTest {
         for (d in 0L until 30L) QuestionGenerator.generate(start.plusDays(d), 1).forEach { texts += it.text }
         assertTrue("solo ${texts.size} preguntas distintas en 30 días", texts.size >= 70)
     }
+
+    @Test
+    fun randomChallengeIsDifferentEachTimeAndAvoidsSeen() {
+        val seen = HashSet<String>()
+        val sets = (0 until 30).map {
+            val qs = QuestionGenerator.generateRandom(exclude = seen)
+            assertEquals(3, qs.size)
+            assertEquals(3, qs.map { it.text }.toSet().size)
+            assertEquals(3, qs.map { it.category }.toSet().size)
+            qs.forEach { q -> assertTrue("repetida: ${q.text}", seen.add(q.text)) }
+            qs.map { it.text }
+        }
+        assertEquals(30, sets.toSet().size)
+    }
 }

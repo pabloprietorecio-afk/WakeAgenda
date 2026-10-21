@@ -49,6 +49,17 @@ object QuestionGenerator {
     }
 
     /**
+     * Tres preguntas al azar de tres categorías distintas, evitando las vistas hace poco ([exclude]) y
+     * repeticiones entre ellas. Cada vez que suena la alarma sale un reto nuevo.
+     */
+    fun generateRandom(rnd: Random = Random.Default, exclude: Set<String> = emptySet()): List<Question> {
+        val used = exclude.toMutableSet()
+        return QuestionCategory.entries.shuffled(rnd).take(QUESTIONS_PER_ALARM).map { category ->
+            random(category, rnd, used).also { used += it.text }
+        }
+    }
+
+    /**
      * Una pregunta al azar de [category] para el Trivial. Evita los enunciados de [exclude] (vistos hace
      * poco) siempre que queden otros; las de cálculo y lógica son generadas, así que casi nunca coinciden.
      */

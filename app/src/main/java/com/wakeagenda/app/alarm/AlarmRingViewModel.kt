@@ -47,7 +47,8 @@ class AlarmRingViewModel @Inject constructor(
     fun load(alarmId: Long) {
         if (loadedAlarmId == alarmId) return
         loadedAlarmId = alarmId
-        val questions = QuestionGenerator.generate(LocalDate.now(), alarmId)
+        // Al azar cada vez que suena, sin repetir lo visto en los últimos días.
+        val questions = QuestionGenerator.generateRandom(exclude = history.recentTexts())
         questions.forEach { history.markSeen(it.text) }
         _state.value = RingUiState(questions = questions)
         viewModelScope.launch {
