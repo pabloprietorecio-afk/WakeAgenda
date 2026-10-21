@@ -493,6 +493,9 @@ def write_outputs(all_q, report, out_path, report_path):
             continue
         lines.append("\t".join([cat, text, correct] + wrong))
         final.append((cat, text, correct, wrong))
+    import os
+    for target in (out_path, report_path):
+        os.makedirs(os.path.dirname(target) or ".", exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     by_cat = collections.Counter(c for c, *_ in final)
