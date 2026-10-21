@@ -3,6 +3,7 @@ package com.wakeagenda.app.ui.home
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,14 +11,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -59,6 +66,10 @@ object DailyTip {
         PlaceKind.NIGHTLIFE -> "Hoy toca salir de copas"
     }
 
+    const val INFO = "Cada día te propongo un plan distinto para tu tiempo libre: un café, un museo, un paseo, " +
+        "una buena comida, cine, una escapada o un rato para cuidarte. Busco sitios reales cerca del centro de la ciudad " +
+        "que has elegido en «Más → Mi ciudad». Pulsa «Otra» para ver otra idea y «Cómo llegar» para abrirla en tu mapa."
+
     fun distanceText(meters: Int): String =
         if (meters < 1000) "a $meters m" else "a ${"%.1f".format(java.util.Locale.forLanguageTag("es-ES"), meters / 1000.0)} km"
 }
@@ -73,12 +84,27 @@ sealed interface TipState {
 @Composable
 fun DailyTipDialog(state: TipState, onAnother: () -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
+    var showInfo by remember { mutableStateOf(false) }
     Dialog(onDismissRequest = onDismiss) {
         SoftCard {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(Icons.Rounded.Lightbulb, contentDescription = null, tint = Amber, modifier = Modifier.size(56.dp))
+                Box(Modifier.fillMaxWidth()) {
+                    Icon(Icons.Rounded.Lightbulb, contentDescription = null, tint = Amber, modifier = Modifier.size(56.dp).align(Alignment.Center))
+                    IconButton(onClick = { showInfo = !showInfo }, modifier = Modifier.size(48.dp).align(Alignment.TopEnd)) {
+                        Icon(
+                            Icons.Rounded.Info,
+                            contentDescription = "¿Qué es la sugerencia del día?",
+                            tint = if (showInfo) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(30.dp),
+                        )
+                    }
+                }
                 Spacer(Modifier.height(8.dp))
                 Text("Sugerencia del día", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                if (showInfo) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(DailyTip.INFO, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                }
                 Spacer(Modifier.height(12.dp))
                 when (state) {
                     TipState.Loading -> CircularProgressIndicator()

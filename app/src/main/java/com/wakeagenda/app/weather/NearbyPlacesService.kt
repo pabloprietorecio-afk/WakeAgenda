@@ -119,7 +119,7 @@ class NearbyPlacesService @Inject constructor() {
                     for (i in 0 until array.length()) {
                         val item = array.getJSONObject(i)
                         val name = item.optString("name").trim()
-                        if (name.isBlank() || !isAcceptable(kind, item.optString("category"), item.optString("type"))) continue
+                        if (name.isBlank() || !isPlausibleName(name) || !isAcceptable(kind, item.optString("category"), item.optString("type"))) continue
                         val plat = item.getString("lat").toDouble()
                         val plon = item.getString("lon").toDouble()
                         val addr = item.optJSONObject("address")
@@ -248,6 +248,7 @@ class NearbyPlacesService @Inject constructor() {
                 val e = elements.getJSONObject(i)
                 val tags = e.optJSONObject("tags") ?: return@mapNotNull null
                 val name = tags.optString("name").ifBlank { return@mapNotNull null }
+                if (!isPlausibleName(name)) return@mapNotNull null
                 val (plat, plon) = when {
                     e.has("lat") && e.has("lon") -> e.getDouble("lat") to e.getDouble("lon")
                     e.optJSONObject("center") != null -> e.getJSONObject("center").let { it.getDouble("lat") to it.getDouble("lon") }
@@ -281,7 +282,7 @@ class NearbyPlacesService @Inject constructor() {
         fun nominatimTerms(kind: PlaceKind): List<String> = when (kind) {
             PlaceKind.RESTAURANT -> listOf("restaurante")
             PlaceKind.CAFE -> listOf("cafetería", "pastelería")
-            PlaceKind.LEISURE -> listOf("cine")
+            PlaceKind.LEISURE -> listOf("cine", "teatro", "bolera")
             PlaceKind.CULTURE -> listOf("museo")
             PlaceKind.NATURE -> listOf("parque")
             PlaceKind.WELLNESS -> listOf("spa", "masajes")
@@ -293,7 +294,7 @@ class NearbyPlacesService @Inject constructor() {
         private val acceptedTypes: Map<PlaceKind, Set<String>> = mapOf(
             PlaceKind.RESTAURANT to setOf("amenity/restaurant"),
             PlaceKind.CAFE to setOf("amenity/cafe", "shop/pastry", "shop/bakery"),
-            PlaceKind.LEISURE to setOf("amenity/cinema", "leisure/bowling_alley"),
+            PlaceKind.LEISURE to setOf("amenity/cinema", "amenity/theatre", "leisure/bowling_alley", "leisure/escape_game", "leisure/miniature_golf", "leisure/ice_rink"),
             PlaceKind.CULTURE to setOf("tourism/museum", "tourism/gallery"),
             PlaceKind.NATURE to setOf("leisure/park"),
             PlaceKind.WELLNESS to setOf("shop/massage", "leisure/sauna", "amenity/spa"),
@@ -301,6 +302,18 @@ class NearbyPlacesService @Inject constructor() {
             PlaceKind.NIGHTLIFE to setOf("amenity/bar", "amenity/pub", "amenity/nightclub"),
             PlaceKind.GETAWAY to setOf("tourism/hotel", "tourism/guest_house", "tourism/hostel"),
         )
+
+        /** Palabras de negocios que no son un plan personal (productoras, alquiler de equipos, empresas…). */
+        private val businessWords = listOf(
+            "films", "producciones", "productora", "audiovisual", "alquiler", "rental", "estudios", "studios",
+            "multimedia", "distribuc", "equipos", "servicios", "consultor", "ingenier", "s.l", "s.a.", "gestión",
+        )
+
+        /** Descarta nombres que delatan una empresa en lugar de un sitio al que ir por ocio. */
+        fun isPlausibleName(name: String): Boolean {
+            val n = name.lowercase()
+            return businessWords.none { it in n }
+        }
 
         /** Descarta resultados de otra clase (p. ej. una oficina llamada «SPA» o una bodega al buscar galerías). */
         fun isAcceptable(kind: PlaceKind, category: String, type: String): Boolean =

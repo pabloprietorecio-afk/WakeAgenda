@@ -20,4 +20,12 @@ class NearbyFilterTest {
     fun everyKindHasSearchTerms() {
         PlaceKind.entries.forEach { assertTrue(NearbyPlacesService.nominatimTerms(it).isNotEmpty()) }
     }
+
+    @Test
+    fun rejectsBusinessNames() {
+        assertFalse(NearbyPlacesService.isPlausibleName("Falco Films"))
+        assertFalse(NearbyPlacesService.isPlausibleName("Alquiler de equipos Pozuelo"))
+        assertTrue(NearbyPlacesService.isPlausibleName("Cines Yelmo"))
+        assertTrue(NearbyPlacesService.isPlausibleName("Sky Sushi"))
+    }
 }
