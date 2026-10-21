@@ -92,7 +92,11 @@ import com.wakeagenda.app.ui.components.weatherVisual
 import androidx.compose.ui.text.font.FontWeight
 import com.wakeagenda.app.weather.EventWeatherRefresher
 import com.wakeagenda.app.weather.WeatherService
+import com.wakeagenda.app.weather.NearbyPlace
 import com.wakeagenda.app.weather.NearbyPlacesService
+import com.wakeagenda.app.weather.PlaceInfo
+import com.wakeagenda.app.weather.PlaceInfoService
+import com.wakeagenda.app.weather.PlaceKind
 import com.wakeagenda.app.weather.NearbyResult
 import kotlinx.coroutines.Job
 import com.wakeagenda.app.ui.components.SkyKind
@@ -137,10 +141,13 @@ class HomeViewModel @Inject constructor(
     private val weatherService: WeatherService,
     private val userPrefs: UserPrefs,
     private val nearby: NearbyPlacesService,
+    private val placeInfo: PlaceInfoService,
 ) : ViewModel() {
 
     private val _tip = MutableStateFlow<TipState>(TipState.Loading)
     val tip: StateFlow<TipState> = _tip
+    suspend fun describePlace(place: NearbyPlace, kind: PlaceKind): PlaceInfo = placeInfo.describe(place, kind)
+
     private var tipShift = 0
     private var tipJob: Job? = null
 
@@ -252,6 +259,7 @@ fun HomeScreen(
         val tip by viewModel.tip.collectAsStateWithLifecycle()
         DailyTipDialog(
             state = tip,
+            loadInfo = viewModel::describePlace,
             onAnother = { viewModel.loadTip(another = true) },
             onDismiss = { showTip = false },
         )

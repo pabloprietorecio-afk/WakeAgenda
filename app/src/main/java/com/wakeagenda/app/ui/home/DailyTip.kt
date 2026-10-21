@@ -21,6 +21,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,6 +37,7 @@ import com.wakeagenda.app.ui.components.ButtonStyle
 import com.wakeagenda.app.ui.components.SoftCard
 import com.wakeagenda.app.ui.theme.Amber
 import com.wakeagenda.app.weather.NearbyPlace
+import com.wakeagenda.app.weather.PlaceInfo
 import com.wakeagenda.app.weather.PlaceKind
 import java.time.LocalDate
 
@@ -82,9 +84,19 @@ sealed interface TipState {
 }
 
 @Composable
-fun DailyTipDialog(state: TipState, onAnother: () -> Unit, onDismiss: () -> Unit) {
+fun DailyTipDialog(
+    state: TipState,
+    loadInfo: suspend (NearbyPlace, PlaceKind) -> PlaceInfo,
+    onAnother: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     val context = LocalContext.current
-    var showInfo by remember { mutableStateOf(false) }
+    val ready = state as? TipState.Ready
+    var showInfo by remember(ready?.place) { mutableStateOf(false) }
+    var info by remember(ready?.place) { mutableStateOf<PlaceInfo?>(null) }
+    LaunchedEffect(showInfo, ready?.place) {
+        if (showInfo && ready != null && info == null) info = loadInfo(ready.place, ready.kind)
+    }
     Dialog(onDismissRequest = onDismiss) {
         SoftCard {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -103,7 +115,14 @@ fun DailyTipDialog(state: TipState, onAnother: () -> Unit, onDismiss: () -> Unit
                 Text("Sugerencia del día", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                 if (showInfo) {
                     Spacer(Modifier.height(8.dp))
-                    Text(DailyTip.INFO, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                    if (ready == null) {
+                        Text(DailyTip.INFO, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                    } else if (info == null) {
+                        CircularProgressIndicator(Modifier.size(28.dp))
+                    } else {
+                        Text(info!!.text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+                        if (info!!.fromWikipedia) Text("Fuente: Wikipedia", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
                 Spacer(Modifier.height(12.dp))
                 when (state) {
