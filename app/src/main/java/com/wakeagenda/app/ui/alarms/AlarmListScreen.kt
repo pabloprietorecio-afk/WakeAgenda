@@ -1,5 +1,7 @@
 package com.wakeagenda.app.ui.alarms
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.LaunchedEffect
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -127,10 +129,20 @@ fun AlarmListScreen(
     val selecting = selected.isNotEmpty()
     val haptic = LocalHapticFeedback.current
     var confirmDelete by remember { mutableStateOf(false) }
+    // Aviso temporal «Sonará en…» al activar una alarma desde el interruptor.
+    var ringToast by remember { mutableStateOf<Pair<Int, String>?>(null) }
+    var lastToastText by remember { mutableStateOf("") }
+    LaunchedEffect(ringToast?.first) {
+        if (ringToast != null) {
+            kotlinx.coroutines.delay(2_800)
+            ringToast = null
+        }
+    }
 
     // Con alarmas marcadas, «atrás» sale de la selección en vez de cerrar la pantalla.
     BackHandler(enabled = selecting) { viewModel.clearSelection() }
 
+    Box(Modifier.fillMaxSize()) {
     Column(
         Modifier
             .fillMaxSize()
@@ -171,7 +183,15 @@ fun AlarmListScreen(
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             viewModel.toggleSelection(alarm.id)
                         },
-                        onToggle = { viewModel.toggle(alarm, it) },
+                        onToggle = { on ->
+                            viewModel.toggle(alarm, on)
+                            if (on) {
+                                lastToastText = alarm.copy(enabled = true).nextRingText()
+                                ringToast = ((ringToast?.first ?: 0) + 1) to lastToastText
+                            } else {
+                                ringToast = null
+                            }
+                        },
                     )
                 }
                 item { Spacer(Modifier.height(8.dp)) }
@@ -211,6 +231,24 @@ fun AlarmListScreen(
                     .padding(vertical = 12.dp),
             )
         }
+    }
+    androidx.compose.animation.AnimatedVisibility(
+        visible = ringToast != null,
+        enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.slideInVertically { it / 2 },
+        exit = androidx.compose.animation.fadeOut(),
+        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 120.dp, start = 24.dp, end = 24.dp),
+    ) {
+        Text(
+            ringToast?.second ?: lastToastText,
+            style = MaterialTheme.typography.titleMedium,
+            color = Color.White,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier
+                .clip(RoundedCornerShape(24.dp))
+                .background(Color(0xCC1B2440))
+                .padding(horizontal = 22.dp, vertical = 14.dp),
+        )
+    }
     }
 
     if (confirmDelete) {
