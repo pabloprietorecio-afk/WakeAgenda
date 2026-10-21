@@ -81,7 +81,7 @@ object DailyTip {
 fun openGoogleSearch(context: android.content.Context, name: String, address: String) {
     val q = Uri.encode(listOf(name, address).filter { it.isNotBlank() }.joinToString(" "))
     runCatching {
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=$q")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=$q&udm=50")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 }
 
