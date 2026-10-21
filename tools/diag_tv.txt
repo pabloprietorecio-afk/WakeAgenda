@@ -1,5 +1,5 @@
 == https://www.tdtchannels.com/epg/TV.json
-status 200 bytes 559232 segundos 1.9
+status 200 bytes 559344 segundos 0.4
   Content-Type = application/json
   Content-Encoding = gzip
   Last-Modified = Wed, 21 Oct 2026 19:00:34 GMT
@@ -31,4 +31,77 @@ CANALES: ['La1.TV', 'La2.TV', 'Cuatro.TV', 'Telecinco.TV', 'FDF.TV', 'Energy.TV'
 valores g: [('None', 5440), ('NEWS', 2687), ('ENTERTAINMENT', 939), ('SPORTS', 664), ('KIDS', 614), ('SERIES', 603), ('DOCUMENTARY', 562), ('MUSIC', 356), ('CULTURE', 222), ('FILM', 219)]
 valores c: [('https://www.movistarplus.es/re', 3841), ('https://d22hf6hy3vcb1o.cloudfr', 1183), ('https://d1ct4xqmptmdqh.cloudfr', 1111), ('https://cdn.sincroguia.tv/stor', 906), ('https://cdnstorage.primeran.eu', 596), ('https://pbs.twimg.com/profile_', 579), ('https://pc.orangetv.orange.es/', 367), ('https://img-prod-api2.mediaset', 252), ('None', 244), ('https://media.tvup.cloud/epg/s', 235), ('https://metadata.agiletv.es/_a', 201), ('https://img2.rtve.es/css/rtve.', 182), ('https://img.rtve.es/imagenes/l', 162), ('https://img2.rtve.es/p/1750?im', 123), ('https://i.ibb.co/bj9WMfKQ/Ener', 120)]
 hi min/max 1792533600 1792875600 2026-10-20 22:00:00 2026-10-24 21:00:00
-ahora UTC 2026-10-21 19:09:10.370630
+ahora UTC 2026-10-21 19:10:48.407853
+TODOS LOS CANALES: La1.TV|La2.TV|Cuatro.TV|Telecinco.TV|FDF.TV|Energy.TV|Divinity.TV|Bemad.TV|DMax.TV|13.TV|ElToroTV.TV|TEN.TV|DKISS.TV|24Horas.TV|Negocios.TV|TDP.TV|GOL.TV|E3.TV|RMTV.TV|Boing.TV|Clan.TV|CanalSurA.TV|AragonTV_INT.TV|AragonTV.TV|Canarias.TV|CMM.TV|La7.TV|TV3.TV|324.TV|C33.TV|SX3.TV|BTV.TV|Telemadrid.TV|LaOtra.TV|NaTV.TV|APUNT.TV|8M.TV|Extremadura.TV|TVGAL.TV|TVG2.TV|IB3.TV|TPA.TV|7RM.TV|ETB1.TV|ETB2.TV|TVC.TV|TeleMadridInt.TV|ETBSAT.TV|CNNInt.TV|AlJQ.TV|France24.TV|TV5Monde.TV|CGTN.TV|Cubavision.TV|TeleSUR.TV|Euronews.TV|Veo7.TV|Squirrel.TV|AtlánticoTV.TV|CanalRed.TV|RTVE_Promesa.TV|RTVE_Epoca.TV|RTVE_SomosCine.TV|RTVE_Cuentame.TV|RTVE_Series.TV|RTVE_Cocina.TV|RTVE_Moderna.TV|Mitele_Calle.TV|Mitele_Viajes.TV|Mitele_Comedia.TV|Mitele_Series.TV|Xarxa_Televisio_BDN.TV|Xarxa_Canal_Terres_Ebre.TV|Xarxa_Canal_Taronja_Anoia.TV|Xarxa_El_9_TV.TV|Xarxa_Canal21_Ebre.TV|Xarxa_Canal_Taronja_Central.TV|Xarxa_TAC12.TV|Xarxa_Canal_Blau.TV|Xarxa_Televisio_Ripolles.TV|Xarxa_Cugat_Media.TV|Xarxa_ETV.TV|Xarxa_TV_Sabadell_Valles.TV|Xarxa_Canal_Reus_TV.TV|Xarxa_TV_Girona.TV|Xarxa_VOTV.TV|Xarxa_TV_Bergueda.TV|Xarxa_Televisio_Hospitalet.TV|Xarxa_LleidaTV.TV|Xarxa_EmpordaTV.TV|Xarxa_Canal_10_Emporda.TV|Xarxa_Olot_TV.TV|Xarxa_Penedes_TV.TV|Xarxa_Banyoles_TV.TV|Xarxa_TVMataro.TV|Xarxa_TV_Costa_Brava.TV|Xarxa_Valles_Visio.TV|Xarxa_Canal_Terrassa.TV|ElConfidencial.TV|ElPais.TV|La1_CAT.TV|La2_CAT.TV|La1_CAN.TV|La2_CAN.TV|24H_CAT.TV|7Televalencia.TV|OndaAlgeciras.TV|TeleElx.TV|Informacion.TV|Levante.TV|7Rioja.TV|PopularMU.TV|Pirineus.TV|OndaCadiz.TV|La8CYL_Valla.TV|La8CYL_Burgos.TV|Betis.TV|SolMusica.TV|BOM.TV|24H_CAN.TV|Squirrel2.TV|TVE_INTER.TV|TVE_STAR.TV|RNE.TV|RNE_Radio3.TV|RNE_Radio4.TV|RNE_Radio5.TV|Alacanti.TV|Imas.TV|Punt3.TV|Vinx.TV|Medi1.TV|TeleVigo.TV|ATVHD.TV|MelillaTV.TV|Distrito.TV|EsTuTele.TV|Canal4_Tenerife.TV|7TV_Andalucía.TV|Elche7.TV|MirameTV.TV|ETB1ON.TV|ETB2ON.TV|ETBON_Vascos_mundo.TV|ETBON_Conquistador.TV|ETBON_Herritxiki.TV|ETBON_VayaSemanita.TV|ETBON_Oca1.TV|ETBON_Oca2.TV|RTVE_PopUp.TV|RTVE_PopUp2.TV|RTVE_Conciertos_R3.TV|RTVE_En_Play.TV|Top_Barça.TV|InterAlmeria.TV|El_Campo_Nuestro.TV|Aragón_Noticias.TV|Aragón_Deporte1.TV|Aragón_Deporte2.TV|HOLA_Play.TV|Solidaria.TV|La8CYL.TV|PTV_Granada.TV|PTV_Sevilla.TV|PTV_Linares.TV|PTV_Malaga.TV|HuelvaTV.TV|Vision6.TV|Almería_24h.TV|TuyaLaJanda.TV|DiezTV_Ubeda.TV|DiezTV_LasVillas.TV|DiezTV_Andujar.TV|EnergeekRetro.TV|EnergeekFan.TV|PopularTV_S.TV|BonDiaTV_CAT.TV|OndaCero.TV|Teleonuba.TV|CanalCosta.TV|Condavision.TV|9LaLoma.TV|Mitele_Eventos.TV|Mitele_Eventos_2.TV
+FILM La2.TV 22 01:55 La controversia de Valladolid | Un pequeño grupo de expertos se plantea el que es considerado el primer debate d
+FILM La2.TV 22 12:00 La brigada de los condenados | Durante la II Guerra Mundial, un comando aliado está a punto de iniciar el desem
+FILM La2.TV 22 22:40 Historias de la televisión | Felipe, hijo del guarda de un zoológico, es un incansable profesional de los con
+FILM La2.TV 23 00:35 Historia de nuestro cine | Espacio que ofrece un recorrido por lo mejor del cine español desde los años 30 
+FILM FDF.TV 21 22:55 Men in Black International | Cuando era una niña, los Hombres de Negro borraron los recuerdos de sus padres..
+FILM FDF.TV 22 22:56 Momentum | Alex es una misteriosa ladrona reclamada por un antiguo camarada para realizar u
+FILM Bemad.TV 21 18:53 ¿Conoces a Joe Black? | Por un lado, Susan se encuentra en un restaurante y comienza a hablar con un des
+FILM Bemad.TV 21 22:08 Showgirls | Nomi es una mujer joven e independiente que llega a Las Vegas huyendo de un pasa
+FILM Bemad.TV 22 00:36 Striptease | Demi Moore se convirtió en la actriz mejor pagada de Hollywood con este 'thrille
+FILM Bemad.TV 22 03:38 El valle del fugitivo | Willie Boy es un indio americano que regresa a su tierra en busca de su novia, u
+FILM Bemad.TV 22 05:10 El hombre lobo | El noble Lawrence Talbot lleva años intentando olvidar la muerte de su madre. Si
+FILM Bemad.TV 22 06:41 Mad Movie | Superman. Microespacio que dará a conocer diversos detalles y datos curiosos del
+FILM Bemad.TV 22 06:45 Perros de guerra | Un mercenario busca venganza para obtener justicia y redimir su honor después de
+FILM Bemad.TV 22 08:15 La cuadrilla de los once | Un grupo de once amigos, excompañeros de armas durante la II Guerra Mundial, se 
+FILM Bemad.TV 22 10:20 No confíes en nadie | Christine sufre las secuelas de un terrible accidente: sólo tiene recuerdos dura
+FILM Bemad.TV 22 11:45 ¡Menudo fenómeno! | David Wozniak es un hombre de pocas ambiciones cuya vacía existencia da un vuelc
+FILM Bemad.TV 22 13:30 Persiguiendo a Betty | Betty, que acaba de cumplir treinta años, vive en un pequeño pueblo de Kansas. T
+FILM Bemad.TV 22 15:30 Jonah Hex | En el salvaje oeste, Jonah Hex (Josh Brolin) es conocido por una cicatriz en la 
+FILM Bemad.TV 22 17:15 Venganza | Se han metido con la mujer equivocada... y muy pronto se van a dar cuenta de ell
+FILM Bemad.TV 22 19:00 Horizontes de grandeza | James McKay es un marino que se traslada a Texas para casarse con la hija de un 
+FILM Bemad.TV 22 22:00 Collateral | Max, cansado de ver pasar gente por el asiento trasero de su coche, sueña con mo
+FILM Bemad.TV 23 00:00 Rocknrolla | "RocknRolla" es un arriesgado viaje al crimen y los bajos fondos del Londres con
+FILM 13.TV 22 14:50 Los últimos guerreros | Un rastreador es contratado para encontrar a tres presos fugados. Durante su bús
+FILM 13.TV 22 17:10 Voluntad de hierro | Will Stoeman es un chico de 17 años que cumpliendo el último deseo de su padre s
+FILM 13.TV 22 19:10 Asedio en río rojo | El capitán de caballería Farrady intenta evitar que una remesa de armas llegue a
+FILM RMTV.TV 22 00:15 Boogie Boy | Un hombre que acaba de salir de la cárcel decide intentar empezar una nueva vida
+FILM RMTV.TV 22 15:35 Los dientes del diablo | Inuk se siente solo en su iglú, pues, no tiene a una mujer que le haga "reír"...
+FILM RMTV.TV 22 21:30 Quien tiene un amigo, tiene un tesoro | A Alan, un recalcitrante apostador en las carreras de caballos, lo persigue la b
+FILM RMTV.TV 22 23:25 Distrito sin ley | Ángel es un delincuente que domina la ciudad de Los Ángeles. Nadie se atreve a h
+FILM AragonTV.TV 22 16:00 La estrella de fuego | La segunda mujer de Sam Burton es india y de su unión ha nacido Pacer, un hijo m
+FILM Canarias.TV 22 00:37 El niño del bosque | Tras años de ocupación nazi, la madre de Max está convencida que no hay esperanz
+FILM Canarias.TV 23 01:30 Remando como un solo hombre | Años 30. Historia real del equipo de remo de la Universidad de Washington, desde
+FILM CMM.TV 22 18:15 La ley de la horca | Duro y expresivo 'western' con la genial y habitual caracterización de Cagney. L
+FILM CMM.TV 22 22:45 Muerte súbita | Un comando terrorista de élite asalta el estadio de hockey sobre hielo en el que
+FILM C33.TV 21 22:50 Sergio & Serguéi | Año 1991: la antigua URSS se desintegra y Cuba entra en una gran crisis económic
+FILM C33.TV 22 01:24 Ernest Lluch, lliure i atrevit | Un viatge personal i íntim a la figura política de Lluch de la mà d'amics i comp
+FILM BTV.TV 21 22:25 Hiraeth | Índia - 2025 - Dir: Partha Borgohain - 97 mins. - (+13) - La vida de la Pori, un
+FILM BTV.TV 22 15:30 Hiraeth | Índia - 2025 - Dir: Partha Borgohain - 97 mins. - (+13) - La vida de la Pori, un
+FILM BTV.TV 22 22:05 Surt el sol a Edimburg | Regne Unit - 2013 - Dir: Dexter Fletcher - 93 mins. - (TP) - Dos bons amics, en 
+FILM Telemadrid.TV 21 22:44 Cazador blanco, corazón negro | Un famoso director de cine, desencantado por las presiones de los grandes estudi
+FILM Telemadrid.TV 22 22:44 El caso Willingham | 1991, Texas. Un hombre llamado Cameron consigue sobrevivir a un devastador incen
+FILM LaOtra.TV 21 23:39 Rey Arturo: La leyenda de Excalibur | Durante siglos, hombres y magos han convivido en paz. Ahora, la oscura ambición 
+FILM LaOtra.TV 22 01:44 Lago Ness | Un zoólogo se ve obligado a culminar el proyecto que comenzó el recién fallecido
+FILM LaOtra.TV 22 21:49 Cuentas divinas | Nominado al Goya 2024 al mejor cortometraje de ficción.
+FILM LaOtra.TV 22 23:52 Goya, el ojo que escucha | Documental homenaje al gran guionista francés Jean-Claude Carrière, fallecido en
+FILM LaOtra.TV 23 01:27 Benito Pérez Buñuel | Un documental que descubre las conexiones entre escritor Benito Pérez Galdós y e
+FILM APUNT.TV 22 23:50 Les crimes silencieux | Una extraña serie de crímenes hace aflorar el recuerdo de los mineros del carbón
+FILM 8M.TV 21 22:45 Cine | 
+FILM 8M.TV 22 22:50 Cine | 
+FILM Extremadura.TV 22 16:10 Desafío en el rancho | Josie Minick es una mujer viuda que se las tiene que arreglar sola para sacar ad
+FILM Extremadura.TV 22 22:30 Una familia de alquiler | Paul-André es un hombre tímido e introvertido. Es rico pero se siente solo, y de
+FILM TVGAL.TV 22 01:32 Bendita loucura | Guglielmo Pantalei é un empresario de Roma dedicado á venda de obxectos eclesiás
+FILM TVGAL.TV 23 02:15 A casa Rusia | La vida de Barley Blair, editor británico, amante de la lectura, la bebida y el 
+FILM TPA.TV 22 15:30 Amanecer en Socorro | Brett Wade, un famoso pistolero, es herido en un tiroteo y al ir a hacerse un re
+FILM 7RM.TV 22 22:00 Cine | 
+FILM ETBSAT.TV 21 23:31 Amerikanuak | La historia de varios inmigrantes vascos en Elko, mostrando la adaptación de la 
+FILM TV5Monde.TV 21 21:03 La reine Soleil | Égypte antique, 18e dynastie. L'impétueuse princesse Akhesa, 14 ans, se rebelle 
+FILM TV5Monde.TV 21 22:54 Les petits maîtres du Grand Hôtel | Dans ce bel hôtel-restaurant, les élèves du lycée hôtelier de Grenoble sont form
+FILM Squirrel.TV 21 20:28 Proud Mary | La vida de Mary, una letal asesina que trabaja para una poderosa familia dedicad
+FILM Squirrel.TV 21 22:01 Quien a hierro mata | Mario es el jefe de enfermeros de un centro geriátrico al que llega un nuevo res
+FILM Squirrel.TV 22 00:00 Crash | Un detective de policía negro con una madre drogadicta y un hermano desaparecido
+FILM Squirrel.TV 22 01:56 Johnny & Clyde | Johnny y Clyde son dos asesinos en serie que están locamente enamorados e inmers
+FILM Squirrel.TV 22 03:29 La partícula de Dios | De acuerdo con la teoría cosmológica más aceptada, el Big Bang fue el suceso que
+FILM Squirrel.TV 22 05:02 Ave María | María, la inteligente y bella hija mestiza de un duque español, es despojada de 
+FILM Squirrel.TV 22 06:36 Vestida para un asesinato | Sherlock Holmes empieza a buscar un tesoro antes de que la banda que lo intentó 
+FILM Squirrel.TV 22 15:39 Manto negro | Bruce Beresford dirigió este drama histórico y de aventuras, ambientado en el si
+FILM Squirrel.TV 22 17:07 Así mueren los valientes | El dueño de un comercio, que se convirtió en héroe por haber matado al cabecilla
+FILM Squirrel.TV 22 18:40 Yellow Rock | Un hombre que busca a su hijo contrata a un grupo de vaqueros para que lo lleven
+FILM Squirrel.TV 22 20:19 Miss Bala | La ganadora de un concurso de belleza se ve obligada a trabajar para un jefe del
+FILM Squirrel.TV 22 22:04 Layer Cake - Crimen organizado | De aspecto impecable, bien vestido y siempre atento, XXXX parece un hombre de ne
+FILM Squirrel.TV 23 00:03 Gunpowder Milkshake | Un 'thriller' de acción (mucha acción) con tres generaciones de mujeres de armas
+FILM Squirrel.TV 23 02:04 The Defender | La Directora de la Agencia de Seguridad Nacional viaja a una reunión secreta par
