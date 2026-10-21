@@ -311,55 +311,54 @@ private fun DetailMonth(
 ) {
     val blanks = leadingBlanks(month)
     val rows = (blanks + month.lengthOfMonth() + 6) / 7
-    // Cada fila tiene un alto mínimo para que quepan los eventos; si no cabe en pantalla, se desplaza.
+    // Misma tarjeta y mismos días que el mes normal; cada fila crece para que quepan los eventos
+    // y, si el mes no cabe en pantalla, se desplaza.
     BoxWithConstraints(modifier) {
-    val rowHeight = maxOf(DETAIL_ROW_MIN_HEIGHT, (maxHeight - 12.dp - 24.dp) / rows)
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .verticalScroll(rememberScrollState())
-            .padding(6.dp),
-    ) {
-        Row(Modifier.fillMaxWidth()) {
-            weekLetters.forEachIndexed { index, letter ->
-                Text(
-                    letter,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (index == 6) ErrorRed else MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-        repeat(rows) { row ->
-            Row(Modifier.height(rowHeight).fillMaxWidth()) {
-                repeat(7) { col ->
-                    val day = row * 7 + col - blanks + 1
-                    if (day < 1 || day > month.lengthOfMonth()) {
-                        Box(Modifier.weight(1f).fillMaxHeight())
-                    } else {
-                        val date = month.atDay(day)
-                        DetailCell(
-                            date = date,
-                            events = (state.eventsByDate[date] ?: emptyList()).sortedBy { it.startMillis },
-                            selected = date == state.selected,
-                            isToday = date == today,
-                            sunday = col == 6,
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
-                            onClick = { if (date == state.selected) onOpenDay(date) else onSelect(date) },
-                        )
+        val rowHeight = maxOf(DETAIL_ROW_MIN_HEIGHT, (maxHeight - 20.dp - 24.dp - 4.dp * rows) / rows)
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+            SoftCard(contentPadding = 10.dp) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(Modifier.fillMaxWidth()) {
+                        weekLetters.forEach { letter ->
+                            Text(
+                                letter,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                    repeat(rows) { row ->
+                        Row(Modifier.height(rowHeight).fillMaxWidth()) {
+                            repeat(7) { col ->
+                                val day = row * 7 + col - blanks + 1
+                                if (day < 1 || day > month.lengthOfMonth()) {
+                                    Box(Modifier.weight(1f).fillMaxHeight())
+                                } else {
+                                    val date = month.atDay(day)
+                                    DetailCell(
+                                        date = date,
+                                        events = (state.eventsByDate[date] ?: emptyList()).sortedBy { it.startMillis },
+                                        selected = date == state.selected,
+                                        isToday = date == today,
+                                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                                        onClick = { if (date == state.selected) onOpenDay(date) else onSelect(date) },
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
+            Spacer(Modifier.height(8.dp))
         }
-    }
     }
 }
 
-private val DETAIL_ROW_MIN_HEIGHT = 108.dp
-private val EVENT_CHIP_HEIGHT = 27.dp
+private val DETAIL_ROW_MIN_HEIGHT = 132.dp
+private val DETAIL_HEADER_HEIGHT = 36.dp
+private val EVENT_CHIP_HEIGHT = 33.dp
 
 @Composable
 private fun DetailCell(
@@ -367,57 +366,54 @@ private fun DetailCell(
     events: List<Event>,
     selected: Boolean,
     isToday: Boolean,
-    sunday: Boolean,
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
-    BoxWithConstraints(
-        modifier
-            .padding(1.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .then(if (selected) Modifier.border(2.dp, Blue, RoundedCornerShape(10.dp)) else Modifier)
-            .clickable(onClick = onClick),
-    ) {
-        val capacity = ((maxHeight - 26.dp) / EVENT_CHIP_HEIGHT).toInt().coerceAtLeast(0)
+    BoxWithConstraints(modifier.clickable(onClick = onClick)) {
+        val capacity = ((maxHeight - DETAIL_HEADER_HEIGHT) / EVENT_CHIP_HEIGHT).toInt().coerceAtLeast(0)
         val shown = if (events.size > capacity && capacity > 0) capacity - 1 else minOf(events.size, capacity)
-        Column(Modifier.fillMaxWidth().padding(2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 1.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            // Mismo número que en el mes normal: círculo azul si está seleccionado, aro naranja si es hoy.
             Box(
                 Modifier
-                    .size(22.dp)
+                    .size(32.dp)
                     .clip(CircleShape)
-                    .background(if (isToday) Blue else Color.Transparent),
+                    .background(
+                        when {
+                            selected -> Blue
+                            isToday -> BlueSoft
+                            else -> Color.Transparent
+                        },
+                    )
+                    .then(if (isToday && !selected) Modifier.border(2.dp, Orange, CircleShape) else Modifier),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     date.dayOfMonth.toString(),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontSize = 13.sp,
-                    color = when {
-                        isToday -> Color.White
-                        sunday -> ErrorRed
-                        else -> MaterialTheme.colorScheme.onSurface
-                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
                 )
             }
             events.take(shown).forEach { event ->
                 val accent = event.category.style().accent
                 Row(
                     Modifier
-                        .padding(top = 2.dp)
+                        .padding(top = 3.dp)
                         .fillMaxWidth()
                         .height(IntrinsicSize.Min)
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(accent.copy(alpha = 0.16f)),
+                        .clip(RoundedCornerShape(5.dp))
+                        .background(accent.copy(alpha = 0.18f)),
                 ) {
                     Box(Modifier.width(3.dp).fillMaxHeight().background(accent))
                     Text(
                         event.title,
-                        fontSize = 10.sp,
-                        lineHeight = 11.sp,
+                        fontSize = 12.sp,
+                        lineHeight = 13.sp,
+                        fontWeight = FontWeight.Medium,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(horizontal = 3.dp, vertical = 1.dp),
+                        modifier = Modifier.padding(horizontal = 3.dp, vertical = 2.dp),
                     )
                 }
             }
@@ -425,7 +421,8 @@ private fun DetailCell(
             if (hidden > 0) {
                 Text(
                     if (shown == 0) "${events.size}" else "+$hidden",
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 2.dp),
                 )
