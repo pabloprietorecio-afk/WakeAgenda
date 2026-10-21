@@ -23,6 +23,20 @@ android {
         val placesKey = (System.getenv("PLACES_API_KEY") ?: (project.findProperty("PLACES_API_KEY") as String?) ?: "")
             .replace("\"", "")
         buildConfigField("String", "PLACES_API_KEY", "\"$placesKey\"")
+
+        // AdMob. Sin variables de entorno / propiedades se usan los IDs de PRUEBA oficiales de Google
+        // (nunca generan ingresos pero tampoco infringen la política). Los IDs reales se pasan
+        // en el workflow build-aab.yml desde los Secrets de GitHub.
+        fun adId(name: String, test: String): String =
+            (System.getenv(name) ?: (project.findProperty(name) as String?) ?: "")
+                .replace("\"", "").trim().ifEmpty { test }
+        val admobAppId = adId("ADMOB_APP_ID", "ca-app-pub-3940256099942544~3347511713")
+        manifestPlaceholders["admobAppId"] = admobAppId
+        buildConfigField("String", "ADMOB_BANNER_ID", "\"" + adId("ADMOB_BANNER_ID", "ca-app-pub-3940256099942544/6300978111") + "\"")
+        buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"" + adId("ADMOB_INTERSTITIAL_ID", "ca-app-pub-3940256099942544/1033173712") + "\"")
+        buildConfigField("String", "ADMOB_NATIVE_ID", "\"" + adId("ADMOB_NATIVE_ID", "ca-app-pub-3940256099942544/2247696110") + "\"")
+        // true si se usan IDs reales (para avisar si una release sale con IDs de prueba).
+        buildConfigField("boolean", "ADMOB_REAL_IDS", (admobAppId != "ca-app-pub-3940256099942544~3347511713").toString())
     }
 
     // Firma fija para las compilaciones debug: así cada APK nuevo se instala
@@ -103,6 +117,9 @@ dependencies {
     implementation(libs.androidx.hilt.navigation.compose)
 
     implementation(libs.kotlinx.coroutines.android)
+
+    implementation(libs.play.services.ads)
+    implementation(libs.play.billing)
 
     testImplementation(libs.junit)
     testImplementation("org.json:json:20240303")

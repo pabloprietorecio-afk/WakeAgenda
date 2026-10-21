@@ -38,6 +38,11 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.WakeAgenda">
 
+        <!-- ID de app de AdMob (se inyecta desde build.gradle.kts; por defecto, el de pruebas de Google). -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

@@ -1,0 +1,23 @@
+package com.wakeagenda.app.ads
+
+import androidx.lifecycle.ViewModel
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.StateFlow
+import javax.inject.Inject
+
+/** Acceso desde Compose al estado de anuncios, consentimiento y Premium. */
+@HiltViewModel
+class AdsViewModel @Inject constructor(
+    private val ads: AdsManager,
+) : ViewModel() {
+    val adsEnabled: StateFlow<Boolean> = ads.adsEnabled
+    val isPremium: StateFlow<Boolean> = ads.premium.isPremium
+    val price: StateFlow<String?> = ads.premium.price
+    val status: StateFlow<PurchaseStatus> = ads.premium.status
+    val privacyOptionsRequired: StateFlow<Boolean> = ads.consent.privacyOptionsRequired
+
+    fun refreshPremium() = ads.premium.refresh()
+    fun purchase(activity: android.app.Activity) = ads.premium.purchase(activity)
+    fun showPrivacyOptions(activity: android.app.Activity) = ads.consent.showPrivacyOptions(activity)
+    fun onItemSaved(activity: android.app.Activity) = ads.onItemSaved(activity)
+}

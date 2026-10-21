@@ -85,6 +85,10 @@ import kotlinx.coroutines.withContext
 import com.wakeagenda.app.ui.components.IconBadge
 import com.wakeagenda.app.ui.components.ScreenHeader
 import com.wakeagenda.app.ui.components.SoftCard
+import com.wakeagenda.app.ads.AdsViewModel
+import com.wakeagenda.app.ui.premium.findActivity
+import androidx.compose.material.icons.rounded.PrivacyTip
+import androidx.compose.material.icons.rounded.WorkspacePremium
 import com.wakeagenda.app.ui.theme.Blue
 import com.wakeagenda.app.ui.theme.BlueSoft
 import com.wakeagenda.app.ui.theme.Orange
@@ -123,8 +127,12 @@ class MoreViewModel @Inject constructor(
 fun MoreScreen(
     onOpenStats: () -> Unit = {},
     onOpenTrivia: () -> Unit = {},
+    onOpenPremium: () -> Unit = {},
     viewModel: MoreViewModel = hiltViewModel(),
+    adsViewModel: AdsViewModel = hiltViewModel(),
 ) {
+    val isPremium by adsViewModel.isPremium.collectAsStateWithLifecycle()
+    val privacyOptionsRequired by adsViewModel.privacyOptionsRequired.collectAsStateWithLifecycle()
     val name by viewModel.name.collectAsStateWithLifecycle()
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     var pickingTheme by remember { mutableStateOf(false) }
@@ -176,6 +184,16 @@ fun MoreScreen(
 
         SoftCard(contentPadding = 6.dp) {
             Column {
+                MoreRow(
+                    Icons.Rounded.WorkspacePremium, "WakeAgenda Premium",
+                    value = if (isPremium) "Activo" else "Sin anuncios",
+                    onClick = onOpenPremium,
+                )
+                if (privacyOptionsRequired) {
+                    MoreRow(Icons.Rounded.PrivacyTip, "Privacidad y anuncios") {
+                        context.findActivity()?.let(adsViewModel::showPrivacyOptions)
+                    }
+                }
                 MoreRow(Icons.Rounded.EmojiEvents, "Estadísticas y nivel", onClick = onOpenStats)
                 MoreRow(Icons.Rounded.SportsEsports, "Trivial", onClick = onOpenTrivia)
                 MoreRow(Icons.Rounded.CalendarMonth, "Importar calendario del móvil") { importing = true }

@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - 'fase-*'
+      - 'Publi'
 
 jobs:
   build:

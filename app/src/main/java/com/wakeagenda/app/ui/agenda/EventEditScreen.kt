@@ -62,6 +62,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.wakeagenda.app.ads.AdsViewModel
+import com.wakeagenda.app.ui.premium.findActivity
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -340,6 +342,8 @@ fun EventEditScreen(
     var showTime by remember { mutableStateOf(false) }
     val suggestions by viewModel.suggestions.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val adsViewModel: AdsViewModel = hiltViewModel()
+    val activity = context.findActivity()
     val locationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         if (result.values.any { it }) viewModel.useCurrentLocation() else viewModel.locationPermissionDenied()
     }
@@ -518,7 +522,7 @@ fun EventEditScreen(
         Spacer(Modifier.height(4.dp))
         BigButton(
             text = "Guardar evento",
-            onClick = { viewModel.save(onClose) },
+            onClick = { viewModel.save { onClose(); activity?.let(adsViewModel::onItemSaved) } },
             icon = Icons.Rounded.Done,
             style = ButtonStyle.Blue,
             modifier = Modifier.fillMaxWidth(),

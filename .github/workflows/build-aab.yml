@@ -67,9 +67,29 @@ jobs:
           set -o pipefail
           ./gradlew testDebugUnitTest --stacktrace 2>&1 | tee test.log
 
+      - name: Comprobar IDs de AdMob
+        env:
+          AID: ${{ secrets.ADMOB_APP_ID }}
+          BID: ${{ secrets.ADMOB_BANNER_ID }}
+          IID: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
+          NID: ${{ secrets.ADMOB_NATIVE_ID }}
+        run: |
+          missing=""
+          [ -z "$AID" ] && missing="$missing ADMOB_APP_ID"
+          [ -z "$BID" ] && missing="$missing ADMOB_BANNER_ID"
+          [ -z "$IID" ] && missing="$missing ADMOB_INTERSTITIAL_ID"
+          [ -z "$NID" ] && missing="$missing ADMOB_NATIVE_ID"
+          if [ -n "$missing" ]; then
+            echo "::warning title=AdMob sin configurar::Faltan secretos:$missing. El AAB usará los anuncios de PRUEBA de Google (no generan ingresos). Crea los secretos antes de publicar en producción."
+          fi
+
       - name: Compilar AAB firmado
         env:
           PLACES_API_KEY: ${{ secrets.PLACES_API_KEY }}
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+          ADMOB_BANNER_ID: ${{ secrets.ADMOB_BANNER_ID }}
+          ADMOB_INTERSTITIAL_ID: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
+          ADMOB_NATIVE_ID: ${{ secrets.ADMOB_NATIVE_ID }}
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}

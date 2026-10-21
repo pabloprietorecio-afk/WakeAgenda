@@ -90,6 +90,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.IntentCompat
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.wakeagenda.app.ads.AdsViewModel
+import com.wakeagenda.app.ui.premium.findActivity
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -242,6 +244,8 @@ fun AlarmEditScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val adsViewModel: AdsViewModel = hiltViewModel()
+    val activity = context.findActivity()
     var showLabel by remember { mutableStateOf(false) }
     var showDate by remember { mutableStateOf(false) }
     var showTimeInput by remember { mutableStateOf(false) }
@@ -455,7 +459,7 @@ fun AlarmEditScreen(
         Spacer(Modifier.height(2.dp))
         BigButton(
             text = "Guardar alarma",
-            onClick = { viewModel.save(onClose) },
+            onClick = { viewModel.save { onClose(); activity?.let(adsViewModel::onItemSaved) } },
             icon = Icons.Rounded.Done,
             style = ButtonStyle.Orange,
             enabled = NextAlarmCalculator.next(state.toAlarm(), java.time.ZonedDateTime.now()) != null,

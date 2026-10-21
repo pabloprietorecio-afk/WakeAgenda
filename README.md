@@ -31,9 +31,12 @@ Despertador inteligente + agenda con previsión del tiempo. Android nativo (Kotl
 - Eventos: hora más ancha y con más contraste; icono del tiempo y temperatura a la hora exacta del evento
   (lista, inicio y ficha), renovados en segundo plano cada 3 h. La base de datos pasa a la versión 3.
 
+### Publicidad y Premium (rama `Publi`, **sin compilar ni probar aún**)
+Banner en Alarmas/Agenda, nativo en Ideas, intersticial ocasional al guardar, consentimiento RGPD y compra única «Sin anuncios». Detalle y pasos previos a publicar: [`docs/PUBLICIDAD.md`](docs/PUBLICIDAD.md).
+
 ### Pendiente (según la especificación)
 - Ideas de regalo (cumpleaños) y sugerencias para aniversarios (restaurantes, escapadas…).
-- IA opcional, versión Premium, anuncios, sincronización en la nube, estadísticas de sueño.
+- IA opcional, sincronización en la nube, estadísticas de sueño.
 - Banco de preguntas grande (hoy ~35 de banco; los ciclos sin repetición son cortos). Pasar a JSON en `assets`.
 - Fuente Inter, icono de la app, pantallas específicas para tablet, accesibilidad (TalkBack, tamaños de texto).
 - Política de privacidad y ficha de Play Store. Tests de UI.
