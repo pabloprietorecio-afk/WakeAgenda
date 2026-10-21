@@ -223,30 +223,33 @@ private fun WeekStrip(
     val today = LocalDate.now()
     SoftCard(contentPadding = 10.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onPrev, modifier = Modifier.size(40.dp)) {
+            IconButton(onClick = onPrev, modifier = Modifier.size(32.dp)) {
                 Icon(Icons.Rounded.ChevronLeft, contentDescription = "Semana anterior")
             }
-            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.SpaceBetween) {
+            Row(Modifier.weight(1f)) {
                 (0L..6L).map { state.weekStart.plusDays(it) }.forEach { date ->
                     val isSelected = date == state.selected
                     val isToday = date == today
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
+                            .weight(1f)
                             .clip(RoundedCornerShape(18.dp))
                             .clickable { onSelect(date) }
-                            .padding(horizontal = 2.dp, vertical = 4.dp),
+                            .padding(vertical = 4.dp),
                     ) {
                         Text(
                             date.dayOfWeek.getDisplayName(TextStyle.SHORT, spanishLocale)
                                 .take(3).replaceFirstChar { it.titlecase(spanishLocale) },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            softWrap = false,
                         )
                         Spacer(Modifier.height(4.dp))
                         Box(
                             Modifier
-                                .size(38.dp)
+                                .size(36.dp)
                                 .clip(CircleShape)
                                 .background(if (isSelected) Blue else if (isToday) BlueSoft else Color.Transparent),
                             contentAlignment = Alignment.Center,
@@ -255,6 +258,8 @@ private fun WeekStrip(
                                 date.dayOfMonth.toString(),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                softWrap = false,
                             )
                         }
                         Spacer(Modifier.height(4.dp))
@@ -267,7 +272,7 @@ private fun WeekStrip(
                     }
                 }
             }
-            IconButton(onClick = onNext, modifier = Modifier.size(40.dp)) {
+            IconButton(onClick = onNext, modifier = Modifier.size(32.dp)) {
                 Icon(Icons.Rounded.ChevronRight, contentDescription = "Semana siguiente")
             }
         }
