@@ -44,7 +44,6 @@ import com.wakeagenda.app.tv.TvProgram
 import com.wakeagenda.app.tv.TvGuideService
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.rounded.Tv
-import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.Museum
 import androidx.compose.material.icons.rounded.Nightlife
@@ -103,6 +102,7 @@ import com.wakeagenda.app.weather.NearbyPlace
 import com.wakeagenda.app.weather.NearbyPlacesService
 import com.wakeagenda.app.weather.NearbyResult
 import com.wakeagenda.app.weather.NearbySource
+import com.wakeagenda.app.ui.components.InfoBadge
 import com.wakeagenda.app.weather.PlaceInfo
 import com.wakeagenda.app.weather.PlaceInfoService
 import com.wakeagenda.app.weather.PlaceKind
@@ -534,14 +534,12 @@ private fun ResultCard(category: IdeaCategory, state: SuggestState.Result, hasGo
                     color = accent,
                     modifier = Modifier.weight(1f),
                 )
-                IconButton(onClick = { showInfo = !showInfo }, modifier = Modifier.size(44.dp)) {
-                    Icon(
-                        Icons.Rounded.Info,
-                        contentDescription = "¿Qué es este sitio?",
-                        tint = if (showInfo) accent else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(28.dp),
-                    )
-                }
+                InfoBadge(
+                    active = showInfo,
+                    accent = accent,
+                    onClick = { showInfo = !showInfo },
+                    description = "¿Qué es este sitio?",
+                )
             }
             Text(place.name, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
             if (showInfo) {

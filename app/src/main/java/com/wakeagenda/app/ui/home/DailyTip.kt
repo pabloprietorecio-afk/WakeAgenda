@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.Search
@@ -38,6 +37,7 @@ import com.wakeagenda.app.ui.components.ButtonStyle
 import com.wakeagenda.app.ui.components.SoftCard
 import com.wakeagenda.app.ui.theme.Amber
 import com.wakeagenda.app.weather.NearbyPlace
+import com.wakeagenda.app.ui.components.InfoBadge
 import com.wakeagenda.app.weather.PlaceInfo
 import com.wakeagenda.app.weather.PlaceKind
 import java.time.LocalDate
@@ -111,14 +111,13 @@ fun DailyTipDialog(
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.fillMaxWidth()) {
                     Icon(Icons.Rounded.Lightbulb, contentDescription = null, tint = Amber, modifier = Modifier.size(56.dp).align(Alignment.Center))
-                    IconButton(onClick = { showInfo = !showInfo }, modifier = Modifier.size(48.dp).align(Alignment.TopEnd)) {
-                        Icon(
-                            Icons.Rounded.Info,
-                            contentDescription = "¿Qué es la sugerencia del día?",
-                            tint = if (showInfo) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(30.dp),
-                        )
-                    }
+                    InfoBadge(
+                        active = showInfo,
+                        accent = MaterialTheme.colorScheme.primary,
+                        onClick = { showInfo = !showInfo },
+                        description = "¿Qué es la sugerencia del día?",
+                        modifier = Modifier.align(Alignment.TopEnd),
+                    )
                 }
                 Spacer(Modifier.height(8.dp))
                 Text("Sugerencia del día", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
