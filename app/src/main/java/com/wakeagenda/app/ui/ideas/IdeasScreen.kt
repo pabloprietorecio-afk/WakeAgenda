@@ -50,6 +50,7 @@ import androidx.compose.material.icons.rounded.Museum
 import androidx.compose.material.icons.rounded.Nightlife
 import androidx.compose.material.icons.rounded.Park
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material.icons.rounded.Star
@@ -549,8 +550,8 @@ private fun ResultCard(category: IdeaCategory, state: SuggestState.Result, hasGo
                     CircularProgressIndicator(Modifier.size(24.dp))
                 } else {
                     Text(loaded.text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
-                    if (loaded.fromWikipedia) {
-                        Text("Fuente: Wikipedia", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (loaded.source.isNotBlank()) {
+                        Text("Fuente: ${loaded.source}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -585,9 +586,12 @@ private fun ResultCard(category: IdeaCategory, state: SuggestState.Result, hasGo
                     val uri = Uri.parse("geo:${place.latitude},${place.longitude}?q=${place.latitude},${place.longitude}(${Uri.encode(place.name)})")
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                 }
-                if (state.places.size > 1) {
-                    ActionPill("Otra sugerencia", Icons.Rounded.Refresh, accent, Modifier.weight(1f), onClick = onNext)
+                ActionPill("Google", Icons.Rounded.Search, accent, Modifier.weight(1f)) {
+                    com.wakeagenda.app.ui.home.openGoogleSearch(context, place.name, place.address)
                 }
+            }
+            if (state.places.size > 1) {
+                ActionPill("Otra sugerencia", Icons.Rounded.Refresh, accent, Modifier.fillMaxWidth(), onClick = onNext)
             }
         }
     }

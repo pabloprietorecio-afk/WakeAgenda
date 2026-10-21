@@ -20,4 +20,12 @@ class PlaceInfoTest {
     fun everyKindHasGenericText() {
         PlaceKind.entries.forEach { assertTrue(PlaceInfoService.generic(it).isNotBlank()) }
     }
+
+    @Test
+    fun describesPlaceFromOpenStreetMapData() {
+        val t = PlaceInfoService.describeOsm("La Ingrata", "cafe", "spanish", "Avenida de Europa", "20", "Pozuelo de Alarcón", "")
+        assertTrue(t == "La Ingrata es una cafetería de cocina española ubicada en Avenida de Europa 20, Pozuelo de Alarcón.")
+        assertTrue(PlaceInfoService.describeOsm("X", "bar", "", "", "", "", "https://www.x.es/") == "X es un bar. Web: x.es.")
+        assertTrue(PlaceInfoService.describeOsm("X", "unknown_type", "", "", "", "", "") == null)
+    }
 }

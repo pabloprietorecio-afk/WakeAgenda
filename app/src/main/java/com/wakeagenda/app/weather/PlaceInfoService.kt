@@ -12,7 +12,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /** Qué es un sitio sugerido. [fromWikipedia] indica si el texto viene de un artículo real. */
-data class PlaceInfo(val text: String, val fromWikipedia: Boolean)
+data class PlaceInfo(val text: String, val fromWikipedia: Boolean, val source: String = if (fromWikipedia) "Wikipedia" else "")
 
 /**
  * Descripción de un lugar sugerido. Busca en Wikipedia (es) un artículo cuyo punto esté cerca del sitio
@@ -28,9 +28,14 @@ class PlaceInfoService @Inject constructor() {
         val key = "${place.name}|${place.latitude}|${place.longitude}"
         cache[key]?.let { return it }
         val wiki = withContext(Dispatchers.IO) { runCatching { fromWikipedia(place) }.getOrNull() }
-        val info = wiki?.let { PlaceInfo(it, true) } ?: PlaceInfo(generic(kind), false)
+        val osm = if (wiki == null) withContext(Dispatchers.IO) { runCatching { fromOpenStreetMap(place) }.getOrNull() } else null
+        val info = when {
+            wiki != null -> PlaceInfo(wiki, true)
+            osm != null -> PlaceInfo(osm, false, "OpenStreetMap")
+            else -> PlaceInfo(generic(kind), false)
+        }
         // Solo se guarda lo encontrado: un fallo de red no debe quedarse fijado.
-        if (wiki != null) cache[key] = info
+        if (wiki != null || osm != null) cache[key] = info
         return info
     }
 
@@ -49,6 +54,45 @@ class PlaceInfoService @Inject constructor() {
         val extract = page.optJSONObject("query")?.optJSONArray("pages")?.optJSONObject(0)?.optString("extract").orEmpty().trim()
         if (extract.length < 40) return null
         return if (extract.length <= MAX_CHARS) extract else extract.take(MAX_CHARS).substringBeforeLast(' ') + "…"
+    }
+
+    /** Ficha del sitio en OpenStreetMap (tipo, cocina, dirección con número, web): datos reales, sin inventar. */
+    private fun fromOpenStreetMap(place: NearbyPlace): String? {
+        val d = 0.003
+        val box = "${place.longitude - d},${place.latitude + d},${place.longitude + d},${place.latitude - d}"
+        val arr = getJsonArray(
+            "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&bounded=1&addressdetails=1&extratags=1" +
+                "&viewbox=$box&q=${URLEncoder.encode(place.name.substringBefore(" - "), "UTF-8")}",
+        ) ?: return null
+        for (i in 0 until arr.length()) {
+            val o = arr.getJSONObject(i)
+            if (!namesMatch(place.name, o.optString("name"))) continue
+            val addr = o.optJSONObject("address")
+            val tags = o.optJSONObject("extratags")
+            return describeOsm(
+                name = place.name,
+                type = o.optString("type"),
+                cuisine = tags?.optString("cuisine").orEmpty(),
+                road = addr?.optString("road").orEmpty(),
+                houseNumber = addr?.optString("house_number").orEmpty(),
+                town = listOf("city", "town", "village", "municipality").firstNotNullOfOrNull { addr?.optString(it)?.takeIf { v -> v.isNotBlank() } }.orEmpty(),
+                website = tags?.optString("website").orEmpty(),
+            )
+        }
+        return null
+    }
+
+    private fun getJsonArray(url: String): org.json.JSONArray? {
+        val c = (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 8_000
+            readTimeout = 10_000
+            setRequestProperty("User-Agent", "WakeAgenda/${BuildConfig.VERSION_NAME} (Android)")
+        }
+        return try {
+            if (c.responseCode !in 200..299) null else org.json.JSONArray(c.inputStream.bufferedReader().use { it.readText() })
+        } finally {
+            c.disconnect()
+        }
     }
 
     private fun getJson(url: String): JSONObject? {
@@ -90,6 +134,35 @@ class PlaceInfoService @Inject constructor() {
             return b.containsAll(a) || a.containsAll(b)
         }
 
+        private val osmTypes = mapOf(
+            "cafe" to ("una cafetería" to true), "bar" to ("un bar" to false), "restaurant" to ("un restaurante" to false),
+            "pub" to ("un pub" to false), "fast_food" to ("un local de comida rápida" to false), "ice_cream" to ("una heladería" to true),
+            "bakery" to ("una panadería" to true), "pastry" to ("una pastelería" to true), "confectionery" to ("una tienda de dulces" to true),
+            "cinema" to ("un cine" to false), "theatre" to ("un teatro" to false), "museum" to ("un museo" to false),
+            "gallery" to ("una galería de arte" to true), "park" to ("un parque" to false), "garden" to ("un jardín" to false),
+            "nature_reserve" to ("una reserva natural" to true), "hotel" to ("un hotel" to false), "hostel" to ("un hostal" to false),
+            "guest_house" to ("una casa de huéspedes" to true), "spa" to ("un spa" to false), "bowling_alley" to ("una bolera" to true),
+            "nightclub" to ("una discoteca" to true), "biergarten" to ("una cervecería con terraza" to true),
+            "florist" to ("una floristería" to true), "gift" to ("una tienda de regalos" to true), "books" to ("una librería" to true),
+        )
+
+        private val cuisines = mapOf(
+            "spanish" to "española", "regional" to "regional", "italian" to "italiana", "mediterranean" to "mediterránea",
+            "japanese" to "japonesa", "chinese" to "china", "mexican" to "mexicana", "indian" to "india", "french" to "francesa",
+            "american" to "americana", "asian" to "asiática", "tapas" to "de tapas", "burger" to "de hamburguesas", "pizza" to "de pizza",
+            "sushi" to "de sushi", "vegetarian" to "vegetariana", "seafood" to "de mar", "steak_house" to "de carnes", "greek" to "griega",
+        )
+
+        /** Frase con lo que dice OpenStreetMap del sitio; null si no se conoce ni su tipo. */
+        fun describeOsm(name: String, type: String, cuisine: String, road: String, houseNumber: String, town: String, website: String): String? {
+            val (label, feminine) = osmTypes[type] ?: return null
+            val kitchen = cuisines[cuisine.substringBefore(';').trim()]?.let { if (it.startsWith("de ")) " $it" else " de cocina $it" }.orEmpty()
+            val street = listOf(listOf(road, houseNumber).filter { it.isNotBlank() }.joinToString(" "), town).filter { it.isNotBlank() }.joinToString(", ")
+            val where = if (street.isNotBlank()) " ${if (feminine) "ubicada" else "ubicado"} en $street" else ""
+            val site = website.takeIf { it.startsWith("http") }?.let { " Web: ${it.removePrefix("https://").removePrefix("http://").removePrefix("www.").trimEnd('/')}." }.orEmpty()
+            return "$name es $label$kitchen$where.$site"
+        }
+
         fun generic(kind: PlaceKind): String = when (kind) {
             PlaceKind.CAFE -> "Un sitio para tomar un café o algo dulce con calma."
             PlaceKind.CULTURE -> "Un lugar de arte o historia para visitar y aprender algo nuevo."
@@ -100,6 +173,6 @@ class PlaceInfoService @Inject constructor() {
             PlaceKind.WELLNESS -> "Un lugar para relajarte y cuidarte."
             PlaceKind.GIFTS -> "Una tienda donde buscar un detalle especial."
             PlaceKind.NIGHTLIFE -> "Un local para tomar algo y salir de noche."
-        } + " No tengo más datos de este sitio; ábrelo en el mapa para ver fotos y opiniones."
+        } + " No tengo más datos de este sitio; pulsa «Buscar en Google» para ver más información, fotos y opiniones."
     }
 }

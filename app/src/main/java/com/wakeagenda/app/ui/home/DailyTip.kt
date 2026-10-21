@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -76,6 +77,14 @@ object DailyTip {
         if (meters < 1000) "a $meters m" else "a ${"%.1f".format(java.util.Locale.forLanguageTag("es-ES"), meters / 1000.0)} km"
 }
 
+/** Abre una búsqueda de Google con el nombre y la dirección del sitio. */
+fun openGoogleSearch(context: android.content.Context, name: String, address: String) {
+    val q = Uri.encode(listOf(name, address).filter { it.isNotBlank() }.joinToString(" "))
+    runCatching {
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=$q")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+}
+
 sealed interface TipState {
     data object Loading : TipState
     data object NoCity : TipState
@@ -121,7 +130,7 @@ fun DailyTipDialog(
                         CircularProgressIndicator(Modifier.size(28.dp))
                     } else {
                         Text(info!!.text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-                        if (info!!.fromWikipedia) Text("Fuente: Wikipedia", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (info!!.source.isNotBlank()) Text("Fuente: ${info!!.source}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 Spacer(Modifier.height(12.dp))
@@ -156,6 +165,14 @@ fun DailyTipDialog(
                             },
                             icon = Icons.Rounded.Map,
                             style = ButtonStyle.Blue,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        BigButton(
+                            text = "Buscar en Google",
+                            onClick = { openGoogleSearch(context, state.place.name, state.place.address) },
+                            icon = Icons.Rounded.Search,
+                            style = ButtonStyle.Soft,
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
