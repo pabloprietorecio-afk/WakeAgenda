@@ -14,7 +14,8 @@ android {
         applicationId = "com.wakeagenda.app"
         minSdk = 31 // Android 12
         targetSdk = 36 // Requisito de Google Play desde el 31/08/2026
-        versionCode = 1
+        // En GitHub Actions el versionCode sube en cada ejecución (GITHUB_RUN_NUMBER).
+        versionCode = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1)
         versionName = "0.1.0"
 
         // Clave de Google Places (opcional): variable de entorno PLACES_API_KEY o propiedad de Gradle.
@@ -22,6 +23,18 @@ android {
         val placesKey = (System.getenv("PLACES_API_KEY") ?: (project.findProperty("PLACES_API_KEY") as String?) ?: "")
             .replace("\"", "")
         buildConfigField("String", "PLACES_API_KEY", "\"$placesKey\"")
+    }
+
+    // Firma fija para las compilaciones debug: así cada APK nuevo se instala
+    // encima del anterior sin desinstalar. Solo para debug; la clave de
+    // publicación en Google Play debe ser otra y mantenerse secreta.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("wakeagenda-debug.keystore")
+            storePassword = "android"
+            keyAlias = "wakeagenda-debug"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {

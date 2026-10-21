@@ -12,3 +12,5 @@ app/release/
 *.jks
 *.keystore
 keystore.properties
+# Excepción: keystore de DEBUG (sin valor de seguridad), necesaria para firmar siempre igual
+!app/wakeagenda-debug.keystore
