@@ -173,6 +173,6 @@ class PlaceInfoService @Inject constructor() {
             PlaceKind.WELLNESS -> "Un lugar para relajarte y cuidarte."
             PlaceKind.GIFTS -> "Una tienda donde buscar un detalle especial."
             PlaceKind.NIGHTLIFE -> "Un local para tomar algo y salir de noche."
-        } + " No tengo más datos de este sitio; pulsa «Buscar en Google» para ver más información, fotos y opiniones."
+        } + " No tengo más datos de este sitio; pulsa «Google» para ver más información, fotos y opiniones."
     }
 }

@@ -156,34 +156,37 @@ fun DailyTipDialog(
                             .filter { it.isNotBlank() }.joinToString(" · ")
                         Text(where, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                         Spacer(Modifier.height(16.dp))
-                        BigButton(
-                            text = "Cómo llegar",
-                            onClick = {
-                                val p = state.place
-                                val uri = Uri.parse("geo:${p.latitude},${p.longitude}?q=${p.latitude},${p.longitude}(${Uri.encode(p.name)})")
-                                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                            },
-                            icon = Icons.Rounded.Map,
-                            style = ButtonStyle.Blue,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        Spacer(Modifier.height(10.dp))
-                        BigButton(
-                            text = "Buscar en Google",
-                            onClick = { openGoogleSearch(context, state.place.name, state.place.address) },
-                            icon = Icons.Rounded.Search,
-                            style = ButtonStyle.Soft,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            BigButton(
+                                text = "Cómo llegar",
+                                onClick = {
+                                    val p = state.place
+                                    val uri = Uri.parse("geo:${p.latitude},${p.longitude}?q=${p.latitude},${p.longitude}(${Uri.encode(p.name)})")
+                                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                                },
+                                icon = Icons.Rounded.Map,
+                                style = ButtonStyle.Blue,
+                                compact = true,
+                                modifier = Modifier.weight(1f),
+                            )
+                            BigButton(
+                                text = "Google",
+                                onClick = { openGoogleSearch(context, state.place.name, state.place.address) },
+                                icon = Icons.Rounded.Search,
+                                style = ButtonStyle.Soft,
+                                compact = true,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
                     }
                 }
                 if (state !is TipState.Loading) {
                     Spacer(Modifier.height(10.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         if (state !is TipState.NoCity) {
-                            BigButton("Otra", onAnother, Modifier.weight(1f), ButtonStyle.Soft, Icons.Rounded.Refresh)
+                            BigButton("Otra", onAnother, Modifier.weight(1f), ButtonStyle.Soft, Icons.Rounded.Refresh, compact = true)
                         }
-                        BigButton("Cerrar", onDismiss, Modifier.weight(1f), ButtonStyle.Orange)
+                        BigButton("Cerrar", onDismiss, Modifier.weight(1f), ButtonStyle.Orange, compact = true)
                     }
                 }
             }
