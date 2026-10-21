@@ -83,3 +83,11 @@ reto) · `agenda` (recordatorios) · `weather` · `ui` (Compose, navegación, te
 - **Importar calendario del móvil** (Más → Importar calendario del móvil): lee los calendarios del teléfono (Google, Outlook/Hotmail… los que estén añadidos en los ajustes). Solo lectura, una vez al pulsar; reimportar no duplica.
 - Base de datos en versión 4 (migración 3→4).
 - Pendiente: AdMob (banner + intersticial tras apagar la alarma), `isPremiumUser` y Google Play Billing.
+
+## Fase 5 · Banco de preguntas (5.600+ generadas + las escritas a mano)
+- Fuente: **Wikidata** (licencia CC0), consultada con `tools/build_question_bank.py` desde GitHub Actions
+  (workflow «Generar banco de preguntas»). Resultado: `app/src/main/assets/questions_es.tsv`, que la app carga al arrancar y mezcla con las preguntas escritas a mano.
+- Cada pregunta sale de un hecho de un solo valor en Wikidata, con artículo en Wikipedia en español, y con distractores de la misma clase (países con países, años cercanos…).
+- Revisión: se auditó a mano una muestra aleatoria de 150 preguntas (`tools/question_report.md`). Lo dudoso se descartó con `tools/filter_question_bank.py`
+  (deportes de personajes, descubridores, sedes de empresa, origen de platos, ríos de ciudades, etc.). **No se ha verificado cada pregunta una a una**: el contraste es Wikidata + filtros automáticos + muestra revisada.
+- Lugares cercanos: Nominatim (OpenStreetMap) como fuente principal; la «i» del sitio sugerido usa Wikipedia (es) o una frase genérica.

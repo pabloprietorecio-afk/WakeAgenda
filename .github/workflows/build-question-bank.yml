@@ -37,6 +37,9 @@ jobs:
           python tools/build_question_bank.py --out app/src/main/assets/questions_es.tsv --report tools/question_report.md 2>&1 | tee tools/generation.log
         continue-on-error: true
 
+      - name: Depurar el banco (reglas de la revisión manual)
+        run: python tools/filter_question_bank.py app/src/main/assets/questions_es.tsv | tee -a tools/generation.log
+
       - name: Guardar resultado en la rama
         if: always()
         run: |
