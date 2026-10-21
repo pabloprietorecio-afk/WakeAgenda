@@ -57,6 +57,14 @@ for url in URLS:
             if nums:
                 log("hi min/max", min(nums), max(nums), datetime.datetime.utcfromtimestamp(min(nums)), datetime.datetime.utcfromtimestamp(max(nums)))
             log("ahora UTC", datetime.datetime.utcnow())
+            log("TODOS LOS CANALES:", "|".join(c["name"] for c in data))
+            now = time.time()
+            end_today = now + 6 * 3600
+            for c in data[:60]:
+                for e in c["events"]:
+                    if e.get("g") in ("FILM",) and e["hf"] > now and e["hi"] < now + 30 * 3600:
+                        h = datetime.datetime.utcfromtimestamp(e["hi"]) + datetime.timedelta(hours=2)
+                        log("FILM", c["name"], h.strftime("%d %H:%M"), e["t"][:60], "|", (e.get("d") or "")[:80])
         else:
             text = raw.decode("utf-8", "replace")
             log(text[:1500])
