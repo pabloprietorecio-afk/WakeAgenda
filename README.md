@@ -64,3 +64,12 @@ Despertador inteligente + agenda con previsión del tiempo. Android nativo (Kotl
 ## Arquitectura
 `domain` (modelos, repositorios, casos de uso) · `data` (Room) · `alarm` (programación, servicio,
 reto) · `agenda` (recordatorios) · `weather` · `ui` (Compose, navegación, tema) · `di` (Hilt).
+
+## Fase 2 · Mañana, voz y vista
+
+- **Agenda** con vistas Día / Semana / Mes / Año.
+- **Perfil**: avatar (emojis por categorías o foto de la galería) y «Mi ciudad» (búsqueda o GPS).
+- **Tras apagar la alarma**: resumen del día (tiempo en tu ciudad + primer evento). En la alarma de lunes a viernes, además, la voz dice buenos días con una frase diaria y pregunta si quieres oír las noticias (titulares por RSS, solo España; únicamente el feed de El Mundo está verificado).
+- **Cabecera de Inicio** con cielo animado según el tiempo (estrellas, nubes, rayos de sol, lluvia, nieve, niebla, hojas con viento).
+- **Bombilla** con la sugerencia del día: un lugar real cercano a tu ciudad según el día de la semana.
+- Pendiente de comprobar en un móvil real: volumen de la voz, comportamiento con la pantalla bloqueada y Doze.
