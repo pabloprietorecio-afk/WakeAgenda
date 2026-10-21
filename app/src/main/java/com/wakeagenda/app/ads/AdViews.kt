@@ -10,7 +10,12 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -36,7 +41,7 @@ import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdView
 
 /** Alto que ocupa el banner con sus márgenes. Se reserva solo cuando el anuncio ya se ha cargado. */
-const val BANNER_SLOT_DP = 66
+const val BANNER_SLOT_DP = 84
 
 /**
  * Banner fijo de 320x50. Se crea una sola vez y se mantiene; [visible] solo lo muestra u oculta
@@ -46,6 +51,7 @@ const val BANNER_SLOT_DP = 66
 fun BannerAd(
     visible: Boolean,
     onLoadedChange: (Boolean) -> Unit,
+    onRemoveAds: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -65,11 +71,12 @@ fun BannerAd(
         if (visible) adView.resume() else adView.pause()
         onDispose { }
     }
-    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         AndroidView(
             factory = { adView },
             update = { it.visibility = if (visible) View.VISIBLE else View.GONE },
         )
+        if (visible) RemoveAdsLink(onRemoveAds)
     }
 }
 
@@ -78,7 +85,7 @@ fun BannerAd(
  * «Anuncio» y un botón grande de acción, como exige la política de AdMob.
  */
 @Composable
-fun NativeAdCard(modifier: Modifier = Modifier) {
+fun NativeAdCard(modifier: Modifier = Modifier, onRemoveAds: () -> Unit = {}) {
     val context = LocalContext.current
     var nativeAd by remember { mutableStateOf<NativeAd?>(null) }
 
@@ -114,13 +121,30 @@ fun NativeAdCard(modifier: Modifier = Modifier) {
         accent = scheme.primary.toArgb(),
         onAccent = Color.White.toArgb(),
     )
-    androidx.compose.runtime.key(palette) {
-        AndroidView(
-            factory = { ctx -> buildNativeView(ctx, palette) },
-            update = { view -> bindNative(view, ad) },
-            modifier = modifier.fillMaxWidth(),
-        )
+    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.End) {
+        androidx.compose.runtime.key(palette) {
+            AndroidView(
+                factory = { ctx -> buildNativeView(ctx, palette) },
+                update = { view -> bindNative(view, ad) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        RemoveAdsLink(onRemoveAds)
     }
+}
+
+/** Enlace discreto que lleva a la pantalla Premium. */
+@Composable
+private fun RemoveAdsLink(onClick: () -> Unit) {
+    Text(
+        text = "Quitar anuncios",
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.primary,
+        textDecoration = TextDecoration.Underline,
+        modifier = Modifier
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+    )
 }
 
 private data class NativePalette(val card: Int, val title: Int, val body: Int, val accent: Int, val onAccent: Int)

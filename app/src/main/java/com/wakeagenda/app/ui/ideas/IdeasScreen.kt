@@ -323,7 +323,7 @@ class IdeasViewModel @Inject constructor(
 }
 
 @Composable
-fun IdeasScreen(viewModel: IdeasViewModel = hiltViewModel(), adsViewModel: AdsViewModel = hiltViewModel()) {
+fun IdeasScreen(onOpenPremium: () -> Unit = {}, viewModel: IdeasViewModel = hiltViewModel(), adsViewModel: AdsViewModel = hiltViewModel()) {
     val adsEnabled by adsViewModel.adsEnabled.collectAsStateWithLifecycle()
     var filter by rememberSaveable { mutableStateOf<String?>(null) }
     val states by viewModel.states.collectAsStateWithLifecycle()
@@ -405,7 +405,7 @@ fun IdeasScreen(viewModel: IdeasViewModel = hiltViewModel(), adsViewModel: AdsVi
                         onSuggest = { suggest(category) },
                     )
                     // Anuncio nativo entre las tarjetas (solo versión gratuita y con consentimiento).
-                    if (index == 1 && adsEnabled) NativeAdCard()
+                    if (index == 1 && adsEnabled) NativeAdCard(onRemoveAds = onOpenPremium)
                 }
             }
         }

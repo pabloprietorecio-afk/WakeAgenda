@@ -162,7 +162,7 @@ fun AppNav() {
                 composable(Routes.AGENDA) {
                     AgendaScreen(onEdit = { nav.navigate(Routes.eventEdit(it)) })
                 }
-                composable(Routes.IDEAS) { IdeasScreen() }
+                composable(Routes.IDEAS) { IdeasScreen(onOpenPremium = { nav.navigate(Routes.PREMIUM) }) }
                 composable(Routes.MORE) {
                     MoreScreen(
                         onOpenStats = { nav.navigate(Routes.STATS) },
@@ -187,6 +187,7 @@ fun AppNav() {
                 BannerAd(
                     visible = onBannerRoute,
                     onLoadedChange = { bannerLoaded = it },
+                    onRemoveAds = { nav.navigate(Routes.PREMIUM) },
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .padding(bottom = 96.dp + navInset + 8.dp),
