@@ -58,6 +58,19 @@ Despertador inteligente + agenda con previsión del tiempo. Android nativo (Kotl
 ## Compilar
 - **En GitHub**: cada push a `main` (o *Run workflow*) genera el artefacto `WakeAgenda-debug`.
 - **En local**: abrir en Android Studio (JDK 17).
+
+## Publicar en Google Play (AAB firmado)
+1. Una sola vez, crear en GitHub (*Settings > Secrets and variables > Actions*) estos secretos:
+   `RELEASE_KEYSTORE_BASE64` (keystore en base64: `base64 -w0 wakeagenda-release.jks`),
+   `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS` y `RELEASE_KEY_PASSWORD`.
+   Opcional: `PLACES_API_KEY`.
+2. Subir el `versionName` en `app/build.gradle.kts` si procede (el `versionCode` sube solo con cada ejecución).
+3. *Actions > Build WakeAgenda AAB > Run workflow* (o crear una etiqueta `v0.1.0`).
+4. Descargar `WakeAgenda-release-aab` y subirlo a Play Console. Guardar `WakeAgenda-release-mapping`
+   (mapping de R8) y subirlo también para leer los fallos desofuscados.
+- Opción *sin_firma*: compila el AAB sin firmar solo para validar R8; no sirve para Play.
+- La keystore de release **no se sube nunca al repo**. Guardar copia segura y activar *Play App Signing*.
+- Las compilaciones debug usan `app/wakeagenda-debug.keystore` (pública, solo para actualizar el APK de pruebas encima).
 2. El wrapper (`gradlew`) ya está incluido y apunta a Gradle 8.13.
 3. Sync, ejecutar `./gradlew test` y después `./gradlew assembleDebug`.
 

@@ -35,10 +35,22 @@ android {
             keyAlias = "wakeagenda-debug"
             keyPassword = "android"
         }
+        // Clave de publicación: solo se define si existen las variables de entorno
+        // (las rellena el workflow build-aab.yml desde los Secrets de GitHub).
+        val releaseStore = System.getenv("RELEASE_KEYSTORE_PATH")
+        if (!releaseStore.isNullOrBlank()) {
+            create("release") {
+                storeFile = file(releaseStore)
+                storePassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+                keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
