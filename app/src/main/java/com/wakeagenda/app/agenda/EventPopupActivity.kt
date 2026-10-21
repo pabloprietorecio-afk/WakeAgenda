@@ -16,7 +16,9 @@ import com.wakeagenda.app.MainActivity
 import com.wakeagenda.app.domain.model.Event
 import com.wakeagenda.app.domain.repository.EventRepository
 import com.wakeagenda.app.ui.agenda.EventPopupScreen
+import com.wakeagenda.app.ui.theme.SyncSystemBars
 import com.wakeagenda.app.ui.theme.WakeAgendaTheme
+import com.wakeagenda.app.ui.theme.isDark
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,6 +44,7 @@ class EventPopupViewModel @Inject constructor(
 class EventPopupActivity : ComponentActivity() {
 
     private val viewModel: EventPopupViewModel by viewModels()
+    @Inject lateinit var userPrefs: com.wakeagenda.app.data.prefs.UserPrefs
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,7 +55,10 @@ class EventPopupActivity : ComponentActivity() {
         viewModel.load(eventIdFrom(intent))
 
         setContent {
-            WakeAgendaTheme {
+            val mode by userPrefs.themeMode.collectAsStateWithLifecycle()
+            val dark = mode.isDark()
+            SyncSystemBars(dark)
+            WakeAgendaTheme(darkTheme = dark) {
                 val event by viewModel.event.collectAsStateWithLifecycle()
                 EventPopupScreen(
                     event = event,

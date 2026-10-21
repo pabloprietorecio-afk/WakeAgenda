@@ -9,6 +9,7 @@ import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Work
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.wakeagenda.app.domain.model.EventCategory
@@ -29,6 +30,7 @@ import com.wakeagenda.app.ui.theme.VioletSoft
 
 data class CategoryStyle(val icon: ImageVector, val soft: Color, val accent: Color)
 
+@Composable
 fun EventCategory.style(): CategoryStyle = when (this) {
     EventCategory.PERSONAL -> CategoryStyle(Icons.Rounded.Person, BlueSoft, Blue)
     EventCategory.WORK -> CategoryStyle(Icons.Rounded.Work, VioletSoft, Violet)

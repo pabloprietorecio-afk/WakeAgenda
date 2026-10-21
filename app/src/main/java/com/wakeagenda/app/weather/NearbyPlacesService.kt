@@ -1,0 +1,205 @@
+package com.wakeagenda.app.weather
+
+import com.wakeagenda.app.BuildConfig
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+/** Tipo de sitio que se puede sugerir; cada uno sabe cómo buscarse en Google Places y en OpenStreetMap. */
+enum class PlaceKind(val googleTypes: List<String>, val osmFilters: List<String>) {
+    RESTAURANT(listOf("restaurant"), listOf("[\"amenity\"=\"restaurant\"]")),
+    CAFE(listOf("cafe", "bakery"), listOf("[\"amenity\"=\"cafe\"]", "[\"shop\"=\"pastry\"]", "[\"shop\"=\"bakery\"]")),
+    LEISURE(listOf("movie_theater", "bowling_alley"), listOf("[\"amenity\"=\"cinema\"]", "[\"leisure\"=\"bowling_alley\"]")),
+    CULTURE(listOf("museum", "art_gallery"), listOf("[\"tourism\"=\"museum\"]", "[\"tourism\"=\"gallery\"]")),
+    NATURE(listOf("park"), listOf("[\"leisure\"=\"park\"]")),
+    WELLNESS(listOf("spa"), listOf("[\"leisure\"=\"sauna\"]", "[\"amenity\"=\"spa\"]", "[\"shop\"=\"massage\"]")),
+    GIFTS(listOf("florist", "gift_shop", "book_store"), listOf("[\"shop\"=\"florist\"]", "[\"shop\"=\"gift\"]", "[\"shop\"=\"books\"]")),
+    NIGHTLIFE(listOf("bar", "night_club"), listOf("[\"amenity\"=\"bar\"]", "[\"amenity\"=\"pub\"]", "[\"amenity\"=\"nightclub\"]")),
+    GETAWAY(listOf("lodging"), listOf("[\"tourism\"=\"hotel\"]", "[\"tourism\"=\"guest_house\"]", "[\"tourism\"=\"hostel\"]")),
+}
+
+data class NearbyPlace(
+    val name: String,
+    val address: String,
+    val rating: Double?,
+    val ratingCount: Int?,
+    val distanceMeters: Int,
+    val latitude: Double,
+    val longitude: Double,
+)
+
+enum class NearbySource { GOOGLE, OPENSTREETMAP }
+
+sealed interface NearbyResult {
+    data class Success(
+        val places: List<NearbyPlace>,
+        val source: NearbySource,
+        /** true si se pidió Google y falló (clave inválida, cuota...) y se usó OpenStreetMap. */
+        val googleFailed: Boolean = false,
+    ) : NearbyResult
+
+    data object Empty : NearbyResult
+    data object NetworkError : NearbyResult
+}
+
+/**
+ * Sitios cercanos. Con clave de Google Places (BuildConfig.PLACES_API_KEY) devuelve los mejor
+ * valorados. Sin clave, o si Google falla, usa OpenStreetMap/Overpass: cercanos, pero SIN valoraciones
+ * (OpenStreetMap no las tiene).
+ */
+@Singleton
+class NearbyPlacesService @Inject constructor() {
+
+    val hasGoogleKey: Boolean get() = BuildConfig.PLACES_API_KEY.isNotBlank()
+
+    suspend fun search(kind: PlaceKind, lat: Double, lon: Double): NearbyResult = withContext(Dispatchers.IO) {
+        var googleFailed = false
+        if (hasGoogleKey) {
+            try {
+                val places = searchGoogle(kind, lat, lon)
+                if (places.isNotEmpty()) return@withContext NearbyResult.Success(places, NearbySource.GOOGLE)
+            } catch (e: Exception) {
+                googleFailed = true
+            }
+        }
+        try {
+            val places = searchOsm(kind, lat, lon)
+            if (places.isEmpty()) NearbyResult.Empty
+            else NearbyResult.Success(places, NearbySource.OPENSTREETMAP, googleFailed)
+        } catch (e: Exception) {
+            NearbyResult.NetworkError
+        }
+    }
+
+    // --- Google Places API (New): Nearby Search ------------------------------------------------
+
+    private fun searchGoogle(kind: PlaceKind, lat: Double, lon: Double): List<NearbyPlace> {
+        val body = JSONObject()
+            .put("includedTypes", JSONArray(kind.googleTypes))
+            .put("maxResultCount", 20)
+            .put("languageCode", "es")
+            .put(
+                "locationRestriction",
+                JSONObject().put(
+                    "circle",
+                    JSONObject()
+                        .put("center", JSONObject().put("latitude", lat).put("longitude", lon))
+                        .put("radius", 3000.0),
+                ),
+            )
+        val connection = (URL("https://places.googleapis.com/v1/places:searchNearby").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            connectTimeout = 10_000
+            readTimeout = 10_000
+            doOutput = true
+            setRequestProperty("Content-Type", "application/json")
+            setRequestProperty("X-Goog-Api-Key", BuildConfig.PLACES_API_KEY)
+            setRequestProperty(
+                "X-Goog-FieldMask",
+                "places.displayName,places.formattedAddress,places.rating,places.userRatingCount,places.location",
+            )
+        }
+        try {
+            connection.outputStream.use { it.write(body.toString().toByteArray()) }
+            if (connection.responseCode !in 200..299) error("HTTP ${connection.responseCode}")
+            val json = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+            val array = json.optJSONArray("places") ?: return emptyList()
+            val parsed = (0 until array.length()).mapNotNull { i ->
+                val p = array.getJSONObject(i)
+                val loc = p.optJSONObject("location") ?: return@mapNotNull null
+                val plat = loc.getDouble("latitude")
+                val plon = loc.getDouble("longitude")
+                NearbyPlace(
+                    name = p.optJSONObject("displayName")?.optString("text").orEmpty().ifBlank { return@mapNotNull null },
+                    address = p.optString("formattedAddress"),
+                    rating = if (p.has("rating")) p.getDouble("rating") else null,
+                    ratingCount = if (p.has("userRatingCount")) p.getInt("userRatingCount") else null,
+                    distanceMeters = distance(lat, lon, plat, plon),
+                    latitude = plat,
+                    longitude = plon,
+                )
+            }
+            // Mejor valorados primero: media bayesiana para que 5,0 con 2 opiniones no gane a 4,7 con 800.
+            return parsed.sortedByDescending { score(it) }
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    private fun score(place: NearbyPlace): Double {
+        val rating = place.rating ?: return -1.0
+        val count = (place.ratingCount ?: 0).toDouble()
+        return (count * rating + PRIOR_WEIGHT * PRIOR_RATING) / (count + PRIOR_WEIGHT)
+    }
+
+    // --- OpenStreetMap / Overpass --------------------------------------------------------------
+
+    private fun searchOsm(kind: PlaceKind, lat: Double, lon: Double): List<NearbyPlace> {
+        for (radius in listOf(2_500, 6_000)) {
+            val places = overpass(kind, lat, lon, radius)
+            if (places.isNotEmpty()) return places
+        }
+        return emptyList()
+    }
+
+    private fun overpass(kind: PlaceKind, lat: Double, lon: Double, radius: Int): List<NearbyPlace> {
+        val filters = kind.osmFilters.joinToString("") { "nwr$it[\"name\"](around:$radius,$lat,$lon);" }
+        val query = "[out:json][timeout:20];($filters);out center 80;"
+        val connection = (URL("https://overpass-api.de/api/interpreter").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            connectTimeout = 12_000
+            readTimeout = 25_000
+            doOutput = true
+            setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
+            setRequestProperty("User-Agent", "WakeAgenda/${BuildConfig.VERSION_NAME} (Android)")
+        }
+        try {
+            connection.outputStream.use { it.write(("data=" + URLEncoder.encode(query, "UTF-8")).toByteArray()) }
+            if (connection.responseCode !in 200..299) error("HTTP ${connection.responseCode}")
+            val json = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+            val elements = json.optJSONArray("elements") ?: return emptyList()
+            return (0 until elements.length()).mapNotNull { i ->
+                val e = elements.getJSONObject(i)
+                val tags = e.optJSONObject("tags") ?: return@mapNotNull null
+                val name = tags.optString("name").ifBlank { return@mapNotNull null }
+                val (plat, plon) = when {
+                    e.has("lat") && e.has("lon") -> e.getDouble("lat") to e.getDouble("lon")
+                    e.optJSONObject("center") != null -> e.getJSONObject("center").let { it.getDouble("lat") to it.getDouble("lon") }
+                    else -> return@mapNotNull null
+                }
+                val address = listOf(
+                    listOf(tags.optString("addr:street"), tags.optString("addr:housenumber")).filter { it.isNotBlank() }.joinToString(" "),
+                    tags.optString("addr:city"),
+                ).filter { it.isNotBlank() }.joinToString(", ")
+                NearbyPlace(name, address, null, null, distance(lat, lon, plat, plon), plat, plon)
+            }.distinctBy { it.name to it.distanceMeters / 50 }.sortedBy { it.distanceMeters }.take(10)
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    private fun distance(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Int {
+        val r = 6_371_000.0
+        val dLat = Math.toRadians(lat2 - lat1)
+        val dLon = Math.toRadians(lon2 - lon1)
+        val a = sin(dLat / 2) * sin(dLat / 2) +
+            cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) * sin(dLon / 2) * sin(dLon / 2)
+        return (r * 2 * atan2(sqrt(a), sqrt(1 - a))).roundToInt()
+    }
+
+    private companion object {
+        const val PRIOR_RATING = 4.0
+        const val PRIOR_WEIGHT = 20.0
+    }
+}

@@ -9,12 +9,20 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.wakeagenda.app.data.prefs.UserPrefs
 import com.wakeagenda.app.ui.navigation.AppNav
+import com.wakeagenda.app.ui.theme.SyncSystemBars
+import com.wakeagenda.app.ui.theme.isDark
 import com.wakeagenda.app.ui.theme.WakeAgendaTheme
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    @Inject lateinit var userPrefs: UserPrefs
 
     private val notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { /* sin acción */ }
@@ -24,7 +32,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         requestNotificationPermissionIfNeeded()
         setContent {
-            WakeAgendaTheme { AppNav() }
+            val mode by userPrefs.themeMode.collectAsStateWithLifecycle()
+            val dark = mode.isDark()
+            SyncSystemBars(dark)
+            WakeAgendaTheme(darkTheme = dark) { AppNav() }
         }
     }
 

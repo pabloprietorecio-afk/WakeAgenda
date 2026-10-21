@@ -25,7 +25,10 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Fullscreen
+import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.LightMode
+import com.wakeagenda.app.ui.components.BigChoiceRow
+import com.wakeagenda.app.ui.theme.ThemeMode
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -64,11 +67,15 @@ import javax.inject.Inject
 class MoreViewModel @Inject constructor(private val prefs: UserPrefs) : ViewModel() {
     val name = prefs.name
     fun setName(value: String) = prefs.setName(value)
+    val themeMode = prefs.themeMode
+    fun setThemeMode(mode: ThemeMode) = prefs.setThemeMode(mode)
 }
 
 @Composable
 fun MoreScreen(viewModel: MoreViewModel = hiltViewModel()) {
     val name by viewModel.name.collectAsStateWithLifecycle()
+    val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
+    var pickingTheme by remember { mutableStateOf(false) }
     val context = LocalContext.current
     var editing by remember { mutableStateOf(false) }
     // Se vuelve a leer el permiso cada vez que la app regresa de los ajustes del sistema.
@@ -133,11 +140,32 @@ fun MoreScreen(viewModel: MoreViewModel = hiltViewModel()) {
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                     )
                 }
-                MoreRow(Icons.Rounded.LightMode, "Tema", value = "Claro") {}
+                MoreRow(
+                    if (themeMode == ThemeMode.DARK) Icons.Rounded.DarkMode else Icons.Rounded.LightMode,
+                    "Tema",
+                    value = themeMode.label.substringBefore(" ("),
+                ) { pickingTheme = true }
                 MoreRow(Icons.Rounded.Info, "Acerca de", value = "Versión ${BuildConfig.VERSION_NAME}") {}
             }
         }
         Spacer(Modifier.heightIn(min = 16.dp))
+    }
+
+    if (pickingTheme) {
+        AlertDialog(
+            onDismissRequest = { pickingTheme = false },
+            title = { Text("Tema de la app") },
+            text = {
+                BigChoiceRow(
+                    options = ThemeMode.entries.map { it to it.label },
+                    selected = themeMode,
+                    onSelect = { viewModel.setThemeMode(it); pickingTheme = false },
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { pickingTheme = false }) { Text("Cerrar", style = MaterialTheme.typography.titleMedium) }
+            },
+        )
     }
 
     if (editing) {

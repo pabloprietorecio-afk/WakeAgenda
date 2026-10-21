@@ -80,7 +80,7 @@ fun EventTimeline(
                         .padding(14.dp),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconBadge(style.icon, tint = style.accent, background = Color.White, size = 48.dp)
+                        IconBadge(style.icon, tint = style.accent, background = MaterialTheme.colorScheme.surface, size = 48.dp)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(

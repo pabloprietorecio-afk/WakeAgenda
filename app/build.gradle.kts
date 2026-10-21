@@ -16,6 +16,12 @@ android {
         targetSdk = 36 // Requisito de Google Play desde el 31/08/2026
         versionCode = 1
         versionName = "0.1.0"
+
+        // Clave de Google Places (opcional): variable de entorno PLACES_API_KEY o propiedad de Gradle.
+        // Sin clave, «Sugerir» usa OpenStreetMap (sin valoraciones).
+        val placesKey = (System.getenv("PLACES_API_KEY") ?: (project.findProperty("PLACES_API_KEY") as String?) ?: "")
+            .replace("\"", "")
+        buildConfigField("String", "PLACES_API_KEY", "\"$placesKey\"")
     }
 
     buildTypes {

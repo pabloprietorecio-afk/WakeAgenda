@@ -68,7 +68,8 @@ import com.wakeagenda.app.ui.theme.BlueSoft
 import com.wakeagenda.app.ui.theme.Green
 import com.wakeagenda.app.ui.theme.GreenSoft
 import com.wakeagenda.app.ui.theme.Orange
-import com.wakeagenda.app.ui.util.dailyQuote
+import com.wakeagenda.app.ui.util.Quotes
+import com.wakeagenda.app.ui.util.RotatingQuoteText
 import com.wakeagenda.app.ui.util.DayPeriod
 import com.wakeagenda.app.ui.util.dayPeriodFor
 import com.wakeagenda.app.ui.util.greetingFor
@@ -171,7 +172,7 @@ fun HomeScreen(
                             .size(48.dp)
                             .shadow(4.dp, CircleShape)
                             .clip(CircleShape)
-                            .background(Color.White)
+                            .background(MaterialTheme.colorScheme.surface)
                             .clickable(onClick = onOpenMore),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -201,8 +202,7 @@ fun HomeScreen(
                         )
                     }
                 }
-                Text(
-                    dailyQuote(),
+                RotatingQuoteText(
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp, bottom = 28.dp, end = 80.dp),
@@ -284,10 +284,11 @@ fun HomeScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconBadge(Icons.Rounded.Eco, tint = Green, background = GreenSoft, size = 52.dp)
                     Spacer(Modifier.width(14.dp))
-                    Text(
-                        "“${dailyQuote(LocalDate.now().plusDays(3))}”",
+                    RotatingQuoteText(
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
+                        offset = Quotes.all.size / 2,
+                        quoted = true,
                     )
                 }
             }

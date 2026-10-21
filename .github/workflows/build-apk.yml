@@ -28,6 +28,8 @@ jobs:
         run: chmod +x gradlew
 
       - name: Pruebas unitarias
+        env:
+          PLACES_API_KEY: ${{ secrets.PLACES_API_KEY }}
         run: |
           set -o pipefail
           ./gradlew testDebugUnitTest --stacktrace 2>&1 | tee test.log
@@ -48,6 +50,8 @@ jobs:
           EOF
 
       - name: Compilar APK
+        env:
+          PLACES_API_KEY: ${{ secrets.PLACES_API_KEY }}
         run: |
           set -o pipefail
           ./gradlew assembleDebug --stacktrace 2>&1 | tee build.log

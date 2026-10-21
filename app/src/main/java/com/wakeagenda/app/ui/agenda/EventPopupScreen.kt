@@ -89,7 +89,7 @@ fun EventPopupScreen(event: Event?, onDismiss: () -> Unit, onOpen: () -> Unit) {
                     IconBadge(
                         style.icon,
                         tint = style.accent,
-                        background = androidx.compose.ui.graphics.Color.White,
+                        background = MaterialTheme.colorScheme.surface,
                         size = 104.dp,
                         modifier = Modifier.scale(pulse.value),
                     )

@@ -14,7 +14,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.wakeagenda.app.ui.alarmring.AlarmRingScreen
+import com.wakeagenda.app.ui.theme.SyncSystemBars
 import com.wakeagenda.app.ui.theme.WakeAgendaTheme
+import com.wakeagenda.app.ui.theme.isDark
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -24,6 +26,7 @@ import kotlinx.coroutines.launch
 class AlarmActivity : ComponentActivity() {
 
     private val viewModel: AlarmRingViewModel by viewModels()
+    @javax.inject.Inject lateinit var userPrefs: com.wakeagenda.app.data.prefs.UserPrefs
     private var sawRinging = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -54,7 +57,10 @@ class AlarmActivity : ComponentActivity() {
         }
 
         setContent {
-            WakeAgendaTheme {
+            val mode by userPrefs.themeMode.collectAsStateWithLifecycle()
+            val dark = mode.isDark()
+            SyncSystemBars(dark)
+            WakeAgendaTheme(darkTheme = dark) {
                 val state by viewModel.state.collectAsStateWithLifecycle()
                 AlarmRingScreen(
                     state = state,

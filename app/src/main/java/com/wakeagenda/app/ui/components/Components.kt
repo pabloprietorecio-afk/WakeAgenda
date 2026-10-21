@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wakeagenda.app.ui.theme.BlueLight
 import com.wakeagenda.app.ui.theme.BlueSoft
+import com.wakeagenda.app.ui.theme.LocalDarkTheme
 import com.wakeagenda.app.ui.theme.BlueViolet
 import com.wakeagenda.app.ui.theme.ErrorRed
 import com.wakeagenda.app.ui.theme.Green
@@ -75,6 +76,7 @@ private val dayLetters = listOf("L", "M", "X", "J", "V", "S", "D")
 
 enum class ButtonStyle { Orange, Blue, Green, Danger, Soft }
 
+@Composable
 private fun ButtonStyle.brush(): Brush = when (this) {
     ButtonStyle.Orange -> Brush.horizontalGradient(listOf(OrangeLight, OrangeDeep))
     ButtonStyle.Blue -> Brush.horizontalGradient(listOf(BlueLight, BlueViolet))
@@ -158,12 +160,15 @@ fun SoftCard(
     content: @Composable () -> Unit,
 ) {
     val shape = RoundedCornerShape(28.dp)
+    val dark = LocalDarkTheme.current
+    val shadowColor = if (dark) Color(0x99000000) else ShadowTint
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(6.dp, shape, ambientColor = ShadowTint, spotColor = ShadowTint)
+            .shadow(if (dark) 4.dp else 6.dp, shape, ambientColor = shadowColor, spotColor = shadowColor)
             .clip(shape)
             .background(container)
+            .then(if (dark) Modifier.border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f), shape) else Modifier)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(contentPadding),
     ) { content() }
@@ -173,9 +178,10 @@ fun SoftCard(
 @Composable
 fun AppBackground(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val colors = MaterialTheme.colorScheme
+    val tint = if (LocalDarkTheme.current) Color(0xFF16101F) else Color(0xFFFFF4EA)
     Box(
         modifier = modifier.background(
-            Brush.verticalGradient(listOf(colors.background, lerp(colors.background, Color(0xFFFFF4EA), 0.55f))),
+            Brush.verticalGradient(listOf(colors.background, lerp(colors.background, tint, 0.55f))),
         ),
     ) { content() }
 }
@@ -224,7 +230,7 @@ fun WakeLogo(modifier: Modifier = Modifier) {
         Box(
             modifier = Modifier
                 .size(52.dp)
-                .background(Color.White.copy(alpha = 0.75f), RoundedCornerShape(18.dp))
+                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.75f), RoundedCornerShape(18.dp))
                 .border(3.dp, Orange, RoundedCornerShape(18.dp)),
             contentAlignment = Alignment.Center,
         ) {
@@ -258,7 +264,33 @@ private class HeaderPalette(
     val isNight: Boolean = false,
 )
 
-private fun paletteFor(period: DayPeriod, hour: Int): HeaderPalette = when (period) {
+private fun paletteFor(period: DayPeriod, hour: Int, dark: Boolean): HeaderPalette = if (dark) darkPaletteFor(period, hour) else lightPaletteFor(period, hour)
+
+private fun darkPaletteFor(period: DayPeriod, hour: Int): HeaderPalette = when (period) {
+    DayPeriod.MORNING -> HeaderPalette(
+        // Amanecer sobre montañas oscuras
+        sky = listOf(Color(0xFF14204A), Color(0xFF5A3A5E), Color(0xFFE0773A)),
+        sunColor = Color(0xFFFFB347), sunGlow = Color(0xFFFF8A3D),
+        sunAt = Offset(0.78f, 0.6f),
+        backRange = Color(0xFF2A2A50), frontRange = Color(0xFF14152E),
+    )
+    DayPeriod.AFTERNOON -> HeaderPalette(
+        // Atardecer intenso
+        sky = listOf(Color(0xFF16224F), Color(0xFF6B3F66), Color(0xFFFF8A3D)),
+        sunColor = Color(0xFFFFB347), sunGlow = Color(0xFFFF7A1A),
+        sunAt = Offset(0.74f, 0.62f),
+        backRange = Color(0xFF2B2B52), frontRange = Color(0xFF12132B),
+    )
+    DayPeriod.NIGHT -> HeaderPalette(
+        sky = listOf(Color(0xFF070B1A), Color(0xFF111A3A), Color(0xFF1D2A55)),
+        sunColor = Color(0xFFFFF4D6), sunGlow = Color(0xFF9FB4FF),
+        sunAt = Offset(0.78f, 0.36f),
+        backRange = Color(0xFF1B2447), frontRange = Color(0xFF0F1530),
+        isNight = true,
+    )
+}
+
+private fun lightPaletteFor(period: DayPeriod, hour: Int): HeaderPalette = when (period) {
     DayPeriod.MORNING -> HeaderPalette(
         sky = listOf(Color(0xFFBFDDFF), Color(0xFFFFE3C8), Color(0xFFFFF3E6)),
         sunColor = Color(0xFFFFD36B), sunGlow = Color(0xFFFFE08A),
@@ -300,7 +332,7 @@ private val stars = listOf(
 @Composable
 fun SunriseHeader(modifier: Modifier = Modifier, period: DayPeriod = DayPeriod.MORNING, hour: Int = 9) {
     val fade = MaterialTheme.colorScheme.background
-    val palette = paletteFor(period, hour)
+    val palette = paletteFor(period, hour, LocalDarkTheme.current)
     Canvas(modifier) {
         val w = size.width
         val h = size.height
