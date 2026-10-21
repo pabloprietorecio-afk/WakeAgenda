@@ -311,10 +311,15 @@ private fun DetailMonth(
 ) {
     val blanks = leadingBlanks(month)
     val rows = (blanks + month.lengthOfMonth() + 6) / 7
+    // Cada fila tiene un alto mínimo para que quepan los eventos; si no cabe en pantalla, se desplaza.
+    BoxWithConstraints(modifier) {
+    val rowHeight = maxOf(DETAIL_ROW_MIN_HEIGHT, (maxHeight - 12.dp - 24.dp) / rows)
     Column(
-        modifier
+        Modifier
+            .fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
             .background(MaterialTheme.colorScheme.surface)
+            .verticalScroll(rememberScrollState())
             .padding(6.dp),
     ) {
         Row(Modifier.fillMaxWidth()) {
@@ -329,7 +334,7 @@ private fun DetailMonth(
             }
         }
         repeat(rows) { row ->
-            Row(Modifier.weight(1f).fillMaxWidth()) {
+            Row(Modifier.height(rowHeight).fillMaxWidth()) {
                 repeat(7) { col ->
                     val day = row * 7 + col - blanks + 1
                     if (day < 1 || day > month.lengthOfMonth()) {
@@ -350,8 +355,10 @@ private fun DetailMonth(
             }
         }
     }
+    }
 }
 
+private val DETAIL_ROW_MIN_HEIGHT = 108.dp
 private val EVENT_CHIP_HEIGHT = 27.dp
 
 @Composable
