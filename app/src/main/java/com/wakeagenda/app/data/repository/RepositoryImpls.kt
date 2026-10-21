@@ -24,6 +24,7 @@ class EventRepositoryImpl @Inject constructor(private val dao: EventDao) : Event
     override fun observeEvents(): Flow<List<Event>> = dao.observeAll().map { list -> list.map { it.toDomain() } }
     override suspend fun getEvent(id: Long): Event? = dao.getById(id)?.toDomain()
     override suspend fun getUpcoming(fromMillis: Long): List<Event> = dao.getUpcoming(fromMillis).map { it.toDomain() }
+    override suspend fun getImported(): List<Event> = dao.getImported().map { it.toDomain() }
     override suspend fun upsert(event: Event): Long = dao.upsert(event.toEntity())
     override suspend fun delete(id: Long) = dao.delete(id)
 }

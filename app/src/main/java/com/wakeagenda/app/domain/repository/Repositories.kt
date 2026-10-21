@@ -16,6 +16,8 @@ interface EventRepository {
     fun observeEvents(): Flow<List<Event>>
     suspend fun getEvent(id: Long): Event?
     suspend fun getUpcoming(fromMillis: Long): List<Event>
+    /** Eventos que vienen del calendario del móvil (tienen identificador externo). */
+    suspend fun getImported(): List<Event>
     suspend fun upsert(event: Event): Long
     suspend fun delete(id: Long)
 }

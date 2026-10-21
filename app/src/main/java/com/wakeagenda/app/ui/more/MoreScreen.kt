@@ -32,6 +32,7 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.LocationCity
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.MyLocation
@@ -131,6 +132,7 @@ fun MoreScreen(
     val homePlace by viewModel.homePlace.collectAsStateWithLifecycle()
     var pickingAvatar by remember { mutableStateOf(false) }
     var pickingCity by remember { mutableStateOf(false) }
+    var importing by remember { mutableStateOf(false) }
     val context = LocalContext.current
     var editing by remember { mutableStateOf(false) }
     // Se vuelve a leer el permiso cada vez que la app regresa de los ajustes del sistema.
@@ -176,6 +178,7 @@ fun MoreScreen(
             Column {
                 MoreRow(Icons.Rounded.EmojiEvents, "Estadísticas y nivel", onClick = onOpenStats)
                 MoreRow(Icons.Rounded.SportsEsports, "Trivial", onClick = onOpenTrivia)
+                MoreRow(Icons.Rounded.CalendarMonth, "Importar calendario del móvil") { importing = true }
                 MoreRow(
                     Icons.Rounded.LocationCity, "Mi ciudad",
                     value = homePlace?.name ?: "Sin elegir",
@@ -225,6 +228,8 @@ fun MoreScreen(
             onDismiss = { pickingAvatar = false },
         )
     }
+
+    if (importing) ImportCalendarDialog(onDismiss = { importing = false })
 
     if (pickingCity) {
         CityDialog(
