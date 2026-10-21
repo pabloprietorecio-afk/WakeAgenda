@@ -33,6 +33,11 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material3.Surface
+import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -86,6 +91,9 @@ import com.wakeagenda.app.ui.components.weatherVisual
 import androidx.compose.ui.text.font.FontWeight
 import com.wakeagenda.app.weather.EventWeatherRefresher
 import com.wakeagenda.app.weather.WeatherService
+import com.wakeagenda.app.weather.NearbyPlacesService
+import com.wakeagenda.app.weather.NearbyResult
+import kotlinx.coroutines.Job
 import com.wakeagenda.app.ui.components.SkyKind
 import com.wakeagenda.app.ui.components.WINDY_KMH
 import com.wakeagenda.app.ui.components.skyKindFor
@@ -127,7 +135,45 @@ class HomeViewModel @Inject constructor(
     private val weatherRefresher: EventWeatherRefresher,
     private val weatherService: WeatherService,
     private val userPrefs: UserPrefs,
+    private val nearby: NearbyPlacesService,
 ) : ViewModel() {
+
+    private val _tip = MutableStateFlow<TipState>(TipState.Loading)
+    val tip: StateFlow<TipState> = _tip
+    private var tipShift = 0
+    private var tipJob: Job? = null
+
+    /** Busca un lugar real cerca de la ciudad elegida; [another] pasa a la siguiente categoría. */
+    fun loadTip(another: Boolean = false) {
+        if (another) tipShift++
+        tipJob?.cancel()
+        tipJob = viewModelScope.launch {
+            val home = userPrefs.homePlace.value
+            if (home == null) {
+                _tip.value = TipState.NoCity
+                return@launch
+            }
+            _tip.value = TipState.Loading
+            val today = LocalDate.now()
+            // Si la categoría de hoy no tiene resultados se prueba la siguiente (máx. 3).
+            repeat(3) { attempt ->
+                val kind = DailyTip.kindFor(today, tipShift + attempt)
+                when (val result = nearby.search(kind, home.latitude, home.longitude)) {
+                    is NearbyResult.Success -> {
+                        val top = result.places.sortedBy { it.distanceMeters }.take(5)
+                        if (top.isNotEmpty()) {
+                            val place = top[DailyTip.pickIndex(today, tipShift, top.size)]
+                            tipShift += attempt
+                            _tip.value = TipState.Ready(kind, place, home.name)
+                            return@launch
+                        }
+                    }
+                    else -> Unit
+                }
+            }
+            _tip.value = TipState.Failed("No he encontrado planes cerca ahora mismo. Prueba de nuevo en un rato.")
+        }
+    }
 
     private val skyState = MutableStateFlow(SkyKind.CLEAR to false)
 
@@ -191,6 +237,15 @@ fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var showTip by rememberSaveable { mutableStateOf(false) }
+    if (showTip) {
+        val tip by viewModel.tip.collectAsStateWithLifecycle()
+        DailyTipDialog(
+            state = tip,
+            onAnother = { viewModel.loadTip(another = true) },
+            onDismiss = { showTip = false },
+        )
+    }
 
     Column(
         Modifier
@@ -215,6 +270,26 @@ fun HomeScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     WakeLogo(Modifier.weight(1f))
                     val clock by rememberClockText()
+                    Surface(
+                        onClick = {
+                            showTip = true
+                            viewModel.loadTip()
+                        },
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surface,
+                        shadowElevation = 4.dp,
+                        modifier = Modifier.size(48.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                Icons.Rounded.Lightbulb,
+                                contentDescription = "Sugerencia del día",
+                                tint = Amber,
+                                modifier = Modifier.size(28.dp),
+                            )
+                        }
+                    }
+                    Spacer(Modifier.width(10.dp))
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Avatar(
                             avatar = state.avatar,
