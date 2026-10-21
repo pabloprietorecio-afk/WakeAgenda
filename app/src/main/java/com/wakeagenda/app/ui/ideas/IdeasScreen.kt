@@ -34,6 +34,9 @@ import androidx.compose.material.icons.rounded.Celebration
 import androidx.compose.material.icons.rounded.Directions
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Hotel
+import com.wakeagenda.app.ui.components.ButtonStyle
+import com.wakeagenda.app.ui.components.BigButton
+import androidx.compose.ui.window.Dialog
 import com.wakeagenda.app.tv.TvSelection
 import com.wakeagenda.app.tv.TvResult
 import com.wakeagenda.app.tv.TvProgram
@@ -322,6 +325,8 @@ fun IdeasScreen(viewModel: IdeasViewModel = hiltViewModel()) {
     val states by viewModel.states.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var pending by rememberSaveable { mutableStateOf<String?>(null) }
+    // Categoría cuya sugerencia se muestra en la ventana emergente (null = ninguna).
+    var popup by rememberSaveable { mutableStateOf<String?>(null) }
 
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         val category = pending
@@ -333,6 +338,7 @@ fun IdeasScreen(viewModel: IdeasViewModel = hiltViewModel()) {
     }
 
     fun suggest(category: IdeaCategory) {
+        popup = category.name
         if (category == IdeaCategory.TV) {
             viewModel.suggestTv(category.name)
             return
@@ -349,6 +355,19 @@ fun IdeasScreen(viewModel: IdeasViewModel = hiltViewModel()) {
     }
 
     val shown = IdeaCategory.entries.filter { filter == null || it.name == filter }
+
+    val popupCategory = IdeaCategory.entries.firstOrNull { it.name == popup }
+    val popupState = popup?.let { states[it] }
+    if (popupCategory != null && popupState != null && popupState != SuggestState.Loading) {
+        SuggestionPopup(
+            category = popupCategory,
+            state = popupState,
+            hasGoogleKey = viewModel.hasGoogleKey,
+            onNext = { viewModel.next(popupCategory.name) },
+            loadInfo = viewModel::describe,
+            onDismiss = { popup = null },
+        )
+    }
 
     Column(
         Modifier
@@ -378,10 +397,7 @@ fun IdeasScreen(viewModel: IdeasViewModel = hiltViewModel()) {
                 CategorySection(
                     category = category,
                     state = states[category.name],
-                    hasGoogleKey = viewModel.hasGoogleKey,
                     onSuggest = { suggest(category) },
-                    onNext = { viewModel.next(category.name) },
-                    loadInfo = viewModel::describe,
                 )
             }
         }
@@ -408,10 +424,7 @@ private fun FilterChip(label: String, icon: ImageVector, selected: Boolean, onCl
 private fun CategorySection(
     category: IdeaCategory,
     state: SuggestState?,
-    hasGoogleKey: Boolean,
     onSuggest: () -> Unit,
-    onNext: () -> Unit,
-    loadInfo: suspend (NearbyPlace, PlaceKind) -> PlaceInfo,
 ) {
     val accent = category.accent()
     val soft = category.soft()
@@ -440,9 +453,33 @@ private fun CategorySection(
         when (state) {
             null -> Unit
             SuggestState.Loading -> Text(if (category == IdeaCategory.TV) "Consultando la programación…" else "Buscando cerca de ti…", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            is SuggestState.Message -> Text(state.text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.error)
-            is SuggestState.Result -> ResultCard(category, state, hasGoogleKey, onNext, loadInfo)
-            is SuggestState.Tv -> TvResultCard(category, state, onNext)
+            // El resultado, el aviso o el error salen en una ventana emergente (ver IdeasScreen).
+            is SuggestState.Message, is SuggestState.Result, is SuggestState.Tv -> Unit
+        }
+    }
+}
+
+/** La sugerencia (o el aviso/error) en una ventana emergente, con «Otra sugerencia» dentro y botón Cerrar. */
+@Composable
+private fun SuggestionPopup(
+    category: IdeaCategory,
+    state: SuggestState,
+    hasGoogleKey: Boolean,
+    onNext: () -> Unit,
+    loadInfo: suspend (NearbyPlace, PlaceKind) -> PlaceInfo,
+    onDismiss: () -> Unit,
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+            when (state) {
+                is SuggestState.Result -> ResultCard(category, state, hasGoogleKey, onNext, loadInfo)
+                is SuggestState.Tv -> TvResultCard(category, state, onNext)
+                is SuggestState.Message -> SoftCard(container = MaterialTheme.colorScheme.surface) {
+                    Text(state.text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.error)
+                }
+                SuggestState.Loading -> Unit
+            }
+            BigButton("Cerrar", onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
         }
     }
 }
