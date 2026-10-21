@@ -87,8 +87,9 @@ private fun ButtonStyle.brush(): Brush = when (this) {
     ButtonStyle.Soft -> Brush.horizontalGradient(listOf(BlueSoft, BlueSoft))
 }
 
+@Composable
 private fun ButtonStyle.glow(): Color = when (this) {
-    ButtonStyle.Orange -> Color(0x66FF7A1A)
+    ButtonStyle.Orange -> Orange.copy(alpha = 0.4f)
     ButtonStyle.Blue -> Color(0x662F7BF5)
     ButtonStyle.Green -> Color(0x6622A559)
     ButtonStyle.Danger -> Color(0x66E5484D)
