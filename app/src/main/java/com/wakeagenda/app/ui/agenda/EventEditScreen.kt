@@ -474,7 +474,7 @@ fun EventEditScreen(
             }
         }
 
-        WeatherCard(state, onRefresh = viewModel::refreshWeather)
+        WeatherCard(state)
 
         SoftCard {
             Row(verticalAlignment = Alignment.Top) {
@@ -602,11 +602,11 @@ fun EventEditScreen(
 }
 
 @Composable
-private fun WeatherCard(state: EventEditState, onRefresh: () -> Unit) {
+private fun WeatherCard(state: EventEditState) {
     val code = state.weatherCode
     if (code == null) {
         // Sin previsión todavía: tarjeta sencilla como antes.
-        SoftCard(container = AmberSoft) { WeatherCardContent(state, onRefresh, null) }
+        SoftCard(container = AmberSoft) { WeatherCardContent(state, null) }
         return
     }
     val kind = skyKindFor(code)
@@ -617,50 +617,70 @@ private fun WeatherCard(state: EventEditState, onRefresh: () -> Unit) {
         Crossfade(targetState = Triple(kind, night, autumn), label = "weatherScene", modifier = Modifier.matchParentSize()) { (k, n, a) ->
             WeatherScene(k, n, a, Modifier.fillMaxSize())
         }
-        Box(Modifier.padding(18.dp)) { WeatherCardContent(state, onRefresh, sceneColors(kind, night)) }
+        Box(Modifier.padding(18.dp)) { WeatherCardContent(state, sceneColors(kind, night)) }
     }
 }
 
+private val summaryRegex = Regex("""(.+?) · máx (-?\d+)° / mín (-?\d+)° · lluvia (\d+)%""")
+
 @Composable
-private fun WeatherCardContent(state: EventEditState, onRefresh: () -> Unit, scene: SceneColors?) {
+private fun WeatherCardContent(state: EventEditState, scene: SceneColors?) {
     val ink = when {
         scene == null -> MaterialTheme.colorScheme.onSurface
         scene.dark -> Color.White
         else -> Color(0xFF1B2440)
     }
-    val soft = ink.copy(alpha = 0.78f)
+    val soft = ink.copy(alpha = 0.75f)
+    val parsed = state.weatherSummary?.let { summaryRegex.matchEntire(it) }?.destructured
     CompositionLocalProvider(LocalContentColor provides ink) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (state.weatherCode == null) {
-                    Icon(Icons.Rounded.WbSunny, contentDescription = null, tint = Amber, modifier = Modifier.size(30.dp))
-                } else if (scene == null) {
-                    WeatherBadge(code = state.weatherCode, tempC = state.weatherTempC, iconSize = 40.dp, big = true)
-                } else {
-                    val visual = weatherVisual(state.weatherCode)
-                    Icon(visual.icon, contentDescription = visual.label, tint = if (scene.dark) Color.White else visual.tint, modifier = Modifier.size(40.dp))
-                    state.weatherTempC?.let {
-                        Text("$it°", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.padding(start = 8.dp))
+            // Fila superior: icono y temperatura a la izquierda; el título, pequeño, arriba a la derecha.
+            Row(verticalAlignment = Alignment.Top) {
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                    if (state.weatherCode == null) {
+                        Icon(Icons.Rounded.WbSunny, contentDescription = null, tint = Amber, modifier = Modifier.size(34.dp))
+                    } else {
+                        val visual = weatherVisual(state.weatherCode)
+                        Icon(visual.icon, contentDescription = visual.label, tint = if (scene?.dark == true) Color.White else visual.tint, modifier = Modifier.size(44.dp))
+                        state.weatherTempC?.let {
+                            Text("$it°", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.padding(start = 10.dp))
+                        }
                     }
                 }
                 Text(
-                    "Tiempo previsto",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = ink,
-                    modifier = Modifier.weight(1f).padding(start = 12.dp),
+                    if (state.weatherLoading) "Actualizando…" else "Tiempo previsto",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = soft,
+                    modifier = Modifier.padding(top = 2.dp),
                 )
-                TextButton(onClick = onRefresh, colors = ButtonDefaults.textButtonColors(contentColor = if (scene == null) MaterialTheme.colorScheme.primary else ink)) {
-                    Text(if (state.weatherLoading) "Consultando…" else "Consultar", style = MaterialTheme.typography.titleMedium)
+            }
+            if (parsed != null) {
+                val (sky, max, min, rain) = parsed
+                Text(sky, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = ink)
+                // Tres datos siempre en las mismas columnas.
+                Row(Modifier.fillMaxWidth()) {
+                    WeatherStat("Máx", "$max°", ink, soft, Modifier.weight(1f))
+                    WeatherStat("Mín", "$min°", ink, soft, Modifier.weight(1f))
+                    WeatherStat("Lluvia", "$rain%", ink, soft, Modifier.weight(1f))
+                }
+            } else {
+                when {
+                    state.weatherSummary != null -> Text(state.weatherSummary, style = MaterialTheme.typography.bodyLarge, color = ink)
+                    state.weatherMessage != null -> Text(state.weatherMessage, style = MaterialTheme.typography.bodyMedium, color = soft)
+                    else -> Text("Indica ubicación y fecha para ver la previsión.", style = MaterialTheme.typography.bodyMedium, color = soft)
                 }
             }
-            when {
-                state.weatherSummary != null -> Text(state.weatherSummary, style = MaterialTheme.typography.bodyLarge, color = ink)
-                state.weatherMessage != null -> Text(state.weatherMessage, style = MaterialTheme.typography.bodyMedium, color = soft)
-                else -> Text("Indica ubicación y fecha para ver la previsión.", style = MaterialTheme.typography.bodyMedium, color = soft)
-            }
             state.weatherAdvice?.let {
-                Text(it, style = MaterialTheme.typography.titleMedium, color = ink)
+                Text(it, style = MaterialTheme.typography.bodyLarge, color = ink)
             }
         }
+    }
+}
+
+@Composable
+private fun WeatherStat(label: String, value: String, ink: Color, soft: Color, modifier: Modifier) {
+    Column(modifier) {
+        Text(label, style = MaterialTheme.typography.labelLarge, color = soft)
+        Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = ink)
     }
 }
