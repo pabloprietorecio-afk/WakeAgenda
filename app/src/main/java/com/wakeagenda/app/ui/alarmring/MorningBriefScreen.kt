@@ -1,0 +1,154 @@
+package com.wakeagenda.app.ui.alarmring
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.wakeagenda.app.morning.MorningUiState
+import com.wakeagenda.app.morning.NewsPhase
+import com.wakeagenda.app.ui.components.AppBackground
+import com.wakeagenda.app.ui.components.BigButton
+import com.wakeagenda.app.ui.components.ButtonStyle
+import com.wakeagenda.app.ui.components.SoftCard
+import com.wakeagenda.app.ui.components.WeatherBadge
+import com.wakeagenda.app.ui.theme.Amber
+
+/** Resumen del día que aparece al apagar la alarma: tiempo, primer evento, frase y noticias (L-V). */
+@Composable
+fun MorningBriefScreen(
+    state: MorningUiState,
+    onNews: (Boolean) -> Unit,
+    onClose: () -> Unit,
+) {
+    AppBackground(Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 16.dp)
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Spacer(Modifier.height(16.dp))
+            val code = state.weatherCode
+            if (code != null) {
+                WeatherBadge(code = code, tempC = state.tempC, iconSize = 96.dp, big = true)
+            } else {
+                Icon(
+                    Icons.Rounded.WbSunny,
+                    contentDescription = null,
+                    tint = Amber,
+                    modifier = Modifier.size(96.dp),
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+            Text(
+                state.greeting,
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.onBackground,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(16.dp))
+
+            if (state.loading) {
+                CircularProgressIndicator()
+            } else {
+                SoftCard {
+                    Text(
+                        state.summary,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                state.phrase?.let { phrase ->
+                    Spacer(Modifier.height(12.dp))
+                    AnimatedVisibility(visible = true, enter = fadeIn() + slideInVertically { it / 2 }) {
+                        SoftCard {
+                            Text(
+                                phrase,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+                NewsSection(state, onNews)
+            }
+
+            Spacer(Modifier.height(24.dp))
+            BigButton(
+                text = "EMPEZAR EL DÍA",
+                onClick = onClose,
+                icon = Icons.Rounded.Check,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
+
+@Composable
+private fun NewsSection(state: MorningUiState, onNews: (Boolean) -> Unit) {
+    when (state.newsPhase) {
+        NewsPhase.HIDDEN -> Unit
+        NewsPhase.ASKING -> {
+            Spacer(Modifier.height(16.dp))
+            Text(
+                "¿Quieres oír las noticias?",
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+            Spacer(Modifier.height(10.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                BigButton("SÍ", { onNews(true) }, Modifier.weight(1f), ButtonStyle.Green, Icons.Rounded.Check)
+                BigButton("NO", { onNews(false) }, Modifier.weight(1f), ButtonStyle.Soft, Icons.Rounded.Close)
+            }
+        }
+        NewsPhase.LOADING -> {
+            Spacer(Modifier.height(16.dp))
+            CircularProgressIndicator()
+        }
+        NewsPhase.UNAVAILABLE -> {
+            Spacer(Modifier.height(16.dp))
+            SoftCard {
+                Text(state.newsMessage.orEmpty(), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+            }
+        }
+        NewsPhase.READING, NewsPhase.DONE -> {
+            Spacer(Modifier.height(16.dp))
+            SoftCard {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Titulares", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                    state.headlines.forEach {
+                        Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+                    }
+                }
+            }
+        }
+    }
+}

@@ -8,12 +8,15 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.wakeagenda.app.morning.MorningBriefViewModel
 import com.wakeagenda.app.ui.alarmring.AlarmRingScreen
+import com.wakeagenda.app.ui.alarmring.MorningBriefScreen
 import com.wakeagenda.app.ui.theme.SyncSystemBars
 import com.wakeagenda.app.ui.theme.WakeAgendaTheme
 import com.wakeagenda.app.ui.theme.isDark
@@ -26,6 +29,7 @@ import kotlinx.coroutines.launch
 class AlarmActivity : ComponentActivity() {
 
     private val viewModel: AlarmRingViewModel by viewModels()
+    private val briefViewModel: MorningBriefViewModel by viewModels()
     @javax.inject.Inject lateinit var userPrefs: com.wakeagenda.app.data.prefs.UserPrefs
     private var sawRinging = false
 
@@ -46,7 +50,7 @@ class AlarmActivity : ComponentActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 RingingState.alarmId.collect { id ->
-                    if (id != null) sawRinging = true else if (sawRinging) finish()
+                    if (id != null) sawRinging = true else if (sawRinging && !viewModel.state.value.briefing) finish()
                 }
             }
         }
@@ -62,12 +66,26 @@ class AlarmActivity : ComponentActivity() {
             SyncSystemBars(dark)
             WakeAgendaTheme(darkTheme = dark) {
                 val state by viewModel.state.collectAsStateWithLifecycle()
-                AlarmRingScreen(
-                    state = state,
-                    onAnswer = viewModel::onAnswer,
-                    onSnooze = { sendToService(AlarmConstants.ACTION_SNOOZE) },
-                    onDone = { sendToService(AlarmConstants.ACTION_STOP) },
-                )
+                if (state.briefing) {
+                    val brief by briefViewModel.state.collectAsStateWithLifecycle()
+                    LaunchedEffect(Unit) { briefViewModel.start(alarmIdFrom(intent)) }
+                    MorningBriefScreen(
+                        state = brief,
+                        onNews = briefViewModel::answerNews,
+                        onClose = { finish() },
+                    )
+                } else {
+                    AlarmRingScreen(
+                        state = state,
+                        onAnswer = viewModel::onAnswer,
+                        onSnooze = { sendToService(AlarmConstants.ACTION_SNOOZE) },
+                        onDone = {
+                            // Primero se marca el resumen, así al callarse la alarma la pantalla no se cierra.
+                            viewModel.startBriefing()
+                            sendToService(AlarmConstants.ACTION_STOP)
+                        },
+                    )
+                }
             }
         }
     }

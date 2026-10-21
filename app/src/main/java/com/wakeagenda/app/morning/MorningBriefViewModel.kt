@@ -1,0 +1,156 @@
+package com.wakeagenda.app.morning
+
+import android.content.Context
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.wakeagenda.app.data.prefs.UserPrefs
+import com.wakeagenda.app.domain.model.DaysMask
+import com.wakeagenda.app.domain.repository.AlarmRepository
+import com.wakeagenda.app.domain.repository.EventRepository
+import com.wakeagenda.app.weather.Place
+import com.wakeagenda.app.weather.WeatherResult
+import com.wakeagenda.app.weather.WeatherService
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
+import javax.inject.Inject
+
+enum class NewsPhase { HIDDEN, ASKING, LOADING, READING, DONE, UNAVAILABLE }
+
+data class MorningUiState(
+    val loading: Boolean = true,
+    val greeting: String = "¡Buenos días!",
+    val summary: String = "",
+    val city: String? = null,
+    val weatherCode: Int? = null,
+    val tempC: Int? = null,
+    val phrase: String? = null,
+    /** True si esta alarma es la de lunes a viernes: solo entonces habla la voz. */
+    val voiceEnabled: Boolean = false,
+    val speaking: Boolean = false,
+    val newsPhase: NewsPhase = NewsPhase.HIDDEN,
+    val headlines: List<String> = emptyList(),
+    val newsMessage: String? = null,
+)
+
+@HiltViewModel
+class MorningBriefViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val alarms: AlarmRepository,
+    private val events: EventRepository,
+    private val weather: WeatherService,
+    private val news: NewsService,
+    private val prefs: UserPrefs,
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(MorningUiState())
+    val state: StateFlow<MorningUiState> = _state.asStateFlow()
+
+    private var started = false
+    private var speaker: MorningSpeaker? = null
+    private var speechJob: Job? = null
+    private var newsJob: Job? = null
+
+    /** Idempotente: se llama al terminar el reto y prepara el resumen del día. */
+    fun start(alarmId: Long) {
+        if (started) return
+        started = true
+        viewModelScope.launch {
+            val alarm = alarms.getAlarm(alarmId)
+            val weekdayAlarm = alarm != null && alarm.daysMask == DaysMask.WEEKDAYS
+            val name = prefs.name.value
+            val home = prefs.homePlace.value
+            val today = LocalDate.now()
+
+            var code: Int? = null
+            var temp: Int? = null
+            if (home != null) {
+                val place = Place(home.name, "", "", home.latitude, home.longitude, home.countryCode)
+                val result = weather.forecastFor(home.name, today, place, LocalTime.now())
+                if (result is WeatherResult.Success) {
+                    code = result.forecast.code
+                    temp = result.forecast.tempC
+                }
+            }
+
+            val zone = ZoneId.systemDefault()
+            val firstEvent = events.getUpcoming(System.currentTimeMillis())
+                .filter { Instant.ofEpochMilli(it.startMillis).atZone(zone).toLocalDate() == today }
+                .minByOrNull { it.startMillis }
+            val eventTime = firstEvent?.let { Instant.ofEpochMilli(it.startMillis).atZone(zone).toLocalTime() }
+
+            val summary = MorningText.summary(home?.name, code, temp, firstEvent?.title, eventTime)
+            val phrase = if (weekdayAlarm) MorningText.phraseFor(today) else null
+            _state.value = MorningUiState(
+                loading = false,
+                greeting = MorningText.greeting(name),
+                summary = summary,
+                city = home?.name,
+                weatherCode = code,
+                tempC = temp,
+                phrase = phrase,
+                voiceEnabled = weekdayAlarm,
+            )
+
+            if (weekdayAlarm) speakMorning(MorningText.greeting(name), phrase.orEmpty(), summary)
+        }
+    }
+
+    private fun speakMorning(greeting: String, phrase: String, summary: String) {
+        speechJob = viewModelScope.launch {
+            val voice = MorningSpeaker(context).also { speaker = it }
+            _state.update { it.copy(speaking = true) }
+            val spoke = voice.speak("$greeting $phrase") && voice.speak(summary)
+            _state.update {
+                it.copy(
+                    speaking = false,
+                    // La pregunta de las noticias aparece siempre en lunes-viernes; si no hay voz se lee en pantalla.
+                    newsPhase = NewsPhase.ASKING,
+                )
+            }
+            if (spoke) voice.speak("¿Quieres oír las noticias?")
+        }
+    }
+
+    fun answerNews(yes: Boolean) {
+        if (_state.value.newsPhase != NewsPhase.ASKING) return
+        if (!yes) {
+            _state.update { it.copy(newsPhase = NewsPhase.HIDDEN) }
+            return
+        }
+        speechJob?.cancel()
+        _state.update { it.copy(newsPhase = NewsPhase.LOADING) }
+        newsJob = viewModelScope.launch {
+            val country = prefs.homePlace.value?.countryCode
+            when (val result = news.headlines(country)) {
+                is NewsResult.Unavailable -> {
+                    _state.update { it.copy(newsPhase = NewsPhase.UNAVAILABLE, newsMessage = result.message) }
+                    speaker?.speak(result.message)
+                }
+                is NewsResult.Headlines -> {
+                    _state.update { it.copy(newsPhase = NewsPhase.READING, headlines = result.items) }
+                    for (headline in result.items) {
+                        if (speaker?.speak(headline) != true) break
+                    }
+                    _state.update { it.copy(newsPhase = NewsPhase.DONE) }
+                }
+            }
+        }
+    }
+
+    override fun onCleared() {
+        speechJob?.cancel()
+        newsJob?.cancel()
+        speaker?.shutdown()
+        super.onCleared()
+    }
+}

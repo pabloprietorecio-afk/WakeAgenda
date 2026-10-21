@@ -19,6 +19,9 @@ data class WeatherForecast(
     val tempC: Int? = null,
 )
 
+/** Condiciones de ahora mismo (para el cielo animado). */
+data class CurrentWeather(val code: Int, val tempC: Int, val isDay: Boolean, val windKmh: Double)
+
 sealed interface WeatherResult {
     data class Success(val forecast: WeatherForecast) : WeatherResult
     data class LocationNotFound(val query: String) : WeatherResult
@@ -90,6 +93,24 @@ class WeatherService @Inject constructor() {
             )
         } catch (e: Exception) {
             WeatherResult.NetworkError
+        }
+    }
+
+    /** Tiempo actual en unas coordenadas; null si no hay red o la consulta falla. */
+    suspend fun currentConditions(lat: Double, lon: Double): CurrentWeather? = withContext(Dispatchers.IO) {
+        try {
+            val current = getJson(
+                "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
+                    "&current=weather_code,temperature_2m,wind_speed_10m,is_day&timezone=auto",
+            ).getJSONObject("current")
+            CurrentWeather(
+                code = current.getInt("weather_code"),
+                tempC = current.getDouble("temperature_2m").roundToInt(),
+                isDay = current.getInt("is_day") == 1,
+                windKmh = current.getDouble("wind_speed_10m"),
+            )
+        } catch (e: Exception) {
+            null
         }
     }
 

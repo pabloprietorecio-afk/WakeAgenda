@@ -19,6 +19,8 @@ data class RingUiState(
     val index: Int = 0,
     val selected: Int? = null,
     val finished: Boolean = false,
+    /** Reto superado y alarma apagada: se muestra el resumen del día en lugar de cerrar la pantalla. */
+    val briefing: Boolean = false,
 ) {
     val current: Question? get() = questions.getOrNull(index)
     val total: Int get() = questions.size
@@ -58,6 +60,8 @@ class AlarmRingViewModel @Inject constructor(
             }
         }
     }
+
+    fun startBriefing() = _state.update { it.copy(briefing = true) }
 
     private companion object {
         const val FEEDBACK_MILLIS = 900L
