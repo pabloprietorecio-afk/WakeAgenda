@@ -55,6 +55,7 @@ import com.wakeagenda.app.domain.usecase.SetAlarmEnabledUseCase
 import com.wakeagenda.app.ui.agenda.EventTimeline
 import com.wakeagenda.app.ui.alarms.repeatSummary
 import com.wakeagenda.app.ui.alarms.timeText
+import com.wakeagenda.app.ui.components.Avatar
 import com.wakeagenda.app.ui.components.BigButton
 import com.wakeagenda.app.ui.components.ButtonStyle
 import com.wakeagenda.app.ui.components.IconBadge
@@ -100,6 +101,7 @@ data class NextAlarm(val alarm: Alarm, val at: ZonedDateTime)
 
 data class HomeUiState(
     val name: String = "",
+    val avatar: String = "",
     val nextAlarm: NextAlarm? = null,
     val nextEvent: Event? = null,
     val todayEvents: List<Event> = emptyList(),
@@ -126,7 +128,8 @@ class HomeViewModel @Inject constructor(
         alarms.observeAlarms(),
         events.observeEvents(),
         prefs.name,
-    ) { alarmList, eventList, name ->
+        prefs.avatar,
+    ) { alarmList, eventList, name, avatar ->
         val now = ZonedDateTime.now()
         val zone = ZoneId.systemDefault()
         val nextAlarm = alarmList
@@ -139,7 +142,7 @@ class HomeViewModel @Inject constructor(
         val todayEvents = eventList
             .filter { Instant.ofEpochMilli(it.startMillis).atZone(zone).toLocalDate() == today }
             .sortedBy { it.startMillis }
-        HomeUiState(name, nextAlarm, nextEvent, todayEvents)
+        HomeUiState(name, avatar, nextAlarm, nextEvent, todayEvents)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
     fun disable(alarm: Alarm) {
@@ -183,17 +186,14 @@ fun HomeScreen(
                     WakeLogo(Modifier.weight(1f))
                     val clock by rememberClockText()
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Box(
-                            Modifier
-                                .size(48.dp)
+                        Avatar(
+                            avatar = state.avatar,
+                            size = 48.dp,
+                            background = MaterialTheme.colorScheme.surface,
+                            modifier = Modifier
                                 .shadow(4.dp, CircleShape)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.surface)
                                 .clickable(onClick = onOpenMore),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(Icons.Rounded.Person, contentDescription = "Perfil", tint = Blue, modifier = Modifier.size(28.dp))
-                        }
+                        )
                         Text(
                             clock,
                             style = MaterialTheme.typography.titleMedium,

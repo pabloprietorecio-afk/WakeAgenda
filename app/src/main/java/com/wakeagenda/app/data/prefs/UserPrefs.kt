@@ -9,7 +9,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Preferencias locales sencillas del usuario: nombre para el saludo y tema. */
+/** Ciudad elegida por el usuario. */
+data class HomePlace(
+    val name: String,
+    val latitude: Double,
+    val longitude: Double,
+    val countryCode: String = "",
+)
+
+/** Preferencias locales sencillas del usuario: nombre, tema, imagen de perfil y ciudad. */
 @Singleton
 class UserPrefs @Inject constructor(
     @ApplicationContext context: Context,
@@ -37,8 +45,47 @@ class UserPrefs @Inject constructor(
         _themeMode.value = mode
     }
 
+    /** Imagen de perfil: «» (ninguna), «emoji:🐶» o «photo:<marca>» (foto guardada en el móvil). */
+    private val _avatar = MutableStateFlow(prefs.getString(KEY_AVATAR, "").orEmpty())
+    val avatar: StateFlow<String> = _avatar.asStateFlow()
+
+    fun setAvatar(value: String) {
+        prefs.edit().putString(KEY_AVATAR, value).apply()
+        _avatar.value = value
+    }
+
+    /** Ciudad del usuario: tiempo del inicio, sugerencia del día y noticias de la zona. */
+    private val _homePlace = MutableStateFlow(readHomePlace())
+    val homePlace: StateFlow<HomePlace?> = _homePlace.asStateFlow()
+
+    fun setHomePlace(place: HomePlace?) {
+        prefs.edit().apply {
+            if (place == null) {
+                remove(KEY_HOME_NAME).remove(KEY_HOME_LAT).remove(KEY_HOME_LON).remove(KEY_HOME_COUNTRY)
+            } else {
+                putString(KEY_HOME_NAME, place.name)
+                putString(KEY_HOME_LAT, place.latitude.toString())
+                putString(KEY_HOME_LON, place.longitude.toString())
+                putString(KEY_HOME_COUNTRY, place.countryCode)
+            }
+        }.apply()
+        _homePlace.value = place
+    }
+
+    private fun readHomePlace(): HomePlace? {
+        val name = prefs.getString(KEY_HOME_NAME, null) ?: return null
+        val lat = prefs.getString(KEY_HOME_LAT, null)?.toDoubleOrNull() ?: return null
+        val lon = prefs.getString(KEY_HOME_LON, null)?.toDoubleOrNull() ?: return null
+        return HomePlace(name, lat, lon, prefs.getString(KEY_HOME_COUNTRY, "").orEmpty())
+    }
+
     private companion object {
         const val KEY_NAME = "user_name"
         const val KEY_THEME = "theme_mode"
+        const val KEY_AVATAR = "avatar"
+        const val KEY_HOME_NAME = "home_name"
+        const val KEY_HOME_LAT = "home_lat"
+        const val KEY_HOME_LON = "home_lon"
+        const val KEY_HOME_COUNTRY = "home_country"
     }
 }

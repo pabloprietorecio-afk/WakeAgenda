@@ -29,6 +29,8 @@ data class Place(
     val country: String,
     val latitude: Double,
     val longitude: Double,
+    /** Código ISO del país («ES»), vacío si no se conoce; sirve para elegir los diarios de la zona. */
+    val countryCode: String = "",
 ) {
     /** «Madrid, Comunidad de Madrid, España» (sin repetir partes). */
     val label: String get() = listOf(name, region, country).filter { it.isNotBlank() }.distinct().joinToString(", ")
@@ -72,6 +74,7 @@ class PlaceService @Inject constructor(
                     country = it.optString("country"),
                     latitude = it.getDouble("latitude"),
                     longitude = it.getDouble("longitude"),
+                    countryCode = it.optString("country_code"),
                 )
             }.distinctBy { it.label }
         } catch (e: Exception) {
@@ -130,6 +133,6 @@ class PlaceService @Inject constructor(
         if (address == null) return@withContext null
         val name = address.locality ?: address.subAdminArea ?: address.adminArea
             ?: return@withContext null
-        Place(name, address.adminArea.orEmpty(), address.countryName.orEmpty(), lat, lon)
+        Place(name, address.adminArea.orEmpty(), address.countryName.orEmpty(), lat, lon, address.countryCode.orEmpty())
     }
 }
