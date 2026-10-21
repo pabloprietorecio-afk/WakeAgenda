@@ -64,7 +64,7 @@ class AlarmActivity : ComponentActivity() {
             val mode by userPrefs.themeMode.collectAsStateWithLifecycle()
             val dark = mode.isDark()
             SyncSystemBars(dark)
-            WakeAgendaTheme(darkTheme = dark) {
+            WakeAgendaTheme(darkTheme = dark, themeMode = mode) {
                 val state by viewModel.state.collectAsStateWithLifecycle()
                 if (state.briefing) {
                     val brief by briefViewModel.state.collectAsStateWithLifecycle()

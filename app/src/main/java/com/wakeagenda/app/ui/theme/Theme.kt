@@ -6,6 +6,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
@@ -21,12 +22,53 @@ enum class ThemeMode(val label: String) {
     SYSTEM("Automático (del sistema)"),
     LIGHT("Claro"),
     DARK("Oscuro"),
+    OCEAN("Océano"),
+    FOREST("Bosque"),
+    SUNSET("Atardecer"),
+    MIDNIGHT("Medianoche"),
 }
 
+/** Paleta de acento del tema elegido. */
+fun ThemeMode.palette(): AccentPalette = when (this) {
+    ThemeMode.OCEAN -> AccentPalette.Ocean
+    ThemeMode.FOREST -> AccentPalette.Forest
+    ThemeMode.SUNSET -> AccentPalette.Sunset
+    ThemeMode.MIDNIGHT -> AccentPalette.Midnight
+    else -> AccentPalette.Orange
+}
+
+/** Fondos claros con matiz del tema (fondo, tinte de superficies, contorno). */
+private fun lightColorsFor(mode: ThemeMode): ColorScheme {
+    val p = mode.palette()
+    val (bg, tint, outline) = when (mode) {
+        ThemeMode.OCEAN -> Triple(Color(0xFFECF8FB), Color(0xFFDDEFF5), Color(0xFFC6E3EC))
+        ThemeMode.FOREST -> Triple(Color(0xFFEFF8F1), Color(0xFFE0F0E5), Color(0xFFCBE3D2))
+        ThemeMode.SUNSET -> Triple(Color(0xFFFFF1F5), Color(0xFFFCE3EA), Color(0xFFF3CBD6))
+        else -> Triple(SkyBg, SurfaceTint, Outline)
+    }
+    return LightColors.copy(
+        primary = p.accent,
+        primaryContainer = p.softLight,
+        background = bg,
+        surfaceVariant = tint,
+        outline = outline,
+    )
+}
+
+/** Medianoche: negro puro (ahorra batería en pantallas AMOLED) con acento violeta. */
+private fun midnightColors(): ColorScheme = DarkColors.copy(
+    primary = AccentPalette.Midnight.accent,
+    primaryContainer = AccentPalette.Midnight.softDark,
+    background = Color(0xFF000000),
+    surface = Color(0xFF0C0C14),
+    surfaceVariant = Color(0xFF171722),
+    outline = Color(0xFF2B2B3D),
+)
+
 private val LightColors = lightColorScheme(
-    primary = Orange,
+    primary = AccentPalette.Orange.accent,
     onPrimary = Color.White,
-    primaryContainer = OrangeSoftLight,
+    primaryContainer = AccentPalette.Orange.softLight,
     onPrimaryContainer = Ink,
     secondary = Blue,
     onSecondary = Color.White,
@@ -48,7 +90,7 @@ private val LightColors = lightColorScheme(
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Orange,
+    primary = AccentPalette.Orange.accent,
     onPrimary = Color.White,
     primaryContainer = Color(0xFF4A2A10),
     onPrimaryContainer = DarkInk,
@@ -81,17 +123,24 @@ private val AppShapes = Shapes(
 fun ThemeMode.isDark(): Boolean = when (this) {
     ThemeMode.SYSTEM -> isSystemInDarkTheme()
     ThemeMode.LIGHT -> false
-    ThemeMode.DARK -> true
+    ThemeMode.DARK, ThemeMode.MIDNIGHT -> true
+    else -> false
 }
 
 @Composable
 fun WakeAgendaTheme(
     darkTheme: Boolean = false,
+    themeMode: ThemeMode = ThemeMode.SYSTEM,
     content: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalDarkTheme provides darkTheme) {
+    val scheme = when {
+        themeMode == ThemeMode.MIDNIGHT -> midnightColors()
+        darkTheme -> DarkColors
+        else -> lightColorsFor(themeMode)
+    }
+    CompositionLocalProvider(LocalDarkTheme provides darkTheme, LocalAccent provides themeMode.palette()) {
         MaterialTheme(
-            colorScheme = if (darkTheme) DarkColors else LightColors,
+            colorScheme = scheme,
             typography = AppTypography,
             shapes = AppShapes,
             content = content,
