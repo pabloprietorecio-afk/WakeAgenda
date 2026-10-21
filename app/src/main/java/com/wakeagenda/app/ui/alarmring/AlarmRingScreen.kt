@@ -45,6 +45,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import com.wakeagenda.app.alarm.Question
 import com.wakeagenda.app.alarm.RingUiState
 import com.wakeagenda.app.ui.components.AppBackground
@@ -72,26 +74,33 @@ fun AlarmRingScreen(
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 12.dp)
-                .verticalScroll(rememberScrollState()),
+                .padding(horizontal = 20.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(time, style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.onBackground)
+            Text(
+                time,
+                style = MaterialTheme.typography.displayLarge,
+                fontSize = 52.sp,
+                lineHeight = 56.sp,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
             Text(
                 state.label.ifBlank { "Despierta" },
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.primary,
             )
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(8.dp))
 
-            ProgressDots(done = if (state.finished) state.total else state.index, total = state.total)
-            Text(
-                "${minOf(state.index + 1, state.total)}/${state.total}",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
-                modifier = Modifier.padding(top = 6.dp),
-            )
-            Spacer(Modifier.height(16.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ProgressDots(done = if (state.finished) state.total else state.index, total = state.total)
+                Text(
+                    "${minOf(state.index + 1, state.total)}/${state.total}",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
+                    modifier = Modifier.padding(start = 12.dp),
+                )
+            }
+            Spacer(Modifier.height(10.dp))
 
             AnimatedContent(
                 targetState = state.index,
@@ -99,6 +108,7 @@ fun AlarmRingScreen(
                     (slideInHorizontally { it } + fadeIn()) togetherWith (slideOutHorizontally { -it } + fadeOut())
                 },
                 label = "questionTransition",
+                modifier = Modifier.weight(1f).fillMaxWidth(),
             ) { index ->
                 val question = state.questions.getOrNull(index)
                 if (question != null) {
@@ -110,13 +120,14 @@ fun AlarmRingScreen(
                 }
             }
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(10.dp))
             if (!state.finished) {
                 BigButton(
                     text = "SUSPENDER · 3 MIN",
                     onClick = onSnooze,
                     icon = Icons.Rounded.Snooze,
                     style = ButtonStyle.Blue,
+                    compact = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -135,18 +146,29 @@ fun AlarmRingScreen(
 
 @Composable
 private fun QuestionBlock(question: Question, selected: Int?, onAnswer: (Int) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth()) {
-        SoftCard {
-            Column {
+    // Ocupa todo el alto disponible: la tarjeta de la pregunta se reparte el sobrante y las 4 respuestas
+    // quedan siempre a la vista, sin scroll. El texto se reduce si la pregunta es larga.
+    val questionSize = when {
+        question.text.length <= 55 -> 26.sp
+        question.text.length <= 95 -> 22.sp
+        else -> 19.sp
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxSize()) {
+        SoftCard(modifier = Modifier.weight(1f), contentPadding = 14.dp) {
+            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
                 Text(
                     question.category.label.uppercase(),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(6.dp))
                 Text(
                     question.text,
                     style = MaterialTheme.typography.headlineMedium,
+                    fontSize = questionSize,
+                    lineHeight = questionSize * 1.2f,
+                    maxLines = 5,
+                    overflow = TextOverflow.Ellipsis,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             }
@@ -196,11 +218,19 @@ private fun AnswerButton(text: String, state: AnswerState, onClick: () -> Unit) 
         shadowElevation = 2.dp,
         modifier = Modifier
             .fillMaxWidth()
-            .height(BigControlHeight + 8.dp)
+            .height(60.dp)
             .scale(scale),
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 20.dp)) {
-            Text(text, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+            Text(
+                text,
+                style = MaterialTheme.typography.titleLarge,
+                fontSize = 18.sp,
+                lineHeight = 21.sp,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }
