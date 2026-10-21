@@ -153,14 +153,10 @@ fun AgendaScreen(
     ) {
         Box(Modifier.fillMaxWidth()) {
             ScreenHeader("Agenda", state.headerSubtitle())
-            AnimatedVisibility(
-                visible = state.selected != LocalDate.now(),
-                enter = fadeIn(),
-                exit = fadeOut(),
-                modifier = Modifier.align(Alignment.CenterEnd),
-            ) {
+            if (state.selected != LocalDate.now()) {
                 Surface(
                     onClick = viewModel::goToday,
+                    modifier = Modifier.align(Alignment.CenterEnd),
                     shape = RoundedCornerShape(24.dp),
                     color = Orange,
                     contentColor = Color.White,
