@@ -346,24 +346,45 @@ private val stars = listOf(
 
 /** Ilustración de cabecera (montañas, sol o luna) que cambia con la franja: mañana, tarde o noche. */
 @Composable
-fun SunriseHeader(modifier: Modifier = Modifier, period: DayPeriod = DayPeriod.MORNING, hour: Int = 9) {
+fun SunriseHeader(
+    modifier: Modifier = Modifier,
+    period: DayPeriod = DayPeriod.MORNING,
+    hour: Int = 9,
+    sky: SkyKind = SkyKind.CLEAR,
+    windy: Boolean = false,
+) {
     val fade = MaterialTheme.colorScheme.background
-    val palette = paletteFor(period, hour, LocalDarkTheme.current)
+    val dark = LocalDarkTheme.current
+    val palette = paletteFor(period, hour, dark)
+    val clock = rememberSkyClock()
+    // Con cielo cubierto el sol/luna se apagan y las estrellas desaparecen.
+    val covered = sky != SkyKind.CLEAR && sky != SkyKind.PARTLY
+    val sunVisibility = if (covered) 0.3f else if (sky == SkyKind.PARTLY) 0.8f else 1f
+    val cloudColor = when {
+        sky == SkyKind.RAIN || sky == SkyKind.STORM -> Color(0xFF6B7690).copy(alpha = 0.85f)
+        palette.isNight || dark -> Color(0xFF9AA6CC).copy(alpha = 0.45f)
+        else -> Color.White.copy(alpha = 0.85f)
+    }
+    val cloudCount = when (sky) {
+        SkyKind.CLEAR -> 1
+        SkyKind.PARTLY -> 2
+        SkyKind.CLOUDY, SkyKind.RAIN, SkyKind.SNOW -> 4
+        SkyKind.STORM -> 5
+        SkyKind.FOG -> 0
+    }
     Canvas(modifier) {
         val w = size.width
         val h = size.height
         drawRect(Brush.verticalGradient(palette.sky))
 
-        if (palette.isNight) {
-            stars.forEach { (x, y, s) ->
-                drawCircle(Color.White.copy(alpha = 0.9f), radius = h * 0.008f * s + 1.5f, center = Offset(w * x, h * y))
-            }
+        if (palette.isNight && !covered) {
+            drawTwinkleStars(stars, clock, strength = if (sky == SkyKind.PARTLY) 0.6f else 1f)
         }
 
         val sun = Offset(w * palette.sunAt.x, h * palette.sunAt.y)
         drawCircle(
             brush = Brush.radialGradient(
-                listOf(palette.sunGlow.copy(alpha = if (palette.isNight) 0.55f else 0.8f), palette.sunGlow.copy(alpha = 0f)),
+                listOf(palette.sunGlow.copy(alpha = (if (palette.isNight) 0.55f else 0.8f) * sunVisibility), palette.sunGlow.copy(alpha = 0f)),
                 center = sun, radius = h * 0.75f,
             ),
             radius = h * 0.75f,
@@ -376,10 +397,16 @@ fun SunriseHeader(modifier: Modifier = Modifier, period: DayPeriod = DayPeriod.M
             val cut = Path().apply {
                 addOval(androidx.compose.ui.geometry.Rect(Offset(sun.x + r * 0.55f, sun.y - r * 0.2f), r * 0.9f))
             }
-            drawPath(Path.combine(androidx.compose.ui.graphics.PathOperation.Difference, moon, cut), palette.sunColor)
+            drawPath(
+                Path.combine(androidx.compose.ui.graphics.PathOperation.Difference, moon, cut),
+                palette.sunColor.copy(alpha = sunVisibility),
+            )
         } else {
-            drawCircle(palette.sunColor, radius = h * 0.085f, center = sun)
+            drawCircle(palette.sunColor.copy(alpha = sunVisibility), radius = h * 0.085f, center = sun)
+            if (!covered) drawSunRays(sun, h * 0.085f, palette.sunColor, clock, sunVisibility)
         }
+        if (cloudCount > 0) drawDriftingClouds(cloudCount, clock, cloudColor)
+        if (sky == SkyKind.FOG) drawFog(clock, Color.White.copy(alpha = if (dark) 0.14f else 0.45f))
 
         val back = Path().apply {
             moveTo(0f, h * 0.78f)
@@ -407,6 +434,14 @@ fun SunriseHeader(modifier: Modifier = Modifier, period: DayPeriod = DayPeriod.M
             close()
         }
         drawPath(front, palette.frontRange)
+
+        when (sky) {
+            SkyKind.RAIN -> drawRain(clock, heavy = false)
+            SkyKind.STORM -> { drawRain(clock, heavy = true); drawLightning(clock) }
+            SkyKind.SNOW -> drawSnow(clock)
+            else -> Unit
+        }
+        if (windy) drawWindLeaves(clock)
 
         drawRect(
             Brush.verticalGradient(

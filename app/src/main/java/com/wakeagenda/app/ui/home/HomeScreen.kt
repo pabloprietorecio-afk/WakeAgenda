@@ -85,6 +85,12 @@ import com.wakeagenda.app.ui.components.WeatherBadge
 import com.wakeagenda.app.ui.components.weatherVisual
 import androidx.compose.ui.text.font.FontWeight
 import com.wakeagenda.app.weather.EventWeatherRefresher
+import com.wakeagenda.app.weather.WeatherService
+import com.wakeagenda.app.ui.components.SkyKind
+import com.wakeagenda.app.ui.components.WINDY_KMH
+import com.wakeagenda.app.ui.components.skyKindFor
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -106,6 +112,9 @@ data class HomeUiState(
     val nextAlarm: NextAlarm? = null,
     val nextEvent: Event? = null,
     val todayEvents: List<Event> = emptyList(),
+    /** Cielo animado de la cabecera, según el tiempo de ahora en la ciudad elegida. */
+    val sky: SkyKind = SkyKind.CLEAR,
+    val windy: Boolean = false,
 )
 
 @HiltViewModel
@@ -116,9 +125,28 @@ class HomeViewModel @Inject constructor(
     private val setEnabled: SetAlarmEnabledUseCase,
     private val eventRepository: EventRepository,
     private val weatherRefresher: EventWeatherRefresher,
+    private val weatherService: WeatherService,
+    private val userPrefs: UserPrefs,
 ) : ViewModel() {
 
+    private val skyState = MutableStateFlow(SkyKind.CLEAR to false)
+
     init {
+        // Tiempo de ahora en la ciudad elegida; se renueva cada 30 min mientras la pantalla está viva.
+        viewModelScope.launch {
+            userPrefs.homePlace.collectLatest { home ->
+                if (home == null) {
+                    skyState.value = SkyKind.CLEAR to false
+                    return@collectLatest
+                }
+                while (true) {
+                    weatherService.currentConditions(home.latitude, home.longitude)?.let {
+                        skyState.value = skyKindFor(it.code) to (it.windKmh >= WINDY_KMH)
+                    }
+                    delay(30 * 60_000L)
+                }
+            }
+        }
         // Renueva el tiempo previsto de los eventos próximos con ubicación (en segundo plano).
         viewModelScope.launch {
             weatherRefresher.refresh(eventRepository.getUpcoming(System.currentTimeMillis()))
@@ -130,7 +158,8 @@ class HomeViewModel @Inject constructor(
         events.observeEvents(),
         prefs.name,
         prefs.avatar,
-    ) { alarmList, eventList, name, avatar ->
+        skyState,
+    ) { alarmList, eventList, name, avatar, sky ->
         val now = ZonedDateTime.now()
         val zone = ZoneId.systemDefault()
         val nextAlarm = alarmList
@@ -143,7 +172,7 @@ class HomeViewModel @Inject constructor(
         val todayEvents = eventList
             .filter { Instant.ofEpochMilli(it.startMillis).atZone(zone).toLocalDate() == today }
             .sortedBy { it.startMillis }
-        HomeUiState(name, avatar, nextAlarm, nextEvent, todayEvents)
+        HomeUiState(name, avatar, nextAlarm, nextEvent, todayEvents, sky.first, sky.second)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
     fun disable(alarm: Alarm) {
@@ -177,7 +206,7 @@ fun HomeScreen(
                 }
             }
             val period = dayPeriodFor(hour)
-            SunriseHeader(Modifier.matchParentSize(), period = period, hour = hour)
+            SunriseHeader(Modifier.matchParentSize(), period = period, hour = hour, sky = state.sky, windy = state.windy)
             Column(
                 Modifier
                     .statusBarsPadding()
