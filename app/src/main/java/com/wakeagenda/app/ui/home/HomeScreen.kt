@@ -284,26 +284,6 @@ fun HomeScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     WakeLogo(Modifier.weight(1f))
                     val clock by rememberClockText()
-                    Surface(
-                        onClick = {
-                            showTip = true
-                            viewModel.loadTip()
-                        },
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surface,
-                        shadowElevation = 4.dp,
-                        modifier = Modifier.size(48.dp),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                Icons.Rounded.Lightbulb,
-                                contentDescription = "Sugerencia del día",
-                                tint = Amber,
-                                modifier = Modifier.size(28.dp),
-                            )
-                        }
-                    }
-                    Spacer(Modifier.width(10.dp))
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Avatar(
                             avatar = state.avatar,
@@ -343,11 +323,33 @@ fun HomeScreen(
                         modifier = Modifier.size(26.dp),
                     )
                 }
-                RotatingQuoteText(
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 2.dp, bottom = 16.dp, end = 80.dp),
-                )
+                // La bombilla va a la derecha, al mismo margen que la foto de perfil y a la altura de la frase.
+                Row(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    RotatingQuoteText(
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f).padding(end = 12.dp),
+                    )
+                    Surface(
+                        onClick = {
+                            showTip = true
+                            viewModel.loadTip()
+                        },
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surface,
+                        shadowElevation = 4.dp,
+                        modifier = Modifier.size(48.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                Icons.Rounded.Lightbulb,
+                                contentDescription = "Sugerencia del día",
+                                tint = Amber,
+                                modifier = Modifier.size(28.dp),
+                            )
+                        }
+                    }
+                }
             }
         }
 
