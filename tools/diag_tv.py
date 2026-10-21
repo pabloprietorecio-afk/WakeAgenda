@@ -1,7 +1,7 @@
 """Diagnóstico: ¿se puede usar la guía de TV de TDTChannels (TV.json) desde una app? Escribe tools/diag_tv.txt."""
 import gzip, io, json, time, urllib.request
 
-URLS = ["https://www.tdtchannels.com/epg/TV.json", "https://www.tdtchannels.com/epg/TV.xml.gz"]
+URLS = ["https://www.tdtchannels.com/epg/TV.json"]
 out = []
 
 def log(*a):
@@ -41,6 +41,22 @@ for url in URLS:
                 else:
                     log(pad + key, repr(o)[:120])
             walk(data)
+            import collections, datetime
+            log("CANALES:", [c["name"] for c in data])
+            for c in data[:3]:
+                log("--", c["name"], "eventos", len(c["events"]))
+                for e in c["events"][:4]:
+                    log("   ", json.dumps(e, ensure_ascii=False)[:400])
+            g = collections.Counter(); cc = collections.Counter(); his = []
+            for c in data:
+                for e in c["events"]:
+                    g[str(e.get("g"))[:30]] += 1; cc[str(e.get("c"))[:30]] += 1; his.append(e.get("hi"))
+            log("valores g:", g.most_common(25))
+            log("valores c:", cc.most_common(15))
+            nums = [h for h in his if isinstance(h, (int, float))]
+            if nums:
+                log("hi min/max", min(nums), max(nums), datetime.datetime.utcfromtimestamp(min(nums)), datetime.datetime.utcfromtimestamp(max(nums)))
+            log("ahora UTC", datetime.datetime.utcnow())
         else:
             text = raw.decode("utf-8", "replace")
             log(text[:1500])
