@@ -104,3 +104,9 @@ reto) · `agenda` (recordatorios) · `weather` · `ui` (Compose, navegación, te
 - Revisión: se auditó a mano una muestra aleatoria de 150 preguntas (`tools/question_report.md`). Lo dudoso se descartó con `tools/filter_question_bank.py`
   (deportes de personajes, descubridores, sedes de empresa, origen de platos, ríos de ciudades, etc.). **No se ha verificado cada pregunta una a una**: el contraste es Wikidata + filtros automáticos + muestra revisada.
 - Lugares cercanos: Nominatim (OpenStreetMap) como fuente principal; la «i» del sitio sugerido usa Wikipedia (es) o una frase genérica.
+
+## Fase 6 · Televisión en Ideas
+- Categoría «Televisión» en la pestaña Ideas: sugiere películas, series y programas de hoy (de ahora hasta las 3:00 de la madrugada).
+- Fuente: guía EPG de **TDTChannels** (`https://www.tdtchannels.com/epg/TV.json`, ~0,5 MB comprimido, se renueva varias veces al día). Condiciones de uso no claras (el repositorio indica licencia Apache-2.0/MIT y pide mostrar el origen): **revisar antes de monetizar la app**. La app muestra la atribución.
+- Limitaciones verificadas: la guía no incluye Antena 3, laSexta ni otros canales de Atresmedia; las etiquetas de género son escasas y a veces dudosas (hay informativos etiquetados como documental). Se filtran informativos, infantiles, deportes y teletienda.
+- Solo canales nacionales: La 1, La 2, Cuatro, Telecinco, FDF, Energy, Divinity, Be Mad, DMAX y 13 TV.

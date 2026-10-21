@@ -34,6 +34,12 @@ import androidx.compose.material.icons.rounded.Celebration
 import androidx.compose.material.icons.rounded.Directions
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Hotel
+import com.wakeagenda.app.tv.TvSelection
+import com.wakeagenda.app.tv.TvResult
+import com.wakeagenda.app.tv.TvProgram
+import com.wakeagenda.app.tv.TvGuideService
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.Museum
@@ -108,7 +114,7 @@ private class IdeaItem(val title: String, val text: String)
 private enum class IdeaCategory(
     val label: String,
     val icon: ImageVector,
-    val kind: PlaceKind,
+    val kind: PlaceKind?,
     val suggestion: String,
     val ideas: List<IdeaItem>,
 ) {
@@ -183,6 +189,14 @@ private enum class IdeaCategory(
             IdeaItem("Hotel con encanto", "Un detalle diferente para un aniversario."),
             IdeaItem("Casa rural", "Naturaleza, chimenea y tiempo sin pantallas."),
         ),
+    ),
+    TV(
+        "Televisión", Icons.Rounded.Tv, null, "para ver hoy en la tele",
+        listOf(
+            IdeaItem("Noche de peli", "Manta, palomitas y una película elegida entre todos."),
+            IdeaItem("Serie para dos", "Un capítulo cada noche: un plan sencillo que se espera con ganas."),
+            IdeaItem("Documental", "Aprender algo nuevo sin salir del sofá."),
+        ),
     );
 
     @Composable
@@ -196,6 +210,7 @@ private enum class IdeaCategory(
         GIFTS -> Pink
         NIGHTLIFE -> Violet
         GETAWAYS -> Blue
+        TV -> Blue
     }
 
     @Composable
@@ -209,6 +224,7 @@ private enum class IdeaCategory(
         GIFTS -> PinkSoft
         NIGHTLIFE -> VioletSoft
         GETAWAYS -> BlueSoft
+        TV -> BlueSoft
     }
 }
 
@@ -221,6 +237,9 @@ sealed interface SuggestState {
         val source: NearbySource,
         val googleFailed: Boolean,
     ) : SuggestState
+
+    /** Programas y películas de hoy en la tele; [index] es el que se muestra. */
+    data class Tv(val picks: List<TvProgram>, val index: Int) : SuggestState
 }
 
 @HiltViewModel
@@ -228,6 +247,7 @@ class IdeasViewModel @Inject constructor(
     private val places: PlaceService,
     private val nearby: NearbyPlacesService,
     private val placeInfo: PlaceInfoService,
+    private val tvGuide: TvGuideService,
 ) : ViewModel() {
 
     suspend fun describe(place: NearbyPlace, kind: PlaceKind): PlaceInfo = placeInfo.describe(place, kind)
@@ -263,9 +283,34 @@ class IdeasViewModel @Inject constructor(
 
     fun next(category: String) {
         _states.update { map ->
-            val current = map[category] as? SuggestState.Result ?: return@update map
-            map + (category to current.copy(index = (current.index + 1) % current.places.size))
+            when (val current = map[category]) {
+                is SuggestState.Result -> map + (category to current.copy(index = (current.index + 1) % current.places.size))
+                is SuggestState.Tv -> map + (category to current.copy(index = (current.index + 1) % current.picks.size))
+                else -> map
+            }
         }
+    }
+
+    /** Qué ver hoy en la tele (no necesita ubicación ni permisos). */
+    fun suggestTv(category: String) {
+        set(category, SuggestState.Loading)
+        viewModel_launch {
+            when (val result = tvGuide.suggestions()) {
+                is TvResult.Success -> set(category, SuggestState.Tv(result.picks, 0))
+                TvResult.Empty -> set(category, SuggestState.Message("Hoy no encuentro nada interesante en la tele. Prueba mañana."))
+                is TvResult.NetworkError -> set(
+                    category,
+                    SuggestState.Message(
+                        "No he podido cargar la programación de TV. Comprueba tu conexión e inténtalo de nuevo." +
+                            if (result.detail.isBlank()) "" else "\n(${result.detail})",
+                    ),
+                )
+            }
+        }
+    }
+
+    private fun viewModel_launch(block: suspend () -> Unit) {
+        viewModelScope.launch { block() }
     }
 
     private fun set(category: String, state: SuggestState) = _states.update { it + (category to state) }
@@ -283,15 +328,20 @@ fun IdeasScreen(viewModel: IdeasViewModel = hiltViewModel()) {
         pending = null
         if (category != null) {
             val entry = IdeaCategory.entries.first { it.name == category }
-            if (result.values.any { it }) viewModel.suggest(category, entry.kind) else viewModel.permissionDenied(category)
+            if (result.values.any { it }) entry.kind?.let { viewModel.suggest(category, it) } else viewModel.permissionDenied(category)
         }
     }
 
     fun suggest(category: IdeaCategory) {
+        if (category == IdeaCategory.TV) {
+            viewModel.suggestTv(category.name)
+            return
+        }
+        val kind = category.kind ?: return
         val fine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
         val coarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
         if (fine || coarse) {
-            viewModel.suggest(category.name, category.kind)
+            viewModel.suggest(category.name, kind)
         } else {
             pending = category.name
             permission.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
@@ -389,9 +439,10 @@ private fun CategorySection(
 
         when (state) {
             null -> Unit
-            SuggestState.Loading -> Text("Buscando cerca de ti…", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            SuggestState.Loading -> Text(if (category == IdeaCategory.TV) "Consultando la programación…" else "Buscando cerca de ti…", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             is SuggestState.Message -> Text(state.text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.error)
             is SuggestState.Result -> ResultCard(category, state, hasGoogleKey, onNext, loadInfo)
+            is SuggestState.Tv -> TvResultCard(category, state, onNext)
         }
     }
 }
@@ -424,7 +475,7 @@ private fun ResultCard(category: IdeaCategory, state: SuggestState.Result, hasGo
     var showInfo by remember(place) { mutableStateOf(false) }
     var info by remember(place) { mutableStateOf<PlaceInfo?>(null) }
     LaunchedEffect(showInfo, place) {
-        if (showInfo && info == null) info = loadInfo(place, category.kind)
+        if (showInfo && info == null) info = loadInfo(place, category.kind ?: return@LaunchedEffect)
     }
     val context = LocalContext.current
     val accent = category.accent()
@@ -492,6 +543,48 @@ private fun ResultCard(category: IdeaCategory, state: SuggestState.Result, hasGo
                 if (state.places.size > 1) {
                     ActionPill("Otra sugerencia", Icons.Rounded.Refresh, accent, Modifier.weight(1f), onClick = onNext)
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TvResultCard(category: IdeaCategory, state: SuggestState.Tv, onNext: () -> Unit) {
+    val p = state.picks[state.index]
+    val accent = category.accent()
+    val zone = java.time.ZoneId.systemDefault()
+    val fmt = java.time.format.DateTimeFormatter.ofPattern("HH:mm")
+    fun hour(sec: Long) = java.time.Instant.ofEpochSecond(sec).atZone(zone).format(fmt)
+    SoftCard(container = MaterialTheme.colorScheme.surface) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                "Hoy en la tele · ${TvSelection.genreLabel(p.genre)}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = accent,
+            )
+            Text(p.title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text(
+                "${hour(p.startSec)} – ${hour(p.endSec)} · ${p.channel}",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            if (p.description.isNotBlank()) {
+                Text(
+                    p.description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 5,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Text(
+                "Programación de TDTChannels; puede cambiar. Antena 3 y laSexta no están en esta guía.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(4.dp))
+            if (state.picks.size > 1) {
+                ActionPill("Otra sugerencia", Icons.Rounded.Refresh, accent, Modifier.fillMaxWidth(), onClick = onNext)
             }
         }
     }
