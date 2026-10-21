@@ -69,6 +69,7 @@ import com.wakeagenda.app.ui.theme.BlueSoft
 import com.wakeagenda.app.ui.theme.Green
 import com.wakeagenda.app.ui.theme.GreenSoft
 import com.wakeagenda.app.ui.theme.Orange
+import com.wakeagenda.app.ui.theme.OrangeSoft
 import com.wakeagenda.app.ui.util.Quotes
 import com.wakeagenda.app.ui.util.RotatingQuoteText
 import com.wakeagenda.app.ui.util.DayPeriod
@@ -330,7 +331,7 @@ private fun NextAlarmCard(
     onDisable: (Alarm) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    SoftCard(modifier = modifier, onClick = onClick, container = Color(0xFFFFF1E4)) {
+    SoftCard(modifier = modifier, onClick = onClick, container = OrangeSoft) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Alarm, contentDescription = null, tint = Orange, modifier = Modifier.size(24.dp))
