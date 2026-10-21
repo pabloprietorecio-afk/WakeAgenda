@@ -1,0 +1,11 @@
+overpass-api.de | nwr 1500 (la actual) | ERR <HTTPError 502: 'Bad Gateway'> 0.8s
+overpass-api.de | solo nodos 1500 | ERR <HTTPError 502: 'Bad Gateway'> 0.5s
+overpass-api.de | nodos+vías centro 1500 | ERR <HTTPError 502: 'Bad Gateway'> 0.5s
+overpass.kumi.systems | nwr 1500 (la actual) | ERR TimeoutError('The read operation timed out') 41.4s
+overpass.kumi.systems | solo nodos 1500 | ERR TimeoutError('The read operation timed out') 40.3s
+overpass.kumi.systems | nodos+vías centro 1500 | ERR TimeoutError('The read operation timed out') 40.3s
+overpass.private.coffee | nwr 1500 (la actual) | ERR TimeoutError('The read operation timed out') 40.3s
+overpass.private.coffee | solo nodos 1500 | ERR TimeoutError('The read operation timed out') 40.3s
+overpass.private.coffee | nodos+vías centro 1500 | ERR TimeoutError('The read operation timed out') 40.3s
+nominatim | restaurante en caja | HTTP 200 10377B 0.8s resultados=20
+photon | restaurante cerca | ERR <HTTPError 400: 'Bad Request'> 0.6s
