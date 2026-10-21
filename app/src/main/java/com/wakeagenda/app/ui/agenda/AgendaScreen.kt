@@ -62,15 +62,21 @@ import kotlinx.coroutines.flow.update
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.TextStyle
 import javax.inject.Inject
 
+enum class AgendaMode(val label: String) { DAY("Día"), WEEK("Semana"), MONTH("Mes"), YEAR("Año") }
+
 data class AgendaUiState(
     val selected: LocalDate = LocalDate.now(),
     val events: List<Event> = emptyList(),
+    val mode: AgendaMode = AgendaMode.DAY,
 ) {
     val weekStart: LocalDate get() = selected.with(DayOfWeek.MONDAY)
+    val eventsByDate: Map<LocalDate, List<Event>>
+        get() = events.groupBy { it.date() }.mapValues { (_, list) -> list.sortedBy { it.startMillis } }
     val datesWithEvents: Set<LocalDate>
         get() = events.map { it.date() }.toSet()
     val selectedEvents: List<Event>
@@ -94,13 +100,34 @@ class AgendaViewModel @Inject constructor(
     }
 
     private val selected = MutableStateFlow(LocalDate.now())
+    private val mode = MutableStateFlow(AgendaMode.DAY)
 
-    val state: StateFlow<AgendaUiState> = combine(repository.observeEvents(), selected) { events, sel ->
-        AgendaUiState(selected = sel, events = events)
+    val state: StateFlow<AgendaUiState> = combine(repository.observeEvents(), selected, mode) { events, sel, m ->
+        AgendaUiState(selected = sel, events = events, mode = m)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AgendaUiState())
 
     fun select(date: LocalDate) = selected.update { date }
+    fun setMode(value: AgendaMode) = mode.update { value }
     fun shiftWeek(weeks: Long) = selected.update { it.plusWeeks(weeks) }
+
+    /** Avanza o retrocede una unidad de la vista actual: semana, mes o año. */
+    fun shift(direction: Long) = selected.update {
+        when (mode.value) {
+            AgendaMode.DAY, AgendaMode.WEEK -> it.plusWeeks(direction)
+            AgendaMode.MONTH -> it.plusMonths(direction)
+            AgendaMode.YEAR -> it.plusYears(direction)
+        }
+    }
+
+    fun openDay(date: LocalDate) {
+        selected.update { date }
+        mode.update { AgendaMode.DAY }
+    }
+
+    fun openMonth(month: YearMonth) {
+        selected.update { if (YearMonth.from(it) == month) it else month.atDay(1) }
+        mode.update { AgendaMode.MONTH }
+    }
 }
 
 @Composable
@@ -116,35 +143,62 @@ fun AgendaScreen(
             .statusBarsPadding()
             .padding(horizontal = 20.dp),
     ) {
-        ScreenHeader("Agenda", state.selected.monthYearLabel())
+        ScreenHeader("Agenda", state.headerSubtitle())
+        ModeSelector(state.mode, viewModel::setMode)
+        Spacer(Modifier.height(12.dp))
 
-        WeekStrip(
-            state = state,
-            onSelect = viewModel::select,
-            onPrev = { viewModel.shiftWeek(-1) },
-            onNext = { viewModel.shiftWeek(1) },
-        )
-
-        Spacer(Modifier.height(14.dp))
-        Text(
-            state.selected.longLabel(),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(bottom = 10.dp),
-        )
-
-        Column(
-            Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState()),
-        ) {
-            if (state.selectedEvents.isEmpty()) {
-                EmptyDay(Modifier.padding(top = 24.dp))
-            } else {
-                EventTimeline(events = state.selectedEvents, onEventClick = { onEdit(it.id) })
+        when (state.mode) {
+            AgendaMode.DAY -> {
+                WeekStrip(
+                    state = state,
+                    onSelect = viewModel::select,
+                    onPrev = { viewModel.shiftWeek(-1) },
+                    onNext = { viewModel.shiftWeek(1) },
+                )
+                Spacer(Modifier.height(14.dp))
+                Text(
+                    state.selected.longLabel(),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.padding(bottom = 10.dp),
+                )
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    if (state.selectedEvents.isEmpty()) {
+                        EmptyDay(Modifier.padding(top = 24.dp))
+                    } else {
+                        EventTimeline(events = state.selectedEvents, onEventClick = { onEdit(it.id) })
+                    }
+                    Spacer(Modifier.height(8.dp))
+                }
             }
-            Spacer(Modifier.height(8.dp))
+            AgendaMode.WEEK -> WeekView(
+                state = state,
+                onPrev = { viewModel.shift(-1) },
+                onNext = { viewModel.shift(1) },
+                onOpenDay = viewModel::openDay,
+                onEdit = onEdit,
+                modifier = Modifier.weight(1f),
+            )
+            AgendaMode.MONTH -> MonthView(
+                state = state,
+                onPrev = { viewModel.shift(-1) },
+                onNext = { viewModel.shift(1) },
+                onSelect = viewModel::select,
+                onEdit = onEdit,
+                modifier = Modifier.weight(1f),
+            )
+            AgendaMode.YEAR -> YearView(
+                state = state,
+                onPrev = { viewModel.shift(-1) },
+                onNext = { viewModel.shift(1) },
+                onOpenMonth = viewModel::openMonth,
+                modifier = Modifier.weight(1f),
+            )
         }
 
         BigButton(

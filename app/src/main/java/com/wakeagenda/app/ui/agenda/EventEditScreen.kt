@@ -60,6 +60,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -568,7 +569,17 @@ fun EventEditScreen(
                 }) { Text("Aceptar") }
             },
             dismissButton = { TextButton(onClick = { showTime = false }) { Text("Cancelar") } },
-            text = { TimePicker(state = pickerState) },
+            text = {
+                // El selector de hora dibuja los números con displayLarge (96 sp en esta app) dentro de
+                // casillas de tamaño fijo y los cortaba; aquí se reduce solo para este selector.
+                MaterialTheme(
+                    typography = MaterialTheme.typography.copy(
+                        displayLarge = MaterialTheme.typography.displayLarge.copy(fontSize = 44.sp, letterSpacing = 0.sp),
+                    ),
+                ) {
+                    TimePicker(state = pickerState)
+                }
+            },
         )
     }
 }
