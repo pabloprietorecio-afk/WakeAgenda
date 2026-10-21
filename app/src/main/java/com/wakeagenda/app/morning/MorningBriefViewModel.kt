@@ -66,7 +66,8 @@ class MorningBriefViewModel @Inject constructor(
         started = true
         viewModelScope.launch {
             val alarm = alarms.getAlarm(alarmId)
-            val weekdayAlarm = alarm != null && alarm.daysMask == DaysMask.WEEKDAYS
+            // Voz y noticias en las alarmas programadas entre las 5:00 y las 11:00, sea cual sea el día.
+            val weekdayAlarm = alarm != null && MorningText.isMorningWindow(alarm.hour, alarm.minute)
             val name = prefs.name.value
             val home = prefs.homePlace.value
             val today = LocalDate.now()
@@ -113,7 +114,7 @@ class MorningBriefViewModel @Inject constructor(
             _state.update {
                 it.copy(
                     speaking = false,
-                    // La pregunta de las noticias aparece siempre en lunes-viernes; si no hay voz se lee en pantalla.
+                    // La pregunta de las noticias aparece siempre en las alarmas de la ventana 5:00-11:00; si no hay voz se lee en pantalla.
                     newsPhase = NewsPhase.ASKING,
                 )
             }

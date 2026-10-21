@@ -50,4 +50,14 @@ class MorningTextTest {
         assertTrue(NewsService.feedsFor("ES")!!.isNotEmpty())
         assertNull(NewsService.feedsFor("FR"))
     }
+
+    @Test
+    fun morningWindowIsFiveToEleven() {
+        org.junit.Assert.assertFalse(MorningText.isMorningWindow(4, 59))
+        org.junit.Assert.assertTrue(MorningText.isMorningWindow(5, 0))
+        org.junit.Assert.assertTrue(MorningText.isMorningWindow(8, 30))
+        org.junit.Assert.assertTrue(MorningText.isMorningWindow(11, 0))
+        org.junit.Assert.assertFalse(MorningText.isMorningWindow(11, 1))
+        org.junit.Assert.assertFalse(MorningText.isMorningWindow(23, 0))
+    }
 }

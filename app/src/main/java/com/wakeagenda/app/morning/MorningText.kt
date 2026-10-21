@@ -7,6 +7,12 @@ import java.time.format.DateTimeFormatter
 /** Textos de la mañana: frases de ánimo, adjetivo del tiempo y resumen del día. Todo puro y comprobable. */
 object MorningText {
 
+    /** Ventana de la voz y las noticias: alarmas programadas de 05:00 a 11:00 (ambas incluidas), cualquier día. */
+    fun isMorningWindow(hour: Int, minute: Int): Boolean {
+        val minutes = hour * 60 + minute
+        return minutes in (5 * 60)..(11 * 60)
+    }
+
     private val phrases = listOf(
         "Hoy es un buen día para empezar algo pequeño que te haga sentir orgulloso.",
         "Respira hondo: lo difícil ya lo has hecho, que es levantarte.",
