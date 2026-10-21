@@ -1,5 +1,12 @@
 package com.wakeagenda.app.ui.agenda
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.rounded.Today
+import androidx.compose.material3.Surface
+import com.wakeagenda.app.ui.theme.Orange
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -107,6 +114,7 @@ class AgendaViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AgendaUiState())
 
     fun select(date: LocalDate) = selected.update { date }
+    fun goToday() = selected.update { LocalDate.now() }
     fun setMode(value: AgendaMode) = mode.update { value }
     fun shiftWeek(weeks: Long) = selected.update { it.plusWeeks(weeks) }
 
@@ -143,7 +151,29 @@ fun AgendaScreen(
             .statusBarsPadding()
             .padding(horizontal = 20.dp),
     ) {
-        ScreenHeader("Agenda", state.headerSubtitle())
+        Box(Modifier.fillMaxWidth()) {
+            ScreenHeader("Agenda", state.headerSubtitle())
+            AnimatedVisibility(
+                visible = state.selected != LocalDate.now(),
+                enter = fadeIn(),
+                exit = fadeOut(),
+                modifier = Modifier.align(Alignment.CenterEnd),
+            ) {
+                Surface(
+                    onClick = viewModel::goToday,
+                    shape = RoundedCornerShape(24.dp),
+                    color = Orange,
+                    contentColor = Color.White,
+                    shadowElevation = 4.dp,
+                ) {
+                    Row(Modifier.padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Today, contentDescription = null, modifier = Modifier.size(22.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Hoy", style = MaterialTheme.typography.titleMedium)
+                    }
+                }
+            }
+        }
         ModeSelector(state.mode, viewModel::setMode)
         Spacer(Modifier.height(12.dp))
 
