@@ -30,6 +30,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import com.wakeagenda.app.ui.stats.StatsScreen
 import com.wakeagenda.app.ui.trivia.TriviaScreen
 import androidx.compose.runtime.getValue
@@ -46,6 +47,16 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.wakeagenda.app.ads.AdsViewModel
+import com.wakeagenda.app.ads.BANNER_SLOT_DP
+import com.wakeagenda.app.ads.BannerAd
+import com.wakeagenda.app.ui.premium.PremiumScreen
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wakeagenda.app.ui.agenda.AgendaScreen
 import com.wakeagenda.app.ui.agenda.EventEditScreen
 import com.wakeagenda.app.ui.alarms.AlarmEditScreen
@@ -66,6 +77,7 @@ object Routes {
     const val MORE = "more"
     const val STATS = "stats"
     const val TRIVIA = "trivia"
+    const val PREMIUM = "premium"
     const val ALARM_EDIT = "alarm_edit/{id}"
     const val EVENT_EDIT = "event_edit/{id}"
     fun alarmEdit(id: Long) = "alarm_edit/$id"
@@ -92,6 +104,24 @@ fun AppNav() {
 
     val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
+    // Banner de anuncio: solo en Alarmas y Agenda, nunca para Premium ni sin consentimiento.
+    val adsViewModel: AdsViewModel = hiltViewModel()
+    val adsEnabled by adsViewModel.adsEnabled.collectAsStateWithLifecycle()
+    val onBannerRoute = route == Routes.ALARMS || route == Routes.AGENDA
+    // Se crea la primera vez que se visita una de esas pantallas y se mantiene (sin recargar al cambiar de pestaña).
+    var bannerCreated by rememberSaveable { mutableStateOf(false) }
+    if (adsEnabled && onBannerRoute) bannerCreated = true
+    var bannerLoaded by remember { mutableStateOf(false) }
+    // Si pasa a Premium (o se retira el consentimiento) se descarta el banner y se reinicia su estado.
+    LaunchedEffect(adsEnabled) {
+        if (!adsEnabled) {
+            bannerCreated = false
+            bannerLoaded = false
+        }
+    }
+    val bannerVisible = adsEnabled && bannerCreated && bannerLoaded && onBannerRoute && showBar
+    val bannerSlot = if (bannerVisible) BANNER_SLOT_DP.dp else 0.dp
+
     fun goTab(target: String) {
         nav.navigate(target) {
             popUpTo(Routes.HOME) { saveState = true }
@@ -108,7 +138,7 @@ fun AppNav() {
                 modifier = Modifier
                     .fillMaxSize()
                     .then(
-                        if (showBar) Modifier.padding(bottom = 96.dp + navInset)
+                        if (showBar) Modifier.padding(bottom = 96.dp + navInset + bannerSlot)
                         else Modifier.navigationBarsPadding().imePadding(),
                     ),
                 enterTransition = { slideInHorizontally { it / 10 } + fadeIn() },
@@ -137,8 +167,10 @@ fun AppNav() {
                     MoreScreen(
                         onOpenStats = { nav.navigate(Routes.STATS) },
                         onOpenTrivia = { nav.navigate(Routes.TRIVIA) },
+                        onOpenPremium = { nav.navigate(Routes.PREMIUM) },
                     )
                 }
+                composable(Routes.PREMIUM) { PremiumScreen(onBack = { nav.popBackStack() }) }
                 composable(Routes.STATS) {
                     StatsScreen(onBack = { nav.popBackStack() }, onPlay = { nav.navigate(Routes.TRIVIA) })
                 }
@@ -149,6 +181,16 @@ fun AppNav() {
                 composable(Routes.EVENT_EDIT, arguments = idArg) {
                     EventEditScreen(onClose = { nav.popBackStack() })
                 }
+            }
+
+            if (adsEnabled && bannerCreated) {
+                BannerAd(
+                    visible = onBannerRoute,
+                    onLoadedChange = { bannerLoaded = it },
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 96.dp + navInset + 8.dp),
+                )
             }
 
             if (showBar) {

@@ -1,0 +1,218 @@
+package com.wakeagenda.app.ads
+
+import android.content.Context
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.viewinterop.AndroidView
+import com.google.android.gms.ads.AdListener
+import com.google.android.gms.ads.AdLoader
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.LoadAdError
+import com.google.android.gms.ads.nativead.MediaView
+import com.google.android.gms.ads.nativead.NativeAd
+import com.google.android.gms.ads.nativead.NativeAdView
+
+/** Alto que ocupa el banner con sus márgenes. Se reserva solo cuando el anuncio ya se ha cargado. */
+const val BANNER_SLOT_DP = 66
+
+/**
+ * Banner fijo de 320x50. Se crea una sola vez y se mantiene; [visible] solo lo muestra u oculta
+ * (y pausa su refresco al ocultarlo). Avisa con [onLoadedChange] para reservar espacio solo si hay anuncio.
+ */
+@Composable
+fun BannerAd(
+    visible: Boolean,
+    onLoadedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val adView = remember {
+        AdView(context).apply {
+            setAdSize(AdSize.BANNER)
+            adUnitId = AdIds.banner
+            adListener = object : AdListener() {
+                override fun onAdLoaded() = onLoadedChange(true)
+                override fun onAdFailedToLoad(error: LoadAdError) = onLoadedChange(false)
+            }
+            loadAd(AdRequest.Builder().build())
+        }
+    }
+    DisposableEffect(adView) { onDispose { adView.destroy() } }
+    DisposableEffect(adView, visible) {
+        if (visible) adView.resume() else adView.pause()
+        onDispose { }
+    }
+    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        AndroidView(
+            factory = { adView },
+            update = { it.visibility = if (visible) View.VISIBLE else View.GONE },
+        )
+    }
+}
+
+/**
+ * Anuncio nativo con el aspecto de una tarjeta de la app (claro/oscuro). Siempre lleva la etiqueta
+ * «Anuncio» y un botón grande de acción, como exige la política de AdMob.
+ */
+@Composable
+fun NativeAdCard(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    var nativeAd by remember { mutableStateOf<NativeAd?>(null) }
+
+    DisposableEffect(Unit) {
+        var disposed = false
+        val loader = AdLoader.Builder(context, AdIds.native)
+            .forNativeAd { ad ->
+                if (disposed) {
+                    ad.destroy()
+                } else {
+                    nativeAd?.destroy()
+                    nativeAd = ad
+                }
+            }
+            .withAdListener(object : AdListener() {
+                override fun onAdFailedToLoad(error: LoadAdError) { /* sin anuncio: no se muestra nada */ }
+            })
+            .build()
+        loader.loadAd(AdRequest.Builder().build())
+        onDispose {
+            disposed = true
+            nativeAd?.destroy()
+            nativeAd = null
+        }
+    }
+
+    val ad = nativeAd ?: return
+    val scheme = MaterialTheme.colorScheme
+    val palette = NativePalette(
+        card = scheme.surface.toArgb(),
+        title = scheme.onSurface.toArgb(),
+        body = scheme.onSurfaceVariant.toArgb(),
+        accent = scheme.primary.toArgb(),
+        onAccent = Color.White.toArgb(),
+    )
+    androidx.compose.runtime.key(palette) {
+        AndroidView(
+            factory = { ctx -> buildNativeView(ctx, palette) },
+            update = { view -> bindNative(view, ad) },
+            modifier = modifier.fillMaxWidth(),
+        )
+    }
+}
+
+private data class NativePalette(val card: Int, val title: Int, val body: Int, val accent: Int, val onAccent: Int)
+
+private fun Context.dp(value: Int): Int =
+    TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value.toFloat(), resources.displayMetrics).toInt()
+
+private fun rounded(color: Int, radiusPx: Int) = GradientDrawable().apply {
+    setColor(color)
+    cornerRadius = radiusPx.toFloat()
+}
+
+private fun buildNativeView(ctx: Context, p: NativePalette): NativeAdView {
+    val badge = TextView(ctx).apply {
+        text = "Anuncio"
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+        setTextColor(p.onAccent)
+        setTypeface(typeface, Typeface.BOLD)
+        background = rounded(p.accent, ctx.dp(8))
+        setPadding(ctx.dp(8), ctx.dp(2), ctx.dp(8), ctx.dp(2))
+    }
+    val headline = TextView(ctx).apply {
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f)
+        setTextColor(p.title)
+        setTypeface(typeface, Typeface.BOLD)
+        maxLines = 2
+    }
+    val bodyText = TextView(ctx).apply {
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+        setTextColor(p.body)
+        maxLines = 3
+    }
+    val media = MediaView(ctx).apply {
+        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ctx.dp(170)).apply {
+            topMargin = ctx.dp(12)
+        }
+    }
+    val cta = Button(ctx).apply {
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+        setTextColor(p.onAccent)
+        setTypeface(typeface, Typeface.BOLD)
+        isAllCaps = false
+        background = rounded(p.accent, ctx.dp(28))
+        minimumHeight = ctx.dp(56)
+        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ctx.dp(56)).apply {
+            topMargin = ctx.dp(12)
+        }
+    }
+
+    val content = LinearLayout(ctx).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(ctx.dp(18), ctx.dp(16), ctx.dp(18), ctx.dp(18))
+        background = rounded(p.card, ctx.dp(28))
+        addView(badge, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        addView(headline, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = ctx.dp(8) })
+        addView(bodyText, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = ctx.dp(4) })
+        addView(media)
+        addView(cta)
+        gravity = Gravity.START
+    }
+
+    return NativeAdView(ctx).apply {
+        layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        addView(content)
+        headlineView = headline
+        bodyView = bodyText
+        mediaView = media
+        callToActionView = cta
+        tag = null
+    }
+}
+
+private fun bindNative(view: NativeAdView, ad: NativeAd) {
+    if (view.tag === ad) return
+    (view.headlineView as TextView).text = ad.headline
+    (view.bodyView as TextView).apply {
+        text = ad.body
+        visibility = if (ad.body.isNullOrBlank()) View.GONE else View.VISIBLE
+    }
+    (view.callToActionView as Button).apply {
+        text = ad.callToAction
+        visibility = if (ad.callToAction.isNullOrBlank()) View.GONE else View.VISIBLE
+    }
+    view.mediaView?.let { media ->
+        val content = ad.mediaContent
+        if (content != null) {
+            media.mediaContent = content
+            media.visibility = View.VISIBLE
+        } else {
+            media.visibility = View.GONE
+        }
+    }
+    view.setNativeAd(ad)
+    view.tag = ad
+}

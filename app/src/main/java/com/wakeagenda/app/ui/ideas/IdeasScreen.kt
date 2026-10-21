@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -78,6 +79,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.wakeagenda.app.ads.AdsViewModel
+import com.wakeagenda.app.ads.NativeAdCard
 import com.wakeagenda.app.ui.components.IconBadge
 import com.wakeagenda.app.ui.components.ScreenHeader
 import com.wakeagenda.app.ui.components.SoftCard
@@ -320,7 +323,8 @@ class IdeasViewModel @Inject constructor(
 }
 
 @Composable
-fun IdeasScreen(viewModel: IdeasViewModel = hiltViewModel()) {
+fun IdeasScreen(viewModel: IdeasViewModel = hiltViewModel(), adsViewModel: AdsViewModel = hiltViewModel()) {
+    val adsEnabled by adsViewModel.adsEnabled.collectAsStateWithLifecycle()
     var filter by rememberSaveable { mutableStateOf<String?>(null) }
     val states by viewModel.states.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -393,12 +397,16 @@ fun IdeasScreen(viewModel: IdeasViewModel = hiltViewModel()) {
             verticalArrangement = Arrangement.spacedBy(18.dp),
             contentPadding = PaddingValues(bottom = 16.dp),
         ) {
-            items(shown, key = { it.name }) { category ->
-                CategorySection(
-                    category = category,
-                    state = states[category.name],
-                    onSuggest = { suggest(category) },
-                )
+            itemsIndexed(shown, key = { _, c -> c.name }) { index, category ->
+                Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                    CategorySection(
+                        category = category,
+                        state = states[category.name],
+                        onSuggest = { suggest(category) },
+                    )
+                    // Anuncio nativo entre las tarjetas (solo versión gratuita y con consentimiento).
+                    if (index == 1 && adsEnabled) NativeAdCard()
+                }
             }
         }
     }

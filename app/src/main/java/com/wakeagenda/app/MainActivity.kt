@@ -11,6 +11,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.wakeagenda.app.ads.AdsManager
 import com.wakeagenda.app.data.prefs.UserPrefs
 import com.wakeagenda.app.ui.navigation.AppNav
 import com.wakeagenda.app.ui.theme.SyncSystemBars
@@ -23,6 +24,7 @@ import javax.inject.Inject
 class MainActivity : ComponentActivity() {
 
     @Inject lateinit var userPrefs: UserPrefs
+    @Inject lateinit var adsManager: AdsManager
 
     private val notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { /* sin acción */ }
@@ -31,6 +33,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         requestNotificationPermissionIfNeeded()
+        // Consentimiento de privacidad + inicio del SDK de anuncios + conexión con Google Play (Premium).
+        adsManager.start(this)
         setContent {
             val mode by userPrefs.themeMode.collectAsStateWithLifecycle()
             val dark = mode.isDark()
