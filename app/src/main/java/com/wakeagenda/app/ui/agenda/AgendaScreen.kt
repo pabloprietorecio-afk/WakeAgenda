@@ -252,7 +252,7 @@ private fun WeekStrip(
     SoftCard(contentPadding = 10.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onPrev, modifier = Modifier.size(32.dp)) {
-                Icon(Icons.Rounded.ChevronLeft, contentDescription = "Semana anterior")
+                Icon(Icons.Rounded.ChevronLeft, contentDescription = "Semana anterior", tint = MaterialTheme.colorScheme.onSurface)
             }
             Row(Modifier.weight(1f)) {
                 (0L..6L).map { state.weekStart.plusDays(it) }.forEach { date ->
@@ -301,7 +301,7 @@ private fun WeekStrip(
                 }
             }
             IconButton(onClick = onNext, modifier = Modifier.size(32.dp)) {
-                Icon(Icons.Rounded.ChevronRight, contentDescription = "Semana siguiente")
+                Icon(Icons.Rounded.ChevronRight, contentDescription = "Semana siguiente", tint = MaterialTheme.colorScheme.onSurface)
             }
         }
     }

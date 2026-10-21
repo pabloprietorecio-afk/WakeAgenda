@@ -108,7 +108,7 @@ internal fun ModeSelector(current: AgendaMode, onSelect: (AgendaMode) -> Unit) {
 private fun NavRow(title: String, onPrev: () -> Unit, onNext: () -> Unit, prevLabel: String, nextLabel: String) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onPrev, modifier = Modifier.size(52.dp)) {
-            Icon(Icons.Rounded.ChevronLeft, contentDescription = prevLabel, modifier = Modifier.size(32.dp))
+            Icon(Icons.Rounded.ChevronLeft, contentDescription = prevLabel, modifier = Modifier.size(32.dp), tint = MaterialTheme.colorScheme.onBackground)
         }
         Text(
             title,
@@ -118,7 +118,7 @@ private fun NavRow(title: String, onPrev: () -> Unit, onNext: () -> Unit, prevLa
             modifier = Modifier.weight(1f),
         )
         IconButton(onClick = onNext, modifier = Modifier.size(52.dp)) {
-            Icon(Icons.Rounded.ChevronRight, contentDescription = nextLabel, modifier = Modifier.size(32.dp))
+            Icon(Icons.Rounded.ChevronRight, contentDescription = nextLabel, modifier = Modifier.size(32.dp), tint = MaterialTheme.colorScheme.onBackground)
         }
     }
 }
