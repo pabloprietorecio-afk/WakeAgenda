@@ -1,56 +1,41 @@
 import json, time, urllib.parse, urllib.request
 
-UA = "WakeAgenda/1.0 (Android) diag"
+UA = "WakeAgenda/1.0 (Android; https://github.com/pabloprietorecio-afk/WakeAgenda)"
 LAT, LON = 40.4168, -3.7038  # Madrid
 
 
-def post(url, data, timeout=40):
-    t = time.time()
-    try:
-        req = urllib.request.Request(url, data=urllib.parse.urlencode({"data": data}).encode(), headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            body = r.read()
-            return f"HTTP {r.status} {len(body)}B {time.time()-t:.1f}s", body
-    except Exception as e:
-        return f"ERR {e!r} {time.time()-t:.1f}s", b""
-
-
-def get(url, timeout=40):
+def get(url, timeout=30):
     t = time.time()
     try:
         req = urllib.request.Request(url, headers={"User-Agent": UA})
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            body = r.read()
-            return f"HTTP {r.status} {len(body)}B {time.time()-t:.1f}s", body
+            return f"HTTP {r.status} {time.time()-t:.1f}s", json.loads(r.read())
     except Exception as e:
-        return f"ERR {e!r} {time.time()-t:.1f}s", b""
+        return f"ERR {e!r} {time.time()-t:.1f}s", []
 
 
 out = []
-servers = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
-           "https://overpass.private.coffee/api/interpreter"]
-queries = {
-    "nwr 1500 (la actual)": f'[out:json][timeout:15];(nwr["amenity"="restaurant"]["name"](around:1500,{LAT},{LON}););out center 60;',
-    "solo nodos 1500": f'[out:json][timeout:10];node["amenity"="restaurant"]["name"](around:1500,{LAT},{LON});out 40;',
-    "nodos+vías centro 1500": f'[out:json][timeout:12];(node["amenity"="restaurant"]["name"](around:1500,{LAT},{LON});way["amenity"="restaurant"]["name"](around:1500,{LAT},{LON}););out center 40;',
+d = 0.03
+box = f"{LON-d},{LAT+d},{LON+d},{LAT-d}"
+terms = {
+    "RESTAURANT": ["restaurante", "restaurant"],
+    "CAFE": ["cafetería", "cafe", "pastelería"],
+    "LEISURE": ["cine", "cinema", "bolera"],
+    "CULTURE": ["museo", "museum", "galería de arte"],
+    "NATURE": ["parque", "park"],
+    "WELLNESS": ["spa", "masajes"],
+    "GIFTS": ["floristería", "florist", "tienda de regalos", "librería"],
+    "NIGHTLIFE": ["bar", "pub", "discoteca"],
+    "GETAWAY": ["hotel", "hostal"],
 }
-for s in servers:
-    for name, q in queries.items():
-        res, body = post(s, q)
-        n = ""
-        if body:
-            try:
-                n = f" elementos={len(json.loads(body).get('elements', []))}"
-            except Exception:
-                n = " (no es JSON)"
-        out.append(f"{s.split('//')[1].split('/')[0]} | {name} | {res}{n}")
-# Alternativas: Nominatim y Photon
-d = 0.02
-nom = f"https://nominatim.openstreetmap.org/search?q=restaurante&format=jsonv2&limit=20&bounded=1&viewbox={LON-d},{LAT+d},{LON+d},{LAT-d}"
-res, body = get(nom)
-out.append(f"nominatim | restaurante en caja | {res}" + (f" resultados={len(json.loads(body))}" if body else ""))
-pho = f"https://photon.komoot.io/api/?q=restaurante&lat={LAT}&lon={LON}&limit=20&lang=es"
-res, body = get(pho)
-out.append(f"photon | restaurante cerca | {res}" + (f" resultados={len(json.loads(body).get('features', []))}" if body else ""))
+for kind, qs in terms.items():
+    for q in qs:
+        url = ("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=10&bounded=1&addressdetails=1"
+               f"&accept-language=es&viewbox={box}&q={urllib.parse.quote(q)}")
+        res, data = get(url)
+        out.append(f"## {kind} · q={q} · {res} · {len(data)} resultados")
+        for r in data[:5]:
+            out.append(f"   - {r.get('category')}/{r.get('type')} · {r.get('name')} · {r.get('display_name','')[:70]}")
+        time.sleep(1.2)  # política de uso de Nominatim: 1 petición por segundo
 open("tools/diag_places.txt", "w").write("\n".join(out) + "\n")
 print("\n".join(out))
