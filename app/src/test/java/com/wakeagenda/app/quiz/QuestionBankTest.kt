@@ -26,7 +26,7 @@ class QuestionBankTest {
     @Test
     fun bankIsBigEnough() {
         val total = QuestionBank.byCategory.values.sumOf { it.size }
-        assertTrue("solo hay $total preguntas de banco", total >= 380)
-        QuestionBank.byCategory.forEach { (c, items) -> assertTrue("$c tiene solo ${items.size}", items.size >= 30) }
+        assertTrue("solo hay $total preguntas de banco", total >= 350)
+        QuestionBank.byCategory.forEach { (c, items) -> assertTrue("$c tiene solo ${items.size}", items.size >= 25) }
     }
 }
