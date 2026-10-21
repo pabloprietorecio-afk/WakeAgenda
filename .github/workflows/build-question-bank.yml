@@ -1,0 +1,42 @@
+name: Generar banco de preguntas
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'fase-5-*'
+    paths:
+      - 'tools/build_question_bank.py'
+      - '.github/workflows/build-question-bank.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependencias
+        run: pip install requests
+
+      - name: Prueba sin red del generador
+        run: python tools/build_question_bank.py --selftest
+
+      - name: Generar preguntas desde Wikidata
+        run: python tools/build_question_bank.py --out app/src/main/assets/questions_es.tsv --report tools/question_report.md 2>&1 | tee tools/generation.log
+
+      - name: Guardar resultado en la rama
+        run: |
+          git config user.name "wakeagenda-bot"
+          git config user.email "wakeagenda-bot@users.noreply.github.com"
+          git add app/src/main/assets/questions_es.tsv tools/question_report.md tools/generation.log
+          git diff --cached --quiet || git commit -m "Banco de preguntas generado desde Wikidata"
+          git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}"
