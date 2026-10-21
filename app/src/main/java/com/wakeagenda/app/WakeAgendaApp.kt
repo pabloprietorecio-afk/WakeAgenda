@@ -4,6 +4,8 @@ import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import com.wakeagenda.app.alarm.AlarmConstants
+import com.wakeagenda.app.alarm.BankLoader
+import com.wakeagenda.app.alarm.QuestionBank
 import dagger.hilt.android.HiltAndroidApp
 
 @HiltAndroidApp
@@ -12,6 +14,16 @@ class WakeAgendaApp : Application() {
     override fun onCreate() {
         super.onCreate()
         createChannels()
+        loadQuestionBank()
+    }
+
+    /** Suma al banco de preguntas las generadas (assets/questions_es.tsv). Si falta o falla, se sigue con las de siempre. */
+    private fun loadQuestionBank() {
+        runCatching {
+            assets.open("questions_es.tsv").bufferedReader().use { reader ->
+                QuestionBank.install(BankLoader.parse(reader.lineSequence()))
+            }
+        }
     }
 
     private fun createChannels() {
