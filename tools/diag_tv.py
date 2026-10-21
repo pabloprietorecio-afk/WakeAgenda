@@ -1,74 +1,52 @@
-"""Diagnóstico: ¿se puede usar la guía de TV de TDTChannels (TV.json) desde una app? Escribe tools/diag_tv.txt."""
-import gzip, io, json, time, urllib.request
+"""Comprobación con datos reales: aplica las mismas reglas que TvSelection.pick y lista qué sugeriría hoy."""
+import datetime, gzip, json, unicodedata, urllib.request
+from zoneinfo import ZoneInfo
 
-URLS = ["https://www.tdtchannels.com/epg/TV.json"]
+CH = {"La1.TV": "La 1", "La2.TV": "La 2", "Cuatro.TV": "Cuatro", "Telecinco.TV": "Telecinco", "FDF.TV": "FDF",
+      "Energy.TV": "Energy", "Divinity.TV": "Divinity", "Bemad.TV": "Be Mad", "DMax.TV": "DMAX", "13.TV": "13 TV"}
+GOOD = {"FILM": 4, "SERIES": 3, "DOCUMENTARY": 3, "CULTURE": 2, "ENTERTAINMENT": 2, "MUSIC": 1}
+SKIPG = {"NEWS", "KIDS", "SPORTS"}
+SKIPW = ["telediario", "noticias", "informativo", "teletienda", "shopping", "meteo", "el tiempo", "sorteo", "loteria",
+         "programa de venta", "publicidad", "cierre", "carta de ajuste"]
+plain = lambda t: "".join(c for c in unicodedata.normalize("NFD", t.lower()) if unicodedata.category(c) != "Mn")
+
+req = urllib.request.Request("https://www.tdtchannels.com/epg/TV.json", headers={"User-Agent": "WakeAgenda/1.0"})
+data = json.loads(urllib.request.urlopen(req, timeout=60).read().decode())
+zone = ZoneInfo("Europe/Madrid")
 out = []
-
-def log(*a):
-    s = " ".join(str(x) for x in a)
-    print(s)
-    out.append(s)
-
-for url in URLS:
-    log("==", url)
-    try:
-        t = time.time()
-        req = urllib.request.Request(url, headers={"User-Agent": "WakeAgenda/1.0 (Android)", "Accept-Encoding": "gzip"})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            raw = r.read()
-            log("status", r.status, "bytes", len(raw), "segundos", round(time.time() - t, 1))
-            for h in ("Content-Type", "Content-Encoding", "Last-Modified", "Cache-Control", "Server"):
-                log(" ", h, "=", r.headers.get(h))
-        if raw[:2] == b"\x1f\x8b":
-            raw = gzip.decompress(raw)
-            log("descomprimido bytes", len(raw))
-        if url.endswith(".json"):
-            data = json.loads(raw.decode("utf-8"))
-            log("tipo raíz", type(data).__name__, "claves" if isinstance(data, dict) else "len",
-                list(data.keys())[:10] if isinstance(data, dict) else len(data))
-            def walk(o, depth=0, key=""):
-                if depth > 3:
-                    return
-                pad = "  " * depth
-                if isinstance(o, dict):
-                    log(pad + key, "dict", list(o.keys())[:12])
-                    for k, v in list(o.items())[:2]:
-                        walk(v, depth + 1, str(k))
-                elif isinstance(o, list):
-                    log(pad + key, "list len", len(o))
-                    if o:
-                        walk(o[0], depth + 1, key + "[0]")
-                else:
-                    log(pad + key, repr(o)[:120])
-            walk(data)
-            import collections, datetime
-            log("CANALES:", [c["name"] for c in data])
-            for c in data[:3]:
-                log("--", c["name"], "eventos", len(c["events"]))
-                for e in c["events"][:4]:
-                    log("   ", json.dumps(e, ensure_ascii=False)[:400])
-            g = collections.Counter(); cc = collections.Counter(); his = []
-            for c in data:
-                for e in c["events"]:
-                    g[str(e.get("g"))[:30]] += 1; cc[str(e.get("c"))[:30]] += 1; his.append(e.get("hi"))
-            log("valores g:", g.most_common(25))
-            log("valores c:", cc.most_common(15))
-            nums = [h for h in his if isinstance(h, (int, float))]
-            if nums:
-                log("hi min/max", min(nums), max(nums), datetime.datetime.utcfromtimestamp(min(nums)), datetime.datetime.utcfromtimestamp(max(nums)))
-            log("ahora UTC", datetime.datetime.utcnow())
-            log("TODOS LOS CANALES:", "|".join(c["name"] for c in data))
-            now = time.time()
-            end_today = now + 6 * 3600
-            for c in data[:60]:
-                for e in c["events"]:
-                    if e.get("g") in ("FILM",) and e["hf"] > now and e["hi"] < now + 30 * 3600:
-                        h = datetime.datetime.utcfromtimestamp(e["hi"]) + datetime.timedelta(hours=2)
-                        log("FILM", c["name"], h.strftime("%d %H:%M"), e["t"][:60], "|", (e.get("d") or "")[:80])
-        else:
-            text = raw.decode("utf-8", "replace")
-            log(text[:1500])
-            log("canales", text.count("<channel "), "programas", text.count("<programme "))
-    except Exception as e:
-        log("ERROR", repr(e))
+# Se simulan varias horas del día para ver qué saldría en cada momento
+today = datetime.datetime.now(zone).date()
+for hh in (8, 13, 18, 21):
+    now = datetime.datetime.combine(today, datetime.time(hh, 0), zone).timestamp()
+    limit = datetime.datetime.combine(today + datetime.timedelta(days=1), datetime.time(3, 0), zone).timestamp()
+    sc = []
+    for c in data:
+        if c["name"] not in CH:
+            continue
+        for e in c["events"]:
+            s, f, t, d, g = e["hi"], e["hf"], e.get("t", ""), e.get("d") or "", e.get("g")
+            if f <= now or s >= limit or now - s > 1200 or f - s < 1200 or g in SKIPG:
+                continue
+            if any(w in plain(t + " " + d[:80]) for w in SKIPW):
+                continue
+            h = datetime.datetime.fromtimestamp(s, zone).hour
+            prime = h in (20, 21, 22, 23, 0)
+            if g in GOOD:
+                score = GOOD[g]
+            elif g is None and prime:
+                score = 1
+            else:
+                continue
+            score += 3 if h in (21, 22) else 2 if h in (20, 23, 0) else 0
+            sc.append((-score, s, CH[c["name"]], g, t, d[:90]))
+    sc.sort()
+    seen, picks = set(), []
+    for x in sc:
+        if plain(x[4]) in seen:
+            continue
+        seen.add(plain(x[4])); picks.append(x)
+    out.append(f"=== Si fueran las {hh}:00 → {len(sc)} candidatas")
+    for x in picks[:10]:
+        out.append(f"  [{-x[0]}] {datetime.datetime.fromtimestamp(x[1], zone):%H:%M} {x[2]} ({x[3]}) {x[4]} — {x[5]}")
 open("tools/diag_tv.txt", "w", encoding="utf-8").write("\n".join(out) + "\n")
+print("\n".join(out))
