@@ -49,7 +49,7 @@ class SkyClock(
 @Composable
 fun rememberSkyClock(): SkyClock {
     val t = rememberInfiniteTransition(label = "sky")
-    fun phase(millis: Int, label: String) = t.animateFloat(
+    @Composable fun phase(millis: Int, label: String) = t.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(tween(millis, easing = LinearEasing), RepeatMode.Restart),
