@@ -16,9 +16,31 @@ val WarmBg = Color(0xFFFFF8F1)
 val Outline = Color(0xFFD9E3F2)
 val SurfaceTint = Color(0xFFEAF1FB)
 
-val Orange = Color(0xFFFF7A1A)
-val OrangeLight = Color(0xFFFF9A2E)
-val OrangeDeep = Color(0xFFFF5E1A)
+/**
+ * Color de acento de cada tema. Los nombres «Orange…» se conservan porque el tema original es naranja;
+ * en los demás temas estos mismos nombres devuelven el acento del tema activo.
+ */
+data class AccentPalette(
+    val accent: Color,
+    val light: Color,
+    val deep: Color,
+    val softLight: Color,
+    val softDark: Color,
+) {
+    companion object {
+        val Orange = AccentPalette(Color(0xFFFF7A1A), Color(0xFFFF9A2E), Color(0xFFFF5E1A), Color(0xFFFFEBD9), Color(0xFF3A2416))
+        val Ocean = AccentPalette(Color(0xFF0E8FB5), Color(0xFF2BB3D6), Color(0xFF0A6F90), Color(0xFFD9F1F8), Color(0xFF123547))
+        val Forest = AccentPalette(Color(0xFF2E9E5B), Color(0xFF4CBF7A), Color(0xFF1F7A44), Color(0xFFDDF3E4), Color(0xFF173528))
+        val Sunset = AccentPalette(Color(0xFFE8467C), Color(0xFFF06D97), Color(0xFFC92F63), Color(0xFFFFE1EA), Color(0xFF3E2030))
+        val Midnight = AccentPalette(Color(0xFF8B5CF6), Color(0xFFA78BFA), Color(0xFF6D3FD9), Color(0xFFEDE7FF), Color(0xFF241B45))
+    }
+}
+
+val LocalAccent = staticCompositionLocalOf { AccentPalette.Orange }
+
+val Orange: Color @Composable @ReadOnlyComposable get() = LocalAccent.current.accent
+val OrangeLight: Color @Composable @ReadOnlyComposable get() = LocalAccent.current.light
+val OrangeDeep: Color @Composable @ReadOnlyComposable get() = LocalAccent.current.deep
 
 val Blue = Color(0xFF2F7BF5)
 val BlueLight = Color(0xFF2F8BFF)
@@ -34,7 +56,6 @@ val SuccessGreen = Color(0xFF22C55E)
 val ErrorRed = Color(0xFFE5484D)
 
 // Tonos «suaves» (fondos de tarjetas e iconos) en versión clara...
-internal val OrangeSoftLight = Color(0xFFFFEBD9)
 internal val BlueSoftLight = Color(0xFFDDEBFF)
 internal val VioletSoftLight = Color(0xFFEDE7FF)
 internal val PinkSoftLight = Color(0xFFFFE6EC)
@@ -43,7 +64,6 @@ internal val AmberSoftLight = Color(0xFFFFF0CC)
 internal val CyanSoftLight = Color(0xFFDDF3FA)
 
 // ... y oscura: tintes profundos que mantienen el matiz sin deslumbrar.
-private val OrangeSoftDark = Color(0xFF3A2416)
 private val BlueSoftDark = Color(0xFF16294A)
 private val VioletSoftDark = Color(0xFF28214D)
 private val PinkSoftDark = Color(0xFF3E2030)
@@ -51,7 +71,7 @@ private val GreenSoftDark = Color(0xFF173528)
 private val AmberSoftDark = Color(0xFF3B2F12)
 private val CyanSoftDark = Color(0xFF123547)
 
-val OrangeSoft: Color @Composable @ReadOnlyComposable get() = if (LocalDarkTheme.current) OrangeSoftDark else OrangeSoftLight
+val OrangeSoft: Color @Composable @ReadOnlyComposable get() = LocalAccent.current.let { if (LocalDarkTheme.current) it.softDark else it.softLight }
 val BlueSoft: Color @Composable @ReadOnlyComposable get() = if (LocalDarkTheme.current) BlueSoftDark else BlueSoftLight
 val VioletSoft: Color @Composable @ReadOnlyComposable get() = if (LocalDarkTheme.current) VioletSoftDark else VioletSoftLight
 val PinkSoft: Color @Composable @ReadOnlyComposable get() = if (LocalDarkTheme.current) PinkSoftDark else PinkSoftLight

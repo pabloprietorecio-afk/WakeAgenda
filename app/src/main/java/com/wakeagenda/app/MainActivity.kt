@@ -35,7 +35,7 @@ class MainActivity : ComponentActivity() {
             val mode by userPrefs.themeMode.collectAsStateWithLifecycle()
             val dark = mode.isDark()
             SyncSystemBars(dark)
-            WakeAgendaTheme(darkTheme = dark) { AppNav() }
+            WakeAgendaTheme(darkTheme = dark, themeMode = mode) { AppNav() }
         }
     }
 

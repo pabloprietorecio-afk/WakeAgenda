@@ -1,0 +1,130 @@
+## RESTAURANT · q=restaurante · HTTP 200 1.0s · 10 resultados
+   - amenity/restaurant · El Perro y La Galleta - Restaurante Retiro · El Perro y La Galleta - Restaurante Retiro, 1, Calle de Claudio Coello
+   - amenity/restaurant · El Patio de Atocha · El Patio de Atocha, 34, Calle de Atocha, Barrio de las Letras, Embajad
+   - amenity/restaurant · Lateral · Lateral, 1, Calle de Santiago, Barrio de la Latina, Palacio, Centro, M
+   - amenity/restaurant · Vips · Vips, 3, Puerta del Sol, Barrio de los Austrias, Sol, Centro, Madrid, 
+   - amenity/restaurant · Borax · Borax, 25, Calle de Pelayo, Chueca, Justicia, Centro, Madrid, Comunida
+## RESTAURANT · q=restaurant · HTTP 200 0.8s · 10 resultados
+   - amenity/restaurant · Tabernilla Sancho Panza · Tabernilla Sancho Panza, 2, Calle de los Milaneses, Barrio de la Latin
+   - amenity/restaurant · El Rondador · El Rondador, Calle de Fernando González, Opañel, Carabanchel, Madrid, 
+   - amenity/restaurant · Doner King-2 · Doner King-2, 16, Calle del Marqués de Jura Real, Mancomunidad Inmacul
+   - amenity/restaurant · Vips · Vips, 57, Calle de Alcalá, Recoletos, Salamanca, Madrid, Comunidad de 
+   - amenity/restaurant · Ronda · Ronda, Ronda de Segovia, Imperial, Arganzuela, Madrid, Comunidad de Ma
+## CAFE · q=cafetería · HTTP 200 0.4s · 10 resultados
+   - amenity/cafe · Cafetería · Cafetería, 111-113, Calle de Toledo, Barrio de la Latina, Palacio, Cen
+   - amenity/cafe · Cafetería · Cafetería, Calle Arquitecto López Otero, Ciudad Universitaria, Moncloa
+   - amenity/cafe · La Gruta · La Gruta, Paseo de la República Dominicana, Jerónimos, Retiro, Madrid,
+   - amenity/cafe · Bar Morales El Atómico · Bar Morales El Atómico, Calle de Meléndez Valdés, Gaztambide, Chamberí
+   - amenity/cafe · Cafe Anayad · Cafe Anayad, 11, Calle de Granada, Pacífico, Retiro, Madrid, Comunidad
+## CAFE · q=cafe · HTTP 200 0.7s · 10 resultados
+   - amenity/cafe · Dosis Cafe · Dosis Cafe, 3, Calle de Gonzalo de Córdoba, Trafalgar, Chamberí, Madri
+   - amenity/cafe · Arabay · Arabay, 1, Calle del Marqués Viudo de Pontejos, Barrio de los Austrias
+   - amenity/cafe · Hey My Coffee! · Hey My Coffee!, Calle de Tetuán, Barrio de los Austrias, Sol, Centro, 
+   - amenity/cafe · Starbucks · Starbucks, 4, Calle del Doctor Drumen, Embajadores, Centro, Madrid, Co
+   - amenity/cafe · Starbucks · Starbucks, 9, Plaza del Emperador Carlos V, Embajadores, Centro, Madri
+## CAFE · q=pastelería · HTTP 200 0.6s · 10 resultados
+   - shop/pastry · Pastelería Marimer · Pastelería Marimer, 11, Paseo de la Virgen del Puerto, Imperial, Argan
+   - shop/bakery · Pastelería Longinos · Pastelería Longinos, 52, Paseo de las Delicias, Delicias, Arganzuela, 
+   - amenity/cafe · Pastelería América-Dos · Pastelería América-Dos, 13, Calle de Eloy Gonzalo, Trafalgar, Chamberí
+   - shop/pastry · Pastelería Manacor · Pastelería Manacor, 15, Calle de Palos de la Frontera, Palos de la Fro
+   - shop/pastry · Itama Pastelería · Itama Pastelería, 4, Calle de Abtao, Pacífico, Retiro, Madrid, Comunid
+## LEISURE · q=cine · HTTP 200 0.8s · 10 resultados
+   - amenity/cinema · Cine Doré · Cine Doré, 3, Calle de Santa Isabel, Lavapiés, Embajadores, Centro, Ma
+   - amenity/cinema · Cine Capitol · Cine Capitol, 41, Gran Vía, Universidad, Centro, Madrid, Comunidad de 
+   - amenity/cinema · Yelmo Cines Ideal · Yelmo Cines Ideal, 6, Calle del Doctor Cortezo, Lavapiés, Embajadores,
+   - amenity/cinema · Cine de verano La Bombilla · Cine de verano La Bombilla, Calle de la Senda del Rey, Casa de Campo, 
+   - amenity/cinema · Cine Palacio de la Prensa · Cine Palacio de la Prensa, 4, Plaza de Callao, Sol, Centro, Madrid, Co
+## LEISURE · q=cinema · HTTP 200 0.7s · 10 resultados
+   - amenity/cinema · Cines Callao · Cines Callao, 3, Plaza de Callao, Sol, Centro, Madrid, Comunidad de Ma
+   - amenity/cinema · Cine Capitol · Cine Capitol, Gran Vía, Universidad, Centro, Madrid, Comunidad de Madr
+   - amenity/cinema · Yelmo Cines Ideal · Yelmo Cines Ideal, 6, Calle del Doctor Cortezo, Lavapiés, Embajadores,
+   - amenity/cinema · Cinesa Proyecciones · Cinesa Proyecciones, 136, Calle de Fuencarral, Trafalgar, Chamberí, Ma
+   - amenity/cinema · Cinesa Méndez Álvaro · Cinesa Méndez Álvaro, 2, Calle Acanto, Atocha, Arganzuela, Madrid, Com
+## LEISURE · q=bolera · HTTP 200 0.3s · 0 resultados
+## CULTURE · q=museo · HTTP 200 0.6s · 10 resultados
+   - tourism/museum · Museo Lázaro Galdiano · Museo Lázaro Galdiano, 122, Calle de Serrano, Castellana, Salamanca, M
+   - tourism/museum · Museo de América · Museo de América, 6, Avenida de los Reyes Católicos, Ciudad Universita
+   - tourism/museum · Museo Nacional de Antropología · Museo Nacional de Antropología, 68, Calle de Alfonso XII, Jerónimos, R
+   - tourism/museum · Templo de Debod · Templo de Debod, Calle Profesor Martín Almagro Basch, Casa de Campo, M
+   - tourism/museum · Templo de Debod · Templo de Debod, 1, Calle de Ferraz, Casa de Campo, Moncloa-Aravaca, M
+## CULTURE · q=museum · HTTP 200 0.3s · 10 resultados
+   - tourism/museum · Museo Lázaro Galdiano · Museo Lázaro Galdiano, 122, Calle de Serrano, Castellana, Salamanca, M
+   - tourism/museum · Templo de Debod · Templo de Debod, Calle Profesor Martín Almagro Basch, Casa de Campo, M
+   - tourism/museum · Templo de Debod · Templo de Debod, 1, Calle de Ferraz, Casa de Campo, Moncloa-Aravaca, M
+   - tourism/museum · Casón del Buen Retiro · Casón del Buen Retiro, 28, Calle de Alfonso XII, Jerónimos, Retiro, Ma
+   - tourism/museum · Museo de América · Museo de América, 6, Avenida de los Reyes Católicos, Ciudad Universita
+## CULTURE · q=galería de arte · HTTP 200 0.3s · 1 resultados
+   - shop/wine · Bodegabierta · Bodegabierta, 36, Calle del Espíritu Santo, Malasaña, Universidad, Cen
+## NATURE · q=parque · HTTP 200 0.3s · 10 resultados
+   - leisure/park · Plaza de las Salesas · Plaza de las Salesas, Justicia, Centro, Madrid, Comunidad de Madrid, E
+   - leisure/park · Parque Oriana · Parque Oriana, Delicias, Arganzuela, Madrid, Comunidad de Madrid, Espa
+   - leisure/park ·  · San Isidro, Carabanchel, Madrid, Comunidad de Madrid, España
+   - leisure/park ·  · Delicias, Arganzuela, Madrid, Comunidad de Madrid, España
+   - leisure/park ·  · Chopera, Arganzuela, Madrid, Comunidad de Madrid, España
+## NATURE · q=park · HTTP 200 0.8s · 10 resultados
+   - leisure/park · Real Observatorio de Madrid · Real Observatorio de Madrid, Jerónimos, Retiro, Madrid, Comunidad de M
+   - leisure/park · Parque de las Vistillas · Parque de las Vistillas, Palacio, Centro, Madrid, Comunidad de Madrid,
+   - leisure/park · Parque de Atenas · Parque de Atenas, Centro, Madrid, Comunidad de Madrid, España
+   - leisure/park · La Rosaleda · La Rosaleda, Ciudad Universitaria, Moncloa-Aravaca, Madrid, Comunidad 
+   - leisure/park ·  · Imperial, Arganzuela, Madrid, Comunidad de Madrid, España
+## WELLNESS · q=spa · HTTP 200 0.8s · 3 resultados
+   - tourism/hotel · URSO Hotel & Spa · URSO Hotel & Spa, Calle de Serrano Anguita, Chueca, Justicia, Centro, 
+   - office/company · SPA - Sonido Profesional Aplicado · SPA - Sonido Profesional Aplicado, Calle del Conde de Vistahermosa, Ma
+   - shop/massage · Head Spa · Head Spa, 54, Calle de Hilarión Eslava, Gaztambide, Chamberí, Madrid, 
+## WELLNESS · q=masajes · HTTP 200 0.3s · 2 resultados
+   - shop/massage · Centro Dé Masajes Chamberí · Centro Dé Masajes Chamberí, Calle de García de Paredes, Trafalgar, Cha
+   - shop/massage · Centro de masajes M Thai · Centro de masajes M Thai, 11, Carrera de San Francisco, Barrio de la L
+## GIFTS · q=floristería · HTTP 200 0.4s · 10 resultados
+   - shop/florist · Floristería Jannat · Floristería Jannat, Calle de Granada, Pacífico, Retiro, Madrid, Comuni
+   - shop/florist · Floristería Viserchi · Floristería Viserchi, 181A, Calle de Embajadores, Barrio de los Metale
+   - shop/florist ·  · Calle de Núñez de Balboa, Recoletos, Salamanca, Madrid, Comunidad de M
+   - shop/florist ·  · Plaza de Tirso de Molina, Lavapiés, Embajadores, Centro, Madrid, Comun
+   - shop/florist ·  · Calle de Antonio Pérez, El Viso, Chamartín, Madrid, Comunidad de Madri
+## GIFTS · q=florist · HTTP 200 0.3s · 10 resultados
+   - shop/florist ·  · Calle de Núñez de Balboa, Recoletos, Salamanca, Madrid, Comunidad de M
+   - shop/florist ·  · Plaza de Tirso de Molina, Lavapiés, Embajadores, Centro, Madrid, Comun
+   - shop/florist ·  · Calle de Antonio Pérez, El Viso, Chamartín, Madrid, Comunidad de Madri
+   - shop/florist · Flora · Flora, 27, Calle de Eloy Gonzalo, Trafalgar, Chamberí, Madrid, Comunid
+   - shop/florist · Rosas De Agavanzal · Rosas De Agavanzal, 110, Calle de Vallehermoso, Vallehermoso, Chamberí
+## GIFTS · q=tienda de regalos · HTTP 200 0.5s · 10 resultados
+   - shop/gift · Souvenirs Tienda Recuerdos · Souvenirs Tienda Recuerdos, Calle Mayor, Barrio de la Latina, Palacio,
+   - shop/gift · Bai Hao S.L. · Bai Hao S.L., 36, Calle de la Magdalena, Lavapiés, Embajadores, Centro
+   - shop/gift · JN Souvenirs · JN Souvenirs, 66, Calle Mayor, Barrio de la Latina, Palacio, Centro, M
+   - shop/gift · Hola Madrid · Hola Madrid, Túnel de la Plaza Mayor, Barrio de los Austrias, Sol, Cen
+   - shop/gift · ALE-HOP · ALE-HOP, 4, Calle de la Cava de San Miguel, Barrio de la Latina, Palac
+## GIFTS · q=librería · HTTP 200 0.6s · 10 resultados
+   - shop/books · Modesta Librería · Modesta Librería, 31, Calle de Modesto Lafuente, Ríos Rosas, Chamberí,
+   - shop/books · Grant Librería · Grant Librería, 21, Calle de Miguel Servet, Lavapiés, Embajadores, Cen
+   - shop/books · Librería Parenthesis · Librería Parenthesis, 30, Calle de Valencia, Lavapiés, Embajadores, Ce
+   - shop/books · Cuesta de Moyano · Cuesta de Moyano, Paseo de José Celestino Mutis, Jerónimos, Retiro, Ma
+   - shop/books · Tipos Infames · Tipos Infames, 3, Calle de San Joaquín, Malasaña, Universidad, Centro,
+## NIGHTLIFE · q=bar · HTTP 200 1.0s · 10 resultados
+   - amenity/bar · Bar Ayala · Bar Ayala, 102, Calle de Ayala, Goya, Salamanca, Madrid, Comunidad de 
+   - amenity/bar · 1862 Dry Bar · 1862 Dry Bar, 27, Calle del Pez, Malasaña, Universidad, Centro, Madrid
+   - amenity/bar · Cerveriz Bar · Cerveriz Bar, 51, Calle Mayor, Barrio de la Latina, Palacio, Centro, M
+   - amenity/pub · Fierro Barra y Bocado · Fierro Barra y Bocado, 4E, Calle del Hierro, Barrio de los Metales, Le
+   - amenity/pub · Lavoisier · Lavoisier, 38, Calle de San Andrés, Malasaña, Universidad, Centro, Mad
+## NIGHTLIFE · q=pub · HTTP 200 0.8s · 10 resultados
+   - amenity/bar · La Escondida · La Escondida, 6, Plaza de Puerta Cerrada, Barrio de la Latina, Palacio
+   - amenity/bar · Baco y Beto · Baco y Beto, 24, Calle de Pelayo, Chueca, Justicia, Centro, Madrid, Co
+   - amenity/pub · Bistró · Bistró, 12, Calle de Méndez Álvaro, Palos de la Frontera, Arganzuela, 
+   - amenity/bar · LL Bar · LL Bar, Calle de Pelayo, Chueca, Justicia, Centro, Madrid, Comunidad d
+   - amenity/pub · Mesón El Pucherto · Mesón El Pucherto, Calle Condes de Barcelona, Mancomunidad Inmaculada 
+## NIGHTLIFE · q=discoteca · HTTP 200 0.6s · 10 resultados
+   - amenity/nightclub · El Cafetal · El Cafetal, 18, Calle del Parador del Sol, Mancomunidad Inmaculada Con
+   - amenity/nightclub · Sala Copérnico · Sala Copérnico, 67, Calle de Fernández de los Ríos, Gaztambide, Chambe
+   - amenity/nightclub · Heroe Bar de los 80 · Heroe Bar de los 80, Costanilla de los Desamparados, Barrio de las Let
+   - amenity/nightclub · Tropikana Disco · Tropikana Disco, Calle Fernando Díaz de Mendoza, Mancomunidad Inmacula
+   - amenity/nightclub · Sala El Sol · Sala El Sol, 3, Calle de los Jardines, Sol, Centro, Madrid, Comunidad 
+## GETAWAY · q=hotel · HTTP 200 0.9s · 10 resultados
+   - tourism/hotel · Hotel · Hotel, 11, Calle de Valencia, Lavapiés, Embajadores, Centro, Madrid, C
+   - tourism/hotel · Hotel Avenida Gran Vía · Hotel Avenida Gran Vía, 14, Calle de Mesonero Romanos, Barrio de los A
+   - tourism/hotel · AC Hotel Recoletos · AC Hotel Recoletos, 18, Calle de Recoletos, Recoletos, Salamanca, Madr
+   - tourism/hotel · Four Seasons Hotel and Private Residences Madrid · Four Seasons Hotel and Private Residences Madrid, 3, Calle de Sevilla,
+   - tourism/hotel · Hotel Francisco I · Hotel Francisco I, 15, Calle del Arenal, Barrio de los Austrias, Sol, 
+## GETAWAY · q=hostal · HTTP 200 1.0s · 10 resultados
+   - amenity/cafe · Hostal · Hostal, Calle de Rafael de Riego, Palos de la Frontera, Arganzuela, Ma
+   - tourism/guest_house · Hostal Noviciado · Hostal Noviciado, 55, Calle de San Bernardo, Malasaña, Universidad, Ce
+   - tourism/guest_house · Hostal Salomé · Hostal Salomé, 40, Calle del Pez, Malasaña, Universidad, Centro, Madri
+   - tourism/guest_house · Hostal Conchita · Hostal Conchita, Paseo de las Delicias, Colonia del Pico del Pañuelo, 
+   - tourism/guest_house · Hostal Armesto · Hostal Armesto, 6, Calle de San Agustín, Barrio de las Letras, Cortes,

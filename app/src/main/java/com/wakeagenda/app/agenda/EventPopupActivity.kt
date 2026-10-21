@@ -58,7 +58,7 @@ class EventPopupActivity : ComponentActivity() {
             val mode by userPrefs.themeMode.collectAsStateWithLifecycle()
             val dark = mode.isDark()
             SyncSystemBars(dark)
-            WakeAgendaTheme(darkTheme = dark) {
+            WakeAgendaTheme(darkTheme = dark, themeMode = mode) {
                 val event by viewModel.event.collectAsStateWithLifecycle()
                 EventPopupScreen(
                     event = event,

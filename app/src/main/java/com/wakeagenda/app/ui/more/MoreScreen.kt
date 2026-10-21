@@ -210,7 +210,7 @@ fun MoreScreen(
                     )
                 }
                 MoreRow(
-                    if (themeMode == ThemeMode.DARK) Icons.Rounded.DarkMode else Icons.Rounded.LightMode,
+                    if (themeMode == ThemeMode.DARK || themeMode == ThemeMode.MIDNIGHT) Icons.Rounded.DarkMode else Icons.Rounded.LightMode,
                     "Tema",
                     value = themeMode.label.substringBefore(" ("),
                 ) { pickingTheme = true }
@@ -245,6 +245,7 @@ fun MoreScreen(
             title = { Text("Tema de la app") },
             text = {
                 BigChoiceRow(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
                     options = ThemeMode.entries.map { it to it.label },
                     selected = themeMode,
                     onSelect = { viewModel.setThemeMode(it); pickingTheme = false },

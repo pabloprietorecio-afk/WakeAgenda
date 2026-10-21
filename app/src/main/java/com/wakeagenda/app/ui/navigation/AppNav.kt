@@ -72,14 +72,14 @@ object Routes {
     fun eventEdit(id: Long) = "event_edit/$id"
 }
 
-private data class Tab(val route: String, val label: String, val icon: ImageVector, val accent: Color)
+private data class Tab(val route: String, val label: String, val icon: ImageVector, val accent: @Composable () -> Color)
 
 private val tabs = listOf(
-    Tab(Routes.HOME, "Inicio", Icons.Rounded.Home, Orange),
-    Tab(Routes.ALARMS, "Alarmas", Icons.Rounded.Alarm, Orange),
-    Tab(Routes.AGENDA, "Agenda", Icons.Rounded.CalendarMonth, Blue),
-    Tab(Routes.IDEAS, "Ideas", Icons.Rounded.Lightbulb, Amber),
-    Tab(Routes.MORE, "Más", Icons.Rounded.MoreHoriz, Orange),
+    Tab(Routes.HOME, "Inicio", Icons.Rounded.Home) { Orange },
+    Tab(Routes.ALARMS, "Alarmas", Icons.Rounded.Alarm) { Orange },
+    Tab(Routes.AGENDA, "Agenda", Icons.Rounded.CalendarMonth) { Blue },
+    Tab(Routes.IDEAS, "Ideas", Icons.Rounded.Lightbulb) { Amber },
+    Tab(Routes.MORE, "Más", Icons.Rounded.MoreHoriz) { Orange },
 )
 
 @Composable
@@ -189,13 +189,13 @@ private fun FloatingBar(current: String?, onSelect: (String) -> Unit, modifier: 
                 Icon(
                     tab.icon,
                     contentDescription = tab.label,
-                    tint = if (selected) tab.accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = if (selected) tab.accent() else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(30.dp),
                 )
                 Text(
                     tab.label,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (selected) tab.accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (selected) tab.accent() else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                 )
             }

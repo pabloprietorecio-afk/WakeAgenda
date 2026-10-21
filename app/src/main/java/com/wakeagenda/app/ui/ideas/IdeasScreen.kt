@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.Celebration
 import androidx.compose.material.icons.rounded.Directions
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Hotel
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.Museum
 import androidx.compose.material.icons.rounded.Nightlife
@@ -43,11 +44,15 @@ import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.LocalCafe
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -85,6 +90,8 @@ import com.wakeagenda.app.weather.NearbyPlace
 import com.wakeagenda.app.weather.NearbyPlacesService
 import com.wakeagenda.app.weather.NearbyResult
 import com.wakeagenda.app.weather.NearbySource
+import com.wakeagenda.app.weather.PlaceInfo
+import com.wakeagenda.app.weather.PlaceInfoService
 import com.wakeagenda.app.weather.PlaceKind
 import com.wakeagenda.app.weather.PlaceService
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -220,7 +227,10 @@ sealed interface SuggestState {
 class IdeasViewModel @Inject constructor(
     private val places: PlaceService,
     private val nearby: NearbyPlacesService,
+    private val placeInfo: PlaceInfoService,
 ) : ViewModel() {
+
+    suspend fun describe(place: NearbyPlace, kind: PlaceKind): PlaceInfo = placeInfo.describe(place, kind)
 
     private val _states = MutableStateFlow<Map<String, SuggestState>>(emptyMap())
     val states: StateFlow<Map<String, SuggestState>> = _states.asStateFlow()
@@ -321,6 +331,7 @@ fun IdeasScreen(viewModel: IdeasViewModel = hiltViewModel()) {
                     hasGoogleKey = viewModel.hasGoogleKey,
                     onSuggest = { suggest(category) },
                     onNext = { viewModel.next(category.name) },
+                    loadInfo = viewModel::describe,
                 )
             }
         }
@@ -350,6 +361,7 @@ private fun CategorySection(
     hasGoogleKey: Boolean,
     onSuggest: () -> Unit,
     onNext: () -> Unit,
+    loadInfo: suspend (NearbyPlace, PlaceKind) -> PlaceInfo,
 ) {
     val accent = category.accent()
     val soft = category.soft()
@@ -379,7 +391,7 @@ private fun CategorySection(
             null -> Unit
             SuggestState.Loading -> Text("Buscando cerca de ti…", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             is SuggestState.Message -> Text(state.text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.error)
-            is SuggestState.Result -> ResultCard(category, state, hasGoogleKey, onNext)
+            is SuggestState.Result -> ResultCard(category, state, hasGoogleKey, onNext, loadInfo)
         }
     }
 }
@@ -404,18 +416,48 @@ private fun SuggestButton(accent: Color, loading: Boolean, onClick: () -> Unit) 
 private fun Modifier.heightIn48(): Modifier = this.height(48.dp)
 
 @Composable
-private fun ResultCard(category: IdeaCategory, state: SuggestState.Result, hasGoogleKey: Boolean, onNext: () -> Unit) {
+private fun ResultCard(category: IdeaCategory, state: SuggestState.Result, hasGoogleKey: Boolean,
+    onNext: () -> Unit,
+    loadInfo: suspend (NearbyPlace, PlaceKind) -> PlaceInfo,
+) {
     val place = state.places[state.index]
+    var showInfo by remember(place) { mutableStateOf(false) }
+    var info by remember(place) { mutableStateOf<PlaceInfo?>(null) }
+    LaunchedEffect(showInfo, place) {
+        if (showInfo && info == null) info = loadInfo(place, category.kind)
+    }
     val context = LocalContext.current
     val accent = category.accent()
     SoftCard(container = MaterialTheme.colorScheme.surface) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                "Sugerencia cerca de ti · ${category.suggestion}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = accent,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "Sugerencia cerca de ti · ${category.suggestion}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = accent,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = { showInfo = !showInfo }, modifier = Modifier.size(44.dp)) {
+                    Icon(
+                        Icons.Rounded.Info,
+                        contentDescription = "¿Qué es este sitio?",
+                        tint = if (showInfo) accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(28.dp),
+                    )
+                }
+            }
             Text(place.name, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+            if (showInfo) {
+                val loaded = info
+                if (loaded == null) {
+                    CircularProgressIndicator(Modifier.size(24.dp))
+                } else {
+                    Text(loaded.text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+                    if (loaded.fromWikipedia) {
+                        Text("Fuente: Wikipedia", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
             if (place.address.isNotBlank()) {
                 Text(place.address, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

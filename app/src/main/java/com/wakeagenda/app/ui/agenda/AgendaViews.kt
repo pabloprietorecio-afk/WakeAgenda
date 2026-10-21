@@ -1,5 +1,18 @@
 package com.wakeagenda.app.ui.agenda
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material.icons.rounded.ViewAgenda
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.style.TextOverflow
+import com.wakeagenda.app.domain.model.Event
+import com.wakeagenda.app.ui.components.style
+import com.wakeagenda.app.ui.theme.ErrorRed
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -184,13 +197,41 @@ internal fun MonthView(
     onPrev: () -> Unit,
     onNext: () -> Unit,
     onSelect: (LocalDate) -> Unit,
+    onOpenDay: (LocalDate) -> Unit,
     onEdit: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val month = YearMonth.from(state.selected)
     val today = LocalDate.now()
+    var detail by rememberSaveable { mutableStateOf(false) }
     Column(modifier) {
         NavRow("${monthName(month)} ${month.year}", onPrev, onNext, "Mes anterior", "Mes siguiente")
+        Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.End) {
+            Surface(
+                onClick = { detail = !detail },
+                shape = RoundedCornerShape(20.dp),
+                color = if (detail) Blue else MaterialTheme.colorScheme.surface,
+                contentColor = if (detail) Color.White else MaterialTheme.colorScheme.onSurface,
+                border = if (detail) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            ) {
+                Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.ViewAgenda, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Detalle", style = MaterialTheme.typography.titleMedium)
+                }
+            }
+        }
+        if (detail) {
+            DetailMonth(
+                state = state,
+                month = month,
+                today = today,
+                onSelect = onSelect,
+                onOpenDay = onOpenDay,
+                modifier = Modifier.weight(1f).fillMaxWidth().padding(bottom = 4.dp),
+            )
+            return@Column
+        }
         Column(
             Modifier
                 .weight(1f)
@@ -217,7 +258,7 @@ internal fun MonthView(
                             repeat(7) { col ->
                                 val day = row * 7 + col - leadingBlanks(month) + 1
                                 if (day < 1 || day > month.lengthOfMonth()) {
-                                    Box(Modifier.weight(1f).aspectRatio(1f))
+                                    Box(Modifier.weight(1f).height(44.dp))
                                 } else {
                                     val date = month.atDay(day)
                                     DayCell(
@@ -255,6 +296,137 @@ internal fun MonthView(
     }
 }
 
+/**
+ * Mes en detalle: la cuadrícula ocupa toda la pantalla y cada día muestra los títulos de sus eventos.
+ * Tocar un día lo selecciona; tocarlo de nuevo abre la vista Día.
+ */
+@Composable
+private fun DetailMonth(
+    state: AgendaUiState,
+    month: YearMonth,
+    today: LocalDate,
+    onSelect: (LocalDate) -> Unit,
+    onOpenDay: (LocalDate) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val blanks = leadingBlanks(month)
+    val rows = (blanks + month.lengthOfMonth() + 6) / 7
+    Column(
+        modifier
+            .clip(RoundedCornerShape(24.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(6.dp),
+    ) {
+        Row(Modifier.fillMaxWidth()) {
+            weekLetters.forEachIndexed { index, letter ->
+                Text(
+                    letter,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (index == 6) ErrorRed else MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+        repeat(rows) { row ->
+            Row(Modifier.weight(1f).fillMaxWidth()) {
+                repeat(7) { col ->
+                    val day = row * 7 + col - blanks + 1
+                    if (day < 1 || day > month.lengthOfMonth()) {
+                        Box(Modifier.weight(1f).fillMaxHeight())
+                    } else {
+                        val date = month.atDay(day)
+                        DetailCell(
+                            date = date,
+                            events = (state.eventsByDate[date] ?: emptyList()).sortedBy { it.startMillis },
+                            selected = date == state.selected,
+                            isToday = date == today,
+                            sunday = col == 6,
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                            onClick = { if (date == state.selected) onOpenDay(date) else onSelect(date) },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private val EVENT_CHIP_HEIGHT = 27.dp
+
+@Composable
+private fun DetailCell(
+    date: LocalDate,
+    events: List<Event>,
+    selected: Boolean,
+    isToday: Boolean,
+    sunday: Boolean,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    BoxWithConstraints(
+        modifier
+            .padding(1.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .then(if (selected) Modifier.border(2.dp, Blue, RoundedCornerShape(10.dp)) else Modifier)
+            .clickable(onClick = onClick),
+    ) {
+        val capacity = ((maxHeight - 26.dp) / EVENT_CHIP_HEIGHT).toInt().coerceAtLeast(0)
+        val shown = if (events.size > capacity && capacity > 0) capacity - 1 else minOf(events.size, capacity)
+        Column(Modifier.fillMaxWidth().padding(2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(
+                Modifier
+                    .size(22.dp)
+                    .clip(CircleShape)
+                    .background(if (isToday) Blue else Color.Transparent),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    date.dayOfMonth.toString(),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontSize = 13.sp,
+                    color = when {
+                        isToday -> Color.White
+                        sunday -> ErrorRed
+                        else -> MaterialTheme.colorScheme.onSurface
+                    },
+                )
+            }
+            events.take(shown).forEach { event ->
+                val accent = event.category.style().accent
+                Row(
+                    Modifier
+                        .padding(top = 2.dp)
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min)
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(accent.copy(alpha = 0.16f)),
+                ) {
+                    Box(Modifier.width(3.dp).fillMaxHeight().background(accent))
+                    Text(
+                        event.title,
+                        fontSize = 10.sp,
+                        lineHeight = 11.sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(horizontal = 3.dp, vertical = 1.dp),
+                    )
+                }
+            }
+            val hidden = events.size - shown
+            if (hidden > 0) {
+                Text(
+                    if (shown == 0) "${events.size}" else "+$hidden",
+                    fontSize = 10.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun DayCell(
     date: LocalDate,
@@ -264,10 +436,10 @@ private fun DayCell(
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
+    Box(modifier.height(44.dp), contentAlignment = Alignment.Center) {
     Box(
-        modifier
-            .aspectRatio(1f)
-            .padding(2.dp)
+        Modifier
+            .size(42.dp)
             .clip(CircleShape)
             .background(
                 when {
@@ -297,6 +469,7 @@ private fun DayCell(
                 }
             }
         }
+    }
     }
 }
 

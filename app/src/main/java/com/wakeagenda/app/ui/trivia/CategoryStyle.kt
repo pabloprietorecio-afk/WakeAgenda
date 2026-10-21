@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.trivia
 
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import com.wakeagenda.app.alarm.QuestionCategory
 import com.wakeagenda.app.ui.theme.Amber
@@ -22,6 +23,7 @@ fun QuestionCategory.emoji(): String = when (this) {
     QuestionCategory.LOGIC -> "🧩"
 }
 
+@Composable
 fun QuestionCategory.accent(): Color = when (this) {
     QuestionCategory.GENERAL -> Blue
     QuestionCategory.GEOGRAPHY -> Cyan

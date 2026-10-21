@@ -1,0 +1,77 @@
+  !! consulta fallida: JSONDecodeError('Invalid control character at: line 4735 column 36 (char 114539)')
+  !! consulta fallida: HTTP 504: upstream request timeout
+  !! consulta fallida: JSONDecodeError('Invalid control character at: line 7715 column 35 (char 204720)')
+  !! consulta fallida: HTTP 504: upstream request timeout
+== capital de país
+   filas=204 preguntas=181
+== país de la capital
+   filas=204 preguntas=160
+== continente del país
+   filas=205 preguntas=150
+== moneda del país
+   filas=221 preguntas=120
+== idioma oficial
+   filas=0 preguntas=0
+== país de la ciudad
+   filas=1568 preguntas=450
+== país de la montaña
+   filas=1007 preguntas=150
+== país de la isla
+   filas=1074 preguntas=120
+== río de la ciudad
+   filas=585 preguntas=120
+== capital de provincia española
+   filas=51 preguntas=10
+== comunidad de la provincia
+   filas=45 preguntas=45
+== provincia del municipio
+   filas=87 preguntas=86
+== capital de comunidad
+   filas=15 preguntas=11
+== capital de estado de EE. UU.
+   filas=50 preguntas=49
+== autor del cuadro
+   filas=1049 preguntas=450
+== autor de la obra literaria
+   filas=2514 preguntas=650
+== director de la película
+   filas=1427 preguntas=600
+== intérprete del álbum
+   filas=2349 preguntas=300
+== símbolo del elemento
+   filas=133 preguntas=118
+== elemento por símbolo
+   filas=133 preguntas=118
+== número atómico
+   filas=133 preguntas=118
+== descubridor
+   filas=192 preguntas=91
+== planeta de la luna
+   filas=0 preguntas=0
+== ¿En qué año nació {s}? (SCIENCE)
+   filas=1275 preguntas=380
+== ¿En qué año nació {s}? (HISTORY)
+   filas=352 preguntas=188
+== ¿En qué año murió {s}? (HISTORY)
+   filas=302 preguntas=167
+== ¿En qué año nació {s}? (ARTS)
+   filas=874 preguntas=350
+== año de la batalla
+   filas=536 preguntas=200
+== año de inicio de la guerra
+   filas=273 preguntas=100
+== ganador del Mundial de fútbol
+   filas=0 preguntas=0
+== sede de los Juegos Olímpicos de verano
+   filas=0 preguntas=0
+== país del club de fútbol
+   filas=662 preguntas=250
+== deporte del atleta
+   filas=242 preguntas=137
+== sede de la empresa
+   filas=191 preguntas=118
+== origen del plato
+   filas=274 preguntas=200
+== desarrollador del videojuego
+   filas=1895 preguntas=250
+Total 6397 preguntas; informe en tools/question_report.md

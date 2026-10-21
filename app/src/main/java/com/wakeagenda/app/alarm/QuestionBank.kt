@@ -265,9 +265,7 @@ internal object QuestionBank {
     /** Banco completo de una categoría (base + ampliación, sin enunciados repetidos). */
     private fun merged(base: List<BankItem>, extra: List<BankItem>): List<BankItem> = (base + extra).distinctBy { it.text }
 
-    val allLogic: List<BankItem> = merged(logic, QuestionBankExtra.logic)
-
-    val byCategory: Map<QuestionCategory, List<BankItem>> = mapOf(
+    private val handWritten: Map<QuestionCategory, List<BankItem>> = mapOf(
         QuestionCategory.GENERAL to merged(general, QuestionBankExtra.general),
         QuestionCategory.GEOGRAPHY to merged(geography, QuestionBankExtra.geography),
         QuestionCategory.HISTORY to merged(history, QuestionBankExtra.history),
@@ -276,6 +274,23 @@ internal object QuestionBank {
         QuestionCategory.LANGUAGE to merged(language, QuestionBankExtra.language),
         QuestionCategory.SPORTS to merged(sports, QuestionBankExtra.sports),
         QuestionCategory.TRIVIA to merged(trivia, QuestionBankExtra.trivia),
-        QuestionCategory.LOGIC to allLogic,
+        QuestionCategory.LOGIC to merged(logic, QuestionBankExtra.logic),
     )
+
+    val allLogic: List<BankItem> get() = byCategory.getValue(QuestionCategory.LOGIC)
+
+    /** Banco activo. Empieza con las preguntas escritas a mano y [install] le suma las generadas. */
+    @Volatile
+    var byCategory: Map<QuestionCategory, List<BankItem>> = handWritten
+        private set
+
+    /** Añade el banco generado (sin repetir enunciados ya existentes en ninguna categoría). */
+    fun install(extra: Map<QuestionCategory, List<BankItem>>) {
+        val seen = handWritten.values.flatten().mapTo(HashSet()) { it.text }
+        byCategory = QuestionCategory.entries.mapNotNull { category ->
+            val base = handWritten[category].orEmpty()
+            val added = extra[category].orEmpty().filter { seen.add(it.text) }
+            if (base.isEmpty() && added.isEmpty()) null else category to (base + added)
+        }.toMap()
+    }
 }
