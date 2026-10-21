@@ -74,13 +74,69 @@ class NearbyPlacesService @Inject constructor() {
                 googleFailed = true
             }
         }
+        val failures = mutableListOf<String>()
+        // 1) Nominatim (OpenStreetMap): rápido y estable. 2) Overpass, solo de respaldo (sus servidores públicos se saturan).
+        try {
+            val places = searchNominatim(kind, lat, lon)
+            if (places.isNotEmpty()) return@withContext NearbyResult.Success(places, NearbySource.OPENSTREETMAP, googleFailed)
+            return@withContext NearbyResult.Empty
+        } catch (e: Exception) {
+            failures += "nominatim: ${e.message ?: e.javaClass.simpleName}"
+        }
         try {
             val places = searchOsm(kind, lat, lon)
             if (places.isEmpty()) NearbyResult.Empty
             else NearbyResult.Success(places, NearbySource.OPENSTREETMAP, googleFailed)
         } catch (e: Exception) {
-            NearbyResult.NetworkError(e.message.orEmpty())
+            failures += e.message.orEmpty()
+            NearbyResult.NetworkError(failures.joinToString(" · "))
         }
+    }
+
+    // --- Nominatim (OpenStreetMap) -------------------------------------------------------------
+
+    private fun searchNominatim(kind: PlaceKind, lat: Double, lon: Double): List<NearbyPlace> {
+        val dLat = 0.03
+        val dLon = 0.03 / cos(Math.toRadians(lat)).coerceAtLeast(0.2)
+        val box = "${lon - dLon},${lat + dLat},${lon + dLon},${lat - dLat}"
+        val found = mutableListOf<NearbyPlace>()
+        var lastError: Exception? = null
+        var answered = false
+        for ((index, term) in nominatimTerms(kind).withIndex()) {
+            if (index > 0) Thread.sleep(1_100) // política de uso de Nominatim: 1 petición por segundo
+            val url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=20&bounded=1&addressdetails=1" +
+                "&accept-language=es&viewbox=$box&q=${URLEncoder.encode(term, "UTF-8")}"
+            try {
+                val connection = (URL(url).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 8_000
+                    readTimeout = 12_000
+                    setRequestProperty("User-Agent", "WakeAgenda/${BuildConfig.VERSION_NAME} (Android)")
+                }
+                try {
+                    if (connection.responseCode !in 200..299) error("HTTP ${connection.responseCode}")
+                    val array = JSONArray(connection.inputStream.bufferedReader().use { it.readText() })
+                    answered = true
+                    for (i in 0 until array.length()) {
+                        val item = array.getJSONObject(i)
+                        val name = item.optString("name").trim()
+                        if (name.isBlank() || !isAcceptable(kind, item.optString("category"), item.optString("type"))) continue
+                        val plat = item.getString("lat").toDouble()
+                        val plon = item.getString("lon").toDouble()
+                        val addr = item.optJSONObject("address")
+                        val street = listOf(addr?.optString("road").orEmpty(), addr?.optString("house_number").orEmpty())
+                            .filter { it.isNotBlank() }.joinToString(" ")
+                        val town = listOf("city", "town", "village", "municipality").map { addr?.optString(it).orEmpty() }.firstOrNull { it.isNotBlank() }.orEmpty()
+                        found += NearbyPlace(name, listOf(street, town).filter { it.isNotBlank() }.joinToString(", "), null, null, distance(lat, lon, plat, plon), plat, plon)
+                    }
+                } finally {
+                    connection.disconnect()
+                }
+            } catch (e: Exception) {
+                lastError = e
+            }
+        }
+        if (!answered) throw lastError ?: IllegalStateException("sin respuesta")
+        return found.distinctBy { it.name to it.distanceMeters / 50 }.sortedBy { it.distanceMeters }.take(10)
     }
 
     // --- Google Places API (New): Nearby Search ------------------------------------------------
@@ -217,8 +273,37 @@ class NearbyPlacesService @Inject constructor() {
         return (r * 2 * atan2(sqrt(a), sqrt(1 - a))).roundToInt()
     }
 
-    private companion object {
-        const val PRIOR_RATING = 4.0
-        const val PRIOR_WEIGHT = 20.0
+    companion object {
+        private const val PRIOR_RATING = 4.0
+        private const val PRIOR_WEIGHT = 20.0
+
+        /** Palabras con las que se pregunta a Nominatim para cada tipo de plan. */
+        fun nominatimTerms(kind: PlaceKind): List<String> = when (kind) {
+            PlaceKind.RESTAURANT -> listOf("restaurante")
+            PlaceKind.CAFE -> listOf("cafetería", "pastelería")
+            PlaceKind.LEISURE -> listOf("cine")
+            PlaceKind.CULTURE -> listOf("museo")
+            PlaceKind.NATURE -> listOf("parque")
+            PlaceKind.WELLNESS -> listOf("spa", "masajes")
+            PlaceKind.GIFTS -> listOf("floristería", "tienda de regalos")
+            PlaceKind.NIGHTLIFE -> listOf("bar")
+            PlaceKind.GETAWAY -> listOf("hotel")
+        }
+
+        private val acceptedTypes: Map<PlaceKind, Set<String>> = mapOf(
+            PlaceKind.RESTAURANT to setOf("amenity/restaurant"),
+            PlaceKind.CAFE to setOf("amenity/cafe", "shop/pastry", "shop/bakery"),
+            PlaceKind.LEISURE to setOf("amenity/cinema", "leisure/bowling_alley"),
+            PlaceKind.CULTURE to setOf("tourism/museum", "tourism/gallery"),
+            PlaceKind.NATURE to setOf("leisure/park"),
+            PlaceKind.WELLNESS to setOf("shop/massage", "leisure/sauna", "amenity/spa"),
+            PlaceKind.GIFTS to setOf("shop/florist", "shop/gift", "shop/books"),
+            PlaceKind.NIGHTLIFE to setOf("amenity/bar", "amenity/pub", "amenity/nightclub"),
+            PlaceKind.GETAWAY to setOf("tourism/hotel", "tourism/guest_house", "tourism/hostel"),
+        )
+
+        /** Descarta resultados de otra clase (p. ej. una oficina llamada «SPA» o una bodega al buscar galerías). */
+        fun isAcceptable(kind: PlaceKind, category: String, type: String): Boolean =
+            "$category/$type" in acceptedTypes.getValue(kind)
     }
 }
