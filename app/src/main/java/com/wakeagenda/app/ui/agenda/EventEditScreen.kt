@@ -1,5 +1,18 @@
 package com.wakeagenda.app.ui.agenda
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.graphics.Color
+import com.wakeagenda.app.ui.components.WeatherScene
+import com.wakeagenda.app.ui.components.SceneColors
+import com.wakeagenda.app.ui.components.sceneColors
+import com.wakeagenda.app.ui.components.skyKindFor
+import com.wakeagenda.app.ui.components.weatherVisual
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -590,43 +603,63 @@ fun EventEditScreen(
 
 @Composable
 private fun WeatherCard(state: EventEditState, onRefresh: () -> Unit) {
-    SoftCard(container = AmberSoft) {
+    val code = state.weatherCode
+    if (code == null) {
+        // Sin previsión todavía: tarjeta sencilla como antes.
+        SoftCard(container = AmberSoft) { WeatherCardContent(state, onRefresh, null) }
+        return
+    }
+    val kind = skyKindFor(code)
+    val night = state.time.hour !in 7..20
+    val autumn = state.date.monthValue in 9..11
+    val shape = RoundedCornerShape(28.dp)
+    Box(Modifier.fillMaxWidth().shadow(6.dp, shape).clip(shape)) {
+        Crossfade(targetState = Triple(kind, night, autumn), label = "weatherScene", modifier = Modifier.matchParentSize()) { (k, n, a) ->
+            WeatherScene(k, n, a, Modifier.fillMaxSize())
+        }
+        Box(Modifier.padding(18.dp)) { WeatherCardContent(state, onRefresh, sceneColors(kind, night)) }
+    }
+}
+
+@Composable
+private fun WeatherCardContent(state: EventEditState, onRefresh: () -> Unit, scene: SceneColors?) {
+    val ink = when {
+        scene == null -> MaterialTheme.colorScheme.onSurface
+        scene.dark -> Color.White
+        else -> Color(0xFF1B2440)
+    }
+    val soft = ink.copy(alpha = 0.78f)
+    CompositionLocalProvider(LocalContentColor provides ink) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (state.weatherCode == null) {
-                    Icon(
-                        Icons.Rounded.WbSunny,
-                        contentDescription = null,
-                        tint = Amber,
-                        modifier = Modifier.size(30.dp),
-                    )
-                } else {
+                    Icon(Icons.Rounded.WbSunny, contentDescription = null, tint = Amber, modifier = Modifier.size(30.dp))
+                } else if (scene == null) {
                     WeatherBadge(code = state.weatherCode, tempC = state.weatherTempC, iconSize = 40.dp, big = true)
+                } else {
+                    val visual = weatherVisual(state.weatherCode)
+                    Icon(visual.icon, contentDescription = visual.label, tint = if (scene.dark) Color.White else visual.tint, modifier = Modifier.size(40.dp))
+                    state.weatherTempC?.let {
+                        Text("$it°", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.padding(start = 8.dp))
+                    }
                 }
                 Text(
                     "Tiempo previsto",
                     style = MaterialTheme.typography.titleLarge,
+                    color = ink,
                     modifier = Modifier.weight(1f).padding(start = 12.dp),
                 )
-                TextButton(onClick = onRefresh) {
+                TextButton(onClick = onRefresh, colors = ButtonDefaults.textButtonColors(contentColor = if (scene == null) MaterialTheme.colorScheme.primary else ink)) {
                     Text(if (state.weatherLoading) "Consultando…" else "Consultar", style = MaterialTheme.typography.titleMedium)
                 }
             }
             when {
-                state.weatherSummary != null -> Text(state.weatherSummary, style = MaterialTheme.typography.bodyLarge)
-                state.weatherMessage != null -> Text(
-                    state.weatherMessage,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                else -> Text(
-                    "Indica ubicación y fecha para ver la previsión.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                state.weatherSummary != null -> Text(state.weatherSummary, style = MaterialTheme.typography.bodyLarge, color = ink)
+                state.weatherMessage != null -> Text(state.weatherMessage, style = MaterialTheme.typography.bodyMedium, color = soft)
+                else -> Text("Indica ubicación y fecha para ver la previsión.", style = MaterialTheme.typography.bodyMedium, color = soft)
             }
             state.weatherAdvice?.let {
-                Text(it, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                Text(it, style = MaterialTheme.typography.titleMedium, color = ink)
             }
         }
     }
