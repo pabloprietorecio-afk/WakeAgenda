@@ -405,7 +405,7 @@ fun IdeasScreen(onOpenPremium: () -> Unit = {}, viewModel: IdeasViewModel = hilt
                         onSuggest = { suggest(category) },
                     )
                     // Anuncio nativo entre las tarjetas (solo versión gratuita y con consentimiento).
-                    if (index == 1 && adsEnabled) NativeAdCard(onRemoveAds = onOpenPremium)
+                    if (index == 1 && adsEnabled && com.wakeagenda.app.ads.AdIds.nativeEnabled) NativeAdCard(onRemoveAds = onOpenPremium)
                 }
             }
         }
