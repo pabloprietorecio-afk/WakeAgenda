@@ -11,6 +11,13 @@ import java.text.Normalizer
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** Datos opcionales de la ficha de OpenStreetMap. */
+data class OsmExtras(
+    val openingHours: String = "", val phone: String = "", val terrace: Boolean = false, val takeaway: Boolean = false,
+    val delivery: Boolean = false, val wheelchair: Boolean = false, val vegetarian: Boolean = false, val vegan: Boolean = false,
+    val description: String = "",
+)
+
 /** Qué es un sitio sugerido. [fromWikipedia] indica si el texto viene de un artículo real. */
 data class PlaceInfo(val text: String, val fromWikipedia: Boolean, val source: String = if (fromWikipedia) "Wikipedia" else "")
 
@@ -77,6 +84,17 @@ class PlaceInfoService @Inject constructor() {
                 houseNumber = addr?.optString("house_number").orEmpty(),
                 town = listOf("city", "town", "village", "municipality").firstNotNullOfOrNull { addr?.optString(it)?.takeIf { v -> v.isNotBlank() } }.orEmpty(),
                 website = tags?.optString("website").orEmpty(),
+                extras = OsmExtras(
+                    openingHours = tags?.optString("opening_hours").orEmpty(),
+                    phone = (tags?.optString("phone").orEmpty().ifBlank { tags?.optString("contact:phone").orEmpty() }),
+                    terrace = tags?.optString("outdoor_seating") == "yes",
+                    takeaway = tags?.optString("takeaway") in setOf("yes", "only"),
+                    delivery = tags?.optString("delivery") == "yes",
+                    wheelchair = tags?.optString("wheelchair") == "yes",
+                    vegetarian = tags?.optString("diet:vegetarian") in setOf("yes", "only"),
+                    vegan = tags?.optString("diet:vegan") in setOf("yes", "only"),
+                    description = tags?.optString("description:es").orEmpty().ifBlank { tags?.optString("description").orEmpty() },
+                ),
             )
         }
         return null
@@ -153,14 +171,32 @@ class PlaceInfoService @Inject constructor() {
             "sushi" to "de sushi", "vegetarian" to "vegetariana", "seafood" to "de mar", "steak_house" to "de carnes", "greek" to "griega",
         )
 
+        /** Horario de OpenStreetMap («Mo-Fr 08:00-20:00; Sa off») con los días en español. */
+        fun spanishHours(raw: String): String {
+            val days = mapOf("Mo" to "L", "Tu" to "M", "We" to "X", "Th" to "J", "Fr" to "V", "Sa" to "S", "Su" to "D", "PH" to "festivos", "off" to "cerrado")
+            return raw.replace(Regex("\\b(Mo|Tu|We|Th|Fr|Sa|Su|PH|off)\\b")) { days[it.value] ?: it.value }
+                .replace("; ", " · ").trim().trimEnd('.')
+        }
+
         /** Frase con lo que dice OpenStreetMap del sitio; null si no se conoce ni su tipo. */
-        fun describeOsm(name: String, type: String, cuisine: String, road: String, houseNumber: String, town: String, website: String): String? {
+        fun describeOsm(name: String, type: String, cuisine: String, road: String, houseNumber: String, town: String, website: String, extras: OsmExtras = OsmExtras()): String? {
             val (label, feminine) = osmTypes[type] ?: return null
             val kitchen = cuisines[cuisine.substringBefore(';').trim()]?.let { if (it.startsWith("de ")) " $it" else " de cocina $it" }.orEmpty()
             val street = listOf(listOf(road, houseNumber).filter { it.isNotBlank() }.joinToString(" "), town).filter { it.isNotBlank() }.joinToString(", ")
             val where = if (street.isNotBlank()) " ${if (feminine) "ubicada" else "ubicado"} en $street" else ""
             val site = website.takeIf { it.startsWith("http") }?.let { " Web: ${it.removePrefix("https://").removePrefix("http://").removePrefix("www.").trimEnd('/')}." }.orEmpty()
-            return "$name es $label$kitchen$where.$site"
+            val features = listOfNotNull(
+                "terraza".takeIf { extras.terrace }, "comida para llevar".takeIf { extras.takeaway },
+                "reparto a domicilio".takeIf { extras.delivery }, "opciones vegetarianas".takeIf { extras.vegetarian },
+                "opciones veganas".takeIf { extras.vegan }, "acceso para silla de ruedas".takeIf { extras.wheelchair },
+            )
+            val parts = mutableListOf("$name es $label$kitchen$where.")
+            if (extras.description.length in 20..300) parts += extras.description.trim().let { if (it.endsWith(".")) it else "$it." }
+            if (features.isNotEmpty()) parts += "Dispone de ${features.joinToString(", ")}."
+            if (extras.openingHours.isNotBlank()) parts += "Horario: ${spanishHours(extras.openingHours)}."
+            if (extras.phone.isNotBlank()) parts += "Teléfono: ${extras.phone}."
+            if (site.isNotBlank()) parts += site.trim()
+            return parts.joinToString(" ")
         }
 
         fun generic(kind: PlaceKind): String = when (kind) {
