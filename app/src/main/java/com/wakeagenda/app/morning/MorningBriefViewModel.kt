@@ -50,6 +50,7 @@ class MorningBriefViewModel @Inject constructor(
     private val weather: WeatherService,
     private val news: NewsService,
     private val prefs: UserPrefs,
+    private val radioPlayer: RadioPlayer,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(MorningUiState())
@@ -63,22 +64,40 @@ class MorningBriefViewModel @Inject constructor(
     fun toggleVoice() {
         val enable = !prefs.morningVoice.value
         prefs.setMorningVoice(enable)
-        if (!enable) {
-            speechJob?.cancel()
-            newsJob?.cancel()
-            speaker?.stop()
-            _state.update {
-                it.copy(
-                    speaking = false,
-                    newsPhase = when {
-                        it.newsPhase == NewsPhase.READING -> NewsPhase.DONE
-                        // Se cortó el saludo antes de preguntar por las noticias: la pregunta pasa a pantalla.
-                        it.speaking -> NewsPhase.ASKING
-                        else -> it.newsPhase
-                    },
-                )
-            }
+        if (!enable) silenceSpeech()
+    }
+
+    /** Calla la voz al momento y pasa a pantalla lo que faltaba por leer (sin cambiar el ajuste). */
+    private fun silenceSpeech() {
+        speechJob?.cancel()
+        newsJob?.cancel()
+        speaker?.stop()
+        _state.update {
+            it.copy(
+                speaking = false,
+                newsPhase = when {
+                    it.newsPhase == NewsPhase.READING -> NewsPhase.DONE
+                    // Se cortó el saludo antes de preguntar por las noticias: la pregunta pasa a pantalla.
+                    it.speaking -> NewsPhase.ASKING
+                    else -> it.newsPhase
+                },
+            )
         }
+    }
+
+    val radioState: StateFlow<RadioState> = radioPlayer.state
+    val radioStations: List<RadioStation>? get() = RadioStations.forCountry(prefs.homePlace.value?.countryCode)
+
+    /** La radio y la voz del resumen no suenan a la vez: al sintonizar, la voz se calla. */
+    fun playRadio(station: RadioStation) {
+        silenceSpeech()
+        radioPlayer.play(station)
+    }
+
+    fun stopRadio() = radioPlayer.stop()
+    fun restartRadio() {
+        silenceSpeech()
+        radioPlayer.restart()
     }
 
     private var speechJob: Job? = null

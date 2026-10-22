@@ -25,6 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -52,7 +53,14 @@ fun MorningBriefScreen(
     onClose: () -> Unit,
     voiceOn: Boolean = true,
     onToggleVoice: () -> Unit = {},
+    radioStations: List<com.wakeagenda.app.morning.RadioStation>? = null,
+    radioState: com.wakeagenda.app.morning.RadioState = com.wakeagenda.app.morning.RadioState(),
+    onPlayRadio: (com.wakeagenda.app.morning.RadioStation) -> Unit = {},
+    onStopRadio: () -> Unit = {},
+    onRestartRadio: () -> Unit = {},
 ) {
+    var showRadio by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    if (showRadio) com.wakeagenda.app.ui.home.RadioDialog(radioStations, radioState, onPlayRadio, onStopRadio) { showRadio = false }
     AppBackground(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize()) {
         Column(
@@ -110,7 +118,17 @@ fun MorningBriefScreen(
                 NewsSection(state, onNews)
             }
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(16.dp))
+            com.wakeagenda.app.ui.home.RadioStrip(radioState, onStop = onStopRadio, onRestart = onRestartRadio)
+            Spacer(Modifier.height(8.dp))
+            BigButton(
+                text = "RADIO",
+                onClick = { showRadio = true },
+                icon = Icons.Rounded.Radio,
+                style = ButtonStyle.Blue,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(12.dp))
             BigButton(
                 text = "EMPEZAR EL DÍA",
                 onClick = onClose,

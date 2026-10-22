@@ -69,6 +69,7 @@ class AlarmActivity : ComponentActivity() {
                 if (state.briefing) {
                     val brief by briefViewModel.state.collectAsStateWithLifecycle()
                     LaunchedEffect(Unit) { briefViewModel.start(alarmIdFrom(intent)) }
+                    val briefRadio by briefViewModel.radioState.collectAsStateWithLifecycle()
                     val briefVoiceOn by briefViewModel.voiceOn.collectAsStateWithLifecycle()
                     MorningBriefScreen(
                         voiceOn = briefVoiceOn,
@@ -76,6 +77,11 @@ class AlarmActivity : ComponentActivity() {
                         state = brief,
                         onNews = briefViewModel::answerNews,
                         onClose = { finish() },
+                        radioStations = briefViewModel.radioStations,
+                        radioState = briefRadio,
+                        onPlayRadio = briefViewModel::playRadio,
+                        onStopRadio = briefViewModel::stopRadio,
+                        onRestartRadio = briefViewModel::restartRadio,
                     )
                 } else {
                     val voiceOn by viewModel.voiceOn.collectAsStateWithLifecycle()
