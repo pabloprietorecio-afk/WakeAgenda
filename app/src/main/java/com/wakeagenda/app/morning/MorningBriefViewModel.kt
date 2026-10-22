@@ -102,7 +102,14 @@ class MorningBriefViewModel @Inject constructor(
                 voiceEnabled = weekdayAlarm,
             )
 
-            if (weekdayAlarm) speakMorning(MorningText.greeting(name), phrase.orEmpty(), summary)
+            if (weekdayAlarm) {
+                if (prefs.morningVoice.value) {
+                    speakMorning(MorningText.greeting(name), phrase.orEmpty(), summary)
+                } else {
+                    // Sin voz: el resumen y las noticias se leen en pantalla.
+                    _state.update { it.copy(newsPhase = NewsPhase.ASKING) }
+                }
+            }
         }
     }
 
@@ -135,12 +142,14 @@ class MorningBriefViewModel @Inject constructor(
             when (val result = news.headlines(country)) {
                 is NewsResult.Unavailable -> {
                     _state.update { it.copy(newsPhase = NewsPhase.UNAVAILABLE, newsMessage = result.message) }
-                    speaker?.speak(result.message)
+                    if (prefs.morningVoice.value) speaker?.speak(result.message)
                 }
                 is NewsResult.Headlines -> {
                     _state.update { it.copy(newsPhase = NewsPhase.READING, headlines = result.items) }
-                    for (headline in result.items) {
-                        if (speaker?.speak(headline) != true) break
+                    if (prefs.morningVoice.value) {
+                        for (headline in result.items) {
+                            if (speaker?.speak(headline) != true) break
+                        }
                     }
                     _state.update { it.copy(newsPhase = NewsPhase.DONE) }
                 }

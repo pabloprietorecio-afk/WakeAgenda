@@ -75,8 +75,11 @@ class AlarmActivity : ComponentActivity() {
                         onClose = { finish() },
                     )
                 } else {
+                    val voiceOn by viewModel.voiceOn.collectAsStateWithLifecycle()
                     AlarmRingScreen(
                         state = state,
+                        voiceOn = voiceOn,
+                        onToggleVoice = viewModel::toggleVoice,
                         onAnswer = viewModel::onAnswer,
                         onSnooze = { sendToService(AlarmConstants.ACTION_SNOOZE) },
                         onDone = {

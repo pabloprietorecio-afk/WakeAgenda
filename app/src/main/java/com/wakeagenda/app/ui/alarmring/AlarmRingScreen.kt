@@ -1,5 +1,8 @@
 package com.wakeagenda.app.ui.alarmring
 
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.rounded.VolumeOff
+import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
@@ -62,6 +65,8 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun AlarmRingScreen(
     state: RingUiState,
+    voiceOn: Boolean = true,
+    onToggleVoice: () -> Unit = {},
     onAnswer: (Int) -> Unit,
     onSnooze: () -> Unit,
     onDone: () -> Unit,
@@ -77,13 +82,32 @@ fun AlarmRingScreen(
                 .padding(horizontal = 20.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(
-                time,
-                style = MaterialTheme.typography.displayLarge,
-                fontSize = 52.sp,
-                lineHeight = 56.sp,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Text(
+                    time,
+                    style = MaterialTheme.typography.displayLarge,
+                    fontSize = 52.sp,
+                    lineHeight = 56.sp,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                // Voz del resumen y de las noticias: se recuerda para las siguientes alarmas.
+                Surface(
+                    onClick = onToggleVoice,
+                    shape = CircleShape,
+                    color = if (voiceOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+                    shadowElevation = 3.dp,
+                    modifier = Modifier.align(Alignment.CenterEnd).size(46.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            if (voiceOn) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff,
+                            contentDescription = if (voiceOn) "Voz activada: pulsa para silenciarla" else "Voz desactivada: pulsa para activarla",
+                            tint = if (voiceOn) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(26.dp),
+                        )
+                    }
+                }
+            }
             Text(
                 state.label.ifBlank { "Despierta" },
                 style = MaterialTheme.typography.titleLarge,

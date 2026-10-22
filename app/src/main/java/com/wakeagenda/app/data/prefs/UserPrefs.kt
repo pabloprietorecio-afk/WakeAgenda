@@ -33,6 +33,15 @@ class UserPrefs @Inject constructor(
         _name.value = clean
     }
 
+    /** Voz del resumen de la mañana y lectura de noticias; se recuerda entre alarmas. */
+    private val _morningVoice = MutableStateFlow(prefs.getBoolean(KEY_MORNING_VOICE, true))
+    val morningVoice: StateFlow<Boolean> = _morningVoice.asStateFlow()
+
+    fun setMorningVoice(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_MORNING_VOICE, enabled).apply()
+        _morningVoice.value = enabled
+    }
+
     // Por defecto, tema claro (decisión de diseño inicial); el usuario puede elegir oscuro o automático.
     private val _themeMode = MutableStateFlow(
         runCatching { ThemeMode.valueOf(prefs.getString(KEY_THEME, ThemeMode.LIGHT.name).orEmpty()) }
@@ -81,6 +90,7 @@ class UserPrefs @Inject constructor(
 
     private companion object {
         const val KEY_NAME = "user_name"
+        const val KEY_MORNING_VOICE = "morning_voice"
         const val KEY_THEME = "theme_mode"
         const val KEY_AVATAR = "avatar"
         const val KEY_HOME_NAME = "home_name"

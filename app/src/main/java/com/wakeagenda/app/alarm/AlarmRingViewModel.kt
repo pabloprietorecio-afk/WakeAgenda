@@ -36,7 +36,14 @@ class AlarmRingViewModel @Inject constructor(
     private val repository: AlarmRepository,
     private val stats: StatsRepository,
     private val history: QuestionHistory,
+    private val prefs: com.wakeagenda.app.data.prefs.UserPrefs,
 ) : ViewModel() {
+
+    /** Voz del resumen y las noticias activada o no; se recuerda para las siguientes alarmas. */
+    val voiceOn: StateFlow<Boolean> = prefs.morningVoice
+
+    fun toggleVoice() = prefs.setMorningVoice(!prefs.morningVoice.value)
+
 
     private val _state = MutableStateFlow(RingUiState())
     val state: StateFlow<RingUiState> = _state.asStateFlow()
