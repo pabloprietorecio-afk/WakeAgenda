@@ -24,7 +24,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 
-enum class RadioStatus { Idle, Loading, Playing, Error }
+/** Stopped: la emisora se paró a mano y se puede reiniciar. */
+enum class RadioStatus { Idle, Loading, Playing, Error, Stopped }
 
 /** [station] es la emisora elegida (por su nombre en la lista); [message] explica un error. */
 data class RadioState(val station: String? = null, val status: RadioStatus = RadioStatus.Idle, val message: String? = null)
@@ -69,7 +70,10 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
             player = p
         }
 
+    private var last: RadioStation? = null
+
     fun play(station: RadioStation) {
+        last = station
         job?.cancel()
         player?.stop()
         _state.value = RadioState(station.name, RadioStatus.Loading)
@@ -91,14 +95,21 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
         }
     }
 
+    /** Para la emisión pero recuerda la emisora para poder reiniciarla. */
     fun stop() {
         job?.cancel()
         player?.stop()
-        _state.value = RadioState()
+        val name = last?.name
+        _state.value = if (name == null) RadioState() else RadioState(name, RadioStatus.Stopped)
+    }
+
+    /** Vuelve a sintonizar la última emisora. */
+    fun restart() {
+        last?.let { play(it) }
     }
 
     fun release() {
-        stop()
+        job?.cancel()
         player?.release()
         player = null
     }

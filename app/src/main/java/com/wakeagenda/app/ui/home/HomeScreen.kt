@@ -154,6 +154,7 @@ class HomeViewModel @Inject constructor(
     val radioState: StateFlow<com.wakeagenda.app.morning.RadioState> = radioPlayer.state
     fun playRadio(station: com.wakeagenda.app.morning.RadioStation) = radioPlayer.play(station)
     fun stopRadio() = radioPlayer.stop()
+    fun restartRadio() = radioPlayer.restart()
 
 
     private val _tip = MutableStateFlow<TipState>(TipState.Loading)
@@ -464,6 +465,8 @@ fun HomeScreen(
                         modifier = Modifier.size(26.dp),
                     )
                 }
+                val radio by viewModel.radioState.collectAsStateWithLifecycle()
+                RadioStrip(radio, onStop = viewModel::stopRadio, onRestart = viewModel::restartRadio)
                 // La bombilla va a la derecha, al mismo margen que la foto de perfil y a la altura de la frase.
                 Row(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(

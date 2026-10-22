@@ -63,7 +63,7 @@ fun RadioDialog(
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         stations.forEach { station ->
-                            val current = state.station == station.name && state.status != RadioStatus.Idle
+                            val current = state.station == station.name && state.status != RadioStatus.Idle && state.status != RadioStatus.Stopped
                             val status = if (current) state.status else RadioStatus.Idle
                             Row(
                                 Modifier
