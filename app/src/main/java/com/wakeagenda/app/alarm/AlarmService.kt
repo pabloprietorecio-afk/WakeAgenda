@@ -128,12 +128,15 @@ class AlarmService : Service() {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        return NotificationCompat.Builder(this, AlarmConstants.CHANNEL_ALARMS)
+        // Con «Mostrar sobre otras apps» la pantalla del reto se abre sola: el aviso va por un canal discreto
+        // para que no salga la ventana flotante encima de la hora. Sin ese permiso se usa el de máxima prioridad.
+        val overlay = android.provider.Settings.canDrawOverlays(this)
+        return NotificationCompat.Builder(this, if (overlay) AlarmConstants.CHANNEL_ALARMS_QUIET else AlarmConstants.CHANNEL_ALARMS)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle(label.ifBlank { "Alarma" })
             .setContentText("Toca para responder y apagarla")
             .setCategory(NotificationCompat.CATEGORY_ALARM)
-            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setPriority(if (overlay) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_MAX)
             .setOngoing(true)
             .setContentIntent(fullScreen)
             .setFullScreenIntent(fullScreen, true)

@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.alarmring
 
+import com.wakeagenda.app.ui.components.VoiceToggle
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.VolumeUp
@@ -91,22 +92,7 @@ fun AlarmRingScreen(
                     color = MaterialTheme.colorScheme.onBackground,
                 )
                 // Voz del resumen y de las noticias: se recuerda para las siguientes alarmas.
-                Surface(
-                    onClick = onToggleVoice,
-                    shape = CircleShape,
-                    color = if (voiceOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
-                    shadowElevation = 3.dp,
-                    modifier = Modifier.align(Alignment.CenterEnd).size(46.dp),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            if (voiceOn) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff,
-                            contentDescription = if (voiceOn) "Voz activada: pulsa para silenciarla" else "Voz desactivada: pulsa para activarla",
-                            tint = if (voiceOn) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(26.dp),
-                        )
-                    }
-                }
+                VoiceToggle(voiceOn, onToggleVoice, Modifier.align(Alignment.CenterEnd))
             }
             Text(
                 state.label.ifBlank { "Despierta" },

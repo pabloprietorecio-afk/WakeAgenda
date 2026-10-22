@@ -1,5 +1,7 @@
 package com.wakeagenda.app.ui.alarmring
 
+import androidx.compose.foundation.layout.Box
+import com.wakeagenda.app.ui.components.VoiceToggle
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
@@ -44,8 +46,11 @@ fun MorningBriefScreen(
     state: MorningUiState,
     onNews: (Boolean) -> Unit,
     onClose: () -> Unit,
+    voiceOn: Boolean = true,
+    onToggleVoice: () -> Unit = {},
 ) {
     AppBackground(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -108,6 +113,11 @@ fun MorningBriefScreen(
                 icon = Icons.Rounded.Check,
                 modifier = Modifier.fillMaxWidth(),
             )
+        }
+        VoiceToggle(
+            voiceOn, onToggleVoice,
+            Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 8.dp, end = 20.dp),
+        )
         }
     }
 }

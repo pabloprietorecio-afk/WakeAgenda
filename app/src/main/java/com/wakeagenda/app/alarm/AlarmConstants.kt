@@ -6,6 +6,8 @@ import kotlinx.coroutines.flow.asStateFlow
 
 object AlarmConstants {
     const val CHANNEL_ALARMS = "wakeagenda_alarms"
+    /** Aviso discreto (sin ventana flotante) cuando la pantalla del reto ya se abre directamente. */
+    const val CHANNEL_ALARMS_QUIET = "wakeagenda_alarms_quiet"
     const val CHANNEL_EVENTS = "wakeagenda_events_v2"
 
     const val ACTION_FIRE = "com.wakeagenda.app.action.FIRE"

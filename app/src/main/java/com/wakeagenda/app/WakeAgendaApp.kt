@@ -42,6 +42,17 @@ class WakeAgendaApp : Application() {
         )
         manager.createNotificationChannel(
             NotificationChannel(
+                AlarmConstants.CHANNEL_ALARMS_QUIET,
+                getString(R.string.channel_alarm) + " (discreto)",
+                NotificationManager.IMPORTANCE_LOW,
+            ).apply {
+                setSound(null, null)
+                enableVibration(false)
+                setShowBadge(false)
+            },
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(
                 AlarmConstants.CHANNEL_EVENTS,
                 getString(R.string.channel_events),
                 NotificationManager.IMPORTANCE_HIGH,
