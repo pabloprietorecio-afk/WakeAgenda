@@ -147,6 +147,7 @@ class HomeViewModel @Inject constructor(
     private val placeInfo: PlaceInfoService,
     private val newsService: com.wakeagenda.app.morning.NewsService,
     private val placeService: com.wakeagenda.app.weather.PlaceService,
+    @dagger.hilt.android.qualifiers.ApplicationContext private val appContext: android.content.Context,
 ) : ViewModel() {
 
     private val _tip = MutableStateFlow<TipState>(TipState.Loading)
@@ -212,6 +213,43 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             _news.value = newsService.headlines(userPrefs.homePlace.value?.countryCode, maxItems = 24)
         }
+    }
+
+    /** Índice del titular que se está leyendo en voz alta; -1 si no se lee nada. */
+    private val _reading = MutableStateFlow(-1)
+    val reading: StateFlow<Int> = _reading
+    private var newsSpeaker: com.wakeagenda.app.morning.MorningSpeaker? = null
+    private var readJob: Job? = null
+
+    fun toggleReadNews() {
+        if (_reading.value >= 0) stopReading() else startReading()
+    }
+
+    private fun startReading() {
+        val items = (_news.value as? com.wakeagenda.app.morning.NewsResult.Headlines)?.items ?: return
+        readJob?.cancel()
+        readJob = viewModelScope.launch {
+            val voice = newsSpeaker ?: com.wakeagenda.app.morning.MorningSpeaker(
+                appContext, android.media.AudioAttributes.USAGE_MEDIA,
+            ).also { newsSpeaker = it }
+            for ((index, item) in items.withIndex()) {
+                _reading.value = index
+                if (!voice.speak(item.text)) break
+            }
+            _reading.value = -1
+        }
+    }
+
+    fun stopReading() {
+        readJob?.cancel()
+        newsSpeaker?.stop()
+        _reading.value = -1
+    }
+
+    override fun onCleared() {
+        stopReading()
+        newsSpeaker?.shutdown()
+        super.onCleared()
     }
 
     private val _forecast = MutableStateFlow<ForecastState>(ForecastState.Loading)
@@ -322,7 +360,16 @@ fun HomeScreen(
     var showNews by rememberSaveable { mutableStateOf(false) }
     if (showNews) {
         val news by viewModel.news.collectAsStateWithLifecycle()
-        NewsDialog(result = news, onDismiss = { showNews = false })
+        val reading by viewModel.reading.collectAsStateWithLifecycle()
+        NewsDialog(
+            result = news,
+            readingIndex = reading,
+            onToggleRead = viewModel::toggleReadNews,
+            onDismiss = {
+                viewModel.stopReading()
+                showNews = false
+            },
+        )
     }
     val current by viewModel.current.collectAsStateWithLifecycle()
     if (showForecast) {

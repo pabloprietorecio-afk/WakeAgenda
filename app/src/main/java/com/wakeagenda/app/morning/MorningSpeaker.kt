@@ -15,7 +15,7 @@ import kotlin.coroutines.resume
  * (suena aunque el volumen multimedia esté bajo). Si el móvil no tiene voz en español, [speak] devuelve false
  * y la pantalla sigue mostrando el texto.
  */
-class MorningSpeaker(context: Context) {
+class MorningSpeaker(context: Context, private val usage: Int = AudioAttributes.USAGE_ALARM) {
 
     private val ready = CompletableDeferred<Boolean>()
     private var tts: TextToSpeech? = null
@@ -31,7 +31,7 @@ class MorningSpeaker(context: Context) {
                 if (ok) {
                     engine.setAudioAttributes(
                         AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_ALARM)
+                            .setUsage(usage)
                             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                             .build(),
                     )

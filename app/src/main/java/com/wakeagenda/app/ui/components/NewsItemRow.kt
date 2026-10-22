@@ -2,6 +2,7 @@ package com.wakeagenda.app.ui.components
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,13 +24,14 @@ import com.wakeagenda.app.morning.NewsItem
 
 /** Un titular; si tiene enlace se puede pulsar para abrir la noticia en el navegador. */
 @Composable
-fun NewsItemRow(item: NewsItem, modifier: Modifier = Modifier) {
+fun NewsItemRow(item: NewsItem, modifier: Modifier = Modifier, highlighted: Boolean = false) {
     val context = LocalContext.current
     val url = item.url
     Row(
         modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
+            .then(if (highlighted) Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)) else Modifier)
             .then(
                 if (url != null) Modifier.clickable {
                     runCatching {

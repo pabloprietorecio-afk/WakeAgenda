@@ -1,5 +1,16 @@
 package com.wakeagenda.app.ui.home
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.RecordVoiceOver
+import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,11 +36,35 @@ import com.wakeagenda.app.ui.components.SoftCard
 
 /** Titulares de portada de tu zona; [result] null mientras se descargan. */
 @Composable
-fun NewsDialog(result: NewsResult?, onDismiss: () -> Unit) {
+fun NewsDialog(result: NewsResult?, readingIndex: Int, onToggleRead: () -> Unit, onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
         SoftCard {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Noticias", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Noticias", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                    if (result is NewsResult.Headlines) {
+                        val reading = readingIndex >= 0
+                        Surface(
+                            onClick = onToggleRead,
+                            shape = CircleShape,
+                            color = Color.Transparent,
+                            shadowElevation = 3.dp,
+                            modifier = Modifier.size(46.dp),
+                        ) {
+                            Box(
+                                Modifier.background(Brush.linearGradient(if (reading) listOf(Color(0xFFEF6B5B), Color(0xFFD6402F)) else listOf(Color(0xFF5B8DEF), Color(0xFF3A57D6)))),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    if (reading) Icons.Rounded.Stop else Icons.Rounded.RecordVoiceOver,
+                                    contentDescription = if (reading) "Parar la lectura" else "Leer las noticias en voz alta",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(26.dp),
+                                )
+                            }
+                        }
+                    }
+                }
                 when (result) {
                     null -> Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                     is NewsResult.Unavailable -> Text(result.message, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -37,7 +72,7 @@ fun NewsDialog(result: NewsResult?, onDismiss: () -> Unit) {
                         Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        result.items.forEach { NewsItemRow(it) }
+                        result.items.forEachIndexed { index, item -> NewsItemRow(item, highlighted = index == readingIndex) }
                         Text(
                             "Toca una noticia para abrirla en el navegador.",
                             style = MaterialTheme.typography.labelMedium,
