@@ -202,6 +202,7 @@ fun RotatingQuoteText(
     color: Color,
     offset: Int = 0,
     quoted: Boolean = false,
+    maxLines: Int = Int.MAX_VALUE,
 ) {
     val quote = rotatingQuote(offset)
     Crossfade(
@@ -210,6 +211,6 @@ fun RotatingQuoteText(
         modifier = modifier.animateContentSize(),
         label = "quoteFade",
     ) { text ->
-        Text(if (quoted) "“$text”" else text, style = style, color = color)
+        Text(if (quoted) "“$text”" else text, style = style, color = color, maxLines = maxLines, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }

@@ -158,37 +158,7 @@ private fun NewsSection(state: MorningUiState, onNews: (Boolean) -> Unit) {
             SoftCard {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("Titulares", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-                    val context = androidx.compose.ui.platform.LocalContext.current
-                    state.headlines.forEach { item ->
-                        val url = item.url
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(14.dp))
-                                .then(
-                                    if (url != null) Modifier.clickable {
-                                        runCatching {
-                                            context.startActivity(
-                                                android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))
-                                                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
-                                            )
-                                        }
-                                    } else Modifier,
-                                )
-                                .padding(vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(item.text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
-                            if (url != null) {
-                                Icon(
-                                    Icons.AutoMirrored.Rounded.OpenInNew,
-                                    contentDescription = "Abrir la noticia",
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.padding(start = 10.dp).size(22.dp),
-                                )
-                            }
-                        }
-                    }
+                    state.headlines.forEach { item -> com.wakeagenda.app.ui.components.NewsItemRow(item) }
                     Text("Toca una noticia para abrirla en el navegador.", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }

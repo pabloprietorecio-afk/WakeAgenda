@@ -1,5 +1,7 @@
 package com.wakeagenda.app.ui.home
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.rounded.Newspaper
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -142,6 +144,7 @@ class HomeViewModel @Inject constructor(
     private val userPrefs: UserPrefs,
     private val nearby: NearbyPlacesService,
     private val placeInfo: PlaceInfoService,
+    private val newsService: com.wakeagenda.app.morning.NewsService,
 ) : ViewModel() {
 
     private val _tip = MutableStateFlow<TipState>(TipState.Loading)
@@ -197,6 +200,17 @@ class HomeViewModel @Inject constructor(
     /** Tiempo de ahora en la ciudad elegida (para el icono del botón); null si aún no se conoce. */
     private val _current = MutableStateFlow<com.wakeagenda.app.weather.CurrentWeather?>(null)
     val current: StateFlow<com.wakeagenda.app.weather.CurrentWeather?> = _current
+
+    /** Titulares de la zona; null mientras se descargan. */
+    private val _news = MutableStateFlow<com.wakeagenda.app.morning.NewsResult?>(null)
+    val news: StateFlow<com.wakeagenda.app.morning.NewsResult?> = _news
+
+    fun loadNews() {
+        _news.value = null
+        viewModelScope.launch {
+            _news.value = newsService.headlines(userPrefs.homePlace.value?.countryCode, maxItems = 8)
+        }
+    }
 
     private val _forecast = MutableStateFlow<ForecastState>(ForecastState.Loading)
     val forecast: StateFlow<ForecastState> = _forecast
@@ -281,6 +295,11 @@ fun HomeScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     var showTip by rememberSaveable { mutableStateOf(false) }
     var showForecast by rememberSaveable { mutableStateOf(false) }
+    var showNews by rememberSaveable { mutableStateOf(false) }
+    if (showNews) {
+        val news by viewModel.news.collectAsStateWithLifecycle()
+        NewsDialog(result = news, onDismiss = { showNews = false })
+    }
     val current by viewModel.current.collectAsStateWithLifecycle()
     if (showForecast) {
         val forecast by viewModel.forecast.collectAsStateWithLifecycle()
@@ -356,11 +375,40 @@ fun HomeScreen(
                 }
                 // La bombilla va a la derecha, al mismo margen que la foto de perfil y a la altura de la frase.
                 Row(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    RotatingQuoteText(
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.weight(1f).padding(end = 12.dp),
-                    )
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .padding(end = 10.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.62f))
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                    ) {
+                        RotatingQuoteText(
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 2,
+                        )
+                    }
+                    Surface(
+                        onClick = {
+                            showNews = true
+                            viewModel.loadNews()
+                        },
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surface,
+                        shadowElevation = 4.dp,
+                        modifier = Modifier.size(48.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                Icons.Rounded.Newspaper,
+                                contentDescription = "Noticias",
+                                tint = Blue,
+                                modifier = Modifier.size(28.dp),
+                            )
+                        }
+                    }
+                    Spacer(Modifier.width(10.dp))
                     Surface(
                         onClick = {
                             showForecast = true
