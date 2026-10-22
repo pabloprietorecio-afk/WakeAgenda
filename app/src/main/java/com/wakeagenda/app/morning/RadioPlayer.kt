@@ -80,10 +80,14 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
                 return@launch
             }
             cache[station.search] = url
-            val p = exo()
-            p.setMediaItem(MediaItem.fromUri(Uri.parse(url)))
-            p.playWhenReady = true
-            p.prepare()
+            try {
+                val p = exo()
+                p.setMediaItem(MediaItem.fromUri(Uri.parse(url)))
+                p.playWhenReady = true
+                p.prepare()
+            } catch (e: Exception) {
+                _state.value = RadioState(station.name, RadioStatus.Error, "No he podido reproducir esta emisora ahora mismo.")
+            }
         }
     }
 
