@@ -136,6 +136,7 @@ fun MoreScreen(
     val name by viewModel.name.collectAsStateWithLifecycle()
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     var pickingTheme by remember { mutableStateOf(false) }
+    var showCredits by remember { mutableStateOf(false) }
     val avatar by viewModel.avatar.collectAsStateWithLifecycle()
     val homePlace by viewModel.homePlace.collectAsStateWithLifecycle()
     var pickingAvatar by remember { mutableStateOf(false) }
@@ -232,7 +233,7 @@ fun MoreScreen(
                     "Tema",
                     value = themeMode.label.substringBefore(" ("),
                 ) { pickingTheme = true }
-                MoreRow(Icons.Rounded.Info, "Acerca de", value = "Versión ${BuildConfig.VERSION_NAME}") {}
+                MoreRow(Icons.Rounded.Info, "Acerca de", value = "Versión ${BuildConfig.VERSION_NAME}") { showCredits = true }
             }
         }
         Spacer(Modifier.heightIn(min = 16.dp))
@@ -257,6 +258,7 @@ fun MoreScreen(
         )
     }
 
+    if (showCredits) CreditsDialog(onDismiss = { showCredits = false })
     if (pickingTheme) {
         AlertDialog(
             onDismissRequest = { pickingTheme = false },
