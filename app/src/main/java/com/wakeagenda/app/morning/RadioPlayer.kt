@@ -41,7 +41,8 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
     val state: StateFlow<RadioState> = _state
     private var player: ExoPlayer? = null
     private var job: Job? = null
-    private val cache = HashMap<String, String>()
+    private val cache = HashMap<String, List<String>>()
+    private var queue: ArrayDeque<String> = ArrayDeque()
 
     private fun exo(): ExoPlayer = player ?: ExoPlayer.Builder(context)
         .setAudioAttributes(
@@ -63,8 +64,10 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
 
                 override fun onPlayerError(error: PlaybackException) {
                     val name = _state.value.station
+                    // Si hay otra emisión alternativa de la misma emisora, se prueba antes de dar error.
+                    if (tryNext()) return
                     p.stop()
-                    _state.value = RadioState(name, RadioStatus.Error, "No he podido reproducir esta emisora ahora mismo.")
+                    _state.value = RadioState(name, RadioStatus.Error, "No he podido reproducir esta emisora ahora mismo. (${error.errorCodeName})")
                 }
             })
             player = p
@@ -78,20 +81,30 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
         player?.stop()
         _state.value = RadioState(station.name, RadioStatus.Loading)
         job = scope.launch {
-            val url = cache[station.search] ?: withContext(Dispatchers.IO) { findStream(station.search) }
-            if (url == null) {
-                _state.value = RadioState(station.name, RadioStatus.Error, "No he encontrado la emisión de esta emisora. Prueba con su web.")
+            val urls = cache[station.search] ?: withContext(Dispatchers.IO) { findStreams(station.search) }
+            if (urls.isEmpty()) {
+                _state.value = RadioState(station.name, RadioStatus.Error, "No he encontrado la emisión de esta emisora.")
                 return@launch
             }
-            cache[station.search] = url
-            try {
-                val p = exo()
-                p.setMediaItem(MediaItem.fromUri(Uri.parse(url)))
-                p.playWhenReady = true
-                p.prepare()
-            } catch (e: Exception) {
+            cache[station.search] = urls
+            queue = ArrayDeque(urls)
+            if (!tryNext()) {
                 _state.value = RadioState(station.name, RadioStatus.Error, "No he podido reproducir esta emisora ahora mismo.")
             }
+        }
+    }
+
+    /** Sintoniza la siguiente emisión de la lista; false si no queda ninguna. */
+    private fun tryNext(): Boolean {
+        val url = queue.removeFirstOrNull() ?: return false
+        return try {
+            val p = exo()
+            p.setMediaItem(MediaItem.fromUri(Uri.parse(url)))
+            p.playWhenReady = true
+            p.prepare()
+            true
+        } catch (e: Exception) {
+            tryNext()
         }
     }
 
@@ -114,17 +127,21 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
         player = null
     }
 
-    /** Mejor emisión https que funciona para [query] en España, según el directorio; null si no hay. */
-    private fun findStream(query: String): String? {
+    /** Emisiones https que funcionan para [query] en España, de más a menos populares (hasta 6). */
+    private fun findStreams(query: String): List<String> {
         // Si no sale con tildes (p. ej. «Clásica»), se prueba también sin ellas.
         val plain = java.text.Normalizer.normalize(query, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}"), "")
-        for (candidate in listOf(query, plain).distinct()) findStreamFor(candidate, query)?.let { return it }
-        return null
+        val found = LinkedHashSet<String>()
+        for (candidate in listOf(query, plain).distinct()) {
+            found += findStreamsFor(candidate, query)
+            if (found.size >= 6) break
+        }
+        return found.take(6)
     }
 
-    private fun findStreamFor(query: String, wanted: String): String? {
+    private fun findStreamsFor(query: String, wanted: String): List<String> {
         val q = URLEncoder.encode(query, "UTF-8")
-        val path = "/json/stations/search?countrycode=ES&name=$q&hidebroken=true&order=clickcount&reverse=true&limit=15"
+        val path = "/json/stations/search?countrycode=ES&name=$q&hidebroken=true&order=clickcount&reverse=true&limit=30"
         for (server in SERVERS) {
             try {
                 val conn = URL(server + path).openConnection() as HttpURLConnection
@@ -133,19 +150,20 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
                 conn.setRequestProperty("User-Agent", "WakeAgenda/1.0")
                 if (conn.responseCode != 200) continue
                 val arr = JSONArray(conn.inputStream.bufferedReader().use { it.readText() })
+                val out = ArrayList<String>()
                 for (i in 0 until arr.length()) {
                     val o = arr.getJSONObject(i)
                     val url = o.optString("url_resolved").ifBlank { o.optString("url") }
-                    if (o.optInt("lastcheckok", 0) == 1 && url.startsWith("https://") &&
-                        o.optString("name").contains(query, ignoreCase = true) || o.optString("name").contains(wanted, ignoreCase = true)
-                    ) return url
+                    val name = o.optString("name")
+                    val nameMatches = name.contains(query, ignoreCase = true) || name.contains(wanted, ignoreCase = true)
+                    if (o.optInt("lastcheckok", 0) == 1 && url.startsWith("https://") && nameMatches) out += url
                 }
-                return null
+                return out
             } catch (_: Exception) {
                 // se prueba el siguiente servidor
             }
         }
-        return null
+        return emptyList()
     }
 
     private companion object {
