@@ -28,11 +28,17 @@ import com.wakeagenda.app.morning.RadioState
 import com.wakeagenda.app.morning.RadioStation
 import com.wakeagenda.app.morning.RadioStatus
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.AccountBalance
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Newspaper
+import androidx.compose.material.icons.rounded.SportsSoccer
+import androidx.compose.material.icons.rounded.Piano
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.wakeagenda.app.morning.RadioKind
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.IconButton
 import com.wakeagenda.app.ui.components.BigButton
 import com.wakeagenda.app.ui.components.ButtonStyle
 import com.wakeagenda.app.ui.components.SoftCard
@@ -94,18 +100,16 @@ fun RadioDialog(
                                         color = if (status == RadioStatus.Error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
-                                IconButton(onClick = {
-                                    runCatching {
-                                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(station.url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                                    }
-                                }) {
-                                    Icon(Icons.Rounded.Language, "Abrir la web de ${station.name}", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
-                                }
+                                Icon(
+                                    kindIcon(station.kind), null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(end = 6.dp).size(26.dp),
+                                )
                             }
                         }
                     }
                     Text(
-                        "Toca una emisora para escucharla aquí. El icono del globo abre su web.",
+                        "Toca una emisora para escucharla sin salir de la app.",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -114,4 +118,14 @@ fun RadioDialog(
             }
         }
     }
+}
+
+/** Icono según el tipo de cadena: música, información, tertulia, deporte, radio pública o clásica. */
+private fun kindIcon(kind: RadioKind): ImageVector = when (kind) {
+    RadioKind.Music -> Icons.Rounded.MusicNote
+    RadioKind.News -> Icons.Rounded.Newspaper
+    RadioKind.Talk -> Icons.Rounded.Mic
+    RadioKind.Sports -> Icons.Rounded.SportsSoccer
+    RadioKind.Public -> Icons.Rounded.AccountBalance
+    RadioKind.Classical -> Icons.Rounded.Piano
 }

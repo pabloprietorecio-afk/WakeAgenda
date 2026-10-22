@@ -116,6 +116,13 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
 
     /** Mejor emisión https que funciona para [query] en España, según el directorio; null si no hay. */
     private fun findStream(query: String): String? {
+        // Si no sale con tildes (p. ej. «Clásica»), se prueba también sin ellas.
+        val plain = java.text.Normalizer.normalize(query, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}"), "")
+        for (candidate in listOf(query, plain).distinct()) findStreamFor(candidate, query)?.let { return it }
+        return null
+    }
+
+    private fun findStreamFor(query: String, wanted: String): String? {
         val q = URLEncoder.encode(query, "UTF-8")
         val path = "/json/stations/search?countrycode=ES&name=$q&hidebroken=true&order=clickcount&reverse=true&limit=15"
         for (server in SERVERS) {
@@ -130,7 +137,7 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
                     val o = arr.getJSONObject(i)
                     val url = o.optString("url_resolved").ifBlank { o.optString("url") }
                     if (o.optInt("lastcheckok", 0) == 1 && url.startsWith("https://") &&
-                        o.optString("name").contains(query, ignoreCase = true)
+                        o.optString("name").contains(query, ignoreCase = true) || o.optString("name").contains(wanted, ignoreCase = true)
                     ) return url
                 }
                 return null
