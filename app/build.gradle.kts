@@ -119,7 +119,6 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.hls)
-    implementation(libs.androidx.media3.hls)
 
     implementation(libs.play.services.ads)
     implementation(libs.play.billing)
