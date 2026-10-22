@@ -210,9 +210,10 @@ internal fun MonthView(
             state = state,
             onPrev = onPrev,
             onNext = onNext,
-            onPickDay = { date ->
-                onSelect(date)
+            onSelect = onSelect,
+            onEdit = { id ->
                 detail = false
+                onEdit(id)
             },
             onDismiss = { detail = false },
         )
@@ -308,11 +309,25 @@ private fun DetailMonthDialog(
     state: AgendaUiState,
     onPrev: () -> Unit,
     onNext: () -> Unit,
-    onPickDay: (LocalDate) -> Unit,
+    onSelect: (LocalDate) -> Unit,
+    onEdit: (Long) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val month = YearMonth.from(state.selected)
     val today = LocalDate.now()
+    // Pulsar un día abre sus eventos en otra ventana; pulsar un evento abre su detalle.
+    var openDay by rememberSaveable { mutableStateOf<Long?>(null) }
+    var openEventId by rememberSaveable { mutableStateOf<Long?>(null) }
+    openDay?.let { epoch ->
+        val day = LocalDate.ofEpochDay(epoch)
+        val dayEvents = state.eventsByDate[day].orEmpty()
+        val event = openEventId?.let { id -> dayEvents.firstOrNull { it.id == id } }
+        if (event != null) {
+            EventDetailDialog(event, onEdit = { onEdit(event.id) }, onDismiss = { openEventId = null })
+        } else {
+            DayEventsDialog(day, dayEvents, onOpenEvent = { openEventId = it.id }, onDismiss = { openDay = null })
+        }
+    }
     val blanks = leadingBlanks(month)
     val rows = (blanks + month.lengthOfMonth() + 6) / 7
     androidx.compose.ui.window.Dialog(
@@ -372,7 +387,10 @@ private fun DetailMonthDialog(
                                     selected = date == state.selected,
                                     isToday = date == today,
                                     modifier = Modifier.weight(1f).fillMaxHeight(),
-                                    onClick = { onPickDay(date) },
+                                    onClick = {
+                                        onSelect(date)
+                                        openDay = date.toEpochDay()
+                                    },
                                 )
                             }
                         }
