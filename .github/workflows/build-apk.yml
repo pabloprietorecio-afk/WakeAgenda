@@ -81,11 +81,14 @@ jobs:
           print("::error title=Errores de compilación::" + msg)
           EOF
 
+      - name: Nombrar el APK con el número de compilación
+        run: cp app/build/outputs/apk/debug/app-debug.apk "WakeAgenda-${{ github.run_number }}.apk"
+
       - name: Publicar APK
         uses: actions/upload-artifact@v4
         with:
-          name: WakeAgenda-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: WakeAgenda-debug-${{ github.run_number }}
+          path: WakeAgenda-${{ github.run_number }}.apk
           if-no-files-found: error
 
       - name: Publicar logs e informes
