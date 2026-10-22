@@ -24,10 +24,10 @@ jobs:
       - name: Comprobar secretos de firma
         if: ${{ !inputs.sin_firma }}
         env:
-          KS: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
-          KSP: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
-          KA: ${{ secrets.RELEASE_KEY_ALIAS }}
-          KP: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          KS: ${{ secrets.WAKEAGENDA_KEYSTORE_BASE64 }}
+          KSP: ${{ secrets.WAKEAGENDA_KEYSTORE_PASSWORD }}
+          KA: ${{ secrets.WAKEAGENDA_KEY_ALIAS }}
+          KP: ${{ secrets.WAKEAGENDA_KEYSTORE_PASSWORD }}
         run: |
           missing=""
           [ -z "$KS" ]  && missing="$missing RELEASE_KEYSTORE_BASE64"
@@ -55,7 +55,7 @@ jobs:
       - name: Restaurar keystore de publicación
         if: ${{ !inputs.sin_firma }}
         env:
-          KS: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          KS: ${{ secrets.WAKEAGENDA_KEYSTORE_BASE64 }}
         run: |
           echo "$KS" | base64 -d > "$RUNNER_TEMP/wakeagenda-release.jks"
           echo "RELEASE_KEYSTORE_PATH=$RUNNER_TEMP/wakeagenda-release.jks" >> "$GITHUB_ENV"
@@ -90,9 +90,9 @@ jobs:
           ADMOB_BANNER_ID: ${{ secrets.ADMOB_BANNER_ID }}
           ADMOB_INTERSTITIAL_ID: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
           ADMOB_NATIVE_ID: ${{ secrets.ADMOB_NATIVE_ID }}
-          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
-          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
-          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.WAKEAGENDA_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.WAKEAGENDA_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.WAKEAGENDA_KEYSTORE_PASSWORD }}
         run: |
           set -o pipefail
           ./gradlew bundleRelease --stacktrace 2>&1 | tee build.log
@@ -100,7 +100,7 @@ jobs:
       - name: Verificar firma del AAB
         if: ${{ !inputs.sin_firma }}
         env:
-          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.WAKEAGENDA_KEYSTORE_PASSWORD }}
         run: |
           AAB=$(ls app/build/outputs/bundle/release/*.aab | head -n 1)
           echo "AAB: $AAB"
