@@ -602,12 +602,18 @@ fun HomeScreen(
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                 val slots = (maxHeight / EVENT_SLOT_HEIGHT).toInt()
                 val events = state.todayEvents
-                val used = if (events.isEmpty()) 80.dp else EVENT_SLOT_HEIGHT * events.size.coerceAtMost(slots)
-                if (homeAdTurn && !homeAdFailed && maxHeight - used >= com.wakeagenda.app.ads.BANNER_SLOT_DP.dp) {
+                val used = when {
+                    slots <= 0 -> 0.dp
+                    events.isEmpty() -> 80.dp
+                    else -> EVENT_SLOT_HEIGHT * events.size.coerceAtMost(slots)
+                }
+                val free = maxHeight - used
+                if (homeAdTurn && !homeAdFailed && free >= 52.dp) {
                     com.wakeagenda.app.ads.BannerAd(
                         visible = true,
                         onLoadedChange = { homeAdFailed = !it },
                         onRemoveAds = onOpenPremium,
+                        showRemoveLink = free >= com.wakeagenda.app.ads.BANNER_SLOT_DP.dp,
                         modifier = Modifier.align(Alignment.BottomCenter),
                     )
                 }

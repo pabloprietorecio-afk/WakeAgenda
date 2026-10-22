@@ -52,6 +52,7 @@ fun BannerAd(
     visible: Boolean,
     onLoadedChange: (Boolean) -> Unit,
     onRemoveAds: () -> Unit = {},
+    showRemoveLink: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -76,7 +77,7 @@ fun BannerAd(
             factory = { adView },
             update = { it.visibility = if (visible) View.VISIBLE else View.GONE },
         )
-        if (visible) RemoveAdsLink(onRemoveAds)
+        if (visible && showRemoveLink) RemoveAdsLink(onRemoveAds)
     }
 }
 
