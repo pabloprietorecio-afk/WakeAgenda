@@ -117,6 +117,7 @@ dependencies {
     implementation(libs.androidx.hilt.navigation.compose)
 
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.androidx.media3.exoplayer)
 
     implementation(libs.play.services.ads)
     implementation(libs.play.billing)

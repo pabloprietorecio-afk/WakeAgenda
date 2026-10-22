@@ -148,7 +148,13 @@ class HomeViewModel @Inject constructor(
     private val newsService: com.wakeagenda.app.morning.NewsService,
     private val placeService: com.wakeagenda.app.weather.PlaceService,
     @dagger.hilt.android.qualifiers.ApplicationContext private val appContext: android.content.Context,
+    private val radioPlayer: com.wakeagenda.app.morning.RadioPlayer,
 ) : ViewModel() {
+
+    val radioState: StateFlow<com.wakeagenda.app.morning.RadioState> = radioPlayer.state
+    fun playRadio(station: com.wakeagenda.app.morning.RadioStation) = radioPlayer.play(station)
+    fun stopRadio() = radioPlayer.stop()
+
 
     private val _tip = MutableStateFlow<TipState>(TipState.Loading)
     val tip: StateFlow<TipState> = _tip
@@ -255,6 +261,7 @@ class HomeViewModel @Inject constructor(
     override fun onCleared() {
         stopReading()
         newsSpeaker?.shutdown()
+        radioPlayer.stop()
         super.onCleared()
     }
 
@@ -374,6 +381,9 @@ fun HomeScreen(
             result = news,
             readingIndex = reading,
             radioStations = com.wakeagenda.app.morning.RadioStations.forCountry(viewModel.homeCountry()),
+            radioState = viewModel.radioState.collectAsStateWithLifecycle().value,
+            onPlayRadio = viewModel::playRadio,
+            onStopRadio = viewModel::stopRadio,
             onToggleRead = viewModel::toggleReadNews,
             onDismiss = {
                 viewModel.stopReading()

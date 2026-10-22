@@ -42,11 +42,14 @@ fun NewsDialog(
     result: NewsResult?,
     readingIndex: Int,
     radioStations: List<com.wakeagenda.app.morning.RadioStation>?,
+    radioState: com.wakeagenda.app.morning.RadioState,
+    onPlayRadio: (com.wakeagenda.app.morning.RadioStation) -> Unit,
+    onStopRadio: () -> Unit,
     onToggleRead: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     var showRadio by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-    if (showRadio) RadioDialog(radioStations, onDismiss = { showRadio = false })
+    if (showRadio) RadioDialog(radioStations, radioState, onPlayRadio, onStopRadio, onDismiss = { showRadio = false })
     Dialog(onDismissRequest = onDismiss) {
         SoftCard {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
