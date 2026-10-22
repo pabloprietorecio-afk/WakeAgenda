@@ -70,8 +70,8 @@ object DailyTip {
     }
 
     const val INFO = "Cada día te propongo un plan distinto para tu tiempo libre: un café, un museo, un paseo, " +
-        "una buena comida, cine, una escapada o un rato para cuidarte. Busco sitios reales cerca del centro de la ciudad " +
-        "que has elegido en «Más → Mi ciudad». Pulsa «Otra» para ver otra idea y «Cómo llegar» para abrirla en tu mapa."
+        "una buena comida, cine, una escapada o un rato para cuidarte. Busco sitios reales cerca de donde estás (si das permiso de ubicación) o, si no, " +
+        "del centro de la ciudad que has elegido en «Más → Mi ciudad». Pulsa «Otra» para ver otra idea y «Cómo llegar» para abrirla en tu mapa."
 
     fun distanceText(meters: Int): String =
         if (meters < 1000) "a $meters m" else "a ${"%.1f".format(java.util.Locale.forLanguageTag("es-ES"), meters / 1000.0)} km"
@@ -89,7 +89,7 @@ sealed interface TipState {
     data object Loading : TipState
     data object NoCity : TipState
     data class Failed(val message: String) : TipState
-    data class Ready(val kind: PlaceKind, val place: NearbyPlace, val city: String) : TipState
+    data class Ready(val kind: PlaceKind, val place: NearbyPlace, val city: String, val fromGps: Boolean = false) : TipState
 }
 
 @Composable
@@ -151,7 +151,7 @@ fun DailyTipDialog(
                             color = MaterialTheme.colorScheme.onSurface,
                             textAlign = TextAlign.Center,
                         )
-                        val where = listOf(state.place.address, "${DailyTip.distanceText(state.place.distanceMeters)} del centro de ${state.city}")
+                        val where = listOf(state.place.address, if (state.fromGps) "${DailyTip.distanceText(state.place.distanceMeters)} de ti" else "${DailyTip.distanceText(state.place.distanceMeters)} del centro de ${state.city}")
                             .filter { it.isNotBlank() }.joinToString(" · ")
                         Text(where, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                         Spacer(Modifier.height(16.dp))

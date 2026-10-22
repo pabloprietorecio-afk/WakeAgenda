@@ -162,24 +162,28 @@ class HomeViewModel @Inject constructor(
         if (another) tipShift++
         tipJob?.cancel()
         tipJob = viewModelScope.launch {
-            val home = userPrefs.homePlace.value
-            if (home == null) {
+            _tip.value = TipState.Loading
+            // Ubicación actual del móvil si hay permiso; si no, la ciudad elegida.
+            val where = locate(withName = true)
+            if (where == null) {
                 _tip.value = TipState.NoCity
                 return@launch
             }
-            _tip.value = TipState.Loading
+            val (lat, lon) = where.first
+            val cityName = where.second.orEmpty()
+            val fromGps = where.third
             val today = LocalDate.now()
             // Si la categoría de hoy no tiene resultados se prueba la siguiente (máx. 3).
             var networkDetail: String? = null
             repeat(3) { attempt ->
                 val kind = DailyTip.kindFor(today, tipShift + attempt)
-                when (val result = nearby.search(kind, home.latitude, home.longitude)) {
+                when (val result = nearby.search(kind, lat, lon)) {
                     is NearbyResult.Success -> {
                         val top = result.places.sortedBy { it.distanceMeters }.take(5)
                         if (top.isNotEmpty()) {
                             val place = top[DailyTip.pickIndex(today, tipShift, top.size)]
                             tipShift += attempt
-                            _tip.value = TipState.Ready(kind, place, home.name)
+                            _tip.value = TipState.Ready(kind, place, cityName, fromGps)
                             return@launch
                         }
                     }
@@ -356,7 +360,10 @@ fun HomeScreen(
     var askedLocation by rememberSaveable { mutableStateOf(false) }
     val locationPermission = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions(),
-    ) { viewModel.loadForecast() }
+    ) {
+        if (showForecast) viewModel.loadForecast()
+        if (showTip) viewModel.loadTip()
+    }
     var showNews by rememberSaveable { mutableStateOf(false) }
     if (showNews) {
         val news by viewModel.news.collectAsStateWithLifecycle()
@@ -494,7 +501,14 @@ fun HomeScreen(
                         colors = listOf(Color(0xFFFFC53D), Color(0xFFF08A24)),
                         onClick = {
                             showTip = true
-                            viewModel.loadTip()
+                            val granted = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED ||
+                                androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                            if (!granted && !askedLocation) {
+                                askedLocation = true
+                                locationPermission.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION))
+                            } else {
+                                viewModel.loadTip()
+                            }
                         },
                     )
                 }
