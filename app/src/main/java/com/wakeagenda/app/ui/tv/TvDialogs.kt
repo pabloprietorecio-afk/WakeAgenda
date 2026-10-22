@@ -53,7 +53,9 @@ import com.wakeagenda.app.tv.TvChannel
 import com.wakeagenda.app.tv.TvChannelsResult
 import com.wakeagenda.app.ui.components.BigButton
 import com.wakeagenda.app.ui.components.ButtonStyle
+import com.wakeagenda.app.ui.components.SearchField
 import com.wakeagenda.app.ui.components.SoftCard
+import com.wakeagenda.app.ui.components.matchesSearch
 
 /**
  * Lista de canales de TV por ámbitos; al tocar uno se abre el reproductor a pantalla completa.
@@ -87,53 +89,48 @@ fun TvDialog(
                     )
                     is TvChannelsResult.Ready -> {
                         var open by rememberSaveable { mutableStateOf(result.ambits.firstOrNull()?.name) }
+                        var query by rememberSaveable { mutableStateOf("") }
+                        SearchField(query, { query = it }, "Buscar una cadena")
+                        val startWatching = { channel: TvChannel ->
+                            onWatching()
+                            playingName = channel.name
+                        }
                         Column(
-                            Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState()),
+                            Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState()),
                             verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
-                            result.ambits.forEach { ambit ->
-                                val expanded = open == ambit.name
-                                Row(
-                                    Modifier.fillMaxWidth().clickable { open = if (expanded) null else ambit.name }.padding(vertical = 10.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
+                            if (query.isNotBlank()) {
+                                val found = result.ambits.flatMap { it.channels }.distinctBy { it.name }.filter { matchesSearch(it.name, query) }
+                                if (found.isEmpty()) {
                                     Text(
-                                        "${ambit.name} (${ambit.channels.size})",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.weight(1f),
+                                        "Ninguna cadena coincide con «${query.trim()}».",
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(vertical = 10.dp),
                                     )
-                                    Icon(if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, tint = MaterialTheme.colorScheme.primary)
                                 }
-                                if (expanded) {
-                                    ambit.channels.forEach { channel ->
-                                        Row(
-                                            Modifier
-                                                .fillMaxWidth()
-                                                .clickable {
-                                                    onWatching()
-                                                    playingName = channel.name
-                                                }
-                                                .padding(vertical = 10.dp, horizontal = 4.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                        ) {
-                                            Icon(Icons.Rounded.LiveTv, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(26.dp))
-                                            Text(
-                                                channel.name,
-                                                style = MaterialTheme.typography.bodyLarge,
-                                                color = MaterialTheme.colorScheme.onSurface,
-                                                modifier = Modifier.padding(start = 12.dp),
-                                            )
-                                        }
+                                found.forEach { channel -> ChannelRow(channel) { startWatching(channel) } }
+                            } else {
+                                result.ambits.forEach { ambit ->
+                                    val expanded = open == ambit.name
+                                    Row(
+                                        Modifier.fillMaxWidth().clickable { open = if (expanded) null else ambit.name }.padding(vertical = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Text(
+                                            "${ambit.name} (${ambit.channels.size})",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                        Icon(if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, tint = MaterialTheme.colorScheme.primary)
+                                    }
+                                    if (expanded) {
+                                        ambit.channels.forEach { channel -> ChannelRow(channel) { startWatching(channel) } }
                                     }
                                 }
                             }
                         }
-                        Text(
-                            "Lista de canales: TDTChannels (tdtchannels.com). Las emisiones son de cada cadena y pueden cambiar o tener restricciones.",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
                     }
                 }
                 BigButton("Cerrar", onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
@@ -246,5 +243,21 @@ private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: 
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ChannelRow(channel: TvChannel, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp, horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Rounded.LiveTv, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(26.dp))
+        Text(
+            channel.name,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(start = 12.dp),
+        )
     }
 }

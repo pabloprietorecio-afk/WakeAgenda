@@ -18,6 +18,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,11 +66,21 @@ fun RadioDialog(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 } else {
+                    var query by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf("") }
+                    com.wakeagenda.app.ui.components.SearchField(query, { query = it }, "Buscar una emisora")
+                    val shown = stations.filter { com.wakeagenda.app.ui.components.matchesSearch(it.name + " " + it.tagline, query) }
+                    if (shown.isEmpty()) {
+                        Text(
+                            "Ninguna emisora coincide con «${query.trim()}».",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     Column(
-                        Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                        Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        stations.forEach { station ->
+                        shown.forEach { station ->
                             val current = state.station == station.name && state.status != RadioStatus.Idle && state.status != RadioStatus.Stopped
                             val status = if (current) state.status else RadioStatus.Idle
                             Row(
