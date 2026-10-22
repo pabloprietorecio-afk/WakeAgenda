@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -59,11 +60,17 @@ import com.wakeagenda.app.ui.components.SoftCard
  * [onWatching] avisa de que se va a ver un canal (para callar la radio).
  */
 @Composable
-fun TvDialog(result: TvChannelsResult?, onWatching: () -> Unit, onDismiss: () -> Unit) {
+fun TvDialog(
+    result: TvChannelsResult?,
+    isPremium: Boolean,
+    onGoPremium: () -> Unit,
+    onWatching: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     var playingName by rememberSaveable { mutableStateOf<String?>(null) }
     val playing = (result as? TvChannelsResult.Ready)?.ambits?.flatMap { it.channels }?.firstOrNull { it.name == playingName }
     if (playing != null) {
-        TvPlayerDialog(playing, onClose = { playingName = null })
+        TvPlayerDialog(playing, isPremium, onGoPremium, onClose = { playingName = null })
         return
     }
     Dialog(onDismissRequest = onDismiss) {
@@ -137,8 +144,10 @@ fun TvDialog(result: TvChannelsResult?, onWatching: () -> Unit, onDismiss: () ->
 
 /** Reproductor de un canal a pantalla completa; si una emisión falla prueba la siguiente del canal. */
 @Composable
-private fun TvPlayerDialog(channel: TvChannel, onClose: () -> Unit) {
+private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: () -> Unit, onClose: () -> Unit) {
     val context = LocalContext.current
+    val landscape = androidx.compose.ui.platform.LocalConfiguration.current.orientation ==
+        android.content.res.Configuration.ORIENTATION_LANDSCAPE
     val player = remember(channel.name) {
         ExoPlayer.Builder(context)
             .setAudioAttributes(
@@ -204,6 +213,30 @@ private fun TvPlayerDialog(channel: TvChannel, onClose: () -> Unit) {
                 Column(Modifier.align(Alignment.Center).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     if (!failed) CircularProgressIndicator(color = Color.White)
                     Text(it, color = Color.White, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 12.dp))
+                }
+            }
+            // En horizontal (pantalla completa) la TV es Premium: el canal sigue sonando detrás del aviso.
+            if (landscape && !isPremium) {
+                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f)), contentAlignment = Alignment.Center) {
+                    Column(
+                        Modifier.padding(horizontal = 32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Text(
+                            "Ver la tele en horizontal es Premium",
+                            color = Color.White,
+                            style = MaterialTheme.typography.titleLarge,
+                            textAlign = TextAlign.Center,
+                        )
+                        Text(
+                            "Gira el móvil a vertical para seguir viéndola gratis.",
+                            color = Color.White.copy(alpha = 0.85f),
+                            style = MaterialTheme.typography.bodyMedium,
+                            textAlign = TextAlign.Center,
+                        )
+                        BigButton("Pásate a Premium", onGoPremium, Modifier.widthIn(max = 360.dp).fillMaxWidth(), ButtonStyle.Orange, compact = true)
+                    }
                 }
             }
             Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {

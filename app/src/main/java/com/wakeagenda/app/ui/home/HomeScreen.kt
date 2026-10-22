@@ -388,6 +388,7 @@ fun HomeScreen(
         if (showTip) viewModel.loadTip()
     }
     var showNews by rememberSaveable { mutableStateOf(false) }
+    val premiumVm: com.wakeagenda.app.ads.AdsViewModel = androidx.hilt.navigation.compose.hiltViewModel()
     if (showNews) {
         val news by viewModel.news.collectAsStateWithLifecycle()
         val reading by viewModel.reading.collectAsStateWithLifecycle()
@@ -403,6 +404,11 @@ fun HomeScreen(
             onWatchTv = {
                 viewModel.stopRadio()
                 viewModel.stopReading()
+            },
+            isPremium = premiumVm.isPremium.collectAsStateWithLifecycle().value,
+            onGoPremium = {
+                showNews = false
+                onOpenPremium()
             },
             onToggleRead = viewModel::toggleReadNews,
             onDismiss = {

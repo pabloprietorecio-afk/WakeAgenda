@@ -45,6 +45,8 @@ fun NewsDialog(
     tvChannels: com.wakeagenda.app.tv.TvChannelsResult?,
     onLoadTv: () -> Unit,
     onWatchTv: () -> Unit,
+    isPremium: Boolean,
+    onGoPremium: () -> Unit,
     radioState: com.wakeagenda.app.morning.RadioState,
     onPlayRadio: (com.wakeagenda.app.morning.RadioStation) -> Unit,
     onStopRadio: () -> Unit,
@@ -55,7 +57,7 @@ fun NewsDialog(
     var showTv by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
     // Mientras se ve la TV no se dibuja Noticias: tras girar el móvil quedaría por encima del vídeo.
     if (showTv) {
-        com.wakeagenda.app.ui.tv.TvDialog(tvChannels, onWatching = onWatchTv, onDismiss = { showTv = false })
+        com.wakeagenda.app.ui.tv.TvDialog(tvChannels, isPremium, onGoPremium, onWatching = onWatchTv, onDismiss = { showTv = false })
         return
     }
     if (showRadio) RadioDialog(radioStations, radioState, onPlayRadio, onStopRadio, onDismiss = { showRadio = false })
