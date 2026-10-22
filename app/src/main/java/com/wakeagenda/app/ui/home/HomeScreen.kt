@@ -212,6 +212,8 @@ class HomeViewModel @Inject constructor(
     private val _news = MutableStateFlow<com.wakeagenda.app.morning.NewsResult?>(null)
     val news: StateFlow<com.wakeagenda.app.morning.NewsResult?> = _news
 
+    fun homeCountry(): String? = userPrefs.homePlace.value?.countryCode
+
     fun loadNews() {
         _news.value = null
         viewModelScope.launch {
@@ -371,6 +373,7 @@ fun HomeScreen(
         NewsDialog(
             result = news,
             readingIndex = reading,
+            radioStations = com.wakeagenda.app.morning.RadioStations.forCountry(viewModel.homeCountry()),
             onToggleRead = viewModel::toggleReadNews,
             onDismiss = {
                 viewModel.stopReading()

@@ -36,7 +36,15 @@ import com.wakeagenda.app.ui.components.SoftCard
 
 /** Titulares de portada de tu zona; [result] null mientras se descargan. */
 @Composable
-fun NewsDialog(result: NewsResult?, readingIndex: Int, onToggleRead: () -> Unit, onDismiss: () -> Unit) {
+fun NewsDialog(
+    result: NewsResult?,
+    readingIndex: Int,
+    radioStations: List<com.wakeagenda.app.morning.RadioStation>?,
+    onToggleRead: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var showRadio by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    if (showRadio) RadioDialog(radioStations, onDismiss = { showRadio = false })
     Dialog(onDismissRequest = onDismiss) {
         SoftCard {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -81,6 +89,7 @@ fun NewsDialog(result: NewsResult?, readingIndex: Int, onToggleRead: () -> Unit,
                         )
                     }
                 }
+                BigButton("Radio: emisoras principales", { showRadio = true }, Modifier.fillMaxWidth(), ButtonStyle.Blue, compact = true)
                 BigButton("Cerrar", onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
             }
         }
