@@ -42,6 +42,9 @@ fun NewsDialog(
     result: NewsResult?,
     readingIndex: Int,
     radioStations: List<com.wakeagenda.app.morning.RadioStation>?,
+    tvChannels: com.wakeagenda.app.tv.TvChannelsResult?,
+    onLoadTv: () -> Unit,
+    onWatchTv: () -> Unit,
     radioState: com.wakeagenda.app.morning.RadioState,
     onPlayRadio: (com.wakeagenda.app.morning.RadioStation) -> Unit,
     onStopRadio: () -> Unit,
@@ -49,6 +52,8 @@ fun NewsDialog(
     onDismiss: () -> Unit,
 ) {
     var showRadio by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    var showTv by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    if (showTv) com.wakeagenda.app.ui.tv.TvDialog(tvChannels, onWatching = onWatchTv, onDismiss = { showTv = false })
     if (showRadio) RadioDialog(radioStations, radioState, onPlayRadio, onStopRadio, onDismiss = { showRadio = false })
     Dialog(onDismissRequest = onDismiss) {
         SoftCard {
@@ -94,7 +99,13 @@ fun NewsDialog(
                         )
                     }
                 }
-                BigButton("Radio: emisoras principales", { showRadio = true }, Modifier.fillMaxWidth(), ButtonStyle.Blue, compact = true)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    BigButton("Radio", { showRadio = true }, Modifier.weight(1f), ButtonStyle.Blue, compact = true)
+                    BigButton("TV", {
+                        onLoadTv()
+                        showTv = true
+                    }, Modifier.weight(1f), ButtonStyle.Green, compact = true)
+                }
                 BigButton("Cerrar", onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
             }
         }

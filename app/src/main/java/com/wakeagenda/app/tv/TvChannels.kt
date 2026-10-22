@@ -1,0 +1,90 @@
+package com.wakeagenda.app.tv
+
+import java.net.HttpURLConnection
+import java.net.URL
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+
+/** Un canal con una o más emisiones (m3u8 https) para probar en orden. */
+data class TvChannel(val name: String, val web: String?, val urls: List<String>)
+
+/** Grupo de canales (Generalistas, Informativos, Deportivos…). */
+data class TvAmbit(val name: String, val channels: List<TvChannel>)
+
+sealed interface TvChannelsResult {
+    data class Ready(val ambits: List<TvAmbit>) : TvChannelsResult
+    data class Error(val detail: String = "") : TvChannelsResult
+}
+
+/** Lectura (pura y comprobable) de la lista de canales de TDTChannels: países → ámbitos → canales → opciones. */
+object TvChannelsParser {
+    fun parse(text: String): List<TvAmbit> {
+        val countries = JSONObject(text).optJSONArray("countries") ?: return emptyList()
+        // Solo hay España; si hubiera más, se prefiere la que se llame España.
+        var country = countries.optJSONObject(0)
+        for (i in 0 until countries.length()) {
+            val c = countries.optJSONObject(i) ?: continue
+            if (c.optString("name").startsWith("Espa", ignoreCase = true)) country = c
+        }
+        val ambits = country?.optJSONArray("ambits") ?: return emptyList()
+        val result = ArrayList<TvAmbit>()
+        for (i in 0 until ambits.length()) {
+            val ambit = ambits.optJSONObject(i) ?: continue
+            val channels = ambit.optJSONArray("channels") ?: continue
+            val list = ArrayList<TvChannel>()
+            for (j in 0 until channels.length()) {
+                val ch = channels.optJSONObject(j) ?: continue
+                val name = ch.optString("name").trim()
+                if (name.isEmpty()) continue
+                val options = ch.optJSONArray("options")
+                val urls = ArrayList<String>()
+                if (options != null) {
+                    for (k in 0 until options.length()) {
+                        val o = options.optJSONObject(k) ?: continue
+                        val url = o.optString("url")
+                        if (o.optString("format").equals("m3u8", ignoreCase = true) && url.startsWith("https://")) urls += url
+                    }
+                }
+                // Sin emisión directa utilizable no se muestra el canal.
+                if (urls.isNotEmpty()) list += TvChannel(name, ch.optString("web").ifBlank { null }, urls.distinct())
+            }
+            if (list.isNotEmpty()) result += TvAmbit(ambit.optString("name").trim().ifEmpty { "Canales" }, list)
+        }
+        return result
+    }
+}
+
+/** Descarga la lista de canales de TV de TDTChannels (se guarda 30 min en memoria). */
+@Singleton
+class TvChannelsService @Inject constructor() {
+    private var cached: Pair<Long, List<TvAmbit>>? = null
+
+    suspend fun load(now: Long = System.currentTimeMillis()): TvChannelsResult = withContext(Dispatchers.IO) {
+        cached?.let { (at, list) -> if (now - at < 30 * 60_000L) return@withContext TvChannelsResult.Ready(list) }
+        try {
+            val c = (URL(LIST_URL).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 8_000
+                readTimeout = 30_000
+                setRequestProperty("User-Agent", "WakeAgenda/1.0 (Android)")
+            }
+            try {
+                if (c.responseCode !in 200..299) return@withContext TvChannelsResult.Error("HTTP ${c.responseCode}")
+                val ambits = TvChannelsParser.parse(c.inputStream.bufferedReader().use { it.readText() })
+                if (ambits.isEmpty()) return@withContext TvChannelsResult.Error()
+                cached = now to ambits
+                TvChannelsResult.Ready(ambits)
+            } finally {
+                c.disconnect()
+            }
+        } catch (e: Exception) {
+            TvChannelsResult.Error(e.javaClass.simpleName + (e.message?.let { ": " + it.take(80) } ?: ""))
+        }
+    }
+
+    companion object {
+        const val LIST_URL = "https://www.tdtchannels.com/lists/tv.json"
+    }
+}

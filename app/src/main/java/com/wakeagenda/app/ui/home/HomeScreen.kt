@@ -150,7 +150,18 @@ class HomeViewModel @Inject constructor(
     private val placeService: com.wakeagenda.app.weather.PlaceService,
     @dagger.hilt.android.qualifiers.ApplicationContext private val appContext: android.content.Context,
     private val radioPlayer: com.wakeagenda.app.morning.RadioPlayer,
+    private val tvChannelsService: com.wakeagenda.app.tv.TvChannelsService,
 ) : ViewModel() {
+
+    private val _tvChannels = MutableStateFlow<com.wakeagenda.app.tv.TvChannelsResult?>(null)
+    val tvChannels: StateFlow<com.wakeagenda.app.tv.TvChannelsResult?> = _tvChannels
+
+    fun loadTvChannels() {
+        if (_tvChannels.value is com.wakeagenda.app.tv.TvChannelsResult.Ready) return
+        _tvChannels.value = null
+        viewModelScope.launch { _tvChannels.value = tvChannelsService.load() }
+    }
+
 
     val radioState: StateFlow<com.wakeagenda.app.morning.RadioState> = radioPlayer.state
     fun playRadio(station: com.wakeagenda.app.morning.RadioStation) = radioPlayer.play(station)
@@ -387,6 +398,9 @@ fun HomeScreen(
             radioState = viewModel.radioState.collectAsStateWithLifecycle().value,
             onPlayRadio = viewModel::playRadio,
             onStopRadio = viewModel::stopRadio,
+            tvChannels = viewModel.tvChannels.collectAsStateWithLifecycle().value,
+            onLoadTv = viewModel::loadTvChannels,
+            onWatchTv = viewModel::stopRadio,
             onToggleRead = viewModel::toggleReadNews,
             onDismiss = {
                 viewModel.stopReading()
