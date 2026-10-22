@@ -51,8 +51,7 @@ internal fun httpGetJson(url: String): JSONObject {
 }
 
 /**
- * Búsqueda de lugares (autocompletado, Open-Meteo Geocoding: ciudades y poblaciones, no direcciones
- * ni negocios), ubicación actual del dispositivo y nombre del lugar a partir de coordenadas.
+ * Búsqueda de poblaciones (Geocoder del sistema), ubicación actual del dispositivo y nombre del lugar a partir de coordenadas.
  */
 @Singleton
 class PlaceService @Inject constructor(
@@ -60,26 +59,38 @@ class PlaceService @Inject constructor(
 ) {
     private val spanish = Locale.forLanguageTag("es-ES")
 
+    /** Busca poblaciones por nombre con el Geocoder del sistema (sin claves ni servicios de terceros). */
     suspend fun search(query: String): List<Place> = withContext(Dispatchers.IO) {
-        try {
-            val json = httpGetJson(
-                "https://geocoding-api.open-meteo.com/v1/search?name=${URLEncoder.encode(query, "UTF-8")}" +
-                    "&count=6&language=es&format=json",
-            )
-            val results = json.optJSONArray("results") ?: return@withContext emptyList()
-            (0 until results.length()).map { results.getJSONObject(it) }.map {
-                Place(
-                    name = it.optString("name"),
-                    region = it.optString("admin1"),
-                    country = it.optString("country"),
-                    latitude = it.getDouble("latitude"),
-                    longitude = it.getDouble("longitude"),
-                    countryCode = it.optString("country_code"),
-                )
-            }.distinctBy { it.label }
+        if (query.isBlank() || !Geocoder.isPresent()) return@withContext emptyList()
+        val geocoder = Geocoder(context, spanish)
+        val addresses: List<Address> = try {
+            if (Build.VERSION.SDK_INT >= 33) {
+                withTimeoutOrNull(8_000) {
+                    suspendCancellableCoroutine<List<Address>> { cont ->
+                        geocoder.getFromLocationName(query, 8, object : Geocoder.GeocodeListener {
+                            override fun onGeocode(addresses: MutableList<Address>) {
+                                cont.resume(addresses.toList())
+                            }
+
+                            override fun onError(errorMessage: String?) {
+                                cont.resume(emptyList())
+                            }
+                        })
+                    }
+                } ?: emptyList()
+            } else {
+                @Suppress("DEPRECATION")
+                geocoder.getFromLocationName(query, 8)?.toList() ?: emptyList()
+            }
         } catch (e: Exception) {
             emptyList()
         }
+        addresses.mapNotNull { a ->
+            // Solo poblaciones: se descartan calles y portales sin localidad.
+            val name = a.locality ?: a.subAdminArea ?: return@mapNotNull null
+            if (!a.hasLatitude() || !a.hasLongitude()) return@mapNotNull null
+            Place(name, a.adminArea.orEmpty(), a.countryName.orEmpty(), a.latitude, a.longitude, a.countryCode.orEmpty())
+        }.distinctBy { it.label }.take(6)
     }
 
     /** ¿Tiene la app permiso de ubicación (aproximada o precisa)? */

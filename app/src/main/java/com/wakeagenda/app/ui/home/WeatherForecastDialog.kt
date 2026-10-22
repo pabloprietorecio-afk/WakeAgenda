@@ -160,6 +160,11 @@ private fun ForecastContent(state: ForecastState.Ready) {
                     DayRow(day, index, weekMin, weekMax)
                 }
             }
+            Text(
+                (if (data.source.isBlank()) "" else "Datos: ${data.source}. ") + "Previsión orientativa.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Spacer(Modifier.height(4.dp))
         }
     }

@@ -42,12 +42,17 @@ private val CREDITS = listOf(
         listOf("openstreetmap.org/copyright" to "https://www.openstreetmap.org/copyright"),
     ),
     Credit(
-        "Open-Meteo",
-        "Datos meteorológicos de Open-Meteo.com, bajo licencia CC BY 4.0.",
+        "MET Norway",
+        "Datos meteorológicos del Instituto Meteorológico de Noruega (MET Norway), bajo licencia CC BY 4.0.",
         listOf(
-            "open-meteo.com" to "https://open-meteo.com/",
+            "met.no" to "https://www.met.no/en",
             "Licencia CC BY 4.0" to "https://creativecommons.org/licenses/by/4.0/",
         ),
+    ),
+    Credit(
+        "WeatherAPI.com",
+        "Datos meteorológicos de respaldo de WeatherAPI.com. La previsión es orientativa y no debe usarse como única base para decisiones de seguridad, navegación o emergencias.",
+        listOf("weatherapi.com" to "https://www.weatherapi.com/"),
     ),
     Credit(
         "Wikipedia",

@@ -23,6 +23,14 @@ android {
         val placesKey = (System.getenv("PLACES_API_KEY") ?: (project.findProperty("PLACES_API_KEY") as String?) ?: "")
             .replace("\"", "")
         buildConfigField("String", "PLACES_API_KEY", "\"$placesKey\"")
+        // Respaldo del tiempo (WeatherAPI.com, plan gratuito). Sin clave solo se usa MET Norway.
+        val weatherApiKey = (System.getenv("WEATHERAPI_KEY") ?: (project.findProperty("WEATHERAPI_KEY") as String?) ?: "")
+            .replace("\"", "").trim()
+        buildConfigField("String", "WEATHERAPI_KEY", "\"$weatherApiKey\"")
+        // Contacto que MET Norway exige en el User-Agent (correo o web de la app).
+        val metContact = (System.getenv("MET_CONTACT") ?: (project.findProperty("MET_CONTACT") as String?) ?: "")
+            .replace("\"", "").trim().ifEmpty { "github.com/pabloprietorecio-afk/wakeagenda" }
+        buildConfigField("String", "MET_CONTACT", "\"$metContact\"")
 
         // AdMob. Sin variables de entorno / propiedades se usan los IDs de PRUEBA oficiales de Google
         // (nunca generan ingresos pero tampoco infringen la política). Los IDs reales se pasan

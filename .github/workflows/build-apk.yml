@@ -32,6 +32,7 @@ jobs:
       - name: Pruebas unitarias
         env:
           PLACES_API_KEY: ${{ secrets.PLACES_API_KEY }}
+          WEATHERAPI_KEY: ${{ secrets.WEATHERAPI_KEY }}
         run: |
           set -o pipefail
           ./gradlew testDebugUnitTest --stacktrace 2>&1 | tee test.log
@@ -54,6 +55,7 @@ jobs:
       - name: Compilar APK
         env:
           PLACES_API_KEY: ${{ secrets.PLACES_API_KEY }}
+          WEATHERAPI_KEY: ${{ secrets.WEATHERAPI_KEY }}
         run: |
           set -o pipefail
           ./gradlew assembleDebug --stacktrace 2>&1 | tee build.log

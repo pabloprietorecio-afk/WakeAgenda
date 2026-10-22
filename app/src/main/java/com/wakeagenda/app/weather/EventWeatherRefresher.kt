@@ -56,6 +56,6 @@ class EventWeatherRefresher @Inject constructor(
 
     private companion object {
         const val MIN_REFRESH_MILLIS = 3 * 60 * 60 * 1000L
-        const val MAX_DAYS_AHEAD = 15L
+        const val MAX_DAYS_AHEAD = 8L
     }
 }

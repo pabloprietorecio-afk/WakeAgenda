@@ -296,7 +296,7 @@ class EventEditViewModel @Inject constructor(
                     )
                     WeatherResult.OutOfRange -> st.copy(
                         weatherLoading = false, weatherSummary = null, weatherAdvice = null,
-                        weatherMessage = "La previsión solo está disponible para los próximos 15 días.",
+                        weatherMessage = "La previsión solo está disponible para los próximos 9 días.",
                     )
                     WeatherResult.NetworkError -> st.copy(
                         weatherLoading = false,

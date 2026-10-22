@@ -2,10 +2,10 @@ package com.wakeagenda.app.weather
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.json.JSONObject
-import java.net.URLEncoder
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.roundToInt
@@ -30,12 +30,26 @@ sealed interface WeatherResult {
 }
 
 /**
- * Previsión vía Open-Meteo (sin clave de API). Antes de publicar con anuncios o Premium hay que
- * revisar sus condiciones de uso comercial y, si procede, contratar su plan de pago o cambiar
- * de proveedor (OpenWeather, WeatherAPI...). El acceso está aislado tras esta clase.
+ * Previsión del tiempo con varias fuentes gratuitas: MET Norway como principal (unos 9 días, sin clave) y
+ * WeatherAPI.com como respaldo (3 días, solo si hay clave). Todo sale de una misma previsión en bruto
+ * ([ForecastData]), con una pequeña caché en memoria para no repetir peticiones.
  */
 @Singleton
-class WeatherService @Inject constructor() {
+class WeatherService @Inject constructor(
+    private val places: PlaceService,
+) {
+    private val cache = HashMap<String, Pair<Long, ForecastData>>()
+
+    /** Previsión en bruto de unas coordenadas: la principal y, si falla, el respaldo. null si ninguna responde. */
+    suspend fun load(lat: Double, lon: Double): ForecastData? = withContext(Dispatchers.IO) {
+        val key = String.format(java.util.Locale.US, "%.2f,%.2f", lat, lon)
+        val nowMs = System.currentTimeMillis()
+        synchronized(cache) { cache[key] }?.let { (at, data) -> if (nowMs - at < CACHE_MILLIS) return@withContext data }
+        val zone = ZoneId.systemDefault()
+        val data = MetNorway.fetch(lat, lon, zone) ?: WeatherApiCom.fetch(lat, lon, zone)
+        if (data != null) synchronized(cache) { cache[key] = nowMs to data }
+        data
+    }
 
     suspend fun forecastFor(
         location: String,
@@ -54,41 +68,19 @@ class WeatherService @Inject constructor() {
                 lat = place.latitude
                 lon = place.longitude
             } else {
-                val geo = getJson(
-                    "https://geocoding-api.open-meteo.com/v1/search?name=${enc(location.substringBefore(",").trim())}&count=1&language=es&format=json",
-                )
-                val found = geo.optJSONArray("results")?.optJSONObject(0)
+                val found = places.search(location.substringBefore(",").trim()).firstOrNull()
                     ?: return@withContext WeatherResult.LocationNotFound(location)
-                lat = found.getDouble("latitude")
-                lon = found.getDouble("longitude")
+                lat = found.latitude
+                lon = found.longitude
             }
-
-            val forecast = getJson(
-                "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
-                    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
-                    "&hourly=weather_code,temperature_2m" +
-                    "&timezone=auto&start_date=$date&end_date=$date",
-            )
-            val daily = forecast.getJSONObject("daily")
-            val code = daily.getJSONArray("weather_code").getInt(0)
-            val tMax = daily.getJSONArray("temperature_2m_max").getDouble(0)
-            val tMin = daily.getJSONArray("temperature_2m_min").getDouble(0)
-            val rain = if (daily.getJSONArray("precipitation_probability_max").isNull(0)) 0
-            else daily.getJSONArray("precipitation_probability_max").getInt(0)
-
-            // Dato horario para la hora exacta del evento; si falta, se usa el del día completo.
-            val hourly = forecast.optJSONObject("hourly")
-            val hourIndex = time.hour
-            val hourCode = hourly?.optJSONArray("weather_code")
-                ?.takeIf { !it.isNull(hourIndex) }?.getInt(hourIndex)
-            val hourTemp = hourly?.optJSONArray("temperature_2m")
-                ?.takeIf { !it.isNull(hourIndex) }?.getDouble(hourIndex)
-
-            val base = buildForecast(code, tMax, tMin, rain)
+            val data = load(lat, lon) ?: return@withContext WeatherResult.NetworkError
+            val day = data.day(date) ?: return@withContext WeatherResult.OutOfRange
+            val sample = data.at(LocalDateTime.of(date, time))
+            val base = buildForecast(day.code, day.maxC.toDouble(), day.minC.toDouble(), day.rainPct)
             WeatherResult.Success(
                 base.copy(
-                    code = hourCode ?: code,
-                    tempC = (hourTemp ?: ((tMax + tMin) / 2)).roundToInt(),
+                    code = sample?.code ?: day.code,
+                    tempC = (sample?.tempC ?: ((day.maxC + day.minC) / 2.0)).roundToInt(),
                 ),
             )
         } catch (e: Exception) {
@@ -97,40 +89,14 @@ class WeatherService @Inject constructor() {
     }
 
     /** Tiempo actual en unas coordenadas; null si no hay red o la consulta falla. */
-    suspend fun currentConditions(lat: Double, lon: Double): CurrentWeather? = withContext(Dispatchers.IO) {
-        try {
-            val current = getJson(
-                "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
-                    "&current=weather_code,temperature_2m,wind_speed_10m,is_day&timezone=auto",
-            ).getJSONObject("current")
-            CurrentWeather(
-                code = current.getInt("weather_code"),
-                tempC = current.getDouble("temperature_2m").roundToInt(),
-                isDay = current.getInt("is_day") == 1,
-                windKmh = current.getDouble("wind_speed_10m"),
-            )
-        } catch (e: Exception) {
-            null
-        }
+    suspend fun currentConditions(lat: Double, lon: Double): CurrentWeather? {
+        val now = load(lat, lon)?.now ?: return null
+        return CurrentWeather(now.code, now.tempC.roundToInt(), now.isDay, now.windKmh)
     }
 
-    /** Hoy y los 5 días siguientes, con detalle horario y valores de ahora; null si falla la consulta. */
-    suspend fun weekForecast(lat: Double, lon: Double): WeekForecast? = withContext(Dispatchers.IO) {
-        try {
-            WeekForecastParser.parse(
-                getJson(
-                    "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
-                        "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day" +
-                        "&hourly=temperature_2m,weather_code,precipitation_probability,is_day" +
-                        "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max," +
-                        "precipitation_sum,wind_speed_10m_max,uv_index_max,sunrise,sunset" +
-                        "&timezone=auto&forecast_days=6",
-                ),
-            )
-        } catch (e: Exception) {
-            null
-        }
-    }
+    /** Hoy y los días siguientes (hasta 6), con detalle horario y valores de ahora; null si falla la consulta. */
+    suspend fun weekForecast(lat: Double, lon: Double): WeekForecast? =
+        load(lat, lon)?.toWeekForecast(LocalDateTime.now())
 
     internal fun buildForecast(code: Int, tMax: Double, tMin: Double, rainProbability: Int): WeatherForecast {
         val max = tMax.roundToInt()
@@ -160,12 +126,10 @@ class WeatherService @Inject constructor() {
         else -> "Variable"
     }
 
-    private fun getJson(url: String): JSONObject = httpGetJson(url)
-
-    private fun enc(value: String) = URLEncoder.encode(value, "UTF-8")
-
     private companion object {
-        const val MAX_DAYS_AHEAD = 15L
+        /** MET Norway da unos 9 días de previsión. */
+        const val MAX_DAYS_AHEAD = 8L
+        const val CACHE_MILLIS = 15 * 60_000L
         val SNOW_CODES = setOf(71, 73, 75, 77, 85, 86)
         val THUNDER_CODES = setOf(95, 96, 99)
     }

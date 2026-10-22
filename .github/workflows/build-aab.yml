@@ -63,6 +63,7 @@ jobs:
       - name: Pruebas unitarias
         env:
           PLACES_API_KEY: ${{ secrets.PLACES_API_KEY }}
+          WEATHERAPI_KEY: ${{ secrets.WEATHERAPI_KEY }}
         run: |
           set -o pipefail
           ./gradlew testDebugUnitTest --stacktrace 2>&1 | tee test.log
@@ -86,6 +87,7 @@ jobs:
       - name: Compilar AAB firmado
         env:
           PLACES_API_KEY: ${{ secrets.PLACES_API_KEY }}
+          WEATHERAPI_KEY: ${{ secrets.WEATHERAPI_KEY }}
           ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
           ADMOB_BANNER_ID: ${{ secrets.ADMOB_BANNER_ID }}
           ADMOB_INTERSTITIAL_ID: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
