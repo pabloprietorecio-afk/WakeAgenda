@@ -45,6 +45,10 @@ fun NewsDialog(
     radioStations: List<com.wakeagenda.app.morning.RadioStation>?,
     tvChannels: com.wakeagenda.app.tv.TvChannelsResult?,
     onLoadTv: () -> Unit,
+    favoriteTv: Set<String>,
+    onToggleFavoriteTv: (String) -> Unit,
+    favoriteRadio: Set<String>,
+    onToggleFavoriteRadio: (String) -> Unit,
     onWatchTv: () -> Unit,
     isPremium: Boolean,
     onGoPremium: () -> Unit,
@@ -58,10 +62,18 @@ fun NewsDialog(
     var showTv by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
     // Mientras se ve la TV no se dibuja Noticias: tras girar el móvil quedaría por encima del vídeo.
     if (showTv) {
-        com.wakeagenda.app.ui.tv.TvDialog(tvChannels, isPremium, onGoPremium, onWatching = onWatchTv, onDismiss = { showTv = false })
+        com.wakeagenda.app.ui.tv.TvDialog(
+            tvChannels, isPremium, favoriteTv, onToggleFavoriteTv, onGoPremium,
+            onWatching = onWatchTv, onDismiss = { showTv = false },
+        )
         return
     }
-    if (showRadio) RadioDialog(radioStations, radioState, onPlayRadio, onStopRadio, onDismiss = { showRadio = false })
+    if (showRadio) {
+        RadioDialog(
+            radioStations, radioState, favoriteRadio, onToggleFavoriteRadio, onPlayRadio, onStopRadio,
+            onDismiss = { showRadio = false },
+        )
+    }
     Dialog(onDismissRequest = onDismiss) {
         SoftCard {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {

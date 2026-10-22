@@ -104,6 +104,11 @@ class MorningBriefViewModel @Inject constructor(
         }
     }
 
+    val favoriteTv: StateFlow<Set<String>> = prefs.favoriteTv
+    val favoriteRadio: StateFlow<Set<String>> = prefs.favoriteRadio
+    fun toggleFavoriteTv(name: String) = prefs.toggleFavoriteTv(name)
+    fun toggleFavoriteRadio(name: String) = prefs.toggleFavoriteRadio(name)
+
     val radioState: StateFlow<RadioState> = radioPlayer.state
     val radioStations: List<RadioStation>? get() = RadioStations.forCountry(prefs.homePlace.value?.countryCode)
 

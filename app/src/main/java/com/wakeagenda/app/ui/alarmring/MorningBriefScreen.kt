@@ -65,13 +65,27 @@ fun MorningBriefScreen(
     tvChannels: com.wakeagenda.app.tv.TvChannelsResult? = null,
     onLoadTv: () -> Unit = {},
     onWatchTv: () -> Unit = {},
+    favoriteTv: Set<String> = emptySet(),
+    onToggleFavoriteTv: (String) -> Unit = {},
+    favoriteRadio: Set<String> = emptySet(),
+    onToggleFavoriteRadio: (String) -> Unit = {},
     isPremium: Boolean = false,
     onGoPremium: () -> Unit = {},
 ) {
     var showTv by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
-    if (showTv) com.wakeagenda.app.ui.tv.TvDialog(tvChannels, isPremium, onGoPremium, onWatching = onWatchTv, onDismiss = { showTv = false })
+    if (showTv) {
+        com.wakeagenda.app.ui.tv.TvDialog(
+            tvChannels, isPremium, favoriteTv, onToggleFavoriteTv, onGoPremium,
+            onWatching = onWatchTv, onDismiss = { showTv = false },
+        )
+    }
     var showRadio by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-    if (showRadio) com.wakeagenda.app.ui.home.RadioDialog(radioStations, radioState, onPlayRadio, onStopRadio) { showRadio = false }
+    if (showRadio) {
+        com.wakeagenda.app.ui.home.RadioDialog(
+            radioStations, radioState, favoriteRadio, onToggleFavoriteRadio, onPlayRadio, onStopRadio,
+            onDismiss = { showRadio = false },
+        )
+    }
     AppBackground(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize()) {
         Column(

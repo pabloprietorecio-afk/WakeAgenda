@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.LiveTv
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -52,25 +53,40 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import com.wakeagenda.app.tv.TvChannel
 import com.wakeagenda.app.tv.TvChannelsResult
+import com.wakeagenda.app.data.prefs.Favorites
 import com.wakeagenda.app.ui.components.BigButton
 import com.wakeagenda.app.ui.components.ButtonStyle
+import com.wakeagenda.app.ui.components.FavoriteStar
+import com.wakeagenda.app.ui.theme.Amber
 import com.wakeagenda.app.ui.components.SearchField
 import com.wakeagenda.app.ui.components.SoftCard
 import com.wakeagenda.app.ui.components.matchesSearch
 
+/** Clave de la sección «Favoritos» del menú (no puede coincidir con el nombre de un ámbito real). */
+private const val FAVORITES_KEY = "★favoritos"
+
 /**
  * Lista de canales de TV por ámbitos; al tocar uno se abre el reproductor a pantalla completa.
  * [onWatching] avisa de que se va a ver un canal (para callar la radio).
+ * [favorites] son los nombres de los canales marcados con la estrella; salen también en una sección propia arriba.
  */
 @Composable
 fun TvDialog(
     result: TvChannelsResult?,
     isPremium: Boolean,
+    favorites: Set<String>,
+    onToggleFavorite: (String) -> Unit,
     onGoPremium: () -> Unit,
     onWatching: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     var playingName by rememberSaveable { mutableStateOf<String?>(null) }
+    // Lo que dice «dónde estaba» en el menú vive aquí, fuera del diálogo de la lista: al abrir el
+    // reproductor esa lista deja de dibujarse y, si el estado viviera dentro, se perdería.
+    val listScroll = rememberScrollState()
+    var openChosen by rememberSaveable { mutableStateOf(false) }
+    var openName by rememberSaveable { mutableStateOf<String?>(null) }
+    var query by rememberSaveable { mutableStateOf("") }
     val playing = (result as? TvChannelsResult.Ready)?.ambits?.flatMap { it.channels }?.firstOrNull { it.name == playingName }
     if (playing != null) {
         TvPlayerDialog(playing, isPremium, onGoPremium, onClose = { playingName = null })
@@ -89,19 +105,29 @@ fun TvDialog(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     is TvChannelsResult.Ready -> {
-                        var open by rememberSaveable { mutableStateOf(result.ambits.firstOrNull()?.name) }
-                        var query by rememberSaveable { mutableStateOf("") }
+                        val allChannels = result.ambits.flatMap { it.channels }.distinctBy { it.name }
+                        val favoriteChannels = Favorites.pick(allChannels, favorites) { it.name }
+                        // Sin haber elegido nada: los favoritos abiertos si los hay; si no, el primer ámbito.
+                        val open = when {
+                            openChosen -> openName
+                            favoriteChannels.isNotEmpty() -> FAVORITES_KEY
+                            else -> result.ambits.firstOrNull()?.name
+                        }
+                        val toggleSection = { key: String ->
+                            openChosen = true
+                            openName = if (open == key) null else key
+                        }
                         SearchField(query, { query = it }, "Buscar una cadena")
                         val startWatching = { channel: TvChannel ->
                             onWatching()
                             playingName = channel.name
                         }
                         Column(
-                            Modifier.heightIn(max = 400.dp).scrollWithBar(),
+                            Modifier.heightIn(max = 400.dp).scrollWithBar(listScroll),
                             verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
                             if (query.isNotBlank()) {
-                                val found = result.ambits.flatMap { it.channels }.distinctBy { it.name }.filter { matchesSearch(it.name, query) }
+                                val found = allChannels.filter { matchesSearch(it.name, query) }
                                 if (found.isEmpty()) {
                                     Text(
                                         "Ninguna cadena coincide con «${query.trim()}».",
@@ -110,28 +136,35 @@ fun TvDialog(
                                         modifier = Modifier.padding(vertical = 10.dp),
                                     )
                                 }
-                                found.forEach { channel -> ChannelRow(channel) { startWatching(channel) } }
+                                found.forEach { channel ->
+                                    ChannelRow(channel, channel.name in favorites, { onToggleFavorite(channel.name) }) { startWatching(channel) }
+                                }
                             } else {
+                                if (favoriteChannels.isNotEmpty()) {
+                                    val expanded = open == FAVORITES_KEY
+                                    SectionHeader("Favoritos (${favoriteChannels.size})", expanded, favorite = true) { toggleSection(FAVORITES_KEY) }
+                                    if (expanded) {
+                                        favoriteChannels.forEach { channel ->
+                                            ChannelRow(channel, true, { onToggleFavorite(channel.name) }) { startWatching(channel) }
+                                        }
+                                    }
+                                }
                                 result.ambits.forEach { ambit ->
                                     val expanded = open == ambit.name
-                                    Row(
-                                        Modifier.fillMaxWidth().clickable { open = if (expanded) null else ambit.name }.padding(vertical = 10.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        Text(
-                                            "${ambit.name} (${ambit.channels.size})",
-                                            style = MaterialTheme.typography.titleMedium,
-                                            color = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.weight(1f),
-                                        )
-                                        Icon(if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, tint = MaterialTheme.colorScheme.primary)
-                                    }
+                                    SectionHeader("${ambit.name} (${ambit.channels.size})", expanded, favorite = false) { toggleSection(ambit.name) }
                                     if (expanded) {
-                                        ambit.channels.forEach { channel -> ChannelRow(channel) { startWatching(channel) } }
+                                        ambit.channels.forEach { channel ->
+                                            ChannelRow(channel, channel.name in favorites, { onToggleFavorite(channel.name) }) { startWatching(channel) }
+                                        }
                                     }
                                 }
                             }
                         }
+                        Text(
+                            "Toca la estrella para guardar un canal en Favoritos.",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
                 BigButton("Cerrar", onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
@@ -247,18 +280,42 @@ private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: 
     }
 }
 
+/** Cabecera desplegable de un grupo de canales; la de Favoritos lleva una estrella. */
 @Composable
-private fun ChannelRow(channel: TvChannel, onClick: () -> Unit) {
+private fun SectionHeader(title: String, expanded: Boolean, favorite: Boolean, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp, horizontal = 4.dp),
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Rounded.LiveTv, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(26.dp))
+        if (favorite) {
+            Icon(Icons.Rounded.Star, null, tint = Amber, modifier = Modifier.padding(end = 8.dp).size(26.dp))
+        }
         Text(
-            channel.name,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(start = 12.dp),
+            title,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.weight(1f),
         )
+        Icon(if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, tint = MaterialTheme.colorScheme.primary)
+    }
+}
+
+/** Un canal: tocar el nombre lo abre; la estrella de la derecha lo marca o desmarca como favorito. */
+@Composable
+private fun ChannelRow(channel: TvChannel, isFavorite: Boolean, onToggleFavorite: () -> Unit, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.weight(1f).clickable(onClick = onClick).padding(vertical = 15.dp, horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Rounded.LiveTv, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(26.dp))
+            Text(
+                channel.name,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(start = 12.dp),
+            )
+        }
+        FavoriteStar(isFavorite, channel.name, onToggleFavorite)
     }
 }

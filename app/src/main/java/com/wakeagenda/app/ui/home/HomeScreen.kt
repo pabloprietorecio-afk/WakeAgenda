@@ -163,6 +163,11 @@ class HomeViewModel @Inject constructor(
     }
 
 
+    val favoriteTv: StateFlow<Set<String>> = userPrefs.favoriteTv
+    val favoriteRadio: StateFlow<Set<String>> = userPrefs.favoriteRadio
+    fun toggleFavoriteTv(name: String) = userPrefs.toggleFavoriteTv(name)
+    fun toggleFavoriteRadio(name: String) = userPrefs.toggleFavoriteRadio(name)
+
     val radioState: StateFlow<com.wakeagenda.app.morning.RadioState> = radioPlayer.state
     fun playRadio(station: com.wakeagenda.app.morning.RadioStation) = radioPlayer.play(station)
     fun stopRadio() = radioPlayer.stop()
@@ -401,6 +406,10 @@ fun HomeScreen(
             onStopRadio = viewModel::stopRadio,
             tvChannels = viewModel.tvChannels.collectAsStateWithLifecycle().value,
             onLoadTv = viewModel::loadTvChannels,
+            favoriteTv = viewModel.favoriteTv.collectAsStateWithLifecycle().value,
+            onToggleFavoriteTv = viewModel::toggleFavoriteTv,
+            favoriteRadio = viewModel.favoriteRadio.collectAsStateWithLifecycle().value,
+            onToggleFavoriteRadio = viewModel::toggleFavoriteRadio,
             onWatchTv = {
                 viewModel.stopRadio()
                 viewModel.stopReading()

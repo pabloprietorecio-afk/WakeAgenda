@@ -81,6 +81,29 @@ class UserPrefs @Inject constructor(
         _homePlace.value = place
     }
 
+    /** Canales de TV favoritos (por nombre). */
+    private val _favoriteTv = MutableStateFlow(readSet(KEY_FAV_TV))
+    val favoriteTv: StateFlow<Set<String>> = _favoriteTv.asStateFlow()
+
+    fun toggleFavoriteTv(name: String) {
+        val next = Favorites.toggle(_favoriteTv.value, name)
+        prefs.edit().putStringSet(KEY_FAV_TV, next.toSet()).apply()
+        _favoriteTv.value = next
+    }
+
+    /** Emisoras de radio favoritas (por nombre). */
+    private val _favoriteRadio = MutableStateFlow(readSet(KEY_FAV_RADIO))
+    val favoriteRadio: StateFlow<Set<String>> = _favoriteRadio.asStateFlow()
+
+    fun toggleFavoriteRadio(name: String) {
+        val next = Favorites.toggle(_favoriteRadio.value, name)
+        prefs.edit().putStringSet(KEY_FAV_RADIO, next.toSet()).apply()
+        _favoriteRadio.value = next
+    }
+
+    // Se copia: el conjunto que devuelve SharedPreferences no se debe modificar.
+    private fun readSet(key: String): Set<String> = prefs.getStringSet(key, emptySet())?.toSet().orEmpty()
+
     private fun readHomePlace(): HomePlace? {
         val name = prefs.getString(KEY_HOME_NAME, null) ?: return null
         val lat = prefs.getString(KEY_HOME_LAT, null)?.toDoubleOrNull() ?: return null
@@ -97,5 +120,7 @@ class UserPrefs @Inject constructor(
         const val KEY_HOME_LAT = "home_lat"
         const val KEY_HOME_LON = "home_lon"
         const val KEY_HOME_COUNTRY = "home_country"
+        const val KEY_FAV_TV = "favorite_tv"
+        const val KEY_FAV_RADIO = "favorite_radio"
     }
 }

@@ -72,6 +72,12 @@ fun Modifier.scrollWithBar(): Modifier = composed {
     this.scrollIndicator(state).verticalScroll(state)
 }
 
+/**
+ * Igual que [scrollWithBar] pero con el estado de scroll en manos de quien llama: así la posición
+ * sobrevive aunque la lista salga un momento de la pantalla (p. ej. al abrir el reproductor).
+ */
+fun Modifier.scrollWithBar(state: ScrollState): Modifier = this.scrollIndicator(state).verticalScroll(state)
+
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawThumb(
     color: androidx.compose.ui.graphics.Color,
     width: Float,

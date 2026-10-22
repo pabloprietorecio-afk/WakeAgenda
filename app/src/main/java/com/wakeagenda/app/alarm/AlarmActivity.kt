@@ -73,6 +73,8 @@ class AlarmActivity : ComponentActivity() {
                     val briefPremium by briefViewModel.isPremium.collectAsStateWithLifecycle()
                     val briefRadio by briefViewModel.radioState.collectAsStateWithLifecycle()
                     val briefVoiceOn by briefViewModel.voiceOn.collectAsStateWithLifecycle()
+                    val briefFavoriteTv by briefViewModel.favoriteTv.collectAsStateWithLifecycle()
+                    val briefFavoriteRadio by briefViewModel.favoriteRadio.collectAsStateWithLifecycle()
                     MorningBriefScreen(
                         voiceOn = briefVoiceOn,
                         onToggleVoice = briefViewModel::toggleVoice,
@@ -87,6 +89,10 @@ class AlarmActivity : ComponentActivity() {
                         tvChannels = briefTv,
                         onLoadTv = briefViewModel::loadTvChannels,
                         onWatchTv = briefViewModel::onWatchTv,
+                        favoriteTv = briefFavoriteTv,
+                        onToggleFavoriteTv = briefViewModel::toggleFavoriteTv,
+                        favoriteRadio = briefFavoriteRadio,
+                        onToggleFavoriteRadio = briefViewModel::toggleFavoriteRadio,
                         isPremium = briefPremium,
                         onGoPremium = {
                             // Abre la app (desde ahí: Más → Premium) y cierra la pantalla de la alarma.

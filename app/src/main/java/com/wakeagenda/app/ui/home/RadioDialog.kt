@@ -45,17 +45,28 @@ import androidx.compose.material3.CircularProgressIndicator
 import com.wakeagenda.app.ui.components.BigButton
 import com.wakeagenda.app.ui.components.ButtonStyle
 import com.wakeagenda.app.ui.components.SoftCard
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.wakeagenda.app.data.prefs.Favorites
+import com.wakeagenda.app.ui.components.FavoriteStar
+import com.wakeagenda.app.ui.theme.Amber
 
-/** Emisoras principales del país; [stations] null si aún no hay lista para esa zona. */
+/**
+ * Emisoras principales del país; [stations] null si aún no hay lista para esa zona.
+ * [favorites] son los nombres de las emisoras marcadas con la estrella; salen también en una sección propia arriba.
+ */
 @Composable
 fun RadioDialog(
     stations: List<RadioStation>?,
     state: RadioState,
+    favorites: Set<String>,
+    onToggleFavorite: (String) -> Unit,
     onPlay: (RadioStation) -> Unit,
     onStop: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val context = LocalContext.current
+    val listScroll = rememberScrollState()
     Dialog(onDismissRequest = onDismiss) {
         SoftCard {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -67,9 +78,10 @@ fun RadioDialog(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 } else {
-                    var query by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf("") }
+                    var query by rememberSaveable { mutableStateOf("") }
                     com.wakeagenda.app.ui.components.SearchField(query, { query = it }, "Buscar una emisora")
                     val shown = stations.filter { com.wakeagenda.app.ui.components.matchesSearch(it.name + " " + it.tagline, query) }
+                    val favoriteStations = if (query.isBlank()) Favorites.pick(stations, favorites) { it.name } else emptyList()
                     if (shown.isEmpty()) {
                         Text(
                             "Ninguna emisora coincide con «${query.trim()}».",
@@ -78,51 +90,22 @@ fun RadioDialog(
                         )
                     }
                     Column(
-                        Modifier.heightIn(max = 380.dp).scrollWithBar(),
+                        Modifier.heightIn(max = 380.dp).scrollWithBar(listScroll),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        shown.forEach { station ->
-                            val current = state.station == station.name && state.status != RadioStatus.Idle && state.status != RadioStatus.Stopped
-                            val status = if (current) state.status else RadioStatus.Idle
-                            Row(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(16.dp))
-                                    .clickable { if (current && status != RadioStatus.Error) onStop() else onPlay(station) }
-                                    .padding(vertical = 8.dp, horizontal = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
-                                    when (status) {
-                                        RadioStatus.Loading -> CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 3.dp)
-                                        RadioStatus.Playing -> Icon(Icons.Rounded.Stop, "Parar ${station.name}", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(34.dp))
-                                        else -> Icon(Icons.Rounded.PlayArrow, "Escuchar ${station.name}", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(34.dp))
-                                    }
-                                }
-                                Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
-                                    Text(station.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                                    val sub = when (status) {
-                                        RadioStatus.Playing -> "Sonando ahora"
-                                        RadioStatus.Loading -> "Conectando…"
-                                        RadioStatus.Error -> state.message ?: "No se puede reproducir"
-                                        else -> station.tagline
-                                    }
-                                    Text(
-                                        sub,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = if (status == RadioStatus.Error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                                Icon(
-                                    kindIcon(station.kind), null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(end = 6.dp).size(26.dp),
-                                )
+                        if (favoriteStations.isNotEmpty()) {
+                            RadioSectionTitle("Favoritas", favorite = true)
+                            favoriteStations.forEach { station ->
+                                StationRow(station, state, true, { onToggleFavorite(station.name) }, onPlay, onStop)
                             }
+                            RadioSectionTitle("Todas las emisoras", favorite = false)
+                        }
+                        shown.forEach { station ->
+                            StationRow(station, state, station.name in favorites, { onToggleFavorite(station.name) }, onPlay, onStop)
                         }
                     }
                     Text(
-                        "Toca una emisora para escucharla sin salir de la app.",
+                        "Toca una emisora para escucharla sin salir de la app. Toca la estrella para guardarla en Favoritas.",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -130,6 +113,68 @@ fun RadioDialog(
                 BigButton("Cerrar", onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
             }
         }
+    }
+}
+
+@Composable
+private fun RadioSectionTitle(title: String, favorite: Boolean) {
+    Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (favorite) {
+            Icon(Icons.Rounded.Star, null, tint = Amber, modifier = Modifier.padding(end = 8.dp).size(26.dp))
+        }
+        Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+    }
+}
+
+/** Una emisora: tocar la fila la sintoniza o la para; la estrella de la derecha la marca como favorita. */
+@Composable
+private fun StationRow(
+    station: RadioStation,
+    state: RadioState,
+    isFavorite: Boolean,
+    onToggleFavorite: () -> Unit,
+    onPlay: (RadioStation) -> Unit,
+    onStop: () -> Unit,
+) {
+    val current = state.station == station.name && state.status != RadioStatus.Idle && state.status != RadioStatus.Stopped
+    val status = if (current) state.status else RadioStatus.Idle
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier
+                .weight(1f)
+                .clip(RoundedCornerShape(16.dp))
+                .clickable { if (current && status != RadioStatus.Error) onStop() else onPlay(station) }
+                .padding(vertical = 8.dp, horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
+                when (status) {
+                    RadioStatus.Loading -> CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 3.dp)
+                    RadioStatus.Playing -> Icon(Icons.Rounded.Stop, "Parar ${station.name}", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(34.dp))
+                    else -> Icon(Icons.Rounded.PlayArrow, "Escuchar ${station.name}", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(34.dp))
+                }
+            }
+            Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
+                Text(station.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                val sub = when (status) {
+                    RadioStatus.Playing -> "Sonando ahora"
+                    RadioStatus.Loading -> "Conectando…"
+                    RadioStatus.Error -> state.message ?: "No se puede reproducir"
+                    else -> station.tagline
+                }
+                Text(
+                    sub,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (status == RadioStatus.Error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(
+                kindIcon(station.kind), null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(end = 6.dp).size(26.dp),
+            )
+        }
+        FavoriteStar(isFavorite, station.name, onToggleFavorite)
     }
 }
 
