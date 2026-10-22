@@ -615,11 +615,6 @@ fun HomeScreen(
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                 val slots = (maxHeight / EVENT_SLOT_HEIGHT).toInt()
                 val events = state.todayEvents
-                // Sin eventos hoy puede tapar el texto vacío; con eventos solo sale si sobra hueco.
-                val used = when {
-                    slots <= 0 || events.isEmpty() -> 0.dp
-                    else -> EVENT_SLOT_HEIGHT * events.size.coerceAtMost(slots)
-                }
                 when {
                     slots <= 0 -> Unit
                     events.isEmpty() -> SoftCard {
@@ -644,13 +639,17 @@ fun HomeScreen(
                         }
                     }
                 }
-                if (adsEnabled && !homeAdFailed && maxHeight - used >= 52.dp) {
+                // Sale siempre que toca, encima de lo que haya en este hueco.
+                if (adsEnabled && !homeAdFailed) {
                     com.wakeagenda.app.ads.BannerAd(
                         visible = homeAdShown,
                         onLoadedChange = { homeAdFailed = !it },
                         onRemoveAds = onOpenPremium,
-                        showRemoveLink = maxHeight - used >= com.wakeagenda.app.ads.BANNER_SLOT_DP.dp,
-                        modifier = Modifier.align(Alignment.BottomCenter),
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.94f))
+                            .padding(vertical = 4.dp),
                     )
                 }
             }
