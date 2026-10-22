@@ -1,6 +1,8 @@
 package com.wakeagenda.app.ui.navigation
 
 import androidx.compose.animation.fadeIn
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
@@ -86,6 +88,8 @@ object Routes {
 
 private data class Tab(val route: String, val label: String, val icon: ImageVector, val accent: @Composable () -> Color)
 
+private fun tabIndexOf(route: String?): Int = tabs.indexOfFirst { it.route == route }
+
 private val tabs = listOf(
     Tab(Routes.HOME, "Inicio", Icons.Rounded.Home) { Orange },
     Tab(Routes.ALARMS, "Alarmas", Icons.Rounded.Alarm) { Orange },
@@ -103,6 +107,7 @@ fun AppNav() {
     val idArg = listOf(navArgument("id") { type = NavType.LongType })
 
     val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val swipeThreshold = with(androidx.compose.ui.platform.LocalDensity.current) { 90.dp.toPx() }
 
     // Banner de anuncio: solo en Alarmas y Agenda, nunca para Premium ni sin consentimiento.
     val adsViewModel: AdsViewModel = hiltViewModel()
@@ -140,9 +145,45 @@ fun AppNav() {
                     .then(
                         if (showBar) Modifier.padding(bottom = 96.dp + navInset + bannerSlot)
                         else Modifier.navigationBarsPadding().imePadding(),
-                    ),
-                enterTransition = { slideInHorizontally { it / 10 } + fadeIn() },
-                exitTransition = { fadeOut() },
+                    )
+                    // Deslizar con el dedo cambia de pestaña. Si una pantalla tiene su propio desplazamiento
+                    // horizontal (listas de horas, calendario…) ese gesto tiene preferencia.
+                    .pointerInput(route, showBar) {
+                        if (!showBar) return@pointerInput
+                        var total = 0f
+                        detectHorizontalDragGestures(
+                            onDragStart = { total = 0f },
+                            onDragCancel = { total = 0f },
+                            onDragEnd = {
+                                val index = tabIndexOf(route)
+                                val threshold = swipeThreshold
+                                when {
+                                    total <= -threshold && index in 0 until tabs.lastIndex -> goTab(tabs[index + 1].route)
+                                    total >= threshold && index > 0 -> goTab(tabs[index - 1].route)
+                                }
+                                total = 0f
+                            },
+                            onHorizontalDrag = { _, dragAmount -> total += dragAmount },
+                        )
+                    },
+                enterTransition = {
+                    val from = tabIndexOf(initialState.destination.route)
+                    val to = tabIndexOf(targetState.destination.route)
+                    if (from >= 0 && to >= 0) {
+                        slideInHorizontally { w -> if (to > from) w / 3 else -w / 3 } + fadeIn()
+                    } else {
+                        slideInHorizontally { it / 10 } + fadeIn()
+                    }
+                },
+                exitTransition = {
+                    val from = tabIndexOf(initialState.destination.route)
+                    val to = tabIndexOf(targetState.destination.route)
+                    if (from >= 0 && to >= 0) {
+                        slideOutHorizontally { w -> if (to > from) -w / 3 else w / 3 } + fadeOut()
+                    } else {
+                        fadeOut()
+                    }
+                },
                 popEnterTransition = { fadeIn() },
                 popExitTransition = { slideOutHorizontally { it / 10 } + fadeOut() },
             ) {
