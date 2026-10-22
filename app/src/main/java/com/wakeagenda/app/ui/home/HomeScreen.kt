@@ -194,16 +194,41 @@ class HomeViewModel @Inject constructor(
 
     private val skyState = MutableStateFlow(SkyKind.CLEAR to false)
 
+    /** Tiempo de ahora en la ciudad elegida (para el icono del botón); null si aún no se conoce. */
+    private val _current = MutableStateFlow<com.wakeagenda.app.weather.CurrentWeather?>(null)
+    val current: StateFlow<com.wakeagenda.app.weather.CurrentWeather?> = _current
+
+    private val _forecast = MutableStateFlow<ForecastState>(ForecastState.Loading)
+    val forecast: StateFlow<ForecastState> = _forecast
+    private var forecastJob: Job? = null
+
+    /** Descarga hoy y los 5 días siguientes de la ciudad elegida. */
+    fun loadForecast() {
+        forecastJob?.cancel()
+        forecastJob = viewModelScope.launch {
+            val home = userPrefs.homePlace.value
+            if (home == null) {
+                _forecast.value = ForecastState.NoCity
+                return@launch
+            }
+            _forecast.value = ForecastState.Loading
+            val data = weatherService.weekForecast(home.latitude, home.longitude)
+            _forecast.value = if (data == null) ForecastState.Failed else ForecastState.Ready(home.name, data)
+        }
+    }
+
     init {
         // Tiempo de ahora en la ciudad elegida; se renueva cada 30 min mientras la pantalla está viva.
         viewModelScope.launch {
             userPrefs.homePlace.collectLatest { home ->
                 if (home == null) {
                     skyState.value = SkyKind.CLEAR to false
+                    _current.value = null
                     return@collectLatest
                 }
                 while (true) {
                     weatherService.currentConditions(home.latitude, home.longitude)?.let {
+                        _current.value = it
                         skyState.value = skyKindFor(it.code) to (it.windKmh >= WINDY_KMH)
                     }
                     delay(30 * 60_000L)
@@ -255,6 +280,12 @@ fun HomeScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var showTip by rememberSaveable { mutableStateOf(false) }
+    var showForecast by rememberSaveable { mutableStateOf(false) }
+    val current by viewModel.current.collectAsStateWithLifecycle()
+    if (showForecast) {
+        val forecast by viewModel.forecast.collectAsStateWithLifecycle()
+        WeatherForecastDialog(state = forecast, onDismiss = { showForecast = false })
+    }
     if (showTip) {
         val tip by viewModel.tip.collectAsStateWithLifecycle()
         DailyTipDialog(
@@ -330,6 +361,28 @@ fun HomeScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f).padding(end = 12.dp),
                     )
+                    Surface(
+                        onClick = {
+                            showForecast = true
+                            viewModel.loadForecast()
+                        },
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surface,
+                        shadowElevation = 4.dp,
+                        modifier = Modifier.size(48.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            val code = current?.code
+                            val isDay = current?.isDay ?: (period != DayPeriod.NIGHT)
+                            Icon(
+                                weatherIconFor(code ?: 2, isDay),
+                                contentDescription = "Previsión del tiempo",
+                                tint = weatherIconTint(code ?: 2, isDay),
+                                modifier = Modifier.size(28.dp),
+                            )
+                        }
+                    }
+                    Spacer(Modifier.width(10.dp))
                     Surface(
                         onClick = {
                             showTip = true

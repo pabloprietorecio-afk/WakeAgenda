@@ -33,9 +33,20 @@ fun Alarm.nextRingText(now: ZonedDateTime = ZonedDateTime.now()): String {
     val next = NextAlarmCalculator.next(this, now)
         ?: return if (repeatMode == RepeatMode.ONCE) "Esa fecha y hora ya han pasado" else "Elige al menos un día"
     val minutes = Duration.between(now, next).toMinutes().coerceAtLeast(1)
-    val remaining = when {
-        minutes < 60 -> "$minutes min"
-        else -> "${minutes / 60} h ${minutes % 60} min"
-    }
+    val remaining = formatRemaining(minutes)
     return "Sonará en $remaining · ${next.toLocalDate().relativeLabel(now.toLocalDate())}"
+}
+
+/** «25 min», «7 h 2 min»; a partir de 24 horas, en días y horas: «1 día y 6 horas». */
+fun formatRemaining(minutes: Long): String {
+    if (minutes < 60) return "$minutes min"
+    if (minutes < 24 * 60) return "${minutes / 60} h ${minutes % 60} min"
+    val days = minutes / (24 * 60)
+    val hours = (minutes % (24 * 60)) / 60
+    val d = if (days == 1L) "1 día" else "$days días"
+    return when (hours) {
+        0L -> d
+        1L -> "$d y 1 hora"
+        else -> "$d y $hours horas"
+    }
 }

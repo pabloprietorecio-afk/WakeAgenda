@@ -134,7 +134,7 @@ fun AlarmListScreen(
     var lastToastText by remember { mutableStateOf("") }
     LaunchedEffect(ringToast?.first) {
         if (ringToast != null) {
-            kotlinx.coroutines.delay(2_800)
+            kotlinx.coroutines.delay(5_000)
             ringToast = null
         }
     }

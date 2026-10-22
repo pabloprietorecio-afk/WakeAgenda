@@ -114,6 +114,24 @@ class WeatherService @Inject constructor() {
         }
     }
 
+    /** Hoy y los 5 días siguientes, con detalle horario y valores de ahora; null si falla la consulta. */
+    suspend fun weekForecast(lat: Double, lon: Double): WeekForecast? = withContext(Dispatchers.IO) {
+        try {
+            WeekForecastParser.parse(
+                getJson(
+                    "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
+                        "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day" +
+                        "&hourly=temperature_2m,weather_code,precipitation_probability,is_day" +
+                        "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max," +
+                        "precipitation_sum,wind_speed_10m_max,uv_index_max,sunrise,sunset" +
+                        "&timezone=auto&forecast_days=6",
+                ),
+            )
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     internal fun buildForecast(code: Int, tMax: Double, tMin: Double, rainProbability: Int): WeatherForecast {
         val max = tMax.roundToInt()
         val min = tMin.roundToInt()

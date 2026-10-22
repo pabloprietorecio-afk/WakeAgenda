@@ -1,0 +1,304 @@
+package com.wakeagenda.app.ui.home
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Air
+import androidx.compose.material.icons.rounded.NightsStay
+import androidx.compose.material.icons.rounded.Thermostat
+import androidx.compose.material.icons.rounded.WaterDrop
+import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material.icons.rounded.WbTwilight
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import com.wakeagenda.app.ui.components.BigButton
+import com.wakeagenda.app.ui.components.ButtonStyle
+import com.wakeagenda.app.ui.components.SoftCard
+import com.wakeagenda.app.ui.components.WeatherScene
+import com.wakeagenda.app.ui.components.sceneColors
+import com.wakeagenda.app.ui.components.skyKindFor
+import com.wakeagenda.app.ui.components.weatherVisual
+import com.wakeagenda.app.ui.theme.Amber
+import com.wakeagenda.app.ui.theme.Blue
+import com.wakeagenda.app.ui.theme.Cyan
+import com.wakeagenda.app.weather.DayForecast
+import com.wakeagenda.app.weather.WeekForecast
+import com.wakeagenda.app.weather.WeekForecastParser
+import java.time.LocalDate
+import java.time.format.TextStyle
+import java.util.Locale
+
+sealed interface ForecastState {
+    data object Loading : ForecastState
+    data object NoCity : ForecastState
+    data object Failed : ForecastState
+    data class Ready(val city: String, val data: WeekForecast) : ForecastState
+}
+
+private val es = Locale.forLanguageTag("es-ES")
+
+/** Icono del tiempo; de noche el cielo despejado o casi despejado se muestra como luna. */
+fun weatherIconFor(code: Int, isDay: Boolean): ImageVector =
+    if (!isDay && code in 0..1) Icons.Rounded.NightsStay else weatherVisual(code).icon
+
+fun weatherIconTint(code: Int, isDay: Boolean): Color =
+    if (!isDay && code in 0..1) Color(0xFF9AA5E8) else weatherVisual(code).tint
+
+@Composable
+fun WeatherForecastDialog(state: ForecastState, onDismiss: () -> Unit) {
+    Dialog(onDismissRequest = onDismiss) {
+        SoftCard(contentPadding = 0.dp) {
+            Column(Modifier.fillMaxWidth()) {
+                when (state) {
+                    ForecastState.Loading -> Box(Modifier.fillMaxWidth().height(220.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
+                    ForecastState.NoCity -> Message("Elige tu ciudad en «Más → Mi ciudad» y te mostraré su previsión del tiempo.")
+                    ForecastState.Failed -> Message("No he podido consultar el tiempo. Comprueba tu conexión e inténtalo de nuevo.")
+                    is ForecastState.Ready -> ForecastContent(state)
+                }
+                Box(Modifier.padding(16.dp)) {
+                    BigButton("Cerrar", onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Message(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().padding(24.dp),
+    )
+}
+
+@Composable
+private fun ForecastContent(state: ForecastState.Ready) {
+    val data = state.data
+    val today = data.days.firstOrNull()
+    Column(
+        Modifier
+            .heightIn(max = 560.dp)
+            .verticalScroll(rememberScrollState()),
+    ) {
+        Hero(state.city, data)
+        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            today?.let { WeatherForecastParserAdvice(it, data) }
+
+            SectionTitle("Próximas horas")
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(data.hours) { h ->
+                    Column(
+                        Modifier
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text("%02d:00".format(h.time.hour), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Icon(weatherIconFor(h.code, h.isDay), contentDescription = null, tint = weatherIconTint(h.code, h.isDay), modifier = Modifier.size(28.dp))
+                        Text("${h.tempC}°", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(
+                            if (h.rainPct >= 10) "${h.rainPct}%" else " ",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Blue,
+                        )
+                    }
+                }
+            }
+
+            if (today != null) {
+                SectionTitle("Hoy en detalle")
+                Details(today, data)
+            }
+
+            SectionTitle("Próximos días")
+            val weekMin = data.days.minOf { it.minC }
+            val weekMax = data.days.maxOf { it.maxC }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                data.days.forEachIndexed { index, day ->
+                    DayRow(day, index, weekMin, weekMax)
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+        }
+    }
+}
+
+@Composable
+private fun WeatherForecastParserAdvice(today: DayForecast, data: WeekForecast) {
+    val advice = WeekForecastParser.adviceFor(today, data.current) ?: return
+    Text(
+        advice,
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(Amber.copy(alpha = 0.18f))
+            .padding(14.dp),
+    )
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(text, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+/** Cabecera con la escena animada del tiempo de ahora y la temperatura grande. */
+@Composable
+private fun Hero(city: String, data: WeekForecast) {
+    val cur = data.current
+    val kind = skyKindFor(cur.code)
+    val night = !cur.isDay
+    val scene = sceneColors(kind, night)
+    val ink = if (scene.dark) Color.White else Color(0xFF1B2440)
+    val today = data.days.firstOrNull()
+    Box(Modifier.fillMaxWidth().height(210.dp)) {
+        WeatherScene(kind, night, LocalDate.now().monthValue in 9..11, Modifier.fillMaxSize())
+        Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            Text(city, style = MaterialTheme.typography.titleMedium, color = ink.copy(alpha = 0.85f), modifier = Modifier.align(Alignment.End))
+            Row(verticalAlignment = Alignment.Bottom) {
+                Column(Modifier.weight(1f)) {
+                    Text("${cur.tempC}°", style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Bold, color = ink)
+                    Text(weatherVisual(cur.code).label, style = MaterialTheme.typography.titleLarge, color = ink)
+                    today?.let {
+                        Text("Máx ${it.maxC}° · Mín ${it.minC}°", style = MaterialTheme.typography.titleMedium, color = ink.copy(alpha = 0.85f))
+                    }
+                }
+                Icon(
+                    weatherIconFor(cur.code, cur.isDay),
+                    contentDescription = weatherVisual(cur.code).label,
+                    tint = if (scene.dark) Color.White else weatherIconTint(cur.code, cur.isDay),
+                    modifier = Modifier.size(72.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Details(today: DayForecast, data: WeekForecast) {
+    val cur = data.current
+    val items = listOf(
+        Triple(Icons.Rounded.Thermostat, "Sensación", "${cur.feelsC}°"),
+        Triple(Icons.Rounded.WaterDrop, "Humedad", "${cur.humidity}%"),
+        Triple(Icons.Rounded.Air, "Viento", "${cur.windKmh} km/h"),
+        Triple(Icons.Rounded.WbSunny, "Índice UV", "${today.uv}"),
+        Triple(Icons.Rounded.WbTwilight, "Amanece", today.sunrise?.let { "%02d:%02d".format(it.hour, it.minute) } ?: "—"),
+        Triple(Icons.Rounded.NightsStay, "Anochece", today.sunset?.let { "%02d:%02d".format(it.hour, it.minute) } ?: "—"),
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        items.chunked(3).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { (icon, label, value) ->
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
+                            .padding(10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Icon(icon, contentDescription = null, tint = Amber, modifier = Modifier.size(22.dp))
+                        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1)
+                        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                    }
+                }
+            }
+        }
+        if (today.rainMm >= 0.1) {
+            Text(
+                "Precipitación prevista hoy: ${"%.1f".format(es, today.rainMm)} mm",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun DayRow(day: DayForecast, index: Int, weekMin: Int, weekMax: Int) {
+    val name = when (index) {
+        0 -> "Hoy"
+        1 -> "Mañana"
+        else -> day.date.dayOfWeek.getDisplayName(TextStyle.FULL, es).replaceFirstChar { it.titlecase(es) }
+    }
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1.15f)) {
+            Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(weatherVisual(day.code).label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        }
+        Icon(weatherIconFor(day.code, true), contentDescription = null, tint = weatherIconTint(day.code, true), modifier = Modifier.size(30.dp))
+        Text(
+            if (day.rainPct >= 10) "${day.rainPct}%" else "",
+            style = MaterialTheme.typography.labelLarge,
+            color = Blue,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.width(44.dp),
+        )
+        Text("${day.minC}°", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(38.dp), textAlign = TextAlign.End)
+        TempBar(day.minC, day.maxC, weekMin, weekMax, Modifier.padding(horizontal = 8.dp).width(64.dp).height(8.dp))
+        Text("${day.maxC}°", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.width(38.dp))
+    }
+}
+
+/** Barra del rango de temperaturas del día dentro del rango de toda la semana. */
+@Composable
+private fun TempBar(min: Int, max: Int, weekMin: Int, weekMax: Int, modifier: Modifier) {
+    val track = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
+    Canvas(modifier) {
+        val span = (weekMax - weekMin).coerceAtLeast(1).toFloat()
+        val start = (min - weekMin) / span * size.width
+        val end = ((max - weekMin) / span * size.width).coerceAtLeast(start + size.height)
+        val radius = CornerRadius(size.height / 2f)
+        drawRoundRect(track, Offset.Zero, size, radius)
+        drawRoundRect(
+            Brush.horizontalGradient(listOf(Cyan, Amber), startX = start, endX = end),
+            Offset(start, 0f),
+            Size((end - start).coerceAtMost(size.width - start), size.height),
+            radius,
+        )
+    }
+}
