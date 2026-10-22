@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.stats
 
+import com.wakeagenda.app.ui.components.scrollWithBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -67,7 +68,7 @@ fun StatsScreen(onBack: () -> Unit, onPlay: () -> Unit, viewModel: StatsViewMode
         Modifier
             .fillMaxSize()
             .statusBarsPadding()
-            .verticalScroll(rememberScrollState())
+            .scrollWithBar()
             .padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {

@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.more
 
+import com.wakeagenda.app.ui.components.scrollWithBar
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -152,7 +153,7 @@ fun MoreScreen(
         Modifier
             .fillMaxSize()
             .statusBarsPadding()
-            .verticalScroll(rememberScrollState())
+            .scrollWithBar()
             .padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -265,7 +266,7 @@ fun MoreScreen(
             title = { Text("Tema de la app") },
             text = {
                 BigChoiceRow(
-                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    modifier = Modifier.scrollWithBar(),
                     options = ThemeMode.entries.map { it to it.label },
                     selected = themeMode,
                     onSelect = { viewModel.setThemeMode(it); pickingTheme = false },
@@ -348,7 +349,7 @@ private fun AvatarPickerDialog(
         title = { Text("Elige tu imagen") },
         text = {
             Column(
-                Modifier.verticalScroll(rememberScrollState()),
+                Modifier.scrollWithBar(),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Row(
@@ -440,7 +441,7 @@ private fun CityDialog(current: String?, viewModel: MoreViewModel, onDismiss: ()
         title = { Text("Mi ciudad") },
         text = {
             Column(
-                Modifier.verticalScroll(rememberScrollState()),
+                Modifier.scrollWithBar(),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(

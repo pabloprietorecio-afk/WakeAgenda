@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import com.wakeagenda.app.ui.components.scrollIndicator
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -168,9 +169,11 @@ fun AlarmListScreen(
         if (alarms.isEmpty()) {
             EmptyAlarms(Modifier.weight(1f))
         } else {
+            val listState = androidx.compose.foundation.lazy.rememberLazyListState()
             LazyColumn(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                state = listState,
+                modifier = Modifier.weight(1f).scrollIndicator(listState),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 items(alarms, key = { it.id }) { alarm ->
                     val isSelected = alarm.id in selected
@@ -320,37 +323,35 @@ private fun AlarmCard(
         onLongClick = onLongClick,
         container = if (selected) OrangeSoft else MaterialTheme.colorScheme.surface,
         borderColor = if (selected) Orange else null,
+        contentPadding = 12.dp,
     ) {
-        Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (selecting) {
-                    SelectionMark(selected)
-                } else {
-                    IconBadge(Icons.Rounded.Alarm, tint = Orange, background = OrangeSoft, size = 52.dp)
-                }
-                Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        alarm.timeText(),
-                        style = MaterialTheme.typography.displayMedium.copy(fontSize = 40.sp),
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha),
-                    )
-                    Text(
-                        "${alarm.label.ifBlank { "Alarma" }} · ${alarm.repeatSummary()}",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha),
-                    )
-                }
-                if (!selecting) {
-                    Switch(
-                        checked = alarm.enabled,
-                        onCheckedChange = onToggle,
-                        colors = appSwitchColors(Orange),
-                    )
-                }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (selecting) {
+                SelectionMark(selected)
+            } else {
+                IconBadge(Icons.Rounded.Alarm, tint = Orange, background = OrangeSoft, size = 44.dp)
             }
-            Spacer(Modifier.height(12.dp))
-            DayCircles(mask = alarm.daysMask, textSize = 13)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    alarm.timeText(),
+                    style = MaterialTheme.typography.displayMedium.copy(fontSize = 32.sp),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha),
+                )
+                Text(
+                    "${alarm.label.ifBlank { "Alarma" }} · ${alarm.repeatSummary()}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha),
+                    maxLines = 1,
+                )
+            }
+            if (!selecting) {
+                Switch(
+                    checked = alarm.enabled,
+                    onCheckedChange = onToggle,
+                    colors = appSwitchColors(Orange),
+                )
+            }
         }
     }
 }
@@ -360,14 +361,14 @@ private fun AlarmCard(
 private fun SelectionMark(selected: Boolean) {
     Box(
         Modifier
-            .size(52.dp)
+            .size(44.dp)
             .clip(CircleShape)
             .background(if (selected) Orange else MaterialTheme.colorScheme.surface)
             .border(2.dp, if (selected) Orange else MaterialTheme.colorScheme.outline, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         if (selected) {
-            Icon(Icons.Rounded.Check, contentDescription = "Seleccionada", tint = Color.White, modifier = Modifier.size(32.dp))
+            Icon(Icons.Rounded.Check, contentDescription = "Seleccionada", tint = Color.White, modifier = Modifier.size(28.dp))
         }
     }
 }

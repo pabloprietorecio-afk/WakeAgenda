@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.tv
 
+import com.wakeagenda.app.ui.components.scrollWithBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -96,7 +97,7 @@ fun TvDialog(
                             playingName = channel.name
                         }
                         Column(
-                            Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState()),
+                            Modifier.heightIn(max = 400.dp).scrollWithBar(),
                             verticalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
                             if (query.isNotBlank()) {

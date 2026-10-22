@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.alarms
 
+import com.wakeagenda.app.ui.components.scrollWithBar
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -280,7 +281,7 @@ fun AlarmEditScreen(
         Modifier
             .fillMaxSize()
             .statusBarsPadding()
-            .verticalScroll(rememberScrollState())
+            .scrollWithBar()
             .padding(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {

@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import com.wakeagenda.app.ui.components.scrollIndicator
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -393,8 +394,10 @@ fun IdeasScreen(onOpenPremium: () -> Unit = {}, viewModel: IdeasViewModel = hilt
         }
         Spacer(Modifier.height(14.dp))
 
+        val listState = androidx.compose.foundation.lazy.rememberLazyListState()
         LazyColumn(
-            modifier = Modifier.weight(1f),
+            state = listState,
+            modifier = Modifier.weight(1f).scrollIndicator(listState),
             verticalArrangement = Arrangement.spacedBy(18.dp),
             contentPadding = PaddingValues(bottom = 16.dp),
         ) {

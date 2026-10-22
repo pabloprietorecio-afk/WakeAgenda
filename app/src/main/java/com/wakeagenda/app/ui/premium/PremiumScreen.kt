@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.premium
 
+import com.wakeagenda.app.ui.components.scrollWithBar
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -64,7 +65,7 @@ fun PremiumScreen(onBack: () -> Unit, viewModel: AdsViewModel = hiltViewModel())
         Modifier
             .fillMaxSize()
             .statusBarsPadding()
-            .verticalScroll(rememberScrollState())
+            .scrollWithBar()
             .padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {

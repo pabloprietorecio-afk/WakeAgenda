@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.more
 
+import com.wakeagenda.app.ui.components.scrollWithBar
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.clickable
@@ -73,7 +74,7 @@ fun CreditsDialog(onDismiss: () -> Unit) {
                 Text("Acerca de WakeAgenda", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                 Text("Versión ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Column(
-                    Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                    Modifier.heightIn(max = 420.dp).scrollWithBar(),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     Text("Créditos y licencias", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)

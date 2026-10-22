@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.agenda
 
+import com.wakeagenda.app.ui.components.scrollWithBar
 import androidx.compose.animation.Crossfade
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.CompositionLocalProvider
@@ -367,7 +368,7 @@ fun EventEditScreen(
         Modifier
             .fillMaxSize()
             .statusBarsPadding()
-            .verticalScroll(rememberScrollState())
+            .scrollWithBar()
             .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {

@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.trivia
 
+import com.wakeagenda.app.ui.components.scrollWithBar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -136,7 +137,7 @@ fun TriviaScreen(onBack: () -> Unit, viewModel: TriviaViewModel = hiltViewModel(
         Modifier
             .fillMaxSize()
             .statusBarsPadding()
-            .verticalScroll(rememberScrollState())
+            .scrollWithBar()
             .padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {

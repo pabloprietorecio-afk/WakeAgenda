@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.agenda
 
+import com.wakeagenda.app.ui.components.scrollWithBar
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -141,7 +142,7 @@ internal fun WeekView(
             Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState()),
+                .scrollWithBar(),
         ) {
             (0L..6L).map { state.weekStart.plusDays(it) }.forEach { date ->
                 val events = state.eventsByDate[date].orEmpty()
@@ -260,7 +261,7 @@ internal fun MonthView(
             Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState()),
+                .scrollWithBar(),
         ) {
             SoftCard(contentPadding = 10.dp) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -382,7 +383,7 @@ private fun DetailMonthDialog(
                     )
                 }
             }
-            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+            Column(Modifier.weight(1f, fill = false).scrollWithBar()) {
                 repeat(rows) { row ->
                     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                         repeat(7) { col ->
@@ -545,7 +546,7 @@ internal fun YearView(
             Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState()),
+                .scrollWithBar(),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             (1..12).chunked(3).forEach { months ->

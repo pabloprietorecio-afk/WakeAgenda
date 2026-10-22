@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.agenda
 
+import com.wakeagenda.app.ui.components.scrollWithBar
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -192,7 +193,7 @@ fun AgendaScreen(
                     Modifier
                         .weight(1f)
                         .fillMaxWidth()
-                        .verticalScroll(rememberScrollState()),
+                        .scrollWithBar(),
                 ) {
                     if (state.selectedEvents.isEmpty()) {
                         EmptyDay(Modifier.padding(top = 24.dp))

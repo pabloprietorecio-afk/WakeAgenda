@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.home
 
+import com.wakeagenda.app.ui.components.scrollWithBar
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.clickable
@@ -77,7 +78,7 @@ fun RadioDialog(
                         )
                     }
                     Column(
-                        Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState()),
+                        Modifier.heightIn(max = 380.dp).scrollWithBar(),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         shown.forEach { station ->

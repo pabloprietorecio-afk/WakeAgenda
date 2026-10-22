@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.more
 
+import com.wakeagenda.app.ui.components.scrollWithBar
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -138,7 +139,7 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Column(Modifier.heightIn(max = 280.dp).verticalScroll(rememberScrollState())) {
+                        Column(Modifier.heightIn(max = 280.dp).scrollWithBar()) {
                             state.calendars.forEach { cal ->
                                 Row(
                                     Modifier.fillMaxWidth().clickable { viewModel.toggle(cal.id) }.heightIn(min = 56.dp),

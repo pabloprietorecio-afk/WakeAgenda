@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.agenda
 
+import com.wakeagenda.app.ui.components.scrollWithBar
 import com.wakeagenda.app.ui.components.skyKindFor
 import com.wakeagenda.app.ui.components.sceneColors
 import com.wakeagenda.app.ui.components.WeatherScene
@@ -68,7 +69,7 @@ fun DayEventsDialog(date: LocalDate, events: List<Event>, onOpenEvent: (Event) -
                     Text("Sin eventos este día.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     Column(
-                        Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState()),
+                        Modifier.heightIn(max = 440.dp).scrollWithBar(),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         events.sortedBy { it.startMillis }.forEach { event ->
@@ -110,7 +111,7 @@ fun EventDetailDialog(event: Event, onEdit: () -> Unit, onDismiss: () -> Unit) {
                 Column(
                     Modifier
                         .heightIn(max = 460.dp)
-                        .verticalScroll(rememberScrollState()),
+                        .scrollWithBar(),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(

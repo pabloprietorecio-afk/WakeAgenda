@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.home
 
+import com.wakeagenda.app.ui.components.scrollWithBar
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
@@ -93,7 +94,7 @@ fun NewsDialog(
                     null -> Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                     is NewsResult.Unavailable -> Text(result.message, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     is NewsResult.Headlines -> Column(
-                        Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                        Modifier.heightIn(max = 420.dp).scrollWithBar(),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         result.items.forEachIndexed { index, item -> NewsItemRow(item, highlighted = index == readingIndex) }

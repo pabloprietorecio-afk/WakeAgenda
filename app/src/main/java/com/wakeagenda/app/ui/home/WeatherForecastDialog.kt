@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.home
 
+import com.wakeagenda.app.ui.components.scrollWithBar
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -118,7 +119,7 @@ private fun ForecastContent(state: ForecastState.Ready) {
     Column(
         Modifier
             .heightIn(max = 560.dp)
-            .verticalScroll(rememberScrollState()),
+            .scrollWithBar(),
     ) {
         Hero(state.city, data, state.located)
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
