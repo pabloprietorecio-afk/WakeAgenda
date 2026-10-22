@@ -205,18 +205,39 @@ internal fun MonthView(
     val month = YearMonth.from(state.selected)
     val today = LocalDate.now()
     var detail by rememberSaveable { mutableStateOf(false) }
+    var openDay by rememberSaveable { mutableStateOf<Long?>(null) }
+    var openEventId by rememberSaveable { mutableStateOf<Long?>(null) }
     if (detail) {
         DetailMonthDialog(
             state = state,
             onPrev = onPrev,
             onNext = onNext,
-            onSelect = onSelect,
-            onEdit = { id ->
-                detail = false
-                onEdit(id)
+            onPickDay = { date ->
+                onSelect(date)
+                openDay = date.toEpochDay()
             },
             onDismiss = { detail = false },
         )
+    }
+    // La lista de eventos del día y el detalle de cada evento se abren encima, desde el mes normal o desde el detalle.
+    openDay?.let { epoch ->
+        val day = LocalDate.ofEpochDay(epoch)
+        val dayEvents = state.eventsByDate[day].orEmpty()
+        val event = openEventId?.let { id -> dayEvents.firstOrNull { it.id == id } }
+        if (event != null) {
+            EventDetailDialog(
+                event,
+                onEdit = {
+                    openEventId = null
+                    openDay = null
+                    detail = false
+                    onEdit(event.id)
+                },
+                onDismiss = { openEventId = null },
+            )
+        } else {
+            DayEventsDialog(day, dayEvents, onOpenEvent = { openEventId = it.id }, onDismiss = { openDay = null })
+        }
     }
     Column(modifier) {
         NavRow("${monthName(month)} ${month.year}", onPrev, onNext, "Mes anterior", "Mes siguiente")
@@ -270,7 +291,10 @@ internal fun MonthView(
                                         isToday = date == today,
                                         eventCount = state.eventsByDate[date]?.size ?: 0,
                                         modifier = Modifier.weight(1f),
-                                        onClick = { onSelect(date) },
+                                        onClick = {
+                                            onSelect(date)
+                                            if (!state.eventsByDate[date].isNullOrEmpty()) openDay = date.toEpochDay()
+                                        },
                                     )
                                 }
                             }
@@ -309,25 +333,11 @@ private fun DetailMonthDialog(
     state: AgendaUiState,
     onPrev: () -> Unit,
     onNext: () -> Unit,
-    onSelect: (LocalDate) -> Unit,
-    onEdit: (Long) -> Unit,
+    onPickDay: (LocalDate) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val month = YearMonth.from(state.selected)
     val today = LocalDate.now()
-    // Pulsar un día abre sus eventos en otra ventana; pulsar un evento abre su detalle.
-    var openDay by rememberSaveable { mutableStateOf<Long?>(null) }
-    var openEventId by rememberSaveable { mutableStateOf<Long?>(null) }
-    openDay?.let { epoch ->
-        val day = LocalDate.ofEpochDay(epoch)
-        val dayEvents = state.eventsByDate[day].orEmpty()
-        val event = openEventId?.let { id -> dayEvents.firstOrNull { it.id == id } }
-        if (event != null) {
-            EventDetailDialog(event, onEdit = { onEdit(event.id) }, onDismiss = { openEventId = null })
-        } else {
-            DayEventsDialog(day, dayEvents, onOpenEvent = { openEventId = it.id }, onDismiss = { openDay = null })
-        }
-    }
     val blanks = leadingBlanks(month)
     val rows = (blanks + month.lengthOfMonth() + 6) / 7
     androidx.compose.ui.window.Dialog(
@@ -387,10 +397,7 @@ private fun DetailMonthDialog(
                                     selected = date == state.selected,
                                     isToday = date == today,
                                     modifier = Modifier.weight(1f).fillMaxHeight(),
-                                    onClick = {
-                                        onSelect(date)
-                                        openDay = date.toEpochDay()
-                                    },
+                                    onClick = { onPickDay(date) },
                                 )
                             }
                         }
