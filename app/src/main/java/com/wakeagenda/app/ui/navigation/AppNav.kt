@@ -153,6 +153,7 @@ fun AppNav() {
                         onEditAlarm = { nav.navigate(Routes.alarmEdit(it)) },
                         onEditEvent = { nav.navigate(Routes.eventEdit(it)) },
                         onOpenAgenda = { goTab(Routes.AGENDA) },
+                        onOpenPremium = { nav.navigate(Routes.PREMIUM) },
                         onOpenMore = { goTab(Routes.MORE) },
                     )
                 }

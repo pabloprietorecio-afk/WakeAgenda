@@ -360,6 +360,7 @@ fun HomeScreen(
     onEditAlarm: (Long) -> Unit,
     onEditEvent: (Long) -> Unit,
     onOpenAgenda: () -> Unit,
+    onOpenPremium: () -> Unit = {},
     onOpenMore: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -592,9 +593,23 @@ fun HomeScreen(
             }
 
             // Lo que cabe: la pantalla no se desplaza, así que se enseñan tantos eventos como espacio quede.
+            // Banner ocasional: solo si los anuncios están activos, toca según el intervalo y sobra hueco.
+            val adsViewModel: com.wakeagenda.app.ads.AdsViewModel = androidx.hilt.navigation.compose.hiltViewModel()
+            val adsEnabled by adsViewModel.adsEnabled.collectAsStateWithLifecycle()
+            val homeAdTurn by rememberSaveable(adsEnabled) { mutableStateOf(adsEnabled && com.wakeagenda.app.ads.HomeAdGate.claim()) }
+            var homeAdFailed by remember { mutableStateOf(false) }
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                 val slots = (maxHeight / EVENT_SLOT_HEIGHT).toInt()
                 val events = state.todayEvents
+                val used = if (events.isEmpty()) 80.dp else EVENT_SLOT_HEIGHT * events.size.coerceAtMost(slots)
+                if (homeAdTurn && !homeAdFailed && maxHeight - used >= com.wakeagenda.app.ads.BANNER_SLOT_DP.dp) {
+                    com.wakeagenda.app.ads.BannerAd(
+                        visible = true,
+                        onLoadedChange = { homeAdFailed = !it },
+                        onRemoveAds = onOpenPremium,
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                    )
+                }
                 when {
                     slots <= 0 -> Unit
                     events.isEmpty() -> SoftCard {
