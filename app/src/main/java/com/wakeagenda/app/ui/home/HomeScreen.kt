@@ -593,29 +593,32 @@ fun HomeScreen(
                 }
             }
 
-            // Lo que cabe: la pantalla no se desplaza, así que se enseñan tantos eventos como espacio quede.
-            // Banner ocasional: solo si los anuncios están activos, toca según el intervalo y sobra hueco.
+            // Banner ocasional: a los 10 s de abrir Inicio y luego cada 2 min, 30 s cada vez. Se superpone al hueco de «Hoy».
             val adsViewModel: com.wakeagenda.app.ads.AdsViewModel = androidx.hilt.navigation.compose.hiltViewModel()
             val adsEnabled by adsViewModel.adsEnabled.collectAsStateWithLifecycle()
-            val homeAdTurn by rememberSaveable(adsEnabled) { mutableStateOf(adsEnabled && com.wakeagenda.app.ads.HomeAdGate.claim()) }
+            var homeAdShown by remember { mutableStateOf(false) }
             var homeAdFailed by remember { mutableStateOf(false) }
+            androidx.compose.runtime.LaunchedEffect(adsEnabled) {
+                if (!adsEnabled) {
+                    homeAdShown = false
+                    return@LaunchedEffect
+                }
+                kotlinx.coroutines.delay(10_000)
+                while (true) {
+                    homeAdShown = true
+                    kotlinx.coroutines.delay(30_000)
+                    homeAdShown = false
+                    kotlinx.coroutines.delay(120_000)
+                }
+            }
+            // Lo que cabe: la pantalla no se desplaza, así que se enseñan tantos eventos como espacio quede.
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                 val slots = (maxHeight / EVENT_SLOT_HEIGHT).toInt()
                 val events = state.todayEvents
+                // Sin eventos hoy puede tapar el texto vacío; con eventos solo sale si sobra hueco.
                 val used = when {
-                    slots <= 0 -> 0.dp
-                    events.isEmpty() -> 80.dp
+                    slots <= 0 || events.isEmpty() -> 0.dp
                     else -> EVENT_SLOT_HEIGHT * events.size.coerceAtMost(slots)
-                }
-                val free = maxHeight - used
-                if (homeAdTurn && !homeAdFailed && free >= 52.dp) {
-                    com.wakeagenda.app.ads.BannerAd(
-                        visible = true,
-                        onLoadedChange = { homeAdFailed = !it },
-                        onRemoveAds = onOpenPremium,
-                        showRemoveLink = free >= com.wakeagenda.app.ads.BANNER_SLOT_DP.dp,
-                        modifier = Modifier.align(Alignment.BottomCenter),
-                    )
                 }
                 when {
                     slots <= 0 -> Unit
@@ -640,6 +643,15 @@ fun HomeScreen(
                             }
                         }
                     }
+                }
+                if (adsEnabled && !homeAdFailed && maxHeight - used >= 52.dp) {
+                    com.wakeagenda.app.ads.BannerAd(
+                        visible = homeAdShown,
+                        onLoadedChange = { homeAdFailed = !it },
+                        onRemoveAds = onOpenPremium,
+                        showRemoveLink = maxHeight - used >= com.wakeagenda.app.ads.BANNER_SLOT_DP.dp,
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                    )
                 }
             }
         }
