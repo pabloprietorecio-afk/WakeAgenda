@@ -1,5 +1,9 @@
 package com.wakeagenda.app.ui.agenda
 
+import com.wakeagenda.app.ui.components.skyKindFor
+import com.wakeagenda.app.ui.components.sceneColors
+import com.wakeagenda.app.ui.components.WeatherScene
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -125,21 +129,37 @@ fun EventDetailDialog(event: Event, onEdit: () -> Unit, onDismiss: () -> Unit) {
                     )
                     if (event.description.isNotBlank()) DetailLine(Icons.Rounded.Subject, event.description, accent)
                     event.weatherCode?.let { code ->
+                        // Misma escena animada que en la ficha de edición: según el tiempo y la hora del evento.
                         val visual = weatherVisual(code)
-                        Column(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)).padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(visual.icon, contentDescription = null, tint = visual.tint, modifier = Modifier.size(30.dp))
-                                Text(
-                                    "  ${visual.label}" + (event.weatherTempC?.let { " · $it°" } ?: ""),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                            }
-                            event.weatherAdvice?.let {
-                                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        val hour = Instant.ofEpochMilli(event.startMillis).atZone(ZoneId.systemDefault()).hour
+                        val kind = skyKindFor(code)
+                        val night = hour !in 7..20
+                        val scene = sceneColors(kind, night)
+                        val ink = if (scene.dark) Color.White else Color(0xFF1B2440)
+                        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))) {
+                            WeatherScene(kind, night, date.monthValue in 9..11, Modifier.matchParentSize())
+                            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        visual.icon,
+                                        contentDescription = null,
+                                        tint = if (scene.dark) Color.White else visual.tint,
+                                        modifier = Modifier.size(40.dp),
+                                    )
+                                    event.weatherTempC?.let {
+                                        Text("$it°", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.padding(start = 10.dp))
+                                    }
+                                    Text(
+                                        visual.label,
+                                        style = MaterialTheme.typography.titleLarge,
+                                        color = ink,
+                                        textAlign = TextAlign.End,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
+                                event.weatherAdvice?.let {
+                                    Text(it, style = MaterialTheme.typography.bodyLarge, color = ink)
+                                }
                             }
                         }
                     }
