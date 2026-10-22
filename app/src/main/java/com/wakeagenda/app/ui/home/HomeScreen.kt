@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.home
 
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.rounded.Newspaper
 import androidx.compose.foundation.background
@@ -412,27 +413,20 @@ fun HomeScreen(
                             maxLines = 2,
                         )
                     }
-                    Surface(
+                    HeaderRoundButton(
+                        icon = Icons.Rounded.Public,
+                        description = "Noticias",
+                        colors = listOf(Color(0xFF5B8DEF), Color(0xFF3A57D6)),
                         onClick = {
                             showNews = true
                             viewModel.loadNews()
                         },
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surface,
-                        shadowElevation = 4.dp,
-                        modifier = Modifier.size(48.dp),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                Icons.Rounded.Newspaper,
-                                contentDescription = "Noticias",
-                                tint = Blue,
-                                modifier = Modifier.size(28.dp),
-                            )
-                        }
-                    }
+                    )
                     Spacer(Modifier.width(10.dp))
-                    Surface(
+                    HeaderRoundButton(
+                        icon = weatherIconFor(current?.code ?: 2, current?.isDay ?: (period != DayPeriod.NIGHT)),
+                        description = "Previsión del tiempo",
+                        colors = listOf(Color(0xFF38C6D9), Color(0xFF1F8FBF)),
                         onClick = {
                             showForecast = true
                             val granted = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED ||
@@ -445,42 +439,17 @@ fun HomeScreen(
                                 viewModel.loadForecast()
                             }
                         },
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surface,
-                        shadowElevation = 4.dp,
-                        modifier = Modifier.size(48.dp),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            val code = current?.code
-                            val isDay = current?.isDay ?: (period != DayPeriod.NIGHT)
-                            Icon(
-                                weatherIconFor(code ?: 2, isDay),
-                                contentDescription = "Previsión del tiempo",
-                                tint = weatherIconTint(code ?: 2, isDay),
-                                modifier = Modifier.size(28.dp),
-                            )
-                        }
-                    }
+                    )
                     Spacer(Modifier.width(10.dp))
-                    Surface(
+                    HeaderRoundButton(
+                        icon = Icons.Rounded.Lightbulb,
+                        description = "Sugerencia del día",
+                        colors = listOf(Color(0xFFFFC53D), Color(0xFFF08A24)),
                         onClick = {
                             showTip = true
                             viewModel.loadTip()
                         },
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surface,
-                        shadowElevation = 4.dp,
-                        modifier = Modifier.size(48.dp),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                Icons.Rounded.Lightbulb,
-                                contentDescription = "Sugerencia del día",
-                                tint = Amber,
-                                modifier = Modifier.size(28.dp),
-                            )
-                        }
-                    }
+                    )
                 }
             }
         }
@@ -688,6 +657,30 @@ private fun NextEventCard(event: Event?, onClick: () -> Unit, modifier: Modifier
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+        }
+    }
+}
+
+/** Botón redondo de la cabecera: degradado propio de cada función e icono blanco. */
+@Composable
+private fun HeaderRoundButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    description: String,
+    colors: List<Color>,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = Color.Transparent,
+        shadowElevation = 4.dp,
+        modifier = Modifier.size(48.dp),
+    ) {
+        Box(
+            Modifier.background(androidx.compose.ui.graphics.Brush.linearGradient(colors)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = description, tint = Color.White, modifier = Modifier.size(27.dp))
         }
     }
 }
