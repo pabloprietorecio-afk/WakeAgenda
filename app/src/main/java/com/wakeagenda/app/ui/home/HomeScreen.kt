@@ -145,6 +145,7 @@ class HomeViewModel @Inject constructor(
     private val nearby: NearbyPlacesService,
     private val placeInfo: PlaceInfoService,
     private val newsService: com.wakeagenda.app.morning.NewsService,
+    private val placeService: com.wakeagenda.app.weather.PlaceService,
 ) : ViewModel() {
 
     private val _tip = MutableStateFlow<TipState>(TipState.Loading)
@@ -216,18 +217,34 @@ class HomeViewModel @Inject constructor(
     val forecast: StateFlow<ForecastState> = _forecast
     private var forecastJob: Job? = null
 
-    /** Descarga hoy y los 5 días siguientes de la ciudad elegida. */
+    /**
+     * Coordenadas del tiempo: la ubicación actual del móvil si hay permiso y responde; si no, la ciudad
+     * elegida en «Más → Mi ciudad». Devuelve también el nombre y si viene del GPS.
+     */
+    private suspend fun locate(withName: Boolean): Triple<Pair<Double, Double>, String?, Boolean>? {
+        if (placeService.hasLocationPermission()) {
+            val fix = placeService.currentLocation()
+            if (fix != null) {
+                val name = if (withName) placeService.reverse(fix.latitude, fix.longitude)?.name else null
+                return Triple(fix.latitude to fix.longitude, name ?: if (withName) "Tu ubicación" else null, true)
+            }
+        }
+        val home = userPrefs.homePlace.value ?: return null
+        return Triple(home.latitude to home.longitude, home.name, false)
+    }
+
+    /** Descarga hoy y los 5 días siguientes del lugar donde está el usuario (o su ciudad elegida). */
     fun loadForecast() {
         forecastJob?.cancel()
         forecastJob = viewModelScope.launch {
-            val home = userPrefs.homePlace.value
-            if (home == null) {
+            _forecast.value = ForecastState.Loading
+            val where = locate(withName = true)
+            if (where == null) {
                 _forecast.value = ForecastState.NoCity
                 return@launch
             }
-            _forecast.value = ForecastState.Loading
-            val data = weatherService.weekForecast(home.latitude, home.longitude)
-            _forecast.value = if (data == null) ForecastState.Failed else ForecastState.Ready(home.name, data)
+            val data = weatherService.weekForecast(where.first.first, where.first.second)
+            _forecast.value = if (data == null) ForecastState.Failed else ForecastState.Ready(where.second.orEmpty(), data, where.third)
         }
     }
 
@@ -241,7 +258,8 @@ class HomeViewModel @Inject constructor(
                     return@collectLatest
                 }
                 while (true) {
-                    weatherService.currentConditions(home.latitude, home.longitude)?.let {
+                    val coords = locate(withName = false)?.first ?: (home.latitude to home.longitude)
+                    weatherService.currentConditions(coords.first, coords.second)?.let {
                         _current.value = it
                         skyState.value = skyKindFor(it.code) to (it.windKmh >= WINDY_KMH)
                     }
@@ -295,6 +313,11 @@ fun HomeScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     var showTip by rememberSaveable { mutableStateOf(false) }
     var showForecast by rememberSaveable { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var askedLocation by rememberSaveable { mutableStateOf(false) }
+    val locationPermission = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions(),
+    ) { viewModel.loadForecast() }
     var showNews by rememberSaveable { mutableStateOf(false) }
     if (showNews) {
         val news by viewModel.news.collectAsStateWithLifecycle()
@@ -412,7 +435,15 @@ fun HomeScreen(
                     Surface(
                         onClick = {
                             showForecast = true
-                            viewModel.loadForecast()
+                            val granted = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED ||
+                                androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                            if (!granted && !askedLocation) {
+                                // Se pide una sola vez, para mostrar el tiempo de donde está el usuario.
+                                askedLocation = true
+                                locationPermission.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION))
+                            } else {
+                                viewModel.loadForecast()
+                            }
                         },
                         shape = CircleShape,
                         color = MaterialTheme.colorScheme.surface,

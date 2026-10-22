@@ -82,6 +82,11 @@ class PlaceService @Inject constructor(
         }
     }
 
+    /** ¿Tiene la app permiso de ubicación (aproximada o precisa)? */
+    fun hasLocationPermission(): Boolean =
+        ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED ||
+            ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+
     /** Ubicación actual; null si no hay permiso, el GPS/ubicación está apagado o no responde. */
     @SuppressLint("MissingPermission")
     suspend fun currentLocation(): Location? {

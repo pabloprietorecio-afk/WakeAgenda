@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Air
+import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.NightsStay
 import androidx.compose.material.icons.rounded.Thermostat
 import androidx.compose.material.icons.rounded.WaterDrop
@@ -43,6 +44,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.wakeagenda.app.ui.components.BigButton
 import com.wakeagenda.app.ui.components.ButtonStyle
@@ -65,7 +67,7 @@ sealed interface ForecastState {
     data object Loading : ForecastState
     data object NoCity : ForecastState
     data object Failed : ForecastState
-    data class Ready(val city: String, val data: WeekForecast) : ForecastState
+    data class Ready(val city: String, val data: WeekForecast, val located: Boolean = false) : ForecastState
 }
 
 private val es = Locale.forLanguageTag("es-ES")
@@ -86,7 +88,7 @@ fun WeatherForecastDialog(state: ForecastState, onDismiss: () -> Unit) {
                     ForecastState.Loading -> Box(Modifier.fillMaxWidth().height(220.dp), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator()
                     }
-                    ForecastState.NoCity -> Message("Elige tu ciudad en «Más → Mi ciudad» y te mostraré su previsión del tiempo.")
+                    ForecastState.NoCity -> Message("Permite la ubicación o elige tu ciudad en «Más → Mi ciudad» y te mostraré la previsión del tiempo.")
                     ForecastState.Failed -> Message("No he podido consultar el tiempo. Comprueba tu conexión e inténtalo de nuevo.")
                     is ForecastState.Ready -> ForecastContent(state)
                 }
@@ -118,7 +120,7 @@ private fun ForecastContent(state: ForecastState.Ready) {
             .heightIn(max = 560.dp)
             .verticalScroll(rememberScrollState()),
     ) {
-        Hero(state.city, data)
+        Hero(state.city, data, state.located)
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             today?.let { WeatherForecastParserAdvice(it, data) }
 
@@ -185,20 +187,26 @@ private fun SectionTitle(text: String) {
 
 /** Cabecera con la escena animada del tiempo de ahora y la temperatura grande. */
 @Composable
-private fun Hero(city: String, data: WeekForecast) {
+private fun Hero(city: String, data: WeekForecast, located: Boolean) {
     val cur = data.current
     val kind = skyKindFor(cur.code)
     val night = !cur.isDay
     val scene = sceneColors(kind, night)
     val ink = if (scene.dark) Color.White else Color(0xFF1B2440)
     val today = data.days.firstOrNull()
-    Box(Modifier.fillMaxWidth().height(210.dp)) {
-        WeatherScene(kind, night, LocalDate.now().monthValue in 9..11, Modifier.fillMaxSize())
-        Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.SpaceBetween) {
-            Text(city, style = MaterialTheme.typography.titleMedium, color = ink.copy(alpha = 0.85f), modifier = Modifier.align(Alignment.End))
+    Box(Modifier.fillMaxWidth()) {
+        WeatherScene(kind, night, LocalDate.now().monthValue in 9..11, Modifier.matchParentSize())
+        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.align(Alignment.End), verticalAlignment = Alignment.CenterVertically) {
+                if (located) {
+                    Icon(Icons.Rounded.MyLocation, contentDescription = "Tu ubicación", tint = ink.copy(alpha = 0.85f), modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(4.dp))
+                }
+                Text(city, style = MaterialTheme.typography.titleMedium, color = ink.copy(alpha = 0.85f))
+            }
             Row(verticalAlignment = Alignment.Bottom) {
                 Column(Modifier.weight(1f)) {
-                    Text("${cur.tempC}°", style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Bold, color = ink)
+                    Text("${cur.tempC}°", style = MaterialTheme.typography.displayLarge, fontSize = 72.sp, lineHeight = 76.sp, fontWeight = FontWeight.Bold, color = ink)
                     Text(weatherVisual(cur.code).label, style = MaterialTheme.typography.titleLarge, color = ink)
                     today?.let {
                         Text("Máx ${it.maxC}° · Mín ${it.minC}°", style = MaterialTheme.typography.titleMedium, color = ink.copy(alpha = 0.85f))
