@@ -55,7 +55,7 @@ class NewsService @Inject constructor() {
     }
 
     companion object {
-        private const val PER_FEED = 2
+        private const val PER_FEED = 6
 
         /**
          * Solo el RSS de El Mundo está comprobado. Los demás se intentan por orden y, si alguno no

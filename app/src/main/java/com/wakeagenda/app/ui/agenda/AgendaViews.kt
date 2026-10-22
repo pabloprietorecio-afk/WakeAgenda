@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.agenda
 
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -204,15 +205,27 @@ internal fun MonthView(
     val month = YearMonth.from(state.selected)
     val today = LocalDate.now()
     var detail by rememberSaveable { mutableStateOf(false) }
+    if (detail) {
+        DetailMonthDialog(
+            state = state,
+            onPrev = onPrev,
+            onNext = onNext,
+            onPickDay = { date ->
+                onSelect(date)
+                detail = false
+            },
+            onDismiss = { detail = false },
+        )
+    }
     Column(modifier) {
         NavRow("${monthName(month)} ${month.year}", onPrev, onNext, "Mes anterior", "Mes siguiente")
         Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.End) {
             Surface(
-                onClick = { detail = !detail },
+                onClick = { detail = true },
                 shape = RoundedCornerShape(20.dp),
-                color = if (detail) Blue else MaterialTheme.colorScheme.surface,
-                contentColor = if (detail) Color.White else MaterialTheme.colorScheme.onSurface,
-                border = if (detail) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                color = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
             ) {
                 Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.ViewAgenda, contentDescription = null, modifier = Modifier.size(20.dp))
@@ -220,17 +233,6 @@ internal fun MonthView(
                     Text("Detalle", style = MaterialTheme.typography.titleMedium)
                 }
             }
-        }
-        if (detail) {
-            DetailMonth(
-                state = state,
-                month = month,
-                today = today,
-                onSelect = onSelect,
-                onOpenDay = onOpenDay,
-                modifier = Modifier.weight(1f).fillMaxWidth().padding(bottom = 4.dp),
-            )
-            return@Column
         }
         Column(
             Modifier
@@ -297,68 +299,92 @@ internal fun MonthView(
 }
 
 /**
- * Mes en detalle: la cuadrícula ocupa toda la pantalla y cada día muestra los títulos de sus eventos.
- * Tocar un día lo selecciona; tocarlo de nuevo abre la vista Día.
+ * Ventana flotante con el mes en detalle: cada día muestra sus eventos (hora y título). Las semanas sin
+ * eventos se quedan bajas; las que tienen eventos crecen lo justo. Tocar un día lo selecciona y cierra la
+ * ventana, así su lista aparece debajo del calendario.
  */
 @Composable
-private fun DetailMonth(
+private fun DetailMonthDialog(
     state: AgendaUiState,
-    month: YearMonth,
-    today: LocalDate,
-    onSelect: (LocalDate) -> Unit,
-    onOpenDay: (LocalDate) -> Unit,
-    modifier: Modifier = Modifier,
+    onPrev: () -> Unit,
+    onNext: () -> Unit,
+    onPickDay: (LocalDate) -> Unit,
+    onDismiss: () -> Unit,
 ) {
+    val month = YearMonth.from(state.selected)
+    val today = LocalDate.now()
     val blanks = leadingBlanks(month)
     val rows = (blanks + month.lengthOfMonth() + 6) / 7
-    // Misma tarjeta y mismos días que el mes normal; cada fila crece para que quepan los eventos
-    // y, si el mes no cabe en pantalla, se desplaza.
-    BoxWithConstraints(modifier) {
-        val rowHeight = maxOf(DETAIL_ROW_MIN_HEIGHT, (maxHeight - 20.dp - 24.dp - 4.dp * rows) / rows)
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-            SoftCard(contentPadding = 10.dp) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(Modifier.fillMaxWidth()) {
-                        weekLetters.forEach { letter ->
-                            Text(
-                                letter,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                    }
-                    repeat(rows) { row ->
-                        Row(Modifier.height(rowHeight).fillMaxWidth()) {
-                            repeat(7) { col ->
-                                val day = row * 7 + col - blanks + 1
-                                if (day < 1 || day > month.lengthOfMonth()) {
-                                    Box(Modifier.weight(1f).fillMaxHeight())
-                                } else {
-                                    val date = month.atDay(day)
-                                    DetailCell(
-                                        date = date,
-                                        events = (state.eventsByDate[date] ?: emptyList()).sortedBy { it.startMillis },
-                                        selected = date == state.selected,
-                                        isToday = date == today,
-                                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                                        onClick = { if (date == state.selected) onOpenDay(date) else onSelect(date) },
-                                    )
-                                }
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp)
+                .heightIn(max = 680.dp)
+                .clip(RoundedCornerShape(28.dp))
+                .background(MaterialTheme.colorScheme.surface)
+                .padding(10.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onPrev, modifier = Modifier.size(44.dp)) {
+                    Icon(Icons.Rounded.ChevronLeft, contentDescription = "Mes anterior", tint = MaterialTheme.colorScheme.onSurface)
+                }
+                Text(
+                    "${monthName(month)} ${month.year}",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = onNext, modifier = Modifier.size(44.dp)) {
+                    Icon(Icons.Rounded.ChevronRight, contentDescription = "Mes siguiente", tint = MaterialTheme.colorScheme.onSurface)
+                }
+                IconButton(onClick = onDismiss, modifier = Modifier.size(44.dp)) {
+                    Icon(Icons.Rounded.Close, contentDescription = "Cerrar", tint = MaterialTheme.colorScheme.onSurface)
+                }
+            }
+            Row(Modifier.fillMaxWidth()) {
+                weekLetters.forEach { letter ->
+                    Text(
+                        letter,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                repeat(rows) { row ->
+                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                        repeat(7) { col ->
+                            val day = row * 7 + col - blanks + 1
+                            if (day < 1 || day > month.lengthOfMonth()) {
+                                Box(Modifier.weight(1f).fillMaxHeight())
+                            } else {
+                                val date = month.atDay(day)
+                                DetailCell(
+                                    date = date,
+                                    events = (state.eventsByDate[date] ?: emptyList()).sortedBy { it.startMillis },
+                                    selected = date == state.selected,
+                                    isToday = date == today,
+                                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                                    onClick = { onPickDay(date) },
+                                )
                             }
                         }
                     }
                 }
             }
-            Spacer(Modifier.height(8.dp))
         }
     }
 }
 
-private val DETAIL_ROW_MIN_HEIGHT = 132.dp
-private val DETAIL_HEADER_HEIGHT = 36.dp
-private val EVENT_CHIP_HEIGHT = 33.dp
+private const val DETAIL_MAX_EVENTS = 4
+private val detailTime = java.time.format.DateTimeFormatter.ofPattern("HH:mm")
 
 @Composable
 private fun DetailCell(
@@ -369,64 +395,64 @@ private fun DetailCell(
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
-    BoxWithConstraints(modifier.clickable(onClick = onClick)) {
-        val capacity = ((maxHeight - DETAIL_HEADER_HEIGHT) / EVENT_CHIP_HEIGHT).toInt().coerceAtLeast(0)
-        val shown = if (events.size > capacity && capacity > 0) capacity - 1 else minOf(events.size, capacity)
-        Column(Modifier.fillMaxWidth().padding(horizontal = 1.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            // Mismo número que en el mes normal: círculo azul si está seleccionado, aro naranja si es hoy.
-            Box(
-                Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(
-                        when {
-                            selected -> Blue
-                            isToday -> BlueSoft
-                            else -> Color.Transparent
-                        },
-                    )
-                    .then(if (isToday && !selected) Modifier.border(2.dp, Orange, CircleShape) else Modifier),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    date.dayOfMonth.toString(),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
+    val zone = java.time.ZoneId.systemDefault()
+    val shown = events.take(DETAIL_MAX_EVENTS)
+    Column(
+        modifier
+            .heightIn(min = 46.dp)
+            .clickable(onClick = onClick)
+            .padding(vertical = 2.dp, horizontal = 1.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        // El mismo número que en el mes normal.
+        Box(
+            Modifier
+                .size(34.dp)
+                .clip(CircleShape)
+                .background(
+                    when {
+                        selected -> Blue
+                        isToday -> BlueSoft
+                        else -> Color.Transparent
+                    },
                 )
-            }
-            events.take(shown).forEach { event ->
-                val accent = event.category.style().accent
-                Row(
-                    Modifier
-                        .padding(top = 3.dp)
-                        .fillMaxWidth()
-                        .height(IntrinsicSize.Min)
-                        .clip(RoundedCornerShape(5.dp))
-                        .background(accent.copy(alpha = 0.18f)),
-                ) {
-                    Box(Modifier.width(3.dp).fillMaxHeight().background(accent))
+                .then(if (isToday && !selected) Modifier.border(2.dp, Orange, CircleShape) else Modifier),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                date.dayOfMonth.toString(),
+                style = MaterialTheme.typography.titleMedium,
+                color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
+            )
+        }
+        shown.forEach { event ->
+            val accent = event.category.style().accent
+            val time = java.time.Instant.ofEpochMilli(event.startMillis).atZone(zone).toLocalTime().format(detailTime)
+            Row(
+                Modifier
+                    .padding(top = 3.dp)
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Min)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(accent.copy(alpha = 0.18f)),
+            ) {
+                Box(Modifier.width(3.dp).fillMaxHeight().background(accent))
+                Column(Modifier.padding(horizontal = 3.dp, vertical = 2.dp)) {
+                    Text(time, fontSize = 10.sp, lineHeight = 11.sp, fontWeight = FontWeight.Bold, color = accent)
                     Text(
                         event.title,
                         fontSize = 12.sp,
                         lineHeight = 13.sp,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 2,
+                        maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                         color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(horizontal = 3.dp, vertical = 2.dp),
                     )
                 }
             }
-            val hidden = events.size - shown
-            if (hidden > 0) {
-                Text(
-                    if (shown == 0) "${events.size}" else "+$hidden",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 2.dp),
-                )
-            }
+        }
+        val hidden = events.size - shown.size
+        if (hidden > 0) {
+            Text("+$hidden más", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
         }
     }
 }

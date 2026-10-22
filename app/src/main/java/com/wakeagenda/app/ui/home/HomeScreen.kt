@@ -208,7 +208,7 @@ class HomeViewModel @Inject constructor(
     fun loadNews() {
         _news.value = null
         viewModelScope.launch {
-            _news.value = newsService.headlines(userPrefs.homePlace.value?.countryCode, maxItems = 8)
+            _news.value = newsService.headlines(userPrefs.homePlace.value?.countryCode, maxItems = 24)
         }
     }
 
