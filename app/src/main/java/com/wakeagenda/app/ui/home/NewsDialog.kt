@@ -53,7 +53,11 @@ fun NewsDialog(
 ) {
     var showRadio by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     var showTv by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
-    if (showTv) com.wakeagenda.app.ui.tv.TvDialog(tvChannels, onWatching = onWatchTv, onDismiss = { showTv = false })
+    // Mientras se ve la TV no se dibuja Noticias: tras girar el móvil quedaría por encima del vídeo.
+    if (showTv) {
+        com.wakeagenda.app.ui.tv.TvDialog(tvChannels, onWatching = onWatchTv, onDismiss = { showTv = false })
+        return
+    }
     if (showRadio) RadioDialog(radioStations, radioState, onPlayRadio, onStopRadio, onDismiss = { showRadio = false })
     Dialog(onDismissRequest = onDismiss) {
         SoftCard {

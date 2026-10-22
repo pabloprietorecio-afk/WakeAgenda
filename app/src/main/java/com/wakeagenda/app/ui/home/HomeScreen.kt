@@ -400,7 +400,10 @@ fun HomeScreen(
             onStopRadio = viewModel::stopRadio,
             tvChannels = viewModel.tvChannels.collectAsStateWithLifecycle().value,
             onLoadTv = viewModel::loadTvChannels,
-            onWatchTv = viewModel::stopRadio,
+            onWatchTv = {
+                viewModel.stopRadio()
+                viewModel.stopReading()
+            },
             onToggleRead = viewModel::toggleReadNews,
             onDismiss = {
                 viewModel.stopReading()
