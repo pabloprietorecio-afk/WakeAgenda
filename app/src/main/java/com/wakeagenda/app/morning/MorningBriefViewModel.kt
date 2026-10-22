@@ -38,7 +38,7 @@ data class MorningUiState(
     val voiceEnabled: Boolean = false,
     val speaking: Boolean = false,
     val newsPhase: NewsPhase = NewsPhase.HIDDEN,
-    val headlines: List<String> = emptyList(),
+    val headlines: List<NewsItem> = emptyList(),
     val newsMessage: String? = null,
 )
 
@@ -172,7 +172,7 @@ class MorningBriefViewModel @Inject constructor(
                     _state.update { it.copy(newsPhase = NewsPhase.READING, headlines = result.items) }
                     if (prefs.morningVoice.value) {
                         for (headline in result.items) {
-                            if (speaker?.speak(headline) != true) break
+                            if (speaker?.speak(headline.text) != true) break
                         }
                     }
                     _state.update { it.copy(newsPhase = NewsPhase.DONE) }

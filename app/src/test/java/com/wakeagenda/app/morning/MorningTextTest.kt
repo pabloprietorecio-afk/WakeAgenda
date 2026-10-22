@@ -60,4 +60,17 @@ class MorningTextTest {
         org.junit.Assert.assertFalse(MorningText.isMorningWindow(11, 1))
         org.junit.Assert.assertFalse(MorningText.isMorningWindow(23, 0))
     }
+
+    @Test
+    fun parsesLinksAndIgnoresNonHttp() {
+        val xml = """<rss><channel><title>Canal</title>
+            <item><title>Uno</title><link>https://ejemplo.es/uno</link></item>
+            <item><title>Dos</title><link>javascript:alert(1)</link></item>
+            <item><title>Tres</title></item></channel></rss>""".toByteArray()
+        val items = NewsService.parseItems(xml, 5)
+        assertEquals("https://ejemplo.es/uno", items[0].url)
+        assertEquals(null, items[1].url)
+        assertEquals(null, items[2].url)
+        assertEquals(listOf("Uno", "Dos", "Tres"), items.map { it.text })
+    }
 }

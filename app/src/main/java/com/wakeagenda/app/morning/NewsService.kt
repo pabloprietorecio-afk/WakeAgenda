@@ -10,10 +10,13 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import javax.xml.parsers.DocumentBuilderFactory
 
+/** Un titular con su origen y la dirección de la noticia (null si el RSS no la trae). */
+data class NewsItem(val text: String, val url: String?)
+
 data class NewsFeed(val source: String, val url: String)
 
 sealed interface NewsResult {
-    data class Headlines(val items: List<String>) : NewsResult
+    data class Headlines(val items: List<NewsItem>) : NewsResult
     data class Unavailable(val message: String) : NewsResult
 }
 
@@ -27,10 +30,10 @@ class NewsService @Inject constructor() {
         }
         val feeds = feedsFor(countryCode)
             ?: return@withContext NewsResult.Unavailable("Por ahora solo tengo noticias de España.")
-        val collected = mutableListOf<String>()
+        val collected = mutableListOf<NewsItem>()
         for (feed in feeds) {
-            val titles = runCatching { parseHeadlines(download(feed.url), PER_FEED) }.getOrDefault(emptyList())
-            titles.forEach { collected += "${feed.source}: $it" }
+            val items = runCatching { parseItems(download(feed.url), PER_FEED) }.getOrDefault(emptyList())
+            items.forEach { collected += NewsItem("${feed.source}: ${it.text}", it.url) }
             if (collected.size >= maxItems) break
         }
         if (collected.isEmpty()) NewsResult.Unavailable("No he podido cargar las noticias. Revisa tu conexión.")
@@ -69,18 +72,23 @@ class NewsService @Inject constructor() {
             if (countryCode.equals("ES", ignoreCase = true)) spain else null
 
         /** Extrae los títulos de los `<item>` de un RSS (ignora el título del canal). */
-        fun parseHeadlines(xml: ByteArray, max: Int): List<String> {
+        fun parseHeadlines(xml: ByteArray, max: Int): List<String> = parseItems(xml, max).map { it.text }
+
+        /** Título y enlace de cada `<item>`; el enlace solo se acepta si es http(s). */
+        fun parseItems(xml: ByteArray, max: Int): List<NewsItem> {
             val factory = DocumentBuilderFactory.newInstance().apply {
                 runCatching { setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) }
                 isNamespaceAware = false
             }
             val doc = factory.newDocumentBuilder().parse(ByteArrayInputStream(xml))
             val items = doc.getElementsByTagName("item")
-            val result = mutableListOf<String>()
+            val result = mutableListOf<NewsItem>()
             for (i in 0 until items.length) {
                 val item = items.item(i) as? Element ?: continue
                 val title = item.getElementsByTagName("title").item(0)?.textContent?.trim().orEmpty()
-                if (title.isNotEmpty()) result += title
+                val link = item.getElementsByTagName("link").item(0)?.textContent?.trim()
+                    ?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
+                if (title.isNotEmpty()) result += NewsItem(title, link)
                 if (result.size >= max) break
             }
             return result
