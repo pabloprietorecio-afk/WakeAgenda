@@ -184,6 +184,7 @@ private fun TvPlayerDialog(channel: TvChannel, onClose: () -> Unit) {
             player.release()
         }
     }
+    val exo = player
     Dialog(
         onDismissRequest = onClose,
         properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false),
@@ -193,7 +194,7 @@ private fun TvPlayerDialog(channel: TvChannel, onClose: () -> Unit) {
                 modifier = Modifier.fillMaxSize(),
                 factory = { ctx ->
                     PlayerView(ctx).apply {
-                        this.player = player
+                        this.player = exo
                         useController = true
                         keepScreenOn = true
                     }
