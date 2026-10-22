@@ -27,6 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.CircularProgressIndicator
@@ -60,7 +61,14 @@ fun MorningBriefScreen(
     onPlayRadio: (com.wakeagenda.app.morning.RadioStation) -> Unit = {},
     onStopRadio: () -> Unit = {},
     onRestartRadio: () -> Unit = {},
+    tvChannels: com.wakeagenda.app.tv.TvChannelsResult? = null,
+    onLoadTv: () -> Unit = {},
+    onWatchTv: () -> Unit = {},
+    isPremium: Boolean = false,
+    onGoPremium: () -> Unit = {},
 ) {
+    var showTv by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    if (showTv) com.wakeagenda.app.ui.tv.TvDialog(tvChannels, isPremium, onGoPremium, onWatching = onWatchTv, onDismiss = { showTv = false })
     var showRadio by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     if (showRadio) com.wakeagenda.app.ui.home.RadioDialog(radioStations, radioState, onPlayRadio, onStopRadio) { showRadio = false }
     AppBackground(Modifier.fillMaxSize()) {
@@ -128,6 +136,17 @@ fun MorningBriefScreen(
                 onClick = { showRadio = true },
                 icon = Icons.Rounded.Radio,
                 style = ButtonStyle.Blue,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(12.dp))
+            BigButton(
+                text = "TV",
+                onClick = {
+                    onLoadTv()
+                    showTv = true
+                },
+                icon = Icons.Rounded.LiveTv,
+                style = ButtonStyle.Green,
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(12.dp))

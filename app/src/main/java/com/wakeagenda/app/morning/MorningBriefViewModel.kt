@@ -51,7 +51,26 @@ class MorningBriefViewModel @Inject constructor(
     private val news: NewsService,
     private val prefs: UserPrefs,
     private val radioPlayer: RadioPlayer,
+    private val tvChannelsService: com.wakeagenda.app.tv.TvChannelsService,
+    ads: com.wakeagenda.app.ads.AdsManager,
 ) : ViewModel() {
+
+    val isPremium: StateFlow<Boolean> = ads.premium.isPremium
+    private val _tvChannels = MutableStateFlow<com.wakeagenda.app.tv.TvChannelsResult?>(null)
+    val tvChannels: StateFlow<com.wakeagenda.app.tv.TvChannelsResult?> = _tvChannels
+
+    fun loadTvChannels() {
+        if (_tvChannels.value is com.wakeagenda.app.tv.TvChannelsResult.Ready) return
+        _tvChannels.value = null
+        viewModelScope.launch { _tvChannels.value = tvChannelsService.load() }
+    }
+
+    /** Al ver la TV callan la radio y la voz del resumen. */
+    fun onWatchTv() {
+        silenceSpeech()
+        radioPlayer.stop()
+    }
+
 
     private val _state = MutableStateFlow(MorningUiState())
     val state: StateFlow<MorningUiState> = _state.asStateFlow()

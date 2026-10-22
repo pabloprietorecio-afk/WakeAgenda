@@ -69,6 +69,8 @@ class AlarmActivity : ComponentActivity() {
                 if (state.briefing) {
                     val brief by briefViewModel.state.collectAsStateWithLifecycle()
                     LaunchedEffect(Unit) { briefViewModel.start(alarmIdFrom(intent)) }
+                    val briefTv by briefViewModel.tvChannels.collectAsStateWithLifecycle()
+                    val briefPremium by briefViewModel.isPremium.collectAsStateWithLifecycle()
                     val briefRadio by briefViewModel.radioState.collectAsStateWithLifecycle()
                     val briefVoiceOn by briefViewModel.voiceOn.collectAsStateWithLifecycle()
                     MorningBriefScreen(
@@ -82,6 +84,15 @@ class AlarmActivity : ComponentActivity() {
                         onPlayRadio = briefViewModel::playRadio,
                         onStopRadio = briefViewModel::stopRadio,
                         onRestartRadio = briefViewModel::restartRadio,
+                        tvChannels = briefTv,
+                        onLoadTv = briefViewModel::loadTvChannels,
+                        onWatchTv = briefViewModel::onWatchTv,
+                        isPremium = briefPremium,
+                        onGoPremium = {
+                            // Abre la app (desde ahí: Más → Premium) y cierra la pantalla de la alarma.
+                            packageManager.getLaunchIntentForPackage(packageName)?.let { startActivity(it) }
+                            finish()
+                        },
                     )
                 } else {
                     val voiceOn by viewModel.voiceOn.collectAsStateWithLifecycle()
