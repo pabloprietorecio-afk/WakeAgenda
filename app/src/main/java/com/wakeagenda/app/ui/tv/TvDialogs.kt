@@ -285,11 +285,18 @@ private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: 
     }
 }
 
-/** Abre la web oficial del canal en el navegador (o en su app si Android la asocia a ese enlace). */
+/**
+ * Abre la web oficial del canal: primero intenta en la app de Mediaset Infinity (si está instalada y acepta
+ * ese enlace) y, si no, en el navegador.
+ */
 private fun openInBrowser(context: android.content.Context, url: String?) {
     if (url == null) return
-    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    val view = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    val inApp = runCatching { context.startActivity(Intent(view).setPackage(MEDIASET_APP)) }.isSuccess
+    if (!inApp) runCatching { context.startActivity(view) }
 }
+
+private const val MEDIASET_APP = "es.mediaset.mitele"
 
 /** Cabecera desplegable de un grupo de canales; la de Favoritos lleva una estrella. */
 @Composable
