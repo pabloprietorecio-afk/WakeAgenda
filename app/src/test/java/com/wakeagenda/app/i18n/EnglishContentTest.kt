@@ -51,7 +51,7 @@ class EnglishContentTest {
         assertEquals(144, Quotes.all.size)
         assertFalse(Quotes.all.any { it.contains('¿') || it.contains("Hoy ") })
         assertTrue(MorningText.phraseCount >= 30)
-        assertEquals("Good morning, Ana!", MorningText.greeting("Ana"))
+        assertEquals("Good morning, Ana!", MorningText.greeting("Ana", 8))
         assertEquals("sunny", MorningText.weatherAdjective(0))
         assertNotNull(NewsService.feedsFor("FR"))
         assertEquals("Math", QuestionCategory.MATH.label)

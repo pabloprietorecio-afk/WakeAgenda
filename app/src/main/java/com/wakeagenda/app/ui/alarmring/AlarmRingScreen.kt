@@ -312,7 +312,7 @@ private fun SuccessOverlay(correct: Int, total: Int, onDone: () -> Unit) {
                 modifier = Modifier.size(160.dp),
             )
             Spacer(Modifier.height(16.dp))
-            Text(tr("¡Buenos días!", "Good morning!"), style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
+            Text(com.wakeagenda.app.morning.MorningText.greeting(""), style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
             Text(
                 tr("Alarma desactivada", "Alarm turned off"),
                 style = MaterialTheme.typography.titleMedium,

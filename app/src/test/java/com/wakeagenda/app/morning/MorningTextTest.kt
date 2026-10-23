@@ -33,8 +33,18 @@ class MorningTextTest {
 
     @Test
     fun greetingUsesNameWhenPresent() {
-        assertEquals("¡Buenos días, Pablo!", MorningText.greeting(" Pablo "))
-        assertEquals("¡Buenos días!", MorningText.greeting(""))
+        assertEquals("¡Buenos días, Pablo!", MorningText.greeting(" Pablo ", 7))
+        assertEquals("¡Buenos días!", MorningText.greeting("", 7))
+    }
+
+    @Test
+    fun greetingFollowsTheTimeOfDay() {
+        assertEquals("¡Buenos días!", MorningText.greeting("", 5))
+        assertEquals("¡Buenos días!", MorningText.greeting("", 12))
+        assertEquals("¡Buenas tardes!", MorningText.greeting("", 13))
+        assertEquals("¡Buenas tardes, Ana!", MorningText.greeting("Ana", 20))
+        assertEquals("¡Buenas noches!", MorningText.greeting("", 21))
+        assertEquals("¡Buenas noches!", MorningText.greeting("", 3))
     }
 
     @Test

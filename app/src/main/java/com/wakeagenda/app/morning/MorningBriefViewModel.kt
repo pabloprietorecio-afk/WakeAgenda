@@ -30,7 +30,7 @@ enum class NewsPhase { HIDDEN, ASKING, LOADING, READING, DONE, UNAVAILABLE }
 
 data class MorningUiState(
     val loading: Boolean = true,
-    val greeting: String = tr("¡Buenos días!", "Good morning!"),
+    val greeting: String = MorningText.greeting(""),
     val summary: String = "",
     val city: String? = null,
     val weatherCode: Int? = null,

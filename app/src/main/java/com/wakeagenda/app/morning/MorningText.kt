@@ -104,7 +104,17 @@ object MorningText {
 
     private val hourFormat get() = DateTimeFormatter.ofPattern("HH:mm")
 
-    fun greeting(name: String): String = if (name.isBlank()) tr("¡Buenos días!", "Good morning!") else tr("¡Buenos días, ${name.trim()}!", "Good morning, ${name.trim()}!")
+    /** Saludo según la hora: una alarma a las 5-12 h da los buenos días, por la tarde las buenas tardes y de noche las buenas noches. */
+    fun salutation(hour: Int): String = when (hour) {
+        in 5..12 -> tr("Buenos días", "Good morning")
+        in 13..20 -> tr("Buenas tardes", "Good afternoon")
+        else -> tr("Buenas noches", "Good evening")
+    }
+
+    fun greeting(name: String, hour: Int = LocalTime.now().hour): String {
+        val text = if (name.isBlank()) salutation(hour) else "${salutation(hour)}, ${name.trim()}"
+        return if (isSpanish()) "¡$text!" else "$text!"
+    }
 
     /** «Hoy te espera un día lluvioso en Madrid (14°C).» Sin datos del tiempo devuelve null. */
     fun weatherLine(city: String?, code: Int?, tempC: Int?): String? {
