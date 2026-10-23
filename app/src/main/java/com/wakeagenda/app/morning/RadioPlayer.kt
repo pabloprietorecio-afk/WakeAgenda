@@ -50,6 +50,8 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
             true,
         )
         .setHandleAudioBecomingNoisy(true)
+        // Con la pantalla apagada, mantiene despiertos la CPU y la red mientras suena (usa WAKE_LOCK).
+        .setWakeMode(C.WAKE_MODE_NETWORK)
         .build()
         .also { p ->
             p.addListener(object : Player.Listener {
@@ -80,6 +82,8 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
         job?.cancel()
         player?.stop()
         _state.value = RadioState(station.name, RadioStatus.Loading)
+        // Servicio en primer plano: la radio sigue con el móvil bloqueado o en otra app.
+        RadioService.start(context)
         job = scope.launch {
             val urls = cache[station.search] ?: withContext(Dispatchers.IO) { findStreams(station.search) }
             if (urls.isEmpty()) {

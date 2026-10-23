@@ -279,7 +279,7 @@ class HomeViewModel @Inject constructor(
     override fun onCleared() {
         stopReading()
         newsSpeaker?.shutdown()
-        radioPlayer.stop()
+        // La radio no se para aquí: sigue de fondo hasta que se pare desde la app o la notificación.
         super.onCleared()
     }
 
