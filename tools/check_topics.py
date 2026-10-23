@@ -31,6 +31,18 @@ def query(titles):
         return json.load(r)["query"]
 
 
+def suggest(title):
+    """Los 3 primeros resultados del buscador de Wikipedia para un título que no vale."""
+    url = ("https://es.wikipedia.org/w/api.php?action=query&list=search&srlimit=3&format=json&formatversion=2&srsearch="
+           + urllib.parse.quote(title))
+    req = urllib.request.Request(url, headers={"User-Agent": "WakeAgenda-topic-check/1.0 (https://github.com/pabloprietorecio-afk/wakeagenda)"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return [x["title"] for x in json.load(r)["query"]["search"]]
+    except Exception:
+        return []
+
+
 def main():
     files = sys.argv[1:] or sorted(glob.glob("app/src/main/assets/*.tsv"))
     titles = sorted({t for f in files for t in topics_of(f)})
@@ -49,12 +61,13 @@ def main():
                 bad.append(("NO EXISTE", t))
             elif page.get("pageprops", {}).get("disambiguation") is not None:
                 bad.append(("AMBIGUO", t))
-    for kind, t in bad:
-        print(f"{kind}: {t}")
+    bad = [(k, t, suggest(t)) for k, t in bad]
+    for kind, t, sug in bad:
+        print(f"{kind}: {t}  ->  {sug}")
     print(f"Correctos: {len(titles) - len(bad)} / {len(titles)}")
     # Anotaciones de GitHub: una sola con todos los fallos (se muestran sin descargar el registro del job).
     if bad:
-        print("::error title=Temas del tutor con problemas::" + " %0A".join(f"{k}: {t}" for k, t in bad))
+        print("::error title=Temas del tutor con problemas::" + " %0A".join(f"{k}: {t} -> {' / '.join(sug)}" for k, t, sug in bad))
     else:
         print(f"::notice title=Temas del tutor::{len(titles)} temas correctos")
     sys.exit(1 if bad else 0)
