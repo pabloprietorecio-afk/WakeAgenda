@@ -16,10 +16,10 @@ POLITICS	Where does Spain's Congress of Deputies meet?	Palacio de las Cortes	Zar
 POLITICS	What is the official workplace of Spain's Prime Minister?	Moncloa Palace	Zarzuela Palace	Royal Palace	Santa Cruz Palace		Palace of Moncloa
 POLITICS	What is the residence of the King of Spain?	Zarzuela Palace	Moncloa Palace	Royal Palace of Madrid	El Pardo Palace		Zarzuela Palace
 POLITICS	Which body interprets the Constitution and rules on constitutional complaints (recursos de amparo)?	Constitutional Court	Supreme Court	National Court	Council of State		Constitutional Court of Spain
-POLITICS	Which institution defends citizens' rights against the administration?	Ombudsman	Court of Audit	Council of State	Attorney General's Office		Defensor del Pueblo (Spain)
+POLITICS	Which institution defends citizens' rights against the administration?	Ombudsman	Court of Audit	Council of State	Attorney General's Office		Defensor del Pueblo
 POLITICS	Which body audits the accounts and economic management of Spain's public sector?	Court of Audit	Bank of Spain	Ombudsman	Council of State		Court of Audit (Spain)
-POLITICS	What is the governing body of judges in Spain called?	General Council of the Judiciary	Supreme Court	National Court	Attorney General's Office		General Council of the Judiciary (Spain)
-POLITICS	Who gives final approval to the General State Budget?	The Cortes Generales	The Council of Ministers	The King	The Court of Audit		Budget of Spain
+POLITICS	What is the governing body of judges in Spain called?	General Council of the Judiciary	Supreme Court	National Court	Attorney General's Office		General Council of the Judiciary
+POLITICS	Who gives final approval to the General State Budget?	The Cortes Generales	The Council of Ministers	The King	The Court of Audit		Budget
 POLITICS	How many autonomous communities does Spain have?	17	15	16	19		Autonomous communities of Spain
 POLITICS	Which two Spanish cities have the status of autonomous city?	Ceuta and Melilla	Ceuta and Palma	Melilla and Las Palmas	Ceuta and Santa Cruz		Ceuta
 POLITICS	Which autonomous community has the Statute of Gernika?	Basque Country	Navarre	Galicia	Catalonia		Statute of Autonomy of the Basque Country
@@ -31,13 +31,13 @@ POLITICS	Which Prime Minister was ousted by the 2018 motion of no confidence?	Ma
 POLITICS	What was the party that is now the People's Party called before 1989?	People's Alliance	Union of the Democratic Centre	Democratic and Social Centre	Falange Española		People's Alliance (Spain)
 POLITICS	Which Spanish political party was founded in 1879 by Pablo Iglesias Posse?	PSOE	PCE	PNV	Esquerra Republicana		Spanish Socialist Workers' Party
 POLITICS	Which party, created by Adolfo Suárez, won the 1977 and 1979 elections?	UCD	AP	PSOE	CDS		Union of the Democratic Centre (Spain)
-POLITICS	Which 1976 law dismantled Francoism from within and opened the way to democratic elections?	Law for Political Reform	Law of Succession	Amnesty Law	Organic Law of the State		Law for Political Reform
+POLITICS	Which 1976 law dismantled Francoism from within and opened the way to democratic elections?	Political Reform Law	Law of Succession	Amnesty Law	Organic Law of the State		Law for Political Reform
 POLITICS	What were the 1977 economic and political agreements between the government, parties and unions called?	Moncloa Pacts	Majestic Pact	Toledo Pact	San Sebastián Pact		Moncloa Pacts
 POLITICS	In which year were Spain's first democratic general elections after the dictatorship held?	1977	1975	1978	1979		1977 Spanish general election
 POLITICS	In which year did Francisco Franco die?	1975	1969	1973	1978		Francisco Franco
 POLITICS	In which year was the 23-F coup attempt?	1981	1978	1979	1982		1981 Spanish coup attempt
 POLITICS	Which lieutenant colonel stormed the Congress of Deputies on 23 February 1981?	Antonio Tejero	Jaime Milans del Bosch	Alfonso Armada	Manuel Gutiérrez Mellado		Antonio Tejero
-POLITICS	In which year was women's right to vote recognised in Spain?	1931	1936	1945	1978		Women's suffrage in Spain
+POLITICS	In which year was women's right to vote recognised in Spain?	1931	1936	1945	1978		Clara Campoamor
 POLITICS	Which deputy defended women's suffrage in 1931 against Victoria Kent?	Clara Campoamor	Dolores Ibárruri	Margarita Nelken	Federica Montseny		Clara Campoamor
 POLITICS	In which year was Felipe VI proclaimed king?	2014	2011	2012	2016		Felipe VI
 POLITICS	Who is the heir to the Spanish Crown?	Princess Leonor	Infanta Sofía	Infanta Elena	Infanta Cristina		Leonor, Princess of Asturias
@@ -253,7 +253,7 @@ GEOPOLITICS	Which 1823 US doctrine proclaimed “America for the Americans”?	M
 GEOPOLITICS	Which South American country lost its access to the sea after the War of the Pacific (1879–1884)?	Bolivia	Paraguay	Peru	Ecuador		War of the Pacific
 GEOPOLITICS	In which country does the US have the Guantánamo naval base?	Cuba	Panama	Haiti	Puerto Rico		Guantanamo Bay Naval Base
 GEOPOLITICS	Which oil-rich region does Venezuela claim from Guyana?	Essequibo (Guayana Esequiba)	La Guajira	Arauca	El Chaco		Guayana Esequiba
-GEOPOLITICS	In which year did the Colombian government sign the peace agreement with the FARC?	2016	2002	2010	2022		Colombian peace agreement
+GEOPOLITICS	In which year did the Colombian government sign the peace agreement with the FARC?	2016	2002	2010	2022		Colombian peace process
 GEOPOLITICS	Which Central American country abolished its army in 1948?	Costa Rica	Nicaragua	Honduras	El Salvador		Costa Rica
 GEOPOLITICS	Where was the 1944 monetary system that created the IMF and the World Bank agreed?	Bretton Woods	Yalta	Davos	Maastricht		Bretton Woods Conference
 GEOPOLITICS	Which country is the world's largest producer of crude oil?	United States	Saudi Arabia	Russia	Iran		Petroleum industry in the United States
