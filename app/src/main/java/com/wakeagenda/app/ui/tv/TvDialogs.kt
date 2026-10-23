@@ -47,11 +47,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import android.content.Intent
 import android.net.Uri
-import android.view.View
-import android.webkit.PermissionRequest
-import android.webkit.WebChromeClient
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -89,6 +84,7 @@ fun TvDialog(
     onDismiss: () -> Unit,
 ) {
     var playingName by rememberSaveable { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
     // Lo que dice «dónde estaba» en el menú vive aquí, fuera del diálogo de la lista: al abrir el
     // reproductor esa lista deja de dibujarse y, si el estado viviera dentro, se perdería.
     val listScroll = rememberScrollState()
@@ -97,8 +93,7 @@ fun TvDialog(
     var query by rememberSaveable { mutableStateOf("") }
     val playing = (result as? TvChannelsResult.Ready)?.ambits?.flatMap { it.channels }?.firstOrNull { it.name == playingName }
     if (playing != null) {
-        if (playing.webOnly) TvWebDialog(playing, onClose = { playingName = null })
-        else TvPlayerDialog(playing, isPremium, onGoPremium, onClose = { playingName = null })
+        TvPlayerDialog(playing, isPremium, onGoPremium, onClose = { playingName = null })
         return
     }
     Dialog(onDismissRequest = onDismiss) {
@@ -129,7 +124,8 @@ fun TvDialog(
                         SearchField(query, { query = it }, "Buscar una cadena")
                         val startWatching = { channel: TvChannel ->
                             onWatching()
-                            playingName = channel.name
+                            // Sin emisión directa (Mediaset): se abre su web fuera de la app; el visor integrado no pinta el vídeo.
+                            if (channel.webOnly) openInBrowser(context, channel.web) else playingName = channel.name
                         }
                         Column(
                             Modifier.heightIn(max = 400.dp).scrollWithBar(listScroll),
@@ -289,89 +285,10 @@ private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: 
     }
 }
 
-/**
- * Canal sin emisión directa (p. ej. Mediaset): se muestra su web oficial de directo dentro de la app.
- * Si la web no cargara o no dejara ver, el botón de la esquina la abre en el navegador.
- */
-@Composable
-private fun TvWebDialog(channel: TvChannel, onClose: () -> Unit) {
-    val context = LocalContext.current
-    val url = channel.web ?: return
-    var loading by remember(channel.name) { mutableStateOf(true) }
-    // Vídeo a pantalla completa que pide la propia web (botón de pantalla completa del reproductor).
-    var fullscreenView by remember(channel.name) { mutableStateOf<View?>(null) }
-    var fullscreenDone by remember(channel.name) { mutableStateOf<WebChromeClient.CustomViewCallback?>(null) }
-    val leaveFullscreen = {
-        fullscreenView = null
-        fullscreenDone?.onCustomViewHidden()
-        fullscreenDone = null
-    }
-    Dialog(
-        onDismissRequest = { if (fullscreenView != null) leaveFullscreen() else onClose() },
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false),
-    ) {
-        Box(Modifier.fillMaxSize().background(Color.Black)) {
-            AndroidView(
-                modifier = Modifier.fillMaxSize().statusBarsPadding().padding(top = 56.dp),
-                factory = { ctx ->
-                    WebView(ctx).apply {
-                        settings.javaScriptEnabled = true
-                        settings.domStorageEnabled = true
-                        settings.mediaPlaybackRequiresUserGesture = false
-                        keepScreenOn = true
-                        // Capa por hardware: sin ella, en algunos móviles el vídeo se queda en negro y solo se oye.
-                        setLayerType(View.LAYER_TYPE_HARDWARE, null)
-                        webChromeClient = object : WebChromeClient() {
-                            // Los directos de Mediaset llevan contenido protegido (DRM): hay que permitirlo para que se vea.
-                            override fun onPermissionRequest(request: PermissionRequest) {
-                                val allowed = request.resources.filter { it == PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID }.toTypedArray()
-                                if (allowed.isNotEmpty()) request.grant(allowed) else request.deny()
-                            }
-
-                            override fun onShowCustomView(view: View, callback: CustomViewCallback) {
-                                fullscreenView = view
-                                fullscreenDone = callback
-                            }
-
-                            override fun onHideCustomView() {
-                                fullscreenView = null
-                                fullscreenDone = null
-                            }
-                        }
-                        webViewClient = object : WebViewClient() {
-                            override fun onPageFinished(view: WebView?, url: String?) {
-                                loading = false
-                            }
-                        }
-                        loadUrl(url)
-                    }
-                },
-                onRelease = { web ->
-                    web.stopLoading()
-                    web.destroy()
-                },
-            )
-            if (loading) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = Color.White)
-                }
-            }
-            fullscreenView?.let { video ->
-                AndroidView(factory = { video }, modifier = Modifier.fillMaxSize().background(Color.Black))
-            }
-            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(channel.name, color = Color.White, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).padding(start = 8.dp))
-                IconButton(onClick = {
-                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                }) {
-                    Icon(Icons.Rounded.Public, "Abrir ${channel.name} en el navegador", tint = Color.White, modifier = Modifier.size(30.dp))
-                }
-                IconButton(onClick = { if (fullscreenView != null) leaveFullscreen() else onClose() }) {
-                    Icon(Icons.Rounded.Close, "Cerrar el canal", tint = Color.White, modifier = Modifier.size(30.dp))
-                }
-            }
-        }
-    }
+/** Abre la web oficial del canal en el navegador (o en su app si Android la asocia a ese enlace). */
+private fun openInBrowser(context: android.content.Context, url: String?) {
+    if (url == null) return
+    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 }
 
 /** Cabecera desplegable de un grupo de canales; la de Favoritos lleva una estrella. */
@@ -402,7 +319,7 @@ private fun ChannelRow(channel: TvChannel, isFavorite: Boolean, onToggleFavorite
             Modifier.weight(1f).clickable(onClick = onClick).padding(vertical = 15.dp, horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Rounded.LiveTv, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(26.dp))
+            Icon(if (channel.webOnly) Icons.Rounded.Public else Icons.Rounded.LiveTv, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(26.dp))
             Text(
                 channel.name,
                 style = MaterialTheme.typography.bodyLarge,
