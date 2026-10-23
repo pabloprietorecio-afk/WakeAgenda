@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - 'fase-*'
+      - 'integracion-*'
     paths:
       - 'app/src/main/assets/*.tsv'
       - 'tools/check_topics.py'

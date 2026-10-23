@@ -3,6 +3,8 @@ package com.wakeagenda.app.tutor
 import com.wakeagenda.app.BuildConfig
 import com.wakeagenda.app.alarm.Question
 import com.wakeagenda.app.alarm.QuestionCategory
+import com.wakeagenda.app.i18n.AppLanguage
+import com.wakeagenda.app.i18n.LanguageManager
 import com.wakeagenda.app.weather.PlaceInfoService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -37,7 +39,7 @@ data class TopicCandidate(val title: String, val aboutAnswer: Boolean)
 
 object TutorTopics {
 
-    private val quoted = Regex("«([^»]{2,80})»")
+    private val quoted = Regex("«([^»]{2,80})»|“([^”]{2,80})”")
 
     /**
      * Temas posibles de una pregunta, del más fiable al menos:
@@ -53,7 +55,7 @@ object TutorTopics {
         val out = LinkedHashMap<String, TopicCandidate>()
         q.topic?.takeIf { it.isNotBlank() }?.let { out[it.lowercase()] = TopicCandidate(it.trim(), false) }
         quoted.findAll(q.text).forEach { m ->
-            val t = m.groupValues[1].trim()
+            val t = (m.groupValues[1].ifEmpty { m.groupValues[2] }).trim()
             if (t.isNotEmpty()) out.putIfAbsent(t.lowercase(), TopicCandidate(t, false))
         }
         val answer = q.options.getOrNull(q.correctIndex).orEmpty().trim()
@@ -82,20 +84,24 @@ object TutorService {
 
     private val cache = HashMap<String, TutorInfo>()
 
+    /** Servidor de Wikipedia de cada idioma de la app. */
+    fun host(language: AppLanguage): String = if (language == AppLanguage.ES) "es.wikipedia.org" else "en.wikipedia.org"
+
     suspend fun explain(q: Question, answered: Boolean): TutorResult {
+        val host = host(LanguageManager.currentOrDefault())
         val candidates = TutorTopics.candidates(q).filter { answered || !it.aboutAnswer }
         if (candidates.isEmpty()) {
             return if (TutorTopics.candidates(q).isNotEmpty()) TutorResult.AnswerFirst else TutorResult.NotFound
         }
         var failed = false
         for (c in candidates) {
-            cache[c.title]?.let {
+            cache["$host:${c.title}"]?.let {
                 if (!answered && revealsAnswer(it, q.options.getOrNull(q.correctIndex).orEmpty())) return TutorResult.AnswerFirst
                 return TutorResult.Found(it.copy(aboutAnswer = c.aboutAnswer))
             }
             val info = withContext(Dispatchers.IO) {
                 try {
-                    lookup(c)
+                    lookup(c, host)
                 } catch (_: java.io.IOException) {
                     failed = true
                     null
@@ -104,7 +110,7 @@ object TutorService {
                 }
             }
             if (info != null) {
-                cache[c.title] = info
+                cache["$host:${c.title}"] = info
                 // Si la ficha delata la respuesta (p. ej. la biografía dice el año que se pregunta) se guarda para después.
                 if (!answered && revealsAnswer(info, q.options.getOrNull(q.correctIndex).orEmpty())) return TutorResult.AnswerFirst
                 return TutorResult.Found(info)
@@ -113,26 +119,26 @@ object TutorService {
         return if (failed) TutorResult.Offline else TutorResult.NotFound
     }
 
-    private fun lookup(c: TopicCandidate): TutorInfo? {
-        summary(c.title, c.aboutAnswer)?.let { return it }
+    private fun lookup(c: TopicCandidate, host: String): TutorInfo? {
+        summary(host, c.title, c.aboutAnswer)?.let { return it }
         // El título exacto no existe o es una página de desambiguación: se busca y se acepta solo un artículo con ese nombre.
-        val results = search(c.title)
+        val results = search(host, c.title)
         for (title in results) {
             if (!PlaceInfoService.namesMatch(c.title, title)) continue
-            summary(title, c.aboutAnswer)?.let { return it }
+            summary(host, title, c.aboutAnswer)?.let { return it }
         }
         return null
     }
 
-    private fun summary(title: String, aboutAnswer: Boolean): TutorInfo? {
+    private fun summary(host: String, title: String, aboutAnswer: Boolean): TutorInfo? {
         val path = URLEncoder.encode(title.replace(' ', '_'), "UTF-8").replace("+", "%20")
-        val body = get("https://es.wikipedia.org/api/rest_v1/page/summary/$path?redirect=true") ?: return null
-        return parseSummary(body, aboutAnswer)
+        val body = get("https://$host/api/rest_v1/page/summary/$path?redirect=true") ?: return null
+        return parseSummary(body, aboutAnswer, host)
     }
 
-    private fun search(query: String): List<String> {
+    private fun search(host: String, query: String): List<String> {
         val body = get(
-            "https://es.wikipedia.org/w/api.php?action=query&list=search&srlimit=5&format=json&formatversion=2" +
+            "https://$host/w/api.php?action=query&list=search&srlimit=5&format=json&formatversion=2" +
                 "&srsearch=${URLEncoder.encode(query, "UTF-8")}",
         ) ?: return emptyList()
         return parseSearch(body)
@@ -176,14 +182,14 @@ object TutorService {
     private const val MAX_CHARS = 700
 
     /** Resumen REST de Wikipedia → ficha. Descarta desambiguaciones y artículos sin texto. */
-    fun parseSummary(json: String, aboutAnswer: Boolean = false): TutorInfo? {
+    fun parseSummary(json: String, aboutAnswer: Boolean = false, host: String = "es.wikipedia.org"): TutorInfo? {
         val o = JSONObject(json)
         if (o.optString("type") == "disambiguation") return null
         val extract = o.optString("extract").trim()
         if (extract.length < 30) return null
         val title = o.optString("title").trim().ifEmpty { return null }
         val url = o.optJSONObject("content_urls")?.optJSONObject("desktop")?.optString("page").orEmpty()
-            .ifEmpty { "https://es.wikipedia.org/wiki/" + URLEncoder.encode(title.replace(' ', '_'), "UTF-8").replace("+", "%20") }
+            .ifEmpty { "https://$host/wiki/" + URLEncoder.encode(title.replace(' ', '_'), "UTF-8").replace("+", "%20") }
         return TutorInfo(title, o.optString("description").trim(), shorten(extract), url, aboutAnswer)
     }
 

@@ -1,10 +1,10 @@
 package com.wakeagenda.app.alarm
 
+import com.wakeagenda.app.i18n.appLocale
 import com.wakeagenda.app.i18n.tr
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 import kotlin.random.Random
 
 enum class QuestionCategory(private val es: String, private val en: String) {
@@ -43,8 +43,8 @@ data class Question(
     val displayText: String get() = if (asOf == null) text else "$text (${asOfLabel(asOf)})"
 
     companion object {
-        private val monthYear = DateTimeFormatter.ofPattern("LLLL yyyy", Locale("es", "ES"))
-        fun asOfLabel(month: YearMonth): String = month.format(monthYear)
+        fun asOfLabel(month: YearMonth): String =
+            month.format(DateTimeFormatter.ofPattern("LLLL yyyy", appLocale()))
     }
 }
 

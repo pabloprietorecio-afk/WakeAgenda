@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wakeagenda.app.alarm.Question
+import com.wakeagenda.app.i18n.tr
 import com.wakeagenda.app.tutor.TutorResult
 import com.wakeagenda.app.tutor.TutorService
 import com.wakeagenda.app.tutor.TutorTopics
@@ -66,7 +67,7 @@ fun TutorButton(
         },
         modifier = modifier
             .size(52.dp)
-            .semantics { contentDescription = "Tutor: qué o quién es el tema de la pregunta" },
+            .semantics { contentDescription = tr("Tutor: qué o quién es el tema de la pregunta", "Tutor: who or what the question is about") },
         colors = IconButtonDefaults.iconButtonColors(
             containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
             contentColor = MaterialTheme.colorScheme.primary,
@@ -108,7 +109,7 @@ private fun TutorContent(question: Question, answered: Boolean) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Icon(Icons.Rounded.School, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
-            Text("Tutor", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+            Text(tr("Tutor", "Tutor"), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
         }
         when (val r = result) {
             null -> Row(
@@ -130,7 +131,7 @@ private fun TutorContent(question: Question, answered: Boolean) {
                 }
                 if (info.aboutAnswer) {
                     Text(
-                        "Esta ficha es de la respuesta correcta.",
+                        tr("Esta ficha es de la respuesta correcta.", "This card is about the correct answer."),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -145,7 +146,7 @@ private fun TutorContent(question: Question, answered: Boolean) {
                 )
                 Spacer(Modifier.height(6.dp))
                 BigButton(
-                    text = "Leer más en Wikipedia",
+                    text = tr("Leer más en Wikipedia", "Read more on Wikipedia"),
                     onClick = { runCatching { uriHandler.openUri(info.url) } },
                     icon = Icons.AutoMirrored.Rounded.OpenInNew,
                     style = ButtonStyle.Soft,
@@ -153,14 +154,14 @@ private fun TutorContent(question: Question, answered: Boolean) {
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Text(
-                    "Fuente: Wikipedia (CC BY-SA)",
+                    tr("Fuente: Wikipedia (CC BY-SA)", "Source: Wikipedia (CC BY-SA)"),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            TutorResult.AnswerFirst -> Message("Responde primero y te cuento quién o qué es, para no chafarte la pregunta.")
-            TutorResult.NotFound -> Message("No tengo una ficha fiable sobre este tema. Prefiero no inventarla.")
-            TutorResult.Offline -> Message("No he podido consultar Wikipedia. Revisa la conexión e inténtalo de nuevo.")
+            TutorResult.AnswerFirst -> Message(tr("Responde primero y te cuento quién o qué es, para no chafarte la pregunta.", "Answer first and I'll tell you who or what it is, so I don't spoil the question."))
+            TutorResult.NotFound -> Message(tr("No tengo una ficha fiable sobre este tema. Prefiero no inventarla.", "I don't have a reliable card on this topic, and I'd rather not make one up."))
+            TutorResult.Offline -> Message(tr("No he podido consultar Wikipedia. Revisa la conexión e inténtalo de nuevo.", "I couldn't reach Wikipedia. Check your connection and try again."))
         }
     }
 }

@@ -1,0 +1,279 @@
+# Curated politics and geopolitics bank, English edition (stable facts, written and reviewed by hand; CI does not regenerate it). Same lines, in the same order, as questions_politica_es.tsv.
+# Format: category<TAB>question<TAB>correct<TAB>wrong1<TAB>wrong2<TAB>wrong3<TAB>valid_until (YYYY-MM-DD, optional)<TAB>topic (English Wikipedia article for the tutor, optional)<TAB>as_of (YYYY-MM, shown in the question; optional). Lines with a deadline stop appearing after that day.
+POLITICS	In which year was the current Spanish Constitution approved by referendum?	1978	1975	1981	1986		Spanish Constitution of 1978
+POLITICS	On what date is Constitution Day celebrated in Spain?	6 December	12 October	23 February	14 April		Constitution Day (Spain)
+POLITICS	How many deputies sit in Spain's Congress of Deputies?	350	300	325	400		Congress of Deputies
+POLITICS	How many seats are needed for an absolute majority in Spain's Congress of Deputies?	176	150	175	200		Congress of Deputies
+POLITICS	How many senators does each mainland province elect in Spanish general elections?	4	2	3	5		Senate of Spain
+POLITICS	Which two chambers make up the Cortes Generales?	Congress of Deputies and Senate	Congress and Council of State	Senate and Supreme Court	Congress and regional parliaments		Cortes Generales
+POLITICS	What political form does the Spanish State take under its Constitution?	Parliamentary monarchy	Parliamentary republic	Absolute monarchy	Presidential republic		Constitutional monarchy
+POLITICS	How many years does a legislature last in Spain?	4	3	5	6		Elections in Spain
+POLITICS	Which method is used to allocate seats in Spanish general elections?	D'Hondt method	Single-member plurality	Two-round system	Single transferable vote		D'Hondt method
+POLITICS	What is the day before an election called, when campaigning is not allowed?	Day of reflection	Day of silence	Pause day	Election eve		Electoral silence
+POLITICS	At what age can you vote in Spanish general elections?	18	16	17	21		Elections in Spain
+POLITICS	Who proposes the candidate for Prime Minister to Congress after the elections?	The King	The Constitutional Court	The President of the Senate	The Council of State		Prime Minister of Spain
+POLITICS	Where does Spain's Congress of Deputies meet?	Palacio de las Cortes	Zarzuela Palace	Cibeles Palace	Moncloa Palace		Palacio de las Cortes
+POLITICS	What is the official workplace of Spain's Prime Minister?	Moncloa Palace	Zarzuela Palace	Royal Palace	Santa Cruz Palace		Palace of Moncloa
+POLITICS	What is the residence of the King of Spain?	Zarzuela Palace	Moncloa Palace	Royal Palace of Madrid	El Pardo Palace		Zarzuela Palace
+POLITICS	Which body interprets the Constitution and rules on constitutional complaints (recursos de amparo)?	Constitutional Court	Supreme Court	National Court	Council of State		Constitutional Court of Spain
+POLITICS	Which institution defends citizens' rights against the administration?	Ombudsman	Court of Audit	Council of State	Attorney General's Office		Defensor del Pueblo (Spain)
+POLITICS	Which body audits the accounts and economic management of Spain's public sector?	Court of Audit	Bank of Spain	Ombudsman	Council of State		Court of Audit (Spain)
+POLITICS	What is the governing body of judges in Spain called?	General Council of the Judiciary	Supreme Court	National Court	Attorney General's Office		General Council of the Judiciary (Spain)
+POLITICS	Who gives final approval to the General State Budget?	The Cortes Generales	The Council of Ministers	The King	The Court of Audit		Budget of Spain
+POLITICS	How many autonomous communities does Spain have?	17	15	16	19		Autonomous communities of Spain
+POLITICS	Which two Spanish cities have the status of autonomous city?	Ceuta and Melilla	Ceuta and Palma	Melilla and Las Palmas	Ceuta and Santa Cruz		Ceuta
+POLITICS	Which autonomous community has the Statute of Gernika?	Basque Country	Navarre	Galicia	Catalonia		Statute of Autonomy of the Basque Country
+POLITICS	Which two Spanish territories have a foral tax regime (Concierto and Convenio económico)?	Basque Country and Navarre	Catalonia and Galicia	Canary Islands and Balearic Islands	Asturias and Cantabria		Basque Economic Agreement
+POLITICS	Who won Spain's first democratic elections in 1977 as leader of the UCD?	Adolfo Suárez	Felipe González	Leopoldo Calvo-Sotelo	Manuel Fraga		Adolfo Suárez
+POLITICS	Who was Prime Minister of Spain between 1982 and 1996?	Felipe González	José María Aznar	Adolfo Suárez	Leopoldo Calvo-Sotelo		Felipe González
+POLITICS	Which Prime Minister governed Spain between 1996 and 2004?	José María Aznar	Mariano Rajoy	José Luis Rodríguez Zapatero	Felipe González		José María Aznar
+POLITICS	Which Prime Minister was ousted by the 2018 motion of no confidence?	Mariano Rajoy	José Luis Rodríguez Zapatero	José María Aznar	Leopoldo Calvo-Sotelo		Mariano Rajoy
+POLITICS	What was the party that is now the People's Party called before 1989?	People's Alliance	Union of the Democratic Centre	Democratic and Social Centre	Falange Española		People's Alliance (Spain)
+POLITICS	Which Spanish political party was founded in 1879 by Pablo Iglesias Posse?	PSOE	PCE	PNV	Esquerra Republicana		Spanish Socialist Workers' Party
+POLITICS	Which party, created by Adolfo Suárez, won the 1977 and 1979 elections?	UCD	AP	PSOE	CDS		Union of the Democratic Centre (Spain)
+POLITICS	Which 1976 law dismantled Francoism from within and opened the way to democratic elections?	Law for Political Reform	Law of Succession	Amnesty Law	Organic Law of the State		Law for Political Reform
+POLITICS	What were the 1977 economic and political agreements between the government, parties and unions called?	Moncloa Pacts	Majestic Pact	Toledo Pact	San Sebastián Pact		Moncloa Pacts
+POLITICS	In which year were Spain's first democratic general elections after the dictatorship held?	1977	1975	1978	1979		1977 Spanish general election
+POLITICS	In which year did Francisco Franco die?	1975	1969	1973	1978		Francisco Franco
+POLITICS	In which year was the 23-F coup attempt?	1981	1978	1979	1982		1981 Spanish coup attempt
+POLITICS	Which lieutenant colonel stormed the Congress of Deputies on 23 February 1981?	Antonio Tejero	Jaime Milans del Bosch	Alfonso Armada	Manuel Gutiérrez Mellado		Antonio Tejero
+POLITICS	In which year was women's right to vote recognised in Spain?	1931	1936	1945	1978		Women's suffrage in Spain
+POLITICS	Which deputy defended women's suffrage in 1931 against Victoria Kent?	Clara Campoamor	Dolores Ibárruri	Margarita Nelken	Federica Montseny		Clara Campoamor
+POLITICS	In which year was Felipe VI proclaimed king?	2014	2011	2012	2016		Felipe VI
+POLITICS	Who is the heir to the Spanish Crown?	Princess Leonor	Infanta Sofía	Infanta Elena	Infanta Cristina		Leonor, Princess of Asturias
+POLITICS	In which month were the 2023 Spanish general elections held?	July	April	November	December		2023 Spanish general election
+POLITICS	In which year was the 1 October referendum held in Catalonia?	2017	2014	2015	2019		2017 Catalan independence referendum
+POLITICS	Which party did Pablo Iglesias found in 2014?	Podemos	Ciudadanos	Vox	Más País		Podemos (Spanish political party)
+POLITICS	Between 1982 and 2018, which two parties held the Spanish premiership?	PSOE and PP	PSOE and UCD	PP and Ciudadanos	PSOE and Podemos		Prime Minister of Spain
+POLITICS	Which autonomous community is the most populous in Spain?	Andalusia	Catalonia	Madrid	Valencian Community		Andalusia
+POLITICS	Which autonomous community is the largest in Spain?	Castile and León	Andalusia	Castilla-La Mancha	Aragon		Castile and León
+POLITICS	Which Enlightenment thinker formulated the theory of the separation of powers?	Montesquieu	Rousseau	Voltaire	Locke		Montesquieu
+POLITICS	What are the three classic powers of the state?	Legislative, executive and judicial	Political, economic and military	Monarchical, religious and military	Federal, state and local		Separation of powers
+POLITICS	Who wrote “The Social Contract” (1762)?	Jean-Jacques Rousseau	Thomas Hobbes	John Locke	Montesquieu		The Social Contract
+POLITICS	Who wrote “Leviathan” (1651)?	Thomas Hobbes	John Locke	Adam Smith	Machiavelli		Leviathan (Hobbes book)
+POLITICS	Who wrote “The Prince”?	Niccolò Machiavelli	Thomas More	Plato	Thomas Hobbes		The Prince
+POLITICS	Who published the “Communist Manifesto” in 1848?	Karl Marx and Friedrich Engels	Lenin and Trotsky	Proudhon and Bakunin	Rosa Luxemburg and Kautsky		The Communist Manifesto
+POLITICS	Who wrote “The Wealth of Nations” (1776), a founding work of economic liberalism?	Adam Smith	John Maynard Keynes	David Ricardo	Karl Marx		The Wealth of Nations
+POLITICS	In which city was democracy born in Ancient Greece?	Athens	Sparta	Corinth	Thebes		Athens
+POLITICS	What is the tactic of prolonging a debate to block a vote in the US Senate called?	Filibuster	Gerrymandering	Impeachment	Lobbying		Filibuster
+POLITICS	What is the manipulation of electoral districts to favour one party called?	Gerrymandering	Filibuster	Impeachment	Cloture		Gerrymandering
+POLITICS	What is the procedure in the US for removing a senior official, such as the president, called?	Impeachment	Filibuster	Veto	Primaries		Impeachment in the United States
+POLITICS	Which US president resigned in 1974 over the Watergate scandal?	Richard Nixon	Gerald Ford	Lyndon B. Johnson	Jimmy Carter		Richard Nixon
+POLITICS	How many electoral votes are needed to win the US presidency?	270	218	300	538		United States Electoral College
+POLITICS	How many members does the US House of Representatives have?	435	100	270	538		United States House of Representatives
+POLITICS	How many senators does the United States have?	100	50	435	538		United States Senate
+POLITICS	How many justices sit on the US Supreme Court?	9	7	11	12		Supreme Court of the United States
+POLITICS	How often is the entire US House of Representatives re-elected, in years?	2	4	6	8		United States House of Representatives
+POLITICS	How many years does a US senator's term last?	6	2	4	8		United States Senate
+POLITICS	Which amendment to the US Constitution limits presidents to two terms?	The 22nd	The 1st	The 13th	The 25th		Twenty-second Amendment to the United States Constitution
+POLITICS	What are the US legislative elections held halfway through the presidential term called?	Midterm elections	Super Tuesday	Primary elections	Electoral College		United States midterm election
+POLITICS	At what London address does the British prime minister live and work?	10 Downing Street	Buckingham Palace	Windsor Castle	Kensington Palace		10 Downing Street
+POLITICS	What are the two chambers of the British Parliament called?	House of Commons and House of Lords	Congress and Senate	Bundestag and Bundesrat	Dáil and Seanad		Parliament of the United Kingdom
+POLITICS	Who was the first woman prime minister of the United Kingdom?	Margaret Thatcher	Theresa May	Liz Truss	Elizabeth II		Margaret Thatcher
+POLITICS	Who founded the French Fifth Republic in 1958?	Charles de Gaulle	François Mitterrand	Georges Pompidou	Jacques Chirac		Charles de Gaulle
+POLITICS	How many years does the French president's term currently last?	5	4	6	7		President of France
+POLITICS	What is Germany's federal parliament called?	Bundestag	Duma	Storting	Folketing		Bundestag
+POLITICS	For how many years was Angela Merkel Chancellor of Germany?	16	8	12	20		Angela Merkel
+POLITICS	What is the lower house of the Russian parliament called?	State Duma	Bundestag	Knesset	Diet		State Duma
+POLITICS	What is Japan's parliament called?	Diet	Knesset	Duma	Majlis		National Diet
+POLITICS	How many seats does the Knesset, Israel's parliament, have?	120	100	99	150		Knesset
+POLITICS	Which party has governed China since 1949?	Chinese Communist Party	Kuomintang	People's Party of China	Labour Party		Chinese Communist Party
+POLITICS	What is the most populous democracy in the world?	India	United States	Indonesia	Brazil		India
+POLITICS	How many members does the Federal Council, Switzerland's government, have?	7	5	9	12		Federal Council (Switzerland)
+POLITICS	What is the meeting of cardinals that elects the pope called?	Conclave	Synod	Council	Consistory		Papal conclave
+POLITICS	How many years does the Mexican president's term last, with no possibility of re-election?	6	4	5	8		President of Mexico
+POLITICS	Who was Mexico's first woman president?	Claudia Sheinbaum	Xóchitl Gálvez	Margarita Zavala	Josefina Vázquez Mota		Claudia Sheinbaum
+POLITICS	In which English-speaking country is voting compulsory, on pain of a fine?	Australia	Canada	United Kingdom	New Zealand		Compulsory voting
+POLITICS	Which country was the first to grant women the vote nationally, in 1893?	New Zealand	United Kingdom	United States	Finland		Women's suffrage
+POLITICS	Which European country did not recognise women's suffrage at federal level until 1971?	Switzerland	Spain	France	Italy		Women's suffrage in Switzerland
+POLITICS	Which country had the world's first woman prime minister, elected in 1960?	Sri Lanka	India	Israel	United Kingdom		Sirimavo Bandaranaike
+POLITICS	Who was prime minister of Israel between 1969 and 1974?	Golda Meir	Tzipi Livni	Indira Gandhi	Benazir Bhutto		Golda Meir
+POLITICS	Which electoral system elects each UK MP by simple plurality in their constituency?	First-past-the-post	Proportional representation	Single transferable vote	Two-round system		First-past-the-post voting
+POLITICS	What is the system of electing the US president through state electors called?	Electoral College	Direct vote	Two-round system	House of Representatives		United States Electoral College
+POLITICS	What is the set of internal votes by which US parties choose their candidates called?	Primaries	Electoral College	Midterm elections	Presidential veto		United States presidential primary
+POLITICS	What does the word “sovereignty” mean?	Supreme power of a state over its territory and people	A country's ability to export	The right to elect a president	An agreement between two states		Sovereignty
+POLITICS	What is a coup d'état?	Illegal seizure of power by force	Early election of a president	Reform of the Constitution	Vote on a motion of no confidence		Coup d'état
+POLITICS	What is a motion of no confidence?	A procedure to withdraw confidence from a government	Election of a new speaker of the chamber	A vote to approve the budget	Reform of the Constitution		Motion of no confidence
+POLITICS	What is a “casting vote”?	The vote that decides a tie in a ballot	The vote of the most senior members	A double vote for the chairperson	The secret ballot in parliament		Casting vote
+POLITICS	What is a “veto” in politics?	The right to reject or block a decision	A type of election	A law passed by parliament	An agreement between countries		Veto
+POLITICS	What is the political system called in which power is held by one party or leader with no real electoral competition?	Authoritarianism	Federalism	Bicameralism	Parliamentarism		Authoritarianism
+POLITICS	What is the system called in which territory is divided into states with some autonomy, as in the US or Germany?	Federalism	Centralism	Absolutism	Theocracy		Federalism
+POLITICS	What is a parliament with two chambers called?	Bicameral	Unicameral	Federal	Corporatist		Bicameralism
+POLITICS	Which country has a unicameral parliament?	Sweden	United States	United Kingdom	France		Riksdag
+POLITICS	Who is head of state in a parliamentary monarchy such as Spain or the United Kingdom?	The monarch	The prime minister	The speaker of parliament	The Supreme Court		Constitutional monarchy
+POLITICS	Which country has a monarchy and a parliamentary system, but with an emperor who is only a symbol of the state?	Japan	China	Thailand	South Korea		Emperor of Japan
+POLITICS	Which system of government has a president who is both head of state and head of government, as in the US?	Presidentialism	Parliamentarism	Parliamentary monarchy	Theocracy		Presidential system
+POLITICS	Which country is a theocracy whose head of state is the pope?	Vatican City	Monaco	Andorra	San Marino		Vatican City
+GEOPOLITICS	In which year was the United Nations founded?	1945	1919	1948	1950		United Nations
+GEOPOLITICS	In which city is the main headquarters of the UN?	New York	Geneva	Paris	Washington, D.C.		United Nations Headquarters
+GEOPOLITICS	How many members does the UN Security Council have?	15	5	10	20		United Nations Security Council
+GEOPOLITICS	Which of these countries is a permanent member of the UN Security Council?	France	Germany	Japan	India		United Nations Security Council
+GEOPOLITICS	How many permanent members with veto power does the UN Security Council have?	5	3	7	10		United Nations Security Council
+GEOPOLITICS	Which document did the UN adopt in 1948 on the fundamental rights of every person?	Universal Declaration of Human Rights	Virginia Declaration of Rights	Geneva Convention	Pact of San José		Universal Declaration of Human Rights
+GEOPOLITICS	What are UN soldiers who keep the peace in conflict zones called?	Blue Helmets	Green Berets	White Helmets	Red Berets		United Nations peacekeeping
+GEOPOLITICS	Which state, besides Palestine, has permanent observer status at the UN?	The Holy See	Taiwan	Kosovo	Greenland		Holy See
+GEOPOLITICS	In which city is the World Health Organization headquartered?	Geneva	New York	Brussels	Vienna		World Health Organization
+GEOPOLITICS	Where are the IMF and the World Bank headquartered?	Washington, D.C.	New York	Geneva	London		International Monetary Fund
+GEOPOLITICS	Where is UNESCO headquartered?	Paris	Rome	New York	Vienna		UNESCO
+GEOPOLITICS	Where is the FAO, the UN food agency, headquartered?	Rome	Geneva	Paris	Nairobi		Food and Agriculture Organization
+GEOPOLITICS	Where is OPEC headquartered?	Vienna	Riyadh	Geneva	Dubai		OPEC
+GEOPOLITICS	Where is the African Union headquartered?	Addis Ababa	Nairobi	Cairo	Johannesburg		African Union
+GEOPOLITICS	In which city is ASEAN, the association of Southeast Asian nations, headquartered?	Jakarta	Singapore	Bangkok	Manila		ASEAN
+GEOPOLITICS	Where is the Arab League headquartered?	Cairo	Riyadh	Beirut	Amman		Arab League
+GEOPOLITICS	Where is the International Criminal Court headquartered?	The Hague	Geneva	New York	Rome		International Criminal Court
+GEOPOLITICS	Where is the European Court of Human Rights headquartered?	Strasbourg	The Hague	Luxembourg	Geneva		European Court of Human Rights
+GEOPOLITICS	In which city is the Court of Justice of the European Union headquartered?	Luxembourg	Brussels	Strasbourg	The Hague		Court of Justice of the European Union
+GEOPOLITICS	Where is the European Central Bank headquartered?	Frankfurt	Brussels	Luxembourg	Paris		European Central Bank
+GEOPOLITICS	In which French city are the plenary sessions of the European Parliament held?	Strasbourg	Paris	Lyon	Lille		European Parliament
+GEOPOLITICS	Where is NATO headquartered?	Brussels	Washington, D.C.	London	The Hague		NATO
+GEOPOLITICS	In which year was the North Atlantic Treaty that created NATO signed?	1949	1945	1955	1961		NATO
+GEOPOLITICS	Which article of the NATO treaty states that an attack on one ally is an attack on all?	Article 5	Article 1	Article 3	Article 10		North Atlantic Treaty
+GEOPOLITICS	After which event did NATO invoke its Article 5 for the first time, in 2001?	The 9/11 attacks	The Kosovo War	The Gulf War	The fall of the Berlin Wall		September 11 attacks
+GEOPOLITICS	How many countries make up NATO after Sweden joined in 2024?	32	30	31	33	2028-12-31	NATO	2026-10
+GEOPOLITICS	Which Nordic country joined NATO in 2023 after abandoning its historic neutrality?	Finland	Norway	Denmark	Iceland		Finland
+GEOPOLITICS	In which year did Spain join NATO?	1982	1975	1986	1992		NATO
+GEOPOLITICS	In which year was the referendum on Spain's continued membership of NATO held?	1986	1982	1978	1992		1986 Spanish NATO membership referendum
+GEOPOLITICS	In which year did Spain join the European Economic Community?	1986	1978	1982	1992		European Economic Community
+GEOPOLITICS	What was the Soviet bloc's military alliance, NATO's rival, called?	Warsaw Pact	Baghdad Pact	Comintern	Triple Alliance		Warsaw Pact
+GEOPOLITICS	Which US aid programme helped rebuild Western Europe after the Second World War?	Marshall Plan	Truman Doctrine	New Deal	Dawes Plan		Marshall Plan
+GEOPOLITICS	Which British politician popularised the expression “Iron Curtain” in 1946?	Winston Churchill	Clement Attlee	Harold Macmillan	Neville Chamberlain		Iron Curtain
+GEOPOLITICS	In which year did the Cuban Missile Crisis happen?	1962	1959	1961	1965		Cuban Missile Crisis
+GEOPOLITICS	In which year did the Berlin Wall fall?	1989	1961	1985	1991		Berlin Wall
+GEOPOLITICS	In which year was the Soviet Union dissolved?	1991	1989	1985	1993		Dissolution of the Soviet Union
+GEOPOLITICS	Which date is celebrated in Germany as Unity Day?	3 October	9 November	8 May	1 January		German Unity Day
+GEOPOLITICS	Which 1992 treaty created the European Union?	Maastricht Treaty	Treaty of Rome	Treaty of Lisbon	Treaty of Nice		Maastricht Treaty
+GEOPOLITICS	In which year was the Treaty of Rome, origin of the European Economic Community, signed?	1957	1951	1945	1965		Treaty of Rome
+GEOPOLITICS	Which of these countries was a founding member of the European Economic Community in 1957?	Luxembourg	Spain	United Kingdom	Denmark		European Economic Community
+GEOPOLITICS	Which two raw materials united the six ECSC countries, predecessor of the EU, in 1951?	Coal and steel	Oil and gas	Wheat and meat	Uranium and water		European Coal and Steel Community
+GEOPOLITICS	In which year did the British vote in a referendum to leave the European Union?	2016	2014	2018	2020		Brexit
+GEOPOLITICS	How many member states does the European Union have after Brexit?	27	25	28	30	2028-12-31	European Union	2026-10
+GEOPOLITICS	How many stars does the flag of the European Union have?	12	27	15	25		Flag of Europe
+GEOPOLITICS	Which work by Beethoven inspires the anthem of the European Union?	Ninth Symphony (Ode to Joy)	Fifth Symphony	Für Elise	Moonlight Sonata		European Anthem
+GEOPOLITICS	On what day is Europe Day celebrated?	9 May	1 May	8 May	25 March		Europe Day
+GEOPOLITICS	Which European institution has the right of initiative to propose EU laws?	European Commission	European Parliament	European Council	European Central Bank		European Commission
+GEOPOLITICS	How many MEPs does the European Parliament have since the 2024 elections?	720	705	751	700	2029-06-30	European Parliament	2026-10
+GEOPOLITICS	How often are MEPs elected, in years?	5	4	6	3		European Parliament
+GEOPOLITICS	Which country adopted the euro on 1 January 2026?	Bulgaria	Romania	Poland	Hungary		Bulgaria
+GEOPOLITICS	Which country adopted the euro on 1 January 2023?	Croatia	Bulgaria	Poland	Romania		Croatia
+GEOPOLITICS	Which EU country keeps an opt-out from the Schengen Area?	Ireland	Portugal	Greece	Austria		Schengen Area
+GEOPOLITICS	When did euro banknotes and coins start circulating physically?	1 January 2002	1 January 1999	1 January 1993	1 January 2005		Euro
+GEOPOLITICS	Which strait connects the Persian Gulf with the Gulf of Oman?	Hormuz	Malacca	Bab el-Mandeb	Bosphorus		Strait of Hormuz
+GEOPOLITICS	Which strait separates Spain and Morocco?	Gibraltar	Messina	Dardanelles	Bonifacio		Strait of Gibraltar
+GEOPOLITICS	Approximately how many kilometres wide is the narrowest point of the Strait of Gibraltar?	14	5	30	60		Strait of Gibraltar
+GEOPOLITICS	Which strait divides the city of Istanbul between Europe and Asia?	Bosphorus	Dardanelles	Messina	Hormuz		Bosphorus
+GEOPOLITICS	Which strait between Sumatra and the Malay Peninsula is one of the busiest shipping routes in the world?	Malacca	Hormuz	Bering	Magellan		Strait of Malacca
+GEOPOLITICS	Which strait links the Red Sea with the Gulf of Aden?	Bab el-Mandeb	Hormuz	Malacca	Gibraltar		Bab-el-Mandeb
+GEOPOLITICS	Which two countries does the Bering Strait separate?	Russia and the United States	Japan and Korea	United Kingdom and France	Canada and Greenland		Bering Strait
+GEOPOLITICS	Which canal links the Mediterranean Sea with the Red Sea?	Suez Canal	Panama Canal	Corinth Canal	Kiel Canal		Suez Canal
+GEOPOLITICS	In which year was the Suez Canal opened?	1869	1914	1895	1922		Suez Canal
+GEOPOLITICS	Which canal links the Atlantic Ocean with the Pacific in Central America?	Panama Canal	Suez Canal	Nicaragua Canal	Corinth Canal		Panama Canal
+GEOPOLITICS	In which year was the Panama Canal opened?	1914	1869	1903	1925		Panama Canal
+GEOPOLITICS	In which year did the Panama Canal pass entirely into Panamanian hands?	1999	1977	1989	2005		Panama Canal
+GEOPOLITICS	Which 1936 convention regulates the passage of warships through the Turkish straits?	Montreux Convention	Geneva Convention	Treaty of Lausanne	Vienna Convention		Montreux Convention Regarding the Regime of the Straits
+GEOPOLITICS	Which South China Sea archipelago is disputed by China, Vietnam, the Philippines, Malaysia, Brunei and Taiwan?	Spratly Islands	Senkaku Islands	Kuril Islands	Falkland Islands		Spratly Islands
+GEOPOLITICS	Which East China Sea islands are disputed by Japan and China?	Senkaku (Diaoyu)	Spratly	Kurils	Okinawa		Senkaku Islands
+GEOPOLITICS	Which archipelago have Japan and Russia disputed since 1945?	Kuril Islands	Senkaku Islands	Sakhalin	Ryukyu Islands		Kuril Islands
+GEOPOLITICS	In which year was the Falklands War between Argentina and the United Kingdom?	1982	1978	1980	1985		Falklands War
+GEOPOLITICS	Which treaty ceded Gibraltar to Great Britain in 1713?	Treaty of Utrecht	Treaty of Tordesillas	Peace of Westphalia	Treaty of Versailles		Treaty of Utrecht
+GEOPOLITICS	Which islet was the scene of a crisis between Spain and Morocco in 2002?	Perejil	Alborán	Chafarinas	Columbretes		Perejil Island
+GEOPOLITICS	Which territory was a Spanish colony until 1975 and is now disputed by Morocco and the Polisario Front?	Western Sahara	Ifni	Equatorial Guinea	Cape Juby		Western Sahara
+GEOPOLITICS	Which 1975 event sent thousands of Moroccans towards Western Sahara?	The Green March	The March on Rome	The Salt March	The Long March		Green March
+GEOPOLITICS	From which country did Kosovo declare independence in 2008?	Serbia	Albania	North Macedonia	Bosnia and Herzegovina		Kosovo
+GEOPOLITICS	Which of these EU countries does not recognise Kosovo's independence?	Spain	Germany	France	Italy	2028-12-31	Kosovo	2026-10
+GEOPOLITICS	In which year did Russia annex the Crimean peninsula?	2014	2008	2018	2022		Annexation of Crimea by the Russian Federation
+GEOPOLITICS	On what date did Russia launch its full-scale invasion of Ukraine?	24 February 2022	24 February 2014	22 June 2022	1 September 2021		Russian invasion of Ukraine
+GEOPOLITICS	Which pro-Russian separatist territory exists within Moldova?	Transnistria	Abkhazia	South Ossetia	Nagorno-Karabakh		Transnistria
+GEOPOLITICS	In which country are Abkhazia and South Ossetia located?	Georgia	Armenia	Azerbaijan	Moldova		Abkhazia
+GEOPOLITICS	Which two countries fought for decades over the Nagorno-Karabakh territory?	Armenia and Azerbaijan	Georgia and Russia	Iran and Iraq	Turkey and Greece		Nagorno-Karabakh
+GEOPOLITICS	Which Russian exclave between Poland and Lithuania gives access to the Baltic Sea?	Kaliningrad	Crimea	Sevastopol	Transnistria		Kaliningrad Oblast
+GEOPOLITICS	Which of these countries has NO coast on the Black Sea?	Moldova	Romania	Turkey	Georgia		Black Sea
+GEOPOLITICS	In which year did Turkey invade northern Cyprus?	1974	1964	1983	1960		Turkish invasion of Cyprus
+GEOPOLITICS	Which city is the divided capital of Cyprus?	Nicosia	Limassol	Paphos	Larnaca		Nicosia
+GEOPOLITICS	Which 1995 agreement ended the Bosnian war?	Dayton Agreement	Camp David Accords	Oslo Accords	Helsinki Final Act		Dayton Agreement
+GEOPOLITICS	Which 1998 agreement ended the armed conflict in Northern Ireland?	Good Friday Agreement	Sunningdale Agreement	Anglo-Irish Agreement	Treaty of Dublin		Good Friday Agreement
+GEOPOLITICS	Which secret 1916 agreement divided the Middle East between Britain and France?	Sykes–Picot Agreement	Balfour Declaration	Treaty of Lausanne	Treaty of Versailles		Sykes–Picot Agreement
+GEOPOLITICS	In which year was the Balfour Declaration, favouring a “national home for the Jewish people” in Palestine, issued?	1917	1905	1922	1948		Balfour Declaration
+GEOPOLITICS	In which year was the State of Israel proclaimed?	1948	1945	1956	1967		Israeli Declaration of Independence
+GEOPOLITICS	In which year was the Six-Day War?	1967	1956	1973	1982		Six-Day War
+GEOPOLITICS	Which Arab country was the first to make peace with Israel, in 1979?	Egypt	Jordan	Syria	Lebanon		Camp David Accords
+GEOPOLITICS	In which year were the Oslo Accords between Israel and the PLO signed?	1993	1978	1987	2000		Oslo Accords
+GEOPOLITICS	Which organisation has governed the Gaza Strip de facto since 2007?	Hamas	Fatah	Hezbollah	Islamic Jihad		Hamas
+GEOPOLITICS	On what date in 2023 did Hamas launch the attack on Israel that triggered the Gaza war?	7 October	11 September	24 February	1 October		7 October attacks
+GEOPOLITICS	Which Gulf country signed the Abraham Accords with Israel in 2020?	United Arab Emirates	Saudi Arabia	Qatar	Kuwait		Abraham Accords
+GEOPOLITICS	Which Syrian president was overthrown in December 2024?	Bashar al-Assad	Hafez al-Assad	Muammar Gaddafi	Saddam Hussein		Bashar al-Assad
+GEOPOLITICS	In which country did the Arab Spring begin in late 2010?	Tunisia	Egypt	Libya	Syria		Arab Spring
+GEOPOLITICS	In which year did the Islamic Revolution succeed in Iran?	1979	1953	1969	1989		Iranian Revolution
+GEOPOLITICS	Which country did Iraq invade in 1990, triggering the Gulf War?	Kuwait	Iran	Saudi Arabia	Syria		Gulf War
+GEOPOLITICS	In which year did the US and an international coalition invade Iraq?	2003	1991	1998	2006		2003 invasion of Iraq
+GEOPOLITICS	In which archipelago was the 2003 summit of Bush, Blair and Aznar held before the Iraq War?	Azores	Canary Islands	Balearic Islands	Madeira		Azores summit
+GEOPOLITICS	In which country was Osama bin Laden killed in 2011?	Pakistan	Afghanistan	Yemen	Sudan		Death of Osama bin Laden
+GEOPOLITICS	In which year did the US withdraw from the Iran nuclear deal (JCPOA) during Trump's first term?	2018	2015	2016	2020		Joint Comprehensive Plan of Action
+GEOPOLITICS	In which year did the Taliban retake power in Afghanistan?	2021	2014	2019	2023		Fall of Kabul (2021)
+GEOPOLITICS	Which two countries fought in the Korean War (1950–1953)?	North Korea and South Korea	North and South Vietnam	China and Taiwan	Japan and South Korea		Korean War
+GEOPOLITICS	Which parallel divided the Korean peninsula after the Second World War?	The 38th	The 17th	The 49th	The 30th		38th parallel north
+GEOPOLITICS	Which parallel divided Vietnam between 1954 and 1975?	The 17th	The 38th	The 49th	The 25th		17th parallel north
+GEOPOLITICS	In which year was the armistice that halted the Korean War signed?	1953	1950	1945	1960		Korean Armistice Agreement
+GEOPOLITICS	In which year did Saigon fall, ending the Vietnam War?	1975	1968	1973	1980		Fall of Saigon
+GEOPOLITICS	After what event did the government of the Republic of China take refuge in Taiwan in 1949?	The communist victory in the Chinese civil war	The Japanese invasion	The Soviet invasion of Manchuria	The defeat in the Korean War		Chinese Civil War
+GEOPOLITICS	In which year did the United Kingdom hand Hong Kong back to China?	1997	1984	1999	2008		Handover of Hong Kong
+GEOPOLITICS	Which country did Macau belong to before its handover to China in 1999?	Portugal	Spain	United Kingdom	Netherlands		Macau
+GEOPOLITICS	Who devised the “one country, two systems” formula for Hong Kong and Macau?	Deng Xiaoping	Mao Zedong	Chiang Kai-shek	Zhou Enlai		One country, two systems
+GEOPOLITICS	What is the line called with which China claims most of the South China Sea?	Nine-dash line	Durand Line	Maginot Line	Line of Control		Nine-dash line
+GEOPOLITICS	Which ambitious global infrastructure plan did China launch in 2013?	Belt and Road Initiative (New Silk Road)	Marshall Plan	Agenda 2030	Green Deal		Belt and Road Initiative
+GEOPOLITICS	Which Himalayan region is disputed by India, Pakistan and China?	Kashmir	Tibet	Punjab	Sikkim		Kashmir conflict
+GEOPOLITICS	In which year did India and Pakistan gain independence from the United Kingdom?	1947	1945	1950	1971		Partition of India
+GEOPOLITICS	In which year did Bangladesh become independent from Pakistan?	1971	1947	1965	1984		Bangladesh Liberation War
+GEOPOLITICS	Which country occupied East Timor between 1975 and 1999?	Indonesia	Malaysia	Philippines	Australia		Indonesian occupation of East Timor
+GEOPOLITICS	Which country became the eleventh member of ASEAN in 2025?	Timor-Leste	Papua New Guinea	Sri Lanka	Bangladesh		East Timor
+GEOPOLITICS	Which four countries make up the security dialogue known as the Quad?	US, Japan, India and Australia	US, China, Russia and India	Japan, South Korea, China and Taiwan	US, UK, Canada and France		Quadrilateral Security Dialogue
+GEOPOLITICS	Which 2021 security pact between Australia, the UK and the US includes nuclear-powered submarines?	AUKUS	Quad	ANZUS	Five Eyes		AUKUS
+GEOPOLITICS	Which of these countries is part of the Five Eyes intelligence alliance?	New Zealand	Germany	Japan	France		Five Eyes
+GEOPOLITICS	Which of these countries is a member of the G7?	Canada	Spain	Australia	South Korea		G7
+GEOPOLITICS	Which country was suspended from the G8 in 2014 after annexing Crimea?	Russia	Italy	Canada	Japan		G8
+GEOPOLITICS	Which African organisation joined the G20 as a permanent member in 2023?	African Union	Arab League	ASEAN	ECOWAS		G20
+GEOPOLITICS	Which country hosted the first G20 summit held in Africa in 2025?	South Africa	Nigeria	Egypt	Kenya		2025 G20 Johannesburg summit
+GEOPOLITICS	Which country joined the BRIC group in 2010, turning it into BRICS?	South Africa	Indonesia	Mexico	Turkey		BRICS
+GEOPOLITICS	Which of these countries is a founding member of Mercosur?	Uruguay	Chile	Peru	Colombia		Mercosur
+GEOPOLITICS	Which free trade agreement between the US, Canada and Mexico came into force in 1994?	NAFTA	FTAA	Mercosur	CAFTA		North American Free Trade Agreement
+GEOPOLITICS	Where is the World Trade Organization headquartered?	Geneva	New York	Brussels	London		World Trade Organization
+GEOPOLITICS	Where is the OECD headquartered?	Paris	Geneva	Brussels	Vienna		OECD
+GEOPOLITICS	Where is the Organization of American States headquartered?	Washington, D.C.	Panama City	New York	Brasília		Organization of American States
+GEOPOLITICS	In which city is Interpol headquartered?	Lyon	Paris	Brussels	The Hague		Interpol
+GEOPOLITICS	In which city is Europol headquartered?	The Hague	Brussels	Luxembourg	Vienna		Europol
+GEOPOLITICS	What is the European border and coast guard agency, headquartered in Warsaw, called?	Frontex	Europol	Eurojust	Interpol		Frontex
+GEOPOLITICS	Which 1884–1885 conference regulated the colonial partition of Africa?	Berlin Conference	Congress of Vienna	Yalta Conference	Potsdam Conference		Berlin Conference
+GEOPOLITICS	Which year is known as the “Year of Africa” for the independence of 17 countries?	1960	1945	1975	1990		Year of Africa
+GEOPOLITICS	In which year was Nelson Mandela elected president of South Africa?	1994	1990	1991	1999		Nelson Mandela
+GEOPOLITICS	In which year did the Rwandan genocide take place?	1994	1984	1998	2003		Rwandan genocide
+GEOPOLITICS	Which three Sahel countries formed the Alliance of Sahel States and left ECOWAS?	Mali, Burkina Faso and Niger	Chad, Mauritania and Senegal	Nigeria, Ghana and Ivory Coast	Sudan, Ethiopia and Eritrea		Alliance of Sahel States
+GEOPOLITICS	Which river is at the centre of the dispute over the Grand Ethiopian Renaissance Dam between Ethiopia and Egypt?	The Nile	The Niger	The Congo	The Zambezi		Grand Ethiopian Renaissance Dam
+GEOPOLITICS	Which African country produces more than half of the world's cobalt?	Democratic Republic of the Congo	Zambia	South Africa	Namibia		Cobalt
+GEOPOLITICS	Which Spanish cities are in North Africa?	Ceuta and Melilla	Ceuta and Tangier	Melilla and Tetouan	Ceuta and Oran		Ceuta
+GEOPOLITICS	Which 1823 US doctrine proclaimed “America for the Americans”?	Monroe Doctrine	Truman Doctrine	Reagan Doctrine	Carter Doctrine		Monroe Doctrine
+GEOPOLITICS	Which South American country lost its access to the sea after the War of the Pacific (1879–1884)?	Bolivia	Paraguay	Peru	Ecuador		War of the Pacific
+GEOPOLITICS	In which country does the US have the Guantánamo naval base?	Cuba	Panama	Haiti	Puerto Rico		Guantanamo Bay Naval Base
+GEOPOLITICS	Which oil-rich region does Venezuela claim from Guyana?	Essequibo (Guayana Esequiba)	La Guajira	Arauca	El Chaco		Guayana Esequiba
+GEOPOLITICS	In which year did the Colombian government sign the peace agreement with the FARC?	2016	2002	2010	2022		Colombian peace agreement
+GEOPOLITICS	Which Central American country abolished its army in 1948?	Costa Rica	Nicaragua	Honduras	El Salvador		Costa Rica
+GEOPOLITICS	Where was the 1944 monetary system that created the IMF and the World Bank agreed?	Bretton Woods	Yalta	Davos	Maastricht		Bretton Woods Conference
+GEOPOLITICS	Which country is the world's largest producer of crude oil?	United States	Saudi Arabia	Russia	Iran		Petroleum industry in the United States
+GEOPOLITICS	Which country has the largest proven oil reserves in the world according to OPEC statistics?	Venezuela	Saudi Arabia	Iran	Canada		Oil reserves in Venezuela
+GEOPOLITICS	Which major non-OPEC producer leads the OPEC+ group together with Saudi Arabia?	Russia	United States	Norway	Canada		OPEC+
+GEOPOLITICS	Which South American country was a founding member of OPEC in 1960?	Venezuela	Brazil	Argentina	Colombia		OPEC
+GEOPOLITICS	Which country is the world's largest producer of uranium?	Kazakhstan	Canada	Australia	Russia		Uranium mining in Kazakhstan
+GEOPOLITICS	Which country concentrates most of the world's rare earth production and refining?	China	United States	Australia	Brazil		Rare-earth element
+GEOPOLITICS	Which three countries form the South American “lithium triangle”?	Argentina, Bolivia and Chile	Peru, Brazil and Colombia	Chile, Peru and Ecuador	Bolivia, Paraguay and Uruguay		Lithium triangle
+GEOPOLITICS	Which Asian island makes most of the world's most advanced chips?	Taiwan	Japan	Singapore	Philippines		Semiconductor industry in Taiwan
+GEOPOLITICS	Which pipelines under the Baltic Sea were sabotaged in September 2022?	Nord Stream	Yamal	TurkStream	Medgaz		Nord Stream pipelines sabotage
+GEOPOLITICS	Which country supplies gas to Spain through the Medgaz pipeline?	Algeria	Russia	Norway	Libya		Medgaz
+GEOPOLITICS	What is the longest land border in the world?	Canada–United States	Russia–Kazakhstan	China–Mongolia	Argentina–Chile		Canada–United States border
+GEOPOLITICS	How many time zones does Russia have?	11	7	9	13		Time in Russia
+GEOPOLITICS	Which country has the most time zones in the world, counting its overseas territories?	France	Russia	United States	United Kingdom		Time zone
+GEOPOLITICS	Which country overtook China as the most populous in the world in 2023?	India	United States	Indonesia	Pakistan		Demographics of India
+GEOPOLITICS	What is the smallest country in the world by area?	Vatican City	Monaco	San Marino	Liechtenstein		Vatican City
+GEOPOLITICS	Which country does the island of Greenland belong to?	Denmark	Norway	Iceland	Canada		Greenland
+GEOPOLITICS	Which 1959 treaty reserves Antarctica for peaceful purposes and scientific research?	Antarctic Treaty	Kyoto Protocol	Montreux Convention	Arctic Treaty		Antarctic Treaty System
+GEOPOLITICS	Which Brazilian city hosted the COP30 climate summit in 2025?	Belém	Rio de Janeiro	Brasília	São Paulo		2025 United Nations Climate Change Conference
+GEOPOLITICS	Which 1951 convention defines who is entitled to refugee status?	Geneva Convention	Vienna Convention	Marrakesh Compact	Dublin Convention		Refugee Convention
+GEOPOLITICS	Which article of Japan's 1947 constitution renounces war?	Article 9	Article 1	Article 5	Article 14		Article 9 of the Japanese Constitution
+GEOPOLITICS	Which European country is known for its historic neutrality and belongs to neither the EU nor NATO?	Switzerland	Austria	Sweden	Belgium		Swiss neutrality

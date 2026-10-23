@@ -1,0 +1,69 @@
+# Curated current-affairs bank, English edition (dated facts verified in October 2026; CI does not regenerate it). Same lines, in the same order, as questions_actualidad_es.tsv.
+# Format: category<TAB>question<TAB>correct<TAB>wrong1<TAB>wrong2<TAB>wrong3<TAB>valid_until (YYYY-MM-DD, optional)<TAB>topic (English Wikipedia article for the tutor, optional)<TAB>as_of (YYYY-MM, shown in the question; optional).
+# To extend it: add CURRENT lines and, if the answer can change (offices, figures, future dates), set the deadline.
+CURRENT	Which national team won the 2026 football World Cup?	Spain	Argentina	France	Brazil		2026 FIFA World Cup
+CURRENT	Which team did Spain beat in the 2026 World Cup final?	Argentina	France	England	Brazil		2026 FIFA World Cup
+CURRENT	Who scored the only goal of the 2026 World Cup final, in extra time?	Ferran Torres	Lamine Yamal	Álvaro Morata	Mikel Oyarzabal		Ferran Torres
+CURRENT	In which stadium was the 2026 World Cup final played?	MetLife Stadium (New Jersey)	SoFi Stadium (Los Angeles)	Estadio Azteca (Mexico City)	AT&T Stadium (Dallas)		MetLife Stadium
+CURRENT	Which three countries jointly hosted the 2026 football World Cup?	United States, Mexico and Canada	United States, Brazil and Argentina	Mexico, Colombia and Costa Rica	Canada, United States and Cuba		2026 FIFA World Cup
+CURRENT	Which three countries will jointly host the 2030 football World Cup?	Spain, Portugal and Morocco	Spain, France and Portugal	Morocco, Algeria and Tunisia	Portugal, Italy and Morocco		2030 FIFA World Cup
+CURRENT	Which two cities hosted the 2026 Winter Olympic Games?	Milan and Cortina d'Ampezzo	Turin and Aosta	Innsbruck and Salzburg	Lausanne and Zermatt		2026 Winter Olympics
+CURRENT	Which city will host the 2028 Summer Olympic Games?	Los Angeles	Brisbane	Paris	Tokyo		2028 Summer Olympics
+CURRENT	Which national team won Euro 2024?	Spain	England	France	Germany		UEFA Euro 2024
+CURRENT	For what date did Pedro Sánchez call the early general election he announced on 5 October 2026?	29 November 2026	22 November 2026	13 December 2026	14 February 2027		Pedro Sánchez
+CURRENT	On what day in 2025 did the power blackout that left almost the whole Iberian Peninsula without electricity happen?	28 April	29 October	1 January	15 August		2025 Iberian Peninsula blackout
+CURRENT	Which weather phenomenon caused the Valencia catastrophe in October 2024?	A DANA (isolated depression at high levels)	A hurricane	A tornado	A heatwave		2024 Valencia floods
+CURRENT	Who won the Nobel Peace Prize in 2026?	Navi Pillay	Narges Mohammadi	Volodymyr Zelensky	Yulia Navalnaya		Navanethem Pillay
+CURRENT	Which country is Navi Pillay, 2026 Nobel Peace Prize winner, from?	South Africa	India	United Kingdom	Kenya		Navanethem Pillay
+CURRENT	Which UN post did Navi Pillay, 2026 Nobel Peace Prize winner, hold between 2008 and 2014?	High Commissioner for Human Rights	Deputy Secretary-General	President of the General Assembly	Head of UNHCR		Navanethem Pillay
+CURRENT	Who received the Nobel Peace Prize in 2025?	María Corina Machado	Narges Mohammadi	Maria Ressa	Alexei Navalny		María Corina Machado
+CURRENT	When does António Guterres's second term as UN Secretary-General end?	31 December 2026	30 June 2026	31 January 2027	31 March 2027	2026-12-31	António Guterres	2026-10
+CURRENT	As of October 2026, how many women have held the post of UN Secretary-General?	None	One	Two	Three		Secretary-General of the United Nations
+CURRENT	Which country has nominated Rebeca Grynspan as a candidate for UN Secretary-General?	Costa Rica	Chile	Uruguay	Panama	2026-12-31	Rebeca Grynspan	2026-10
+CURRENT	Which organisation does Rafael Grossi, the Argentine candidate for UN Secretary-General, head?	The IAEA (atomic energy)	The WHO	The WTO	The IMF	2026-12-31	Rafael Grossi	2026-10
+CURRENT	Which former Senegalese president is a candidate for UN Secretary-General in 2026?	Macky Sall	Abdoulaye Wade	Léopold Senghor	Abdou Diouf	2026-12-31	Macky Sall	2026-10
+CURRENT	In which city was the July 2026 NATO summit held?	Ankara	The Hague	Vilnius	Madrid		NATO summit
+CURRENT	In which city was the 2025 NATO summit where allies agreed to raise defence spending to 5%?	The Hague	Brussels	Ankara	Warsaw		NATO summit
+CURRENT	Who has been NATO Secretary General since October 2024?	Mark Rutte	Jens Stoltenberg	Josep Borrell	Ursula von der Leyen	2028-09-30	Mark Rutte	2026-10
+CURRENT	Who presides over the European Commission in the 2024–2029 term?	Ursula von der Leyen	Josep Borrell	Charles Michel	Jean-Claude Juncker	2029-10-31	Ursula von der Leyen	2026-10
+CURRENT	Who has been the EU High Representative for Foreign Affairs since December 2024?	Kaja Kallas	Josep Borrell	Federica Mogherini	Margrethe Vestager	2029-10-31	Kaja Kallas	2026-10
+CURRENT	Who has presided over the European Council since December 2024?	António Costa	Charles Michel	Donald Tusk	Mario Draghi	2027-05-31	António Costa	2026-10
+CURRENT	Who has presided over the European Parliament since 2022?	Roberta Metsola	David Sassoli	Martin Schulz	Antonio Tajani	2027-01-15	Roberta Metsola	2026-10
+CURRENT	Which pope died on 21 April 2025?	Francis	Benedict XVI	John Paul II	Paul VI		Pope Francis
+CURRENT	Which name did Cardinal Robert Prevost choose when elected pope in May 2025?	Leo XIV	Francis II	John Paul III	Pius XIII		Pope Leo XIV
+CURRENT	Which country is Leo XIV, the first pope of that nationality, from?	United States	Italy	Argentina	Philippines		Pope Leo XIV
+CURRENT	Which number US president is Donald Trump after returning to office in 2025?	47th	45th	46th	48th	2029-01-19	Donald Trump	2026-10
+CURRENT	What did Trump call 2 April 2025, when he announced “reciprocal” tariffs on dozens of countries?	Liberation Day	Economic Independence Day	Tariff Day	America First Day		Donald Trump
+CURRENT	What did the US Supreme Court decide in February 2026 about Trump's tariffs based on the IEEPA law?	That the law does not authorise imposing tariffs	That they were constitutional	That they only applied to Mexico and Canada	That the Senate had to approve them every year		International Emergency Economic Powers Act
+CURRENT	When are the US midterm elections held in 2026?	3 November	8 November	1 December	3 October	2026-11-04	2026 United States elections	2026-10
+CURRENT	Which leader was captured by US forces in Caracas on 3 January 2026?	Nicolás Maduro	Diosdado Cabello	Vladimir Padrino López	Jorge Rodríguez		Nicolás Maduro
+CURRENT	Who was sworn in as president of Venezuela on 5 January 2026 after Maduro's capture?	Delcy Rodríguez	María Corina Machado	Edmundo González	Cilia Flores		Delcy Rodríguez
+CURRENT	Where did Trump announce in January 2026 a “framework of a deal” on Greenland with the NATO chief?	Davos	Brussels	Nuuk	Copenhagen		Greenland
+CURRENT	What did the US, Denmark and Greenland agree in September 2026?	A security pact expanding the US military presence	The sale of the island to the US	Immediate independence for Greenland	Greenland joining NATO as a country		Greenland
+CURRENT	Which Supreme Leader of Iran died in the US and Israeli strikes of late February 2026?	Ali Khamenei	Hassan Rouhani	Ebrahim Raisi	Mahmoud Ahmadinejad		Ali Khamenei
+CURRENT	Who was chosen as Iran's new Supreme Leader in March 2026?	Mojtaba Khamenei	Ali Larijani	Masoud Pezeshkian	Hassan Rouhani		Mojtaba Khamenei
+CURRENT	Which strait came under Iranian control, with tanker traffic heavily restricted, during the 2026 war?	Hormuz	Malacca	Bab el-Mandeb	Gibraltar		Strait of Hormuz
+CURRENT	How many days did the June 2025 war between Israel and Iran last?	12	6	21	40		Twelve-Day War
+CURRENT	What was the operation called with which India struck targets in Pakistan in May 2025?	Operation Sindoor	Operation Vijay	Operation Thunder	Operation Cactus		Operation Sindoor
+CURRENT	On what day did the Gaza ceasefire based on Trump's 20-point plan begin?	10 October 2025	19 January 2025	7 October 2025	1 January 2026		Gaza war
+CURRENT	What is the transitional body for Gaza proposed by Trump and recognised by the Security Council in 2025 called?	Board of Peace	Free Gaza Council	Provisional Authority of the Middle East	UN Reconstruction Committee		Gaza war
+CURRENT	Which Trump envoy met Putin in Saint Petersburg on 21 October 2026?	Steve Witkoff	Marco Rubio	J. D. Vance	Pete Hegseth		Steve Witkoff
+CURRENT	Which leader won Hungary's April 2026 election, ending 16 years of Orbán in power?	Péter Magyar	Viktor Orbán	László Toroczkai	Gergely Gulyás		Péter Magyar
+CURRENT	What majority did the Tisza party win in Hungary's 2026 election?	Two thirds of Parliament	A simple majority	Three quarters of Parliament	Only a plurality		2026 Hungarian parliamentary election
+CURRENT	Who won the runoff of Colombia's presidential election in June 2026?	Abelardo de la Espriella	Iván Cepeda	Sergio Fajardo	Gustavo Petro		Abelardo de la Espriella
+CURRENT	Who took office as president of Chile on 11 March 2026?	José Antonio Kast	Gabriel Boric	Jeannette Jara	Evelyn Matthei		José Antonio Kast
+CURRENT	Who came first in the first round of Brazil's presidential election on 4 October 2026?	Flávio Bolsonaro	Lula da Silva	Tarcísio de Freitas	Ciro Gomes	2026-10-26	Flávio Bolsonaro	2026-10
+CURRENT	On what day is the runoff of Brazil's 2026 presidential election held?	25 October	18 October	1 November	11 October	2026-10-26	2026 Brazilian general election	2026-10
+CURRENT	On what day are the Knesset elections held in Israel in 2026?	27 October	1 November	3 November	13 October	2026-10-28	Knesset	2026-10
+CURRENT	Who resigned as UK prime minister in June 2026?	Keir Starmer	Boris Johnson	Rishi Sunak	Theresa May		Keir Starmer
+CURRENT	Which Labour politician became British prime minister on 20 July 2026?	Andy Burnham	Wes Streeting	Angela Rayner	Ed Miliband		Andy Burnham
+CURRENT	Which bloc narrowly won Sweden's general election of September 2026?	The centre-left opposition	The centre-right government	The Sweden Democrats	A national unity government		2026 Swedish general election
+CURRENT	Which Swedish prime minister announced his resignation after losing the September 2026 election?	Ulf Kristersson	Magdalena Andersson	Stefan Löfven	Fredrik Reinfeldt		Ulf Kristersson
+CURRENT	Who is Japan's first woman prime minister, in office since October 2025?	Sanae Takaichi	Yuriko Koike	Tomomi Inada	Seiko Noda	2027-12-31	Sanae Takaichi	2026-10
+CURRENT	Where did the EU sign its trade agreement with Mercosur on 17 January 2026?	Asunción (Paraguay)	Brussels	Buenos Aires	Montevideo		European Union–Mercosur Association Agreement
+CURRENT	Which European country led the opposition to the EU–Mercosur agreement?	France	Germany	Spain	Italy		European Union–Mercosur Association Agreement
+CURRENT	How many EU countries use the euro since Bulgaria adopted it in 2026?	21	20	19	27	2027-12-31	Eurozone	2026-10
+CURRENT	Which country will host the COP31 climate summit in November 2026?	Turkey	Australia	Egypt	Chile	2026-11-30	United Nations Climate Change Conference	2026-10
+CURRENT	Which country will chair the COP31 negotiations even though the summit is held in Turkey?	Australia	Brazil	United Kingdom	United Arab Emirates	2026-11-30	United Nations Climate Change Conference	2026-10
+CURRENT	Which country hosts the 2026 G20 summit?	United States	South Africa	India	Brazil	2026-12-31	G20	2026-10
+CURRENT	Which country hosted the 2025 COP30 climate summit in Belém?	Brazil	Azerbaijan	United Arab Emirates	Egypt		2025 United Nations Climate Change Conference
