@@ -51,8 +51,8 @@ class PeriodicAlarmTest {
     @Test
     fun startingInThePastStillFindsTheNextOccurrence() {
         val a = alarm(EventRepeat.DAILY, 5, LocalDate.of(2026, 1, 1))
-        // Del 1 de enero cada 5 días: 1, 6, 11 ... el 20 de octubre es el día 292 (índice 291, no múltiplo de 5); siguiente: 295 → 24 de octubre.
-        assertEquals(at(10, 24, 7, 30), NextAlarmCalculator.next(a, at(10, 20, 0)))
+        // Desde el 1 de enero cada 5 días: el 20 de octubre es el día 292 desde el inicio (no múltiplo de 5); el siguiente, el 295 → 23 de octubre.
+        assertEquals(at(10, 23, 7, 30), NextAlarmCalculator.next(a, at(10, 20, 0)))
     }
 
     @Test
