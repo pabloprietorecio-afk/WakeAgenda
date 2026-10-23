@@ -52,8 +52,19 @@ def main():
     for kind, t in bad:
         print(f"{kind}: {t}")
     print(f"Correctos: {len(titles) - len(bad)} / {len(titles)}")
+    # Anotaciones de GitHub: una sola con todos los fallos (se muestran sin descargar el registro del job).
+    if bad:
+        print("::error title=Temas del tutor con problemas::" + " %0A".join(f"{k}: {t}" for k, t in bad))
+    else:
+        print(f"::notice title=Temas del tutor::{len(titles)} temas correctos")
     sys.exit(1 if bad else 0)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except SystemExit:
+        raise
+    except Exception as e:  # sin red o respuesta inesperada
+        print(f"::error title=check_topics falló::{e!r}")
+        sys.exit(2)
