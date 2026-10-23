@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -54,6 +55,9 @@ import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -85,6 +89,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.wakeagenda.app.domain.model.Event
 import com.wakeagenda.app.domain.model.EventCategory
+import com.wakeagenda.app.domain.model.EventRepeat
+import com.wakeagenda.app.domain.model.Recurrence
 import com.wakeagenda.app.domain.model.ReminderOptions
 import com.wakeagenda.app.domain.repository.EventRepository
 import com.wakeagenda.app.domain.usecase.DeleteEventUseCase
@@ -124,6 +130,15 @@ import javax.inject.Inject
 
 private const val CUSTOM_REMINDER = -1
 
+/** «Cada día», «Cada 2 semanas»… según la unidad y el número elegidos. */
+private fun everyLabel(repeat: EventRepeat, n: Int): String = when (repeat) {
+    EventRepeat.NONE -> repeat.label
+    EventRepeat.DAILY -> if (n == 1) tr("Cada día", "Every day") else tr("Cada $n días", "Every $n days")
+    EventRepeat.WEEKLY -> if (n == 1) tr("Cada semana", "Every week") else tr("Cada $n semanas", "Every $n weeks")
+    EventRepeat.MONTHLY -> if (n == 1) tr("Cada mes", "Every month") else tr("Cada $n meses", "Every $n months")
+    EventRepeat.YEARLY -> if (n == 1) tr("Cada año", "Every year") else tr("Cada $n años", "Every $n years")
+}
+
 data class EventEditState(
     val loaded: Boolean = false,
     val id: Long = 0,
@@ -146,6 +161,9 @@ data class EventEditState(
     val longitude: Double? = null,
     val weatherCode: Int? = null,
     val weatherTempC: Int? = null,
+    val repeat: EventRepeat = EventRepeat.NONE,
+    val repeatEvery: Int = 1,
+    val repeatUntil: LocalDate? = null,
 ) {
     val isNew: Boolean get() = id == 0L
     val reminderMinutes: Int
@@ -253,6 +271,8 @@ class EventEditViewModel @Inject constructor(
                     weatherAdvice = event.weatherAdvice,
                     latitude = event.latitude, longitude = event.longitude,
                     weatherCode = event.weatherCode, weatherTempC = event.weatherTempC,
+                    repeat = event.repeat, repeatEvery = event.repeatEvery,
+                    repeatUntil = event.repeatUntilEpochDay?.let(LocalDate::ofEpochDay),
                     place = if (event.latitude != null && event.longitude != null) {
                         Place(event.location, "", "", event.latitude, event.longitude)
                     } else null,
@@ -328,6 +348,9 @@ class EventEditViewModel @Inject constructor(
                     weatherCode = s.weatherCode,
                     weatherTempC = s.weatherTempC,
                     weatherUpdatedAt = if (s.weatherCode != null) System.currentTimeMillis() else 0L,
+                    repeat = s.repeat,
+                    repeatEvery = s.repeatEvery.coerceIn(1, Recurrence.MAX_EVERY),
+                    repeatUntilEpochDay = if (s.repeat == EventRepeat.NONE) null else s.repeatUntil?.toEpochDay(),
                 ),
             )
             onSaved()
@@ -354,6 +377,8 @@ fun EventEditScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var showDate by remember { mutableStateOf(false) }
+    var showUntil by remember { mutableStateOf(false) }
+    var showRepeatMenu by remember { mutableStateOf(false) }
     var showTime by remember { mutableStateOf(false) }
     val suggestions by viewModel.suggestions.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -415,6 +440,86 @@ fun EventEditScreen(
                         style = ButtonStyle.Soft,
                         modifier = Modifier.weight(1f),
                     )
+                }
+            }
+        }
+
+        SoftCard {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconBadge(Icons.Rounded.Repeat, tint = Blue, background = BlueSoft, size = 40.dp)
+                    Spacer(Modifier.width(10.dp))
+                    SectionTitle(tr("Repetir", "Repeat"))
+                }
+                Box(Modifier.fillMaxWidth()) {
+                    BigButton(
+                        text = if (state.repeat == EventRepeat.NONE) EventRepeat.NONE.label else everyLabel(state.repeat, state.repeatEvery),
+                        onClick = { showRepeatMenu = true },
+                        icon = Icons.Rounded.Repeat,
+                        style = ButtonStyle.Soft,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    DropdownMenu(expanded = showRepeatMenu, onDismissRequest = { showRepeatMenu = false }) {
+                        EventRepeat.entries.forEach { option ->
+                            DropdownMenuItem(
+                                text = { Text(option.label, style = MaterialTheme.typography.titleMedium) },
+                                onClick = {
+                                    showRepeatMenu = false
+                                    viewModel.update { it.copy(repeat = option) }
+                                },
+                                modifier = Modifier.heightIn(min = 52.dp),
+                            )
+                        }
+                    }
+                }
+                if (state.repeat != EventRepeat.NONE) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                        BigButton(
+                            text = "−",
+                            onClick = { viewModel.update { it.copy(repeatEvery = (it.repeatEvery - 1).coerceAtLeast(1)) } },
+                            style = ButtonStyle.Soft,
+                            enabled = state.repeatEvery > 1,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(
+                            state.repeatEvery.toString(),
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f),
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        )
+                        BigButton(
+                            text = "+",
+                            onClick = { viewModel.update { it.copy(repeatEvery = (it.repeatEvery + 1).coerceAtMost(Recurrence.MAX_EVERY)) } },
+                            style = ButtonStyle.Soft,
+                            enabled = state.repeatEvery < Recurrence.MAX_EVERY,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Recurrence.describe(state.repeat, state.repeatEvery, state.date, state.repeatUntil?.toEpochDay())?.let {
+                        Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    BigButton(
+                        text = state.repeatUntil?.let { tr("Hasta el ", "Until ") + it.format(dateFormatter()) }
+                            ?: tr("Sin fecha de fin", "No end date"),
+                        onClick = { showUntil = true },
+                        icon = Icons.Rounded.Event,
+                        style = ButtonStyle.Soft,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    if (state.repeatUntil != null) {
+                        TextButton(onClick = { viewModel.update { it.copy(repeatUntil = null) } }) {
+                            Text(tr("Quitar fecha de fin", "Remove end date"))
+                        }
+                    }
+                    if (!state.isNew) {
+                        Text(
+                            tr("Los cambios y el borrado afectan a toda la serie.", "Changes and deletion apply to the whole series."),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }
@@ -571,6 +676,25 @@ fun EventEditScreen(
                 }) { Text(tr("Aceptar", "OK")) }
             },
             dismissButton = { TextButton(onClick = { showDate = false }) { Text(tr("Cancelar", "Cancel")) } },
+        ) { DatePicker(state = pickerState) }
+    }
+
+    if (showUntil) {
+        val pickerState = rememberDatePickerState(
+            initialSelectedDateMillis = (state.repeatUntil ?: state.date.plusMonths(1)).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
+        )
+        DatePickerDialog(
+            onDismissRequest = { showUntil = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    pickerState.selectedDateMillis?.let { millis ->
+                        val picked = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
+                        viewModel.update { it.copy(repeatUntil = if (picked.isBefore(it.date)) it.date else picked) }
+                    }
+                    showUntil = false
+                }) { Text(tr("Aceptar", "OK")) }
+            },
+            dismissButton = { TextButton(onClick = { showUntil = false }) { Text(tr("Cancelar", "Cancel")) } },
         ) { DatePicker(state = pickerState) }
     }
 

@@ -5,6 +5,7 @@ import androidx.room.PrimaryKey
 import com.wakeagenda.app.domain.model.Alarm
 import com.wakeagenda.app.domain.model.Event
 import com.wakeagenda.app.domain.model.EventCategory
+import com.wakeagenda.app.domain.model.EventRepeat
 import com.wakeagenda.app.domain.model.RepeatMode
 
 @Entity(tableName = "alarms")
@@ -40,6 +41,10 @@ data class EventEntity(
     val weatherUpdatedAt: Long = 0L,
     /** Identificador del evento en el calendario del móvil si se importó de allí (null = creado en la app). */
     val externalId: String? = null,
+    /** Repetición: unidad («NONE», «DAILY»…), cada cuántas unidades y último día (epoch day) o null. */
+    val repeatUnit: String = "NONE",
+    val repeatEvery: Int = 1,
+    val repeatUntilEpochDay: Long? = null,
 )
 
 /** Una respuesta a una pregunta (de la alarma o del Trivial), para XP y estadísticas. */
@@ -76,6 +81,8 @@ fun EventEntity.toDomain() = Event(
     latitude = latitude, longitude = longitude, weatherCode = weatherCode,
     weatherTempC = weatherTempC, weatherUpdatedAt = weatherUpdatedAt,
     externalId = externalId,
+    repeat = runCatching { EventRepeat.valueOf(repeatUnit) }.getOrDefault(EventRepeat.NONE),
+    repeatEvery = repeatEvery.coerceAtLeast(1), repeatUntilEpochDay = repeatUntilEpochDay,
 )
 
 fun Event.toEntity() = EventEntity(
@@ -85,4 +92,5 @@ fun Event.toEntity() = EventEntity(
     latitude = latitude, longitude = longitude, weatherCode = weatherCode,
     weatherTempC = weatherTempC, weatherUpdatedAt = weatherUpdatedAt,
     externalId = externalId,
+    repeatUnit = repeat.name, repeatEvery = repeatEvery, repeatUntilEpochDay = repeatUntilEpochDay,
 )

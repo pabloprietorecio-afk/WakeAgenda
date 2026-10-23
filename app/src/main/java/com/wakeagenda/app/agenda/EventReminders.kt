@@ -11,6 +11,9 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.wakeagenda.app.alarm.AlarmConstants
 import com.wakeagenda.app.domain.model.Event
+import com.wakeagenda.app.domain.model.Recurrence
+import com.wakeagenda.app.domain.model.atOccurrence
+import com.wakeagenda.app.domain.model.isRecurring
 import com.wakeagenda.app.domain.repository.EventRepository
 import com.wakeagenda.app.domain.scheduling.EventReminderScheduler
 import dagger.hilt.android.AndroidEntryPoint
@@ -24,6 +27,9 @@ import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 
 const val EXTRA_EVENT_ID = "event_id"
+
+/** Inicio (ms) de la ocurrencia a la que se refiere el aviso; en eventos que se repiten no es la fecha original. */
+const val EXTRA_OCCURRENCE_MILLIS = "occurrence_millis"
 
 private const val EVENT_NOTIFICATION_BASE = 100_000
 fun eventNotificationId(eventId: Long): Int = EVENT_NOTIFICATION_BASE + eventId.toInt()
@@ -39,15 +45,19 @@ class EventReminderSchedulerImpl @Inject constructor(
     private val alarmManager: AlarmManager = context.getSystemService(AlarmManager::class.java)
 
     override fun schedule(event: Event) {
-        val triggerAt = event.startMillis - event.reminderMinutes * 60_000L
-        if (triggerAt <= System.currentTimeMillis()) {
+        val now = System.currentTimeMillis()
+        val reminderMillis = event.reminderMinutes * 60_000L
+        // Primera ocurrencia cuyo aviso aún no ha pasado (en eventos que se repiten, la siguiente de la serie).
+        val next = Recurrence.nextOccurrence(event, now + reminderMillis + 1, ZoneId.systemDefault())
+        if (next == null) {
             cancel(event.id)
             return
         }
+        val triggerAt = next.startMillis - reminderMillis
         try {
-            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent(event.id))
+            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent(event.id, next.startMillis))
         } catch (e: SecurityException) {
-            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent(event.id))
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent(event.id, next.startMillis))
         }
     }
 
@@ -55,10 +65,12 @@ class EventReminderSchedulerImpl @Inject constructor(
         alarmManager.cancel(pendingIntent(eventId))
     }
 
-    private fun pendingIntent(eventId: Long): PendingIntent = PendingIntent.getBroadcast(
+    private fun pendingIntent(eventId: Long, occurrenceMillis: Long = 0L): PendingIntent = PendingIntent.getBroadcast(
         context,
         eventId.toInt(),
-        Intent(context, EventReminderReceiver::class.java).putExtra(EXTRA_EVENT_ID, eventId),
+        Intent(context, EventReminderReceiver::class.java)
+            .putExtra(EXTRA_EVENT_ID, eventId)
+            .putExtra(EXTRA_OCCURRENCE_MILLIS, occurrenceMillis),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 }
@@ -67,6 +79,7 @@ class EventReminderSchedulerImpl @Inject constructor(
 class EventReminderReceiver : BroadcastReceiver() {
 
     @Inject lateinit var repository: EventRepository
+    @Inject lateinit var scheduler: EventReminderScheduler
 
     @SuppressLint("MissingPermission")
     override fun onReceive(context: Context, intent: Intent) {
@@ -79,15 +92,20 @@ class EventReminderReceiver : BroadcastReceiver() {
                 val manager = NotificationManagerCompat.from(context)
                 if (!manager.areNotificationsEnabled()) return@launch
 
-                val time = Instant.ofEpochMilli(event.startMillis).atZone(ZoneId.systemDefault())
+                val occurrenceMillis = intent.getLongExtra(EXTRA_OCCURRENCE_MILLIS, 0L)
+                // En una serie, el aviso es de esta ocurrencia; ya se deja programada la siguiente.
+                if (event.isRecurring) scheduler.schedule(event)
+                val shown = event.atOccurrence(occurrenceMillis)
+                val time = Instant.ofEpochMilli(shown.startMillis).atZone(ZoneId.systemDefault())
                     .format(DateTimeFormatter.ofPattern("HH:mm"))
                 val details = buildString {
                     append(tr("A las $time", "At $time"))
                     if (event.location.isNotBlank()) append(" · ${event.location}")
-                    event.weatherAdvice?.let { append("\n$it") }
+                    shown.weatherAdvice?.let { append("\n$it") }
                 }
                 val popupIntent = Intent(context, EventPopupActivity::class.java)
                     .putExtra(EXTRA_EVENT_ID, eventId)
+                    .putExtra(EXTRA_OCCURRENCE_MILLIS, shown.startMillis)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 val open = PendingIntent.getActivity(
                     context, eventId.toInt(), popupIntent,

@@ -20,6 +20,7 @@ import com.wakeagenda.app.ui.agenda.EventPopupScreen
 import com.wakeagenda.app.ui.theme.SyncSystemBars
 import com.wakeagenda.app.ui.theme.WakeAgendaTheme
 import com.wakeagenda.app.ui.theme.isDark
+import com.wakeagenda.app.domain.model.atOccurrence
 import com.wakeagenda.app.i18n.LanguageManager
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -36,8 +37,8 @@ class EventPopupViewModel @Inject constructor(
     private val _event = MutableStateFlow<Event?>(null)
     val event: StateFlow<Event?> = _event.asStateFlow()
 
-    fun load(id: Long) {
-        viewModelScope.launch { _event.value = if (id >= 0) repository.getEvent(id) else null }
+    fun load(id: Long, occurrenceMillis: Long = 0L) {
+        viewModelScope.launch { _event.value = if (id >= 0) repository.getEvent(id)?.atOccurrence(occurrenceMillis) else null }
     }
 }
 
@@ -58,7 +59,7 @@ class EventPopupActivity : ComponentActivity() {
         setTurnScreenOn(true)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         enableEdgeToEdge()
-        viewModel.load(eventIdFrom(intent))
+        viewModel.load(eventIdFrom(intent), occurrenceFrom(intent))
 
         setContent {
             val mode by userPrefs.themeMode.collectAsStateWithLifecycle()
@@ -81,10 +82,12 @@ class EventPopupActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        viewModel.load(eventIdFrom(intent))
+        viewModel.load(eventIdFrom(intent), occurrenceFrom(intent))
     }
 
     private fun eventIdFrom(intent: Intent) = intent.getLongExtra(EXTRA_EVENT_ID, -1L)
+
+    private fun occurrenceFrom(intent: Intent) = intent.getLongExtra(EXTRA_OCCURRENCE_MILLIS, 0L)
 
     private fun dismiss() {
         getSystemService(NotificationManager::class.java).cancel(eventNotificationId(eventIdFrom(intent)))

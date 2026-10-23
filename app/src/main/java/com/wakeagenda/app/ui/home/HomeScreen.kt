@@ -61,6 +61,7 @@ import com.wakeagenda.app.alarm.NextAlarmCalculator
 import com.wakeagenda.app.data.prefs.UserPrefs
 import com.wakeagenda.app.domain.model.Alarm
 import com.wakeagenda.app.domain.model.Event
+import com.wakeagenda.app.domain.model.Recurrence
 import com.wakeagenda.app.domain.repository.AlarmRepository
 import com.wakeagenda.app.domain.repository.EventRepository
 import com.wakeagenda.app.domain.usecase.SetAlarmEnabledUseCase
@@ -371,11 +372,9 @@ class HomeViewModel @Inject constructor(
             .mapNotNull { alarm -> NextAlarmCalculator.next(alarm, now)?.let { NextAlarm(alarm, it) } }
             .minByOrNull { it.at }
         val nowMillis = System.currentTimeMillis()
-        val nextEvent = eventList.filter { it.startMillis >= nowMillis }.minByOrNull { it.startMillis }
+        val nextEvent = Recurrence.next(eventList, nowMillis, zone)
         val today = LocalDate.now()
-        val todayEvents = eventList
-            .filter { Instant.ofEpochMilli(it.startMillis).atZone(zone).toLocalDate() == today }
-            .sortedBy { it.startMillis }
+        val todayEvents = Recurrence.occurrencesOn(eventList, today, zone)
         HomeUiState(name, avatar, nextAlarm, nextEvent, todayEvents, sky.first, sky.second)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 

@@ -1,0 +1,142 @@
+package com.wakeagenda.app.domain.model
+
+import com.wakeagenda.app.i18n.appLocale
+import com.wakeagenda.app.i18n.tr
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
+import java.time.format.TextStyle
+
+val Event.isRecurring: Boolean get() = repeat != EventRepeat.NONE
+
+/** El mismo evento situado en la ocurrencia que empieza en [startMillis] (para avisos y ventanas emergentes). Sin datos del tiempo: son de la primera. */
+fun Event.atOccurrence(startMillis: Long): Event =
+    if (startMillis <= 0L || startMillis == this.startMillis) this
+    else copy(
+        startMillis = startMillis, seriesStartMillis = this.startMillis,
+        weatherAdvice = null, weatherCode = null, weatherTempC = null, weatherUpdatedAt = 0L,
+    )
+
+/**
+ * Cálculo de las repeticiones de un evento (lógica pura, sin Android).
+ *
+ * El evento guardado es la «serie»: su fecha y hora son las de la primera ocurrencia. Cada ocurrencia se obtiene
+ * siempre desde esa fecha original (la n-ésima), así que «el día 31 de cada mes» cae el 28 en febrero pero vuelve
+ * al 31 en marzo, sin arrastrar el desfase. La hora se conserva en tu zona horaria aunque cambie el horario de verano.
+ */
+object Recurrence {
+
+    const val MAX_EVERY = 99
+    private const val MAX_STEPS = 20_000
+
+    /** Fecha de la ocurrencia número [k] (0 = la original). */
+    internal fun dateOf(base: LocalDate, repeat: EventRepeat, every: Int, k: Long): LocalDate = when (repeat) {
+        EventRepeat.NONE -> base
+        EventRepeat.DAILY -> base.plusDays(k * every)
+        EventRepeat.WEEKLY -> base.plusWeeks(k * every)
+        EventRepeat.MONTHLY -> base.plusMonths(k * every)
+        EventRepeat.YEARLY -> base.plusYears(k * every)
+    }
+
+    /** Índice desde el que conviene empezar a buscar para llegar a [from] (siempre por debajo del real). */
+    private fun startIndex(base: LocalDate, repeat: EventRepeat, every: Int, from: LocalDate): Long {
+        if (!from.isAfter(base)) return 0
+        val estimate = when (repeat) {
+            EventRepeat.NONE -> 0L
+            EventRepeat.DAILY -> ChronoUnit.DAYS.between(base, from) / every
+            EventRepeat.WEEKLY -> ChronoUnit.DAYS.between(base, from) / (7L * every)
+            EventRepeat.MONTHLY -> ChronoUnit.MONTHS.between(base, from) / every
+            EventRepeat.YEARLY -> ChronoUnit.YEARS.between(base, from) / every
+        }
+        return (estimate - 1).coerceAtLeast(0)
+    }
+
+    /** Copia del evento en la fecha de una ocurrencia (misma hora). Sin datos del tiempo: son de la primera. */
+    private fun occurrence(event: Event, date: LocalDate, zone: ZoneId, k: Long): Event {
+        if (k == 0L) return event
+        val time = Instant.ofEpochMilli(event.startMillis).atZone(zone).toLocalTime()
+        return event.atOccurrence(date.atTime(time).atZone(zone).toInstant().toEpochMilli())
+    }
+
+    /** Ocurrencias de [event] cuya fecha cae entre [from] y [to] (ambas incluidas), en orden. */
+    fun occurrencesBetween(event: Event, from: LocalDate, to: LocalDate, zone: ZoneId): List<Event> {
+        val baseDate = Instant.ofEpochMilli(event.startMillis).atZone(zone).toLocalDate()
+        if (!event.isRecurring) return if (baseDate in from..to) listOf(event) else emptyList()
+        val every = event.repeatEvery.coerceIn(1, MAX_EVERY)
+        val until = event.repeatUntilEpochDay?.let(LocalDate::ofEpochDay)
+        val out = ArrayList<Event>()
+        var k = startIndex(baseDate, event.repeat, every, from)
+        var steps = 0
+        while (steps++ < MAX_STEPS) {
+            val date = dateOf(baseDate, event.repeat, every, k)
+            if (date.isAfter(to) || (until != null && date.isAfter(until))) break
+            if (!date.isBefore(from)) out += occurrence(event, date, zone, k)
+            k++
+        }
+        return out
+    }
+
+    /** Primera ocurrencia que empieza en [notBeforeMillis] o después; null si no hay (evento pasado o serie terminada). */
+    fun nextOccurrence(event: Event, notBeforeMillis: Long, zone: ZoneId): Event? {
+        if (!event.isRecurring) return event.takeIf { it.startMillis >= notBeforeMillis }
+        val baseDate = Instant.ofEpochMilli(event.startMillis).atZone(zone).toLocalDate()
+        val every = event.repeatEvery.coerceIn(1, MAX_EVERY)
+        val until = event.repeatUntilEpochDay?.let(LocalDate::ofEpochDay)
+        val fromDate = Instant.ofEpochMilli(notBeforeMillis).atZone(zone).toLocalDate()
+        var k = startIndex(baseDate, event.repeat, every, fromDate)
+        var steps = 0
+        while (steps++ < MAX_STEPS) {
+            val date = dateOf(baseDate, event.repeat, every, k)
+            if (until != null && date.isAfter(until)) return null
+            val occ = occurrence(event, date, zone, k)
+            if (occ.startMillis >= notBeforeMillis) return occ
+            k++
+        }
+        return null
+    }
+
+    /** Eventos de [events] que ocurren el día [date] (las repeticiones ya convertidas en su ocurrencia), por hora. */
+    fun occurrencesOn(events: List<Event>, date: LocalDate, zone: ZoneId): List<Event> =
+        events.flatMap { occurrencesBetween(it, date, date, zone) }.sortedBy { it.startMillis }
+
+    /** Lo próximo que ocurre desde [nowMillis] entre todos los eventos. */
+    fun next(events: List<Event>, nowMillis: Long, zone: ZoneId): Event? =
+        events.mapNotNull { nextOccurrence(it, nowMillis, zone) }.minByOrNull { it.startMillis }
+
+    /**
+     * Para pintar un rango: los eventos sueltos tal cual (como siempre) y las series convertidas en sus
+     * ocurrencias dentro de [from]..[to].
+     */
+    fun expandForRange(events: List<Event>, from: LocalDate, to: LocalDate, zone: ZoneId): List<Event> =
+        events.flatMap { if (it.isRecurring) occurrencesBetween(it, from, to, zone) else listOf(it) }
+
+    /** Frase que resume la repetición: «Se repite cada 2 semanas (los lunes)». Null si no se repite. */
+    fun describe(repeat: EventRepeat, every: Int, date: LocalDate, untilEpochDay: Long? = null): String? {
+        if (repeat == EventRepeat.NONE) return null
+        val n = every.coerceIn(1, MAX_EVERY)
+        val locale = appLocale()
+        val day = date.dayOfMonth
+        val weekday = date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
+        val month = date.month.getDisplayName(TextStyle.FULL, locale)
+        val base = when (repeat) {
+            EventRepeat.DAILY ->
+                if (n == 1) tr("Se repite todos los días", "Repeats every day")
+                else tr("Se repite cada $n días", "Repeats every $n days")
+            EventRepeat.WEEKLY ->
+                if (n == 1) tr("Se repite cada semana (los ${weekday}s)", "Repeats every week on ${weekday}s")
+                else tr("Se repite cada $n semanas (los ${weekday}s)", "Repeats every $n weeks on ${weekday}s")
+            EventRepeat.MONTHLY -> {
+                val short = if (day > 28) tr(" (en los meses más cortos, el último día)", " (on the last day of shorter months)") else ""
+                if (n == 1) tr("Se repite el día $day de cada mes$short", "Repeats on day $day of every month$short")
+                else tr("Se repite el día $day cada $n meses$short", "Repeats on day $day every $n months$short")
+            }
+            else ->
+                if (n == 1) tr("Se repite cada año, el $day de $month", "Repeats every year on $month $day")
+                else tr("Se repite cada $n años, el $day de $month", "Repeats every $n years on $month $day")
+        }
+        val until = untilEpochDay?.let { LocalDate.ofEpochDay(it) }
+        return if (until == null) base else base + tr(" hasta el ${until.dayOfMonth} de ${until.month.getDisplayName(TextStyle.FULL, locale)} de ${until.year}",
+            " until ${until.month.getDisplayName(TextStyle.FULL, locale)} ${until.dayOfMonth}, ${until.year}")
+    }
+}

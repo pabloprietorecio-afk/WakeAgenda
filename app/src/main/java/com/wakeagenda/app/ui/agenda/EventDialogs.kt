@@ -51,6 +51,8 @@ import com.wakeagenda.app.ui.components.style
 import com.wakeagenda.app.ui.components.weatherVisual
 import com.wakeagenda.app.ui.util.longLabel
 import java.time.Instant
+import androidx.compose.material.icons.rounded.Repeat
+import com.wakeagenda.app.domain.model.Recurrence
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -101,6 +103,9 @@ fun DayEventsDialog(date: LocalDate, events: List<Event>, onOpenEvent: (Event) -
     }
 }
 
+/** Fecha de la primera ocurrencia de una serie (la repetición se describe desde ella, p. ej. «el día 15 de cada mes»). */
+private fun firstDate(event: Event): LocalDate = Instant.ofEpochMilli(event.seriesStartMillis.takeIf { it > 0 } ?: event.startMillis).atZone(ZoneId.systemDefault()).toLocalDate()
+
 /** Detalle completo de un evento, con acceso a editarlo. */
 @Composable
 fun EventDetailDialog(event: Event, onEdit: () -> Unit, onDismiss: () -> Unit) {
@@ -124,6 +129,8 @@ fun EventDetailDialog(event: Event, onEdit: () -> Unit, onDismiss: () -> Unit) {
                     Text(event.title, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
                     DetailLine(Icons.Rounded.AccessTime, "${date.longLabel()} · ${event.time()}", accent)
                     if (event.location.isNotBlank()) DetailLine(Icons.Rounded.Place, event.location, accent)
+                    Recurrence.describe(event.repeat, event.repeatEvery, firstDate(event), event.repeatUntilEpochDay)
+                        ?.let { DetailLine(Icons.Rounded.Repeat, it, accent) }
                     DetailLine(
                         Icons.Rounded.Notifications,
                         tr("Aviso: ", "Reminder: ") + (ReminderOptions.presets.firstOrNull { it.first == event.reminderMinutes }?.second ?: tr("${event.reminderMinutes} min antes", "${event.reminderMinutes} min before")),

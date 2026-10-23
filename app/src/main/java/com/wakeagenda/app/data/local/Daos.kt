@@ -34,7 +34,8 @@ interface EventDao {
     @Query("SELECT * FROM events WHERE id = :id")
     suspend fun getById(id: Long): EventEntity?
 
-    @Query("SELECT * FROM events WHERE startMillis >= :from ORDER BY startMillis")
+    // Las series que se repiten cuentan siempre: su primera fecha puede estar ya en el pasado.
+    @Query("SELECT * FROM events WHERE startMillis >= :from OR repeatUnit != 'NONE' ORDER BY startMillis")
     suspend fun getUpcoming(from: Long): List<EventEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -56,7 +57,7 @@ interface AnswerDao {
     fun observeAll(): Flow<List<AnswerRecordEntity>>
 }
 
-@Database(entities = [AlarmEntity::class, EventEntity::class, AnswerRecordEntity::class], version = 4, exportSchema = true)
+@Database(entities = [AlarmEntity::class, EventEntity::class, AnswerRecordEntity::class], version = 5, exportSchema = true)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun alarmDao(): AlarmDao
     abstract fun eventDao(): EventDao
@@ -95,5 +96,14 @@ val MIGRATION_3_4 = object : androidx.room.migration.Migration(3, 4) {
                 "source TEXT NOT NULL, " +
                 "points INTEGER NOT NULL)",
         )
+    }
+}
+
+/** v4 -> v5: repetición de eventos (unidad, cada N y fecha de fin). */
+val MIGRATION_4_5 = object : androidx.room.migration.Migration(4, 5) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE events ADD COLUMN repeatUnit TEXT NOT NULL DEFAULT 'NONE'")
+        db.execSQL("ALTER TABLE events ADD COLUMN repeatEvery INTEGER NOT NULL DEFAULT 1")
+        db.execSQL("ALTER TABLE events ADD COLUMN repeatUntilEpochDay INTEGER")
     }
 }

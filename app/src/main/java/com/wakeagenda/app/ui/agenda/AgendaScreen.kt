@@ -48,6 +48,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.wakeagenda.app.domain.model.Event
+import com.wakeagenda.app.domain.model.Recurrence
 import com.wakeagenda.app.domain.repository.EventRepository
 import com.wakeagenda.app.ui.components.BigButton
 import com.wakeagenda.app.ui.components.ButtonStyle
@@ -116,7 +117,11 @@ class AgendaViewModel @Inject constructor(
     private val mode = MutableStateFlow(AgendaMode.DAY)
 
     val state: StateFlow<AgendaUiState> = combine(repository.observeEvents(), selected, mode) { events, sel, m ->
-        AgendaUiState(selected = sel, events = events, mode = m)
+        // Las series que se repiten se convierten en sus ocurrencias del año visible (y un mes a cada lado).
+        val zone = ZoneId.systemDefault()
+        val from = LocalDate.of(sel.year, 1, 1).minusMonths(1)
+        val to = LocalDate.of(sel.year, 12, 31).plusMonths(1)
+        AgendaUiState(selected = sel, events = Recurrence.expandForRange(events, from, to, zone), mode = m)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AgendaUiState())
 
     fun select(date: LocalDate) = selected.update { date }

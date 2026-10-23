@@ -32,6 +32,7 @@ object DatabaseModule {
                 com.wakeagenda.app.data.local.MIGRATION_1_2,
                 com.wakeagenda.app.data.local.MIGRATION_2_3,
                 com.wakeagenda.app.data.local.MIGRATION_3_4,
+                com.wakeagenda.app.data.local.MIGRATION_4_5,
             )
             .build()
 

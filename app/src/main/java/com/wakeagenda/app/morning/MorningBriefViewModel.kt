@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import com.wakeagenda.app.i18n.tr
+import com.wakeagenda.app.domain.model.Recurrence
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
@@ -152,9 +153,9 @@ class MorningBriefViewModel @Inject constructor(
             }
 
             val zone = ZoneId.systemDefault()
-            val firstEvent = events.getUpcoming(System.currentTimeMillis())
-                .filter { Instant.ofEpochMilli(it.startMillis).atZone(zone).toLocalDate() == today }
-                .minByOrNull { it.startMillis }
+            val nowMillis = System.currentTimeMillis()
+            val firstEvent = Recurrence.occurrencesOn(events.getUpcoming(nowMillis), today, zone)
+                .firstOrNull { it.startMillis >= nowMillis }
             val eventTime = firstEvent?.let { Instant.ofEpochMilli(it.startMillis).atZone(zone).toLocalTime() }
 
             val summary = MorningText.summary(home?.name, code, temp, firstEvent?.title, eventTime)

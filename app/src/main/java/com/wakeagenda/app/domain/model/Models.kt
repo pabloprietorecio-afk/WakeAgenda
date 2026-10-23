@@ -65,6 +65,18 @@ enum class EventCategory(private val es: String, private val en: String) {
     val label: String get() = tr(es, en)
 }
 
+/** Cada cuánto se repite un evento. */
+enum class EventRepeat(private val es: String, private val en: String) {
+    NONE("No se repite", "Does not repeat"),
+    DAILY("Cada N días", "Every N days"),
+    WEEKLY("Cada N semanas", "Every N weeks"),
+    MONTHLY("Cada N meses", "Every N months"),
+    YEARLY("Cada N años", "Every N years"),
+    ;
+
+    val label: String get() = tr(es, en)
+}
+
 data class Event(
     val id: Long = 0,
     val title: String,
@@ -84,6 +96,12 @@ data class Event(
     val weatherUpdatedAt: Long = 0L,
     /** Si viene del calendario del móvil: «cal:<id del evento>:<inicio>». Sirve para no duplicar al reimportar. */
     val externalId: String? = null,
+    /** Repetición: unidad, «cada N» y último día (epoch day) en que puede ocurrir; null = sin fin. */
+    val repeat: EventRepeat = EventRepeat.NONE,
+    val repeatEvery: Int = 1,
+    val repeatUntilEpochDay: Long? = null,
+    /** Solo en las ocurrencias de una serie (no se guarda): inicio de la primera, para describir la repetición. */
+    val seriesStartMillis: Long = 0L,
 )
 
 /** Opciones de recordatorio previstas en la especificación. */
