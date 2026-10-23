@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.LiveTv
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -44,6 +45,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import android.content.Intent
+import android.net.Uri
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -89,7 +94,8 @@ fun TvDialog(
     var query by rememberSaveable { mutableStateOf("") }
     val playing = (result as? TvChannelsResult.Ready)?.ambits?.flatMap { it.channels }?.firstOrNull { it.name == playingName }
     if (playing != null) {
-        TvPlayerDialog(playing, isPremium, onGoPremium, onClose = { playingName = null })
+        if (playing.webOnly) TvWebDialog(playing, onClose = { playingName = null })
+        else TvPlayerDialog(playing, isPremium, onGoPremium, onClose = { playingName = null })
         return
     }
     Dialog(onDismissRequest = onDismiss) {
@@ -272,6 +278,61 @@ private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: 
             }
             Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(channel.name, color = Color.White, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).padding(start = 8.dp))
+                IconButton(onClick = onClose) {
+                    Icon(Icons.Rounded.Close, "Cerrar el canal", tint = Color.White, modifier = Modifier.size(30.dp))
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Canal sin emisión directa (p. ej. Mediaset): se muestra su web oficial de directo dentro de la app.
+ * Si la web no cargara o no dejara ver, el botón de la esquina la abre en el navegador.
+ */
+@Composable
+private fun TvWebDialog(channel: TvChannel, onClose: () -> Unit) {
+    val context = LocalContext.current
+    val url = channel.web ?: return
+    var loading by remember(channel.name) { mutableStateOf(true) }
+    Dialog(
+        onDismissRequest = onClose,
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false),
+    ) {
+        Box(Modifier.fillMaxSize().background(Color.Black)) {
+            AndroidView(
+                modifier = Modifier.fillMaxSize().statusBarsPadding().padding(top = 56.dp),
+                factory = { ctx ->
+                    WebView(ctx).apply {
+                        settings.javaScriptEnabled = true
+                        settings.domStorageEnabled = true
+                        settings.mediaPlaybackRequiresUserGesture = false
+                        keepScreenOn = true
+                        webViewClient = object : WebViewClient() {
+                            override fun onPageFinished(view: WebView?, url: String?) {
+                                loading = false
+                            }
+                        }
+                        loadUrl(url)
+                    }
+                },
+                onRelease = { web ->
+                    web.stopLoading()
+                    web.destroy()
+                },
+            )
+            if (loading) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = Color.White)
+                }
+            }
+            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(channel.name, color = Color.White, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).padding(start = 8.dp))
+                IconButton(onClick = {
+                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                }) {
+                    Icon(Icons.Rounded.Public, "Abrir ${channel.name} en el navegador", tint = Color.White, modifier = Modifier.size(30.dp))
+                }
                 IconButton(onClick = onClose) {
                     Icon(Icons.Rounded.Close, "Cerrar el canal", tint = Color.White, modifier = Modifier.size(30.dp))
                 }

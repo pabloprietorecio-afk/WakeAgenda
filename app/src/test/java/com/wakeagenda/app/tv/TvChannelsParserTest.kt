@@ -35,4 +35,21 @@ class TvChannelsParserTest {
     fun emptyOrUnknownStructureGivesNoChannels() {
         assertTrue(TvChannelsParser.parse("{}").isEmpty())
     }
+
+    @Test
+    fun keepsExtaChannelsWithHttpsWebAsWebOnly() {
+        val text = """
+            {"countries":[{"name":"Spain","ambits":[{"name":"Generalistas","channels":[
+              {"name":"FDF","web":"https://www.mitele.es/directo/fdf","options":[],"extra_info":["EXTA","GEO"]},
+              {"name":"DMAX","web":"https://dmax.marca.com/en-directo","options":[],"extra_info":["NOEM"]},
+              {"name":"Insegura","web":"http://x.example","options":[],"extra_info":["EXTA"]},
+              {"name":"SinWeb","options":[],"extra_info":["EXTA"]}
+            ]}]}]}
+        """.trimIndent()
+        val channels = TvChannelsParser.parse(text).single().channels
+        assertEquals(listOf("FDF"), channels.map { it.name })
+        assertTrue(channels[0].webOnly)
+        assertEquals("https://www.mitele.es/directo/fdf", channels[0].web)
+        assertTrue(channels[0].urls.isEmpty())
+    }
 }

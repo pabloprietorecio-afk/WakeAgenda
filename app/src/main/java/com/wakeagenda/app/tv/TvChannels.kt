@@ -8,8 +8,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
-/** Un canal con una o más emisiones (m3u8 https) para probar en orden. */
-data class TvChannel(val name: String, val web: String?, val urls: List<String>)
+/**
+ * Un canal con una o más emisiones (m3u8 https) para probar en orden.
+ * Si no hay emisión directa pero su web oficial sí la ofrece (etiqueta EXTA de TDTChannels, p. ej. los
+ * canales de Mediaset), [urls] va vacío y el canal se muestra abriendo esa [web] dentro de la app.
+ */
+data class TvChannel(val name: String, val web: String?, val urls: List<String>) {
+    val webOnly: Boolean get() = urls.isEmpty() && web != null
+}
 
 /** Grupo de canales (Generalistas, Informativos, Deportivos…). */
 data class TvAmbit(val name: String, val channels: List<TvChannel>)
@@ -48,8 +54,15 @@ object TvChannelsParser {
                         if (o.optString("format").equals("m3u8", ignoreCase = true) && url.startsWith("https://")) urls += url
                     }
                 }
-                // Sin emisión directa utilizable no se muestra el canal.
-                if (urls.isNotEmpty()) list += TvChannel(name, ch.optString("web").ifBlank { null }, urls.distinct())
+                val web = ch.optString("web").ifBlank { null }?.takeIf { it.startsWith("https://") }
+                val extra = ch.optJSONArray("extra_info")
+                val viaWeb = (0 until (extra?.length() ?: 0)).any { extra?.optString(it) == "EXTA" }
+                when {
+                    urls.isNotEmpty() -> list += TvChannel(name, ch.optString("web").ifBlank { null }, urls.distinct())
+                    // Sin emisión directa pero con su web oficial como vía (EXTA): se abrirá la web.
+                    viaWeb && web != null -> list += TvChannel(name, web, emptyList())
+                    // Si no, no hay nada que reproducir y el canal no se muestra.
+                }
             }
             if (list.isNotEmpty()) result += TvAmbit(ambit.optString("name").trim().ifEmpty { "Canales" }, list)
         }
