@@ -25,6 +25,7 @@ fun Alarm.repeatSummary(): String = when (repeatMode) {
     RepeatMode.DAILY -> tr("Todos los días", "Every day")
     RepeatMode.WEEKDAYS -> tr("Lun a vie", "Mon to Fri")
     RepeatMode.WEEKENDS -> tr("Sáb y dom", "Sat and Sun")
+    RepeatMode.EVERY -> com.wakeagenda.app.domain.model.Recurrence.everyLabel(repeatUnit, repeatEvery)
     RepeatMode.CUSTOM -> {
         val days = DayOfWeek.entries.filter { DaysMask.has(customDaysMask, it) }
         if (days.isEmpty()) tr("Una vez", "Once") else days.joinToString(" · ") { dayNames[it.value - 1] }
@@ -34,7 +35,11 @@ fun Alarm.repeatSummary(): String = when (repeatMode) {
 /** Texto del editor: cuándo sonará la alarma la próxima vez (hoy si la hora aún no ha pasado, si no mañana o el siguiente día válido). */
 fun Alarm.nextRingText(now: ZonedDateTime = ZonedDateTime.now()): String {
     val next = NextAlarmCalculator.next(this, now)
-        ?: return if (repeatMode == RepeatMode.ONCE) tr("Esa fecha y hora ya han pasado", "That date and time have already passed") else tr("Elige al menos un día", "Pick at least one day")
+        ?: return when (repeatMode) {
+            RepeatMode.ONCE -> tr("Esa fecha y hora ya han pasado", "That date and time have already passed")
+            RepeatMode.EVERY -> tr("La repetición ya ha terminado", "The repetition has already ended")
+            else -> tr("Elige al menos un día", "Pick at least one day")
+        }
     val minutes = Duration.between(now, next).toMinutes().coerceAtLeast(1)
     val remaining = formatRemaining(minutes)
     return tr("Sonará en $remaining", "Rings in $remaining") + " · ${next.toLocalDate().relativeLabel(now.toLocalDate())}"

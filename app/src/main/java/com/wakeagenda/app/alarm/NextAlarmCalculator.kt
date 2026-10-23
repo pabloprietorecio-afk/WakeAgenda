@@ -3,6 +3,7 @@ package com.wakeagenda.app.alarm
 import com.wakeagenda.app.domain.model.Alarm
 import com.wakeagenda.app.domain.model.DaysMask
 import com.wakeagenda.app.domain.model.RepeatMode
+import com.wakeagenda.app.domain.model.Recurrence
 import java.time.LocalDate
 import java.time.ZonedDateTime
 
@@ -12,6 +13,13 @@ object NextAlarmCalculator {
      * ningún día válido (p. ej. repetición personalizada sin días).
      */
     fun next(alarm: Alarm, now: ZonedDateTime): ZonedDateTime? {
+        if (alarm.repeatMode == RepeatMode.EVERY) {
+            val start = LocalDate.ofEpochDay(alarm.dateEpochDay ?: now.toLocalDate().toEpochDay())
+            return Recurrence.nextRing(
+                start, alarm.repeatUnit, alarm.repeatEvery, alarm.repeatUntilEpochDay,
+                alarm.hour, alarm.minute, now,
+            )
+        }
         val mask = alarm.daysMask
         val fixedDay = alarm.dateEpochDay
         if (alarm.repeatMode == RepeatMode.ONCE && fixedDay != null) {

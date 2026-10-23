@@ -9,6 +9,8 @@ enum class RepeatMode(private val es: String, private val en: String) {
     WEEKDAYS("Lun a vie", "Mon to Fri"),
     WEEKENDS("Fines de semana", "Weekends"),
     CUSTOM("Personalizada", "Custom"),
+    /** Periódica: cada N días/semanas/meses/años desde una fecha (ver [Alarm.repeatUnit]). */
+    EVERY("Periódica", "Recurring"),
     ;
 
     val label: String get() = tr(es, en)
@@ -39,6 +41,10 @@ data class Alarm(
     val dateEpochDay: Long? = null,
     /** El volumen sube poco a poco al sonar, en vez de arrancar al máximo. */
     val gradualVolume: Boolean = true,
+    /** Solo con [RepeatMode.EVERY]: unidad, cada cuántas y último día (epoch day) o null. [dateEpochDay] es el día de inicio. */
+    val repeatUnit: EventRepeat = EventRepeat.NONE,
+    val repeatEvery: Int = 1,
+    val repeatUntilEpochDay: Long? = null,
 ) {
     /** Máscara efectiva de días según el modo de repetición. Para ONCE devuelve 0. */
     val daysMask: Int
@@ -48,6 +54,7 @@ data class Alarm(
             RepeatMode.WEEKDAYS -> DaysMask.WEEKDAYS
             RepeatMode.WEEKENDS -> DaysMask.WEEKENDS
             RepeatMode.CUSTOM -> customDaysMask
+            RepeatMode.EVERY -> 0
         }
 }
 

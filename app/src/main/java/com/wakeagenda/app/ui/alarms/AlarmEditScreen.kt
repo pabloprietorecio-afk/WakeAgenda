@@ -103,6 +103,8 @@ import com.wakeagenda.app.alarm.NextAlarmCalculator
 import com.wakeagenda.app.domain.model.Alarm
 import com.wakeagenda.app.domain.model.DaysMask
 import com.wakeagenda.app.domain.model.RepeatMode
+import com.wakeagenda.app.domain.model.EventRepeat
+import com.wakeagenda.app.domain.model.Recurrence
 import com.wakeagenda.app.domain.repository.AlarmRepository
 import com.wakeagenda.app.domain.usecase.DeleteAlarmUseCase
 import com.wakeagenda.app.domain.usecase.SaveAlarmUseCase
@@ -126,6 +128,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SelectableDates
@@ -152,8 +157,19 @@ data class AlarmEditState(
     val customDays: Int = 0,
     val date: LocalDate? = null,
     val gradualVolume: Boolean = true,
+    val repeatUnit: EventRepeat = EventRepeat.NONE,
+    val repeatEvery: Int = 1,
+    val repeatUntil: LocalDate? = null,
 ) {
     val isNew: Boolean get() = id == 0L
+
+    /** Alarma «cada N días/semanas/meses/años» en vez de por días de la semana. */
+    val periodic: Boolean get() = repeatMode == RepeatMode.EVERY
+
+    /** Elige la frecuencia: [EventRepeat.NONE] vuelve a los días de la semana; el resto, repetición cada N. */
+    fun withUnit(unit: EventRepeat): AlarmEditState =
+        if (unit == EventRepeat.NONE) copy(repeatUnit = EventRepeat.NONE, repeatMode = if (periodic) RepeatMode.ONCE else repeatMode, customDays = 0)
+        else copy(repeatUnit = unit, repeatMode = RepeatMode.EVERY, customDays = 0)
 
     /** Días activos según el modo de repetición actual. */
     val mask: Int
@@ -163,25 +179,35 @@ data class AlarmEditState(
             RepeatMode.WEEKDAYS -> DaysMask.WEEKDAYS
             RepeatMode.WEEKENDS -> DaysMask.WEEKENDS
             RepeatMode.CUSTOM -> customDays
+            RepeatMode.EVERY -> 0
         }
 
     /** Al elegir días repetidos se descarta la fecha concreta; tr("Una vez", "Once") la conserva. */
     fun withMask(m: Int): AlarmEditState = when (m) {
-        0 -> copy(repeatMode = RepeatMode.ONCE, customDays = 0)
-        DaysMask.ALL -> copy(repeatMode = RepeatMode.DAILY, customDays = m, date = null)
-        DaysMask.WEEKDAYS -> copy(repeatMode = RepeatMode.WEEKDAYS, customDays = m, date = null)
-        DaysMask.WEEKENDS -> copy(repeatMode = RepeatMode.WEEKENDS, customDays = m, date = null)
-        else -> copy(repeatMode = RepeatMode.CUSTOM, customDays = m, date = null)
+        0 -> copy(repeatMode = RepeatMode.ONCE, customDays = 0, repeatUnit = EventRepeat.NONE)
+        DaysMask.ALL -> copy(repeatMode = RepeatMode.DAILY, customDays = m, date = null, repeatUnit = EventRepeat.NONE)
+        DaysMask.WEEKDAYS -> copy(repeatMode = RepeatMode.WEEKDAYS, customDays = m, date = null, repeatUnit = EventRepeat.NONE)
+        DaysMask.WEEKENDS -> copy(repeatMode = RepeatMode.WEEKENDS, customDays = m, date = null, repeatUnit = EventRepeat.NONE)
+        else -> copy(repeatMode = RepeatMode.CUSTOM, customDays = m, date = null, repeatUnit = EventRepeat.NONE)
     }
 
-    fun withDate(d: LocalDate?): AlarmEditState = copy(date = d, repeatMode = if (d != null) RepeatMode.ONCE else repeatMode, customDays = if (d != null) 0 else customDays)
+    fun withDate(d: LocalDate?): AlarmEditState =
+        if (periodic) copy(date = d)
+        else copy(date = d, repeatMode = if (d != null) RepeatMode.ONCE else repeatMode, customDays = if (d != null) 0 else customDays)
 
     fun toAlarm(enabled: Boolean = true) = Alarm(
         id = id, hour = hour, minute = minute, label = label.trim(), soundUri = soundUri,
         volume = volume, vibrate = vibrate, repeatMode = repeatMode, customDaysMask = customDays,
         enabled = enabled,
-        dateEpochDay = if (repeatMode == RepeatMode.ONCE) date?.toEpochDay() else null,
+        dateEpochDay = when (repeatMode) {
+            RepeatMode.ONCE -> date?.toEpochDay()
+            RepeatMode.EVERY -> (date ?: LocalDate.now()).toEpochDay()
+            else -> null
+        },
         gradualVolume = gradualVolume,
+        repeatUnit = if (periodic) repeatUnit else EventRepeat.NONE,
+        repeatEvery = repeatEvery.coerceIn(1, Recurrence.MAX_EVERY),
+        repeatUntilEpochDay = if (periodic) repeatUntil?.toEpochDay() else null,
     )
 }
 
@@ -207,6 +233,8 @@ class AlarmEditViewModel @Inject constructor(
                     vibrate = alarm.vibrate, repeatMode = alarm.repeatMode, customDays = alarm.customDaysMask,
                     date = alarm.dateEpochDay?.let(LocalDate::ofEpochDay),
                     gradualVolume = alarm.gradualVolume,
+                    repeatUnit = alarm.repeatUnit, repeatEvery = alarm.repeatEvery,
+                    repeatUntil = alarm.repeatUntilEpochDay?.let(LocalDate::ofEpochDay),
                 )
             } else AlarmEditState(loaded = true)
         }
@@ -250,6 +278,8 @@ fun AlarmEditScreen(
     val activity = context.findActivity()
     var showLabel by remember { mutableStateOf(false) }
     var showDate by remember { mutableStateOf(false) }
+    var showUntil by remember { mutableStateOf(false) }
+    var showRepeatMenu by remember { mutableStateOf(false) }
     var showTimeInput by remember { mutableStateOf(false) }
 
     // «Prueba ahora»: suena unos segundos con los ajustes actuales y se para sola.
@@ -346,24 +376,89 @@ fun AlarmEditScreen(
         )
 
         SectionTitle(tr("Repetir", "Repeat"))
-        Text(
-            tr("Selecciona los días", "Select the days"),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        DayCircles(mask = state.mask, onToggle = viewModel::toggleDay, textSize = 16)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            PresetChip(tr("Una vez", "Once"), state.mask == 0, Modifier.weight(1f)) { viewModel.setMask(0) }
-            PresetChip(tr("Diaria", "Daily"), state.mask == DaysMask.ALL, Modifier.weight(1f)) { viewModel.setMask(DaysMask.ALL) }
-            PresetChip(tr("Lun-Vie", "Mon-Fri"), state.mask == DaysMask.WEEKDAYS, Modifier.weight(1f)) { viewModel.setMask(DaysMask.WEEKDAYS) }
-            PresetChip(tr("Fin de sem.", "Weekends"), state.mask == DaysMask.WEEKENDS, Modifier.weight(1f)) { viewModel.setMask(DaysMask.WEEKENDS) }
+        Box(Modifier.fillMaxWidth()) {
+            BigButton(
+                text = if (state.periodic) Recurrence.everyLabel(state.repeatUnit, state.repeatEvery) else tr("Días de la semana", "Days of the week"),
+                onClick = { showRepeatMenu = true },
+                icon = Icons.Rounded.Repeat,
+                style = ButtonStyle.Soft,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            DropdownMenu(expanded = showRepeatMenu, onDismissRequest = { showRepeatMenu = false }) {
+                DropdownMenuItem(
+                    text = { Text(tr("Días de la semana", "Days of the week"), style = MaterialTheme.typography.titleMedium) },
+                    onClick = { showRepeatMenu = false; viewModel.update { it.withUnit(EventRepeat.NONE) } },
+                    modifier = Modifier.heightIn(min = 52.dp),
+                )
+                EventRepeat.entries.filter { it != EventRepeat.NONE }.forEach { option ->
+                    DropdownMenuItem(
+                        text = { Text(option.label, style = MaterialTheme.typography.titleMedium) },
+                        onClick = { showRepeatMenu = false; viewModel.update { it.withUnit(option) } },
+                        modifier = Modifier.heightIn(min = 52.dp),
+                    )
+                }
+            }
+        }
+        if (state.periodic) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                BigButton(
+                    text = "−",
+                    onClick = { viewModel.update { it.copy(repeatEvery = (it.repeatEvery - 1).coerceAtLeast(1)) } },
+                    style = ButtonStyle.Soft,
+                    enabled = state.repeatEvery > 1,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    state.repeatEvery.toString(),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.Center,
+                )
+                BigButton(
+                    text = "+",
+                    onClick = { viewModel.update { it.copy(repeatEvery = (it.repeatEvery + 1).coerceAtMost(Recurrence.MAX_EVERY)) } },
+                    style = ButtonStyle.Soft,
+                    enabled = state.repeatEvery < Recurrence.MAX_EVERY,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Recurrence.describe(state.repeatUnit, state.repeatEvery, state.date ?: LocalDate.now(), state.repeatUntil?.toEpochDay())?.let {
+                Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            BigButton(
+                text = state.repeatUntil?.let { tr("Hasta el ", "Until ") + it.relativeLabel() } ?: tr("Sin fecha de fin", "No end date"),
+                onClick = { showUntil = true },
+                icon = Icons.Rounded.Event,
+                style = ButtonStyle.Soft,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            if (state.repeatUntil != null) {
+                TextButton(onClick = { viewModel.update { it.copy(repeatUntil = null) } }) {
+                    Text(tr("Quitar fecha de fin", "Remove end date"))
+                }
+            }
+        } else {
+            Text(
+                tr("Selecciona los días", "Select the days"),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            DayCircles(mask = state.mask, onToggle = viewModel::toggleDay, textSize = 16)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                PresetChip(tr("Una vez", "Once"), state.mask == 0, Modifier.weight(1f)) { viewModel.setMask(0) }
+                PresetChip(tr("Diaria", "Daily"), state.mask == DaysMask.ALL, Modifier.weight(1f)) { viewModel.setMask(DaysMask.ALL) }
+                PresetChip(tr("Lun-Vie", "Mon-Fri"), state.mask == DaysMask.WEEKDAYS, Modifier.weight(1f)) { viewModel.setMask(DaysMask.WEEKDAYS) }
+                PresetChip(tr("Fin de sem.", "Weekends"), state.mask == DaysMask.WEEKENDS, Modifier.weight(1f)) { viewModel.setMask(DaysMask.WEEKENDS) }
+            }
         }
 
         SoftCard(contentPadding = 6.dp) {
             SettingRow(
                 icon = Icons.Rounded.Event,
-                title = tr("Fecha", "Date"),
-                value = state.date?.relativeLabel() ?: tr("Próxima vez", "Next time"),
+                title = if (state.periodic) tr("Empieza el", "Starts on") else tr("Fecha", "Date"),
+                value = state.date?.relativeLabel() ?: if (state.periodic) tr("Hoy", "Today") else tr("Próxima vez", "Next time"),
                 onClick = { showDate = true },
             )
         }
@@ -507,6 +602,32 @@ fun AlarmEditScreen(
                         Text(tr("Cancelar", "Cancel"), style = MaterialTheme.typography.titleMedium)
                     }
                 }
+            },
+        ) { DatePicker(state = pickerState) }
+    }
+
+    if (showUntil) {
+        val start = state.date ?: LocalDate.now()
+        val pickerState = rememberDatePickerState(
+            initialSelectedDateMillis = (state.repeatUntil ?: start.plusMonths(1)).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean =
+                    !Instant.ofEpochMilli(utcTimeMillis).atZone(ZoneOffset.UTC).toLocalDate().isBefore(start)
+            },
+        )
+        DatePickerDialog(
+            onDismissRequest = { showUntil = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    pickerState.selectedDateMillis?.let { millis ->
+                        val picked = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
+                        viewModel.update { it.copy(repeatUntil = picked) }
+                    }
+                    showUntil = false
+                }) { Text(tr("Aceptar", "OK"), style = MaterialTheme.typography.titleMedium) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showUntil = false }) { Text(tr("Cancelar", "Cancel"), style = MaterialTheme.typography.titleMedium) }
             },
         ) { DatePicker(state = pickerState) }
     }

@@ -112,6 +112,38 @@ object Recurrence {
     fun expandForRange(events: List<Event>, from: LocalDate, to: LocalDate, zone: ZoneId): List<Event> =
         events.flatMap { if (it.isRecurring) occurrencesBetween(it, from, to, zone) else listOf(it) }
 
+    /** «Cada día», «Cada 2 semanas»… según la unidad y el número elegidos. */
+    fun everyLabel(repeat: EventRepeat, n: Int): String = when (repeat) {
+        EventRepeat.NONE -> repeat.label
+        EventRepeat.DAILY -> if (n == 1) tr("Cada día", "Every day") else tr("Cada $n días", "Every $n days")
+        EventRepeat.WEEKLY -> if (n == 1) tr("Cada semana", "Every week") else tr("Cada $n semanas", "Every $n weeks")
+        EventRepeat.MONTHLY -> if (n == 1) tr("Cada mes", "Every month") else tr("Cada $n meses", "Every $n months")
+        EventRepeat.YEARLY -> if (n == 1) tr("Cada año", "Every year") else tr("Cada $n años", "Every $n years")
+    }
+
+    /**
+     * Próxima vez, estrictamente posterior a [now], de algo que se repite a [hour]:[minute] desde [baseDate]
+     * (alarmas periódicas). Null si la serie ya terminó.
+     */
+    fun nextRing(
+        baseDate: LocalDate, repeat: EventRepeat, every: Int, untilEpochDay: Long?,
+        hour: Int, minute: Int, now: java.time.ZonedDateTime,
+    ): java.time.ZonedDateTime? {
+        if (repeat == EventRepeat.NONE) return null
+        val n = every.coerceIn(1, MAX_EVERY)
+        val until = untilEpochDay?.let(LocalDate::ofEpochDay)
+        var k = startIndex(baseDate, repeat, n, now.toLocalDate())
+        var steps = 0
+        while (steps++ < MAX_STEPS) {
+            val date = dateOf(baseDate, repeat, n, k)
+            if (until != null && date.isAfter(until)) return null
+            val candidate = date.atTime(hour, minute).atZone(now.zone)
+            if (candidate.isAfter(now)) return candidate
+            k++
+        }
+        return null
+    }
+
     /** Frase que resume la repetición: «Se repite cada 2 semanas (los lunes)». Null si no se repite. */
     fun describe(repeat: EventRepeat, every: Int, date: LocalDate, untilEpochDay: Long? = null): String? {
         if (repeat == EventRepeat.NONE) return null

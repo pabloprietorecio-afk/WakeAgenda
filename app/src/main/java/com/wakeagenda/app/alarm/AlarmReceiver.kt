@@ -40,6 +40,11 @@ class AlarmReceiver : BroadcastReceiver() {
                 val alarm = repository.getAlarm(alarmId) ?: return@launch
                 if (alarm.repeatMode == RepeatMode.ONCE) {
                     repository.upsert(alarm.copy(enabled = false))
+                } else if (alarm.repeatMode == RepeatMode.EVERY &&
+                    NextAlarmCalculator.next(alarm, java.time.ZonedDateTime.now()) == null
+                ) {
+                    // Última vez de una alarma periódica con fecha de fin: se apaga sola.
+                    repository.upsert(alarm.copy(enabled = false))
                 } else {
                     scheduler.schedule(alarm)
                 }

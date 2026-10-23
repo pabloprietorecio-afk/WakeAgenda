@@ -22,6 +22,9 @@ data class AlarmEntity(
     val enabled: Boolean,
     val dateEpochDay: Long? = null,
     val gradualVolume: Boolean = true,
+    val repeatUnit: String = "NONE",
+    val repeatEvery: Int = 1,
+    val repeatUntilEpochDay: Long? = null,
 )
 
 @Entity(tableName = "events")
@@ -64,6 +67,8 @@ fun AlarmEntity.toDomain() = Alarm(
     repeatMode = runCatching { RepeatMode.valueOf(repeatMode) }.getOrDefault(RepeatMode.ONCE),
     customDaysMask = customDaysMask, enabled = enabled, dateEpochDay = dateEpochDay,
     gradualVolume = gradualVolume,
+    repeatUnit = runCatching { EventRepeat.valueOf(repeatUnit) }.getOrDefault(EventRepeat.NONE),
+    repeatEvery = repeatEvery.coerceAtLeast(1), repeatUntilEpochDay = repeatUntilEpochDay,
 )
 
 fun Alarm.toEntity() = AlarmEntity(
@@ -71,6 +76,7 @@ fun Alarm.toEntity() = AlarmEntity(
     volume = volume, vibrate = vibrate, repeatMode = repeatMode.name,
     customDaysMask = customDaysMask, enabled = enabled, dateEpochDay = dateEpochDay,
     gradualVolume = gradualVolume,
+    repeatUnit = repeatUnit.name, repeatEvery = repeatEvery, repeatUntilEpochDay = repeatUntilEpochDay,
 )
 
 fun EventEntity.toDomain() = Event(

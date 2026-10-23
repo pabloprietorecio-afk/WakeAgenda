@@ -57,7 +57,7 @@ interface AnswerDao {
     fun observeAll(): Flow<List<AnswerRecordEntity>>
 }
 
-@Database(entities = [AlarmEntity::class, EventEntity::class, AnswerRecordEntity::class], version = 5, exportSchema = true)
+@Database(entities = [AlarmEntity::class, EventEntity::class, AnswerRecordEntity::class], version = 6, exportSchema = true)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun alarmDao(): AlarmDao
     abstract fun eventDao(): EventDao
@@ -105,5 +105,14 @@ val MIGRATION_4_5 = object : androidx.room.migration.Migration(4, 5) {
         db.execSQL("ALTER TABLE events ADD COLUMN repeatUnit TEXT NOT NULL DEFAULT 'NONE'")
         db.execSQL("ALTER TABLE events ADD COLUMN repeatEvery INTEGER NOT NULL DEFAULT 1")
         db.execSQL("ALTER TABLE events ADD COLUMN repeatUntilEpochDay INTEGER")
+    }
+}
+
+/** v5 -> v6: alarmas periódicas (cada N días/semanas/meses/años, con fecha de fin). */
+val MIGRATION_5_6 = object : androidx.room.migration.Migration(5, 6) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE alarms ADD COLUMN repeatUnit TEXT NOT NULL DEFAULT 'NONE'")
+        db.execSQL("ALTER TABLE alarms ADD COLUMN repeatEvery INTEGER NOT NULL DEFAULT 1")
+        db.execSQL("ALTER TABLE alarms ADD COLUMN repeatUntilEpochDay INTEGER")
     }
 }

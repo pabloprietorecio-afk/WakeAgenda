@@ -130,15 +130,6 @@ import javax.inject.Inject
 
 private const val CUSTOM_REMINDER = -1
 
-/** «Cada día», «Cada 2 semanas»… según la unidad y el número elegidos. */
-private fun everyLabel(repeat: EventRepeat, n: Int): String = when (repeat) {
-    EventRepeat.NONE -> repeat.label
-    EventRepeat.DAILY -> if (n == 1) tr("Cada día", "Every day") else tr("Cada $n días", "Every $n days")
-    EventRepeat.WEEKLY -> if (n == 1) tr("Cada semana", "Every week") else tr("Cada $n semanas", "Every $n weeks")
-    EventRepeat.MONTHLY -> if (n == 1) tr("Cada mes", "Every month") else tr("Cada $n meses", "Every $n months")
-    EventRepeat.YEARLY -> if (n == 1) tr("Cada año", "Every year") else tr("Cada $n años", "Every $n years")
-}
-
 data class EventEditState(
     val loaded: Boolean = false,
     val id: Long = 0,
@@ -453,7 +444,7 @@ fun EventEditScreen(
                 }
                 Box(Modifier.fillMaxWidth()) {
                     BigButton(
-                        text = if (state.repeat == EventRepeat.NONE) EventRepeat.NONE.label else everyLabel(state.repeat, state.repeatEvery),
+                        text = if (state.repeat == EventRepeat.NONE) EventRepeat.NONE.label else Recurrence.everyLabel(state.repeat, state.repeatEvery),
                         onClick = { showRepeatMenu = true },
                         icon = Icons.Rounded.Repeat,
                         style = ButtonStyle.Soft,
