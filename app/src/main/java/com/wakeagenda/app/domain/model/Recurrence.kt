@@ -1,6 +1,7 @@
 package com.wakeagenda.app.domain.model
 
 import com.wakeagenda.app.i18n.appLocale
+import com.wakeagenda.app.i18n.isSpanish
 import com.wakeagenda.app.i18n.tr
 import java.time.Instant
 import java.time.LocalDate
@@ -118,14 +119,16 @@ object Recurrence {
         val locale = appLocale()
         val day = date.dayOfMonth
         val weekday = date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
+        // Plural del día: «los lunes» (invariable) pero «los sábados»; en inglés siempre «Mondays».
+        val weekdays = if (weekday.endsWith("s") && isSpanish()) weekday else weekday + "s"
         val month = date.month.getDisplayName(TextStyle.FULL, locale)
         val base = when (repeat) {
             EventRepeat.DAILY ->
                 if (n == 1) tr("Se repite todos los días", "Repeats every day")
                 else tr("Se repite cada $n días", "Repeats every $n days")
             EventRepeat.WEEKLY ->
-                if (n == 1) tr("Se repite cada semana (los ${weekday}s)", "Repeats every week on ${weekday}s")
-                else tr("Se repite cada $n semanas (los ${weekday}s)", "Repeats every $n weeks on ${weekday}s")
+                if (n == 1) tr("Se repite cada semana (los $weekdays)", "Repeats every week on $weekdays")
+                else tr("Se repite cada $n semanas (los $weekdays)", "Repeats every $n weeks on $weekdays")
             EventRepeat.MONTHLY -> {
                 val short = if (day > 28) tr(" (en los meses más cortos, el último día)", " (on the last day of shorter months)") else ""
                 if (n == 1) tr("Se repite el día $day de cada mes$short", "Repeats on day $day of every month$short")

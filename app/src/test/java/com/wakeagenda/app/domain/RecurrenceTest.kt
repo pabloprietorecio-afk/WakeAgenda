@@ -113,6 +113,7 @@ class RecurrenceTest {
         assertEquals("Se repite cada 2 semanas (los lunes)", Recurrence.describe(EventRepeat.WEEKLY, 2, LocalDate.of(2026, 1, 5)))
         assertEquals("Se repite el día 15 de cada mes", Recurrence.describe(EventRepeat.MONTHLY, 1, LocalDate.of(2026, 1, 15)))
         assertTrue(Recurrence.describe(EventRepeat.MONTHLY, 1, LocalDate.of(2026, 1, 31))!!.contains("meses más cortos"))
+        assertEquals("Se repite cada semana (los sábados)", Recurrence.describe(EventRepeat.WEEKLY, 1, LocalDate.of(2026, 1, 3)))
         assertNull(Recurrence.describe(EventRepeat.NONE, 1, LocalDate.of(2026, 1, 5)))
     }
 
