@@ -35,6 +35,11 @@ import androidx.compose.foundation.background
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Snooze
+import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.wakeagenda.app.alarm.AlarmConstants
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -71,9 +76,12 @@ fun AlarmRingScreen(
     onToggleVoice: () -> Unit = {},
     onAnswer: (Int) -> Unit,
     onSnooze: () -> Unit,
+    onStop: () -> Unit = {},
     onDone: () -> Unit,
 ) {
     val time by rememberCurrentTime()
+    // Apagado definitivo: hay que pulsar STOP tres veces (3, 2, 1) para que no ocurra sin querer.
+    var stopLeft by remember { mutableIntStateOf(AlarmConstants.STOP_TAPS) }
 
     AppBackground(Modifier.fillMaxSize()) {
         Column(
@@ -133,14 +141,27 @@ fun AlarmRingScreen(
 
             Spacer(Modifier.height(10.dp))
             if (!state.finished) {
-                BigButton(
-                    text = tr("SUSPENDER · 3 MIN", "SNOOZE · 3 MIN"),
-                    onClick = onSnooze,
-                    icon = Icons.Rounded.Snooze,
-                    style = ButtonStyle.Blue,
-                    compact = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    BigButton(
+                        text = tr("SUSPENDER · 3 MIN", "SNOOZE · 3 MIN"),
+                        onClick = onSnooze,
+                        icon = Icons.Rounded.Snooze,
+                        style = ButtonStyle.Blue,
+                        compact = true,
+                        modifier = Modifier.weight(1.5f),
+                    )
+                    BigButton(
+                        text = "STOP $stopLeft",
+                        onClick = {
+                            stopLeft -= 1
+                            if (stopLeft <= 0) onStop()
+                        },
+                        icon = Icons.Rounded.Stop,
+                        style = ButtonStyle.Danger,
+                        compact = true,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
         }
 

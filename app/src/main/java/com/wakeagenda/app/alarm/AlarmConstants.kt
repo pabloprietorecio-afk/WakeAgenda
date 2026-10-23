@@ -12,6 +12,8 @@ object AlarmConstants {
 
     const val ACTION_FIRE = "com.wakeagenda.app.action.FIRE"
     const val ACTION_START = "com.wakeagenda.app.action.START_RING"
+    /** Pulsaciones del botón STOP (cuenta atrás 3, 2, 1) para apagar la alarma sin responder al reto. */
+    const val STOP_TAPS = 3
     const val ACTION_STOP = "com.wakeagenda.app.action.STOP_RING"
     const val ACTION_SNOOZE = "com.wakeagenda.app.action.SNOOZE"
 

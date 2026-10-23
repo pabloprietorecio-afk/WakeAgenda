@@ -114,6 +114,7 @@ class AlarmActivity : ComponentActivity() {
                         onToggleVoice = viewModel::toggleVoice,
                         onAnswer = viewModel::onAnswer,
                         onSnooze = { sendToService(AlarmConstants.ACTION_SNOOZE) },
+                        onStop = { sendToService(AlarmConstants.ACTION_STOP) },
                         onDone = {
                             // Primero se marca el resumen, así al callarse la alarma la pantalla no se cierra.
                             viewModel.startBriefing()
