@@ -53,6 +53,14 @@
             </intent-filter>
         </activity>
 
+        <!-- Pantalla de error de las versiones de prueba (ver CrashReporter); en su propio proceso. -->
+        <activity
+            android:name=".diagnostics.CrashActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:process=":crash"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+
         <activity
             android:name=".alarm.AlarmActivity"
             android:exported="false"

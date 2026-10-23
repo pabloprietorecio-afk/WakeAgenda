@@ -3,13 +3,21 @@ package com.wakeagenda.app
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.Context
 import com.wakeagenda.app.alarm.AlarmConstants
 import com.wakeagenda.app.alarm.BankLoader
 import com.wakeagenda.app.alarm.QuestionBank
+import com.wakeagenda.app.diagnostics.CrashReporter
 import dagger.hilt.android.HiltAndroidApp
 
 @HiltAndroidApp
 class WakeAgendaApp : Application() {
+
+    /** Lo primero que se ejecuta: así el aviso de errores (solo en pruebas) cubre también los fallos de arranque. */
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        CrashReporter.install(this)
+    }
 
     override fun onCreate() {
         super.onCreate()
