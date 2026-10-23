@@ -52,7 +52,7 @@ class AlarmService : Service() {
         override fun onReceive(context: Context?, intent: Intent?) {
             val sinceStart = android.os.SystemClock.elapsedRealtime() - startedAtMillis
             if (currentAlarmId >= 0 && sinceStart > 2_000) {
-                scheduler.scheduleSnooze(currentAlarmId, SnoozePrefs.get(this))
+                scheduler.scheduleSnooze(currentAlarmId, SnoozePrefs.get(applicationContext))
                 stopRinging()
             }
         }
