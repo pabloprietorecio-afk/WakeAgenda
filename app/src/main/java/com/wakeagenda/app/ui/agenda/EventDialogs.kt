@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.agenda
 
+import com.wakeagenda.app.i18n.tr
 import com.wakeagenda.app.ui.components.scrollWithBar
 import com.wakeagenda.app.ui.components.skyKindFor
 import com.wakeagenda.app.ui.components.sceneColors
@@ -66,7 +67,7 @@ fun DayEventsDialog(date: LocalDate, events: List<Event>, onOpenEvent: (Event) -
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(date.longLabel(), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                 if (events.isEmpty()) {
-                    Text("Sin eventos este día.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(tr("Sin eventos este día.", "No events this day."), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     Column(
                         Modifier.heightIn(max = 440.dp).scrollWithBar(),
@@ -94,7 +95,7 @@ fun DayEventsDialog(date: LocalDate, events: List<Event>, onOpenEvent: (Event) -
                         }
                     }
                 }
-                BigButton("Cerrar", onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
+                BigButton(tr("Cerrar", "Close"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
             }
         }
     }
@@ -125,7 +126,7 @@ fun EventDetailDialog(event: Event, onEdit: () -> Unit, onDismiss: () -> Unit) {
                     if (event.location.isNotBlank()) DetailLine(Icons.Rounded.Place, event.location, accent)
                     DetailLine(
                         Icons.Rounded.Notifications,
-                        "Aviso: " + (ReminderOptions.presets.firstOrNull { it.first == event.reminderMinutes }?.second ?: "${event.reminderMinutes} min antes"),
+                        tr("Aviso: ", "Reminder: ") + (ReminderOptions.presets.firstOrNull { it.first == event.reminderMinutes }?.second ?: tr("${event.reminderMinutes} min antes", "${event.reminderMinutes} min before")),
                         accent,
                     )
                     if (event.description.isNotBlank()) DetailLine(Icons.Rounded.Subject, event.description, accent)
@@ -166,8 +167,8 @@ fun EventDetailDialog(event: Event, onEdit: () -> Unit, onDismiss: () -> Unit) {
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    BigButton("Editar", onEdit, Modifier.weight(1f), ButtonStyle.Blue, Icons.Rounded.Edit, compact = true)
-                    BigButton("Cerrar", onDismiss, Modifier.weight(1f), ButtonStyle.Orange, compact = true)
+                    BigButton(tr("Editar", "Edit"), onEdit, Modifier.weight(1f), ButtonStyle.Blue, Icons.Rounded.Edit, compact = true)
+                    BigButton(tr("Cerrar", "Close"), onDismiss, Modifier.weight(1f), ButtonStyle.Orange, compact = true)
                 }
             }
         }

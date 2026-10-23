@@ -1,5 +1,6 @@
 package com.wakeagenda.app.morning
 
+import com.wakeagenda.app.i18n.tr
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -79,9 +80,9 @@ class RadioService : Service() {
         return NotificationCompat.Builder(this, CHANNEL_RADIO)
             .setSmallIcon(android.R.drawable.ic_media_play)
             .setContentTitle(state.station ?: "Radio")
-            .setContentText(if (state.status == RadioStatus.Loading) "Conectando…" else "Sonando")
+            .setContentText(if (state.status == RadioStatus.Loading) tr("Conectando…", "Connecting…") else tr("Sonando", "Playing"))
             .setContentIntent(open)
-            .addAction(android.R.drawable.ic_media_pause, "Parar", stop)
+            .addAction(android.R.drawable.ic_media_pause, tr("Parar", "Stop"), stop)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)

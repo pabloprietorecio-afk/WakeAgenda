@@ -1,15 +1,22 @@
 package com.wakeagenda.app
 
+import com.wakeagenda.app.i18n.tr
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.Context
 import com.wakeagenda.app.alarm.AlarmConstants
 import com.wakeagenda.app.alarm.BankLoader
 import com.wakeagenda.app.alarm.QuestionBank
+import com.wakeagenda.app.i18n.LanguageManager
 import dagger.hilt.android.HiltAndroidApp
 
 @HiltAndroidApp
 class WakeAgendaApp : Application() {
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(LanguageManager.wrap(base))
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -17,11 +24,16 @@ class WakeAgendaApp : Application() {
         loadQuestionBank()
     }
 
-    /** Suma al banco de preguntas las generadas (assets/questions_es.tsv). Si falta o falla, se sigue con las de siempre. */
+    /** Suma al banco de preguntas las generadas (assets/questions_es.tsv y questions_en.tsv). Si faltan o fallan, se sigue con las de siempre. */
     private fun loadQuestionBank() {
         runCatching {
             assets.open("questions_es.tsv").bufferedReader().use { reader ->
                 QuestionBank.install(BankLoader.parse(reader.lineSequence()))
+            }
+        }
+        runCatching {
+            assets.open("questions_en.tsv").bufferedReader().use { reader ->
+                QuestionBank.installEnglish(BankLoader.parse(reader.lineSequence()))
             }
         }
     }
@@ -31,7 +43,7 @@ class WakeAgendaApp : Application() {
         manager.createNotificationChannel(
             NotificationChannel(
                 AlarmConstants.CHANNEL_ALARMS,
-                getString(R.string.channel_alarm),
+                tr("Alarmas", "Alarms"),
                 NotificationManager.IMPORTANCE_HIGH,
             ).apply {
                 // El sonido lo reproduce AlarmService con USAGE_ALARM, no la notificación.
@@ -43,7 +55,7 @@ class WakeAgendaApp : Application() {
         manager.createNotificationChannel(
             NotificationChannel(
                 AlarmConstants.CHANNEL_ALARMS_QUIET,
-                getString(R.string.channel_alarm) + " (discreto)",
+                tr("Alarmas", "Alarms") + tr(" (discreto)", " (discreet)"),
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
                 setSound(null, null)
@@ -54,7 +66,7 @@ class WakeAgendaApp : Application() {
         manager.createNotificationChannel(
             NotificationChannel(
                 AlarmConstants.CHANNEL_EVENTS,
-                getString(R.string.channel_events),
+                tr("Recordatorios de agenda", "Agenda reminders"),
                 NotificationManager.IMPORTANCE_HIGH,
             ).apply {
                 enableVibration(true)

@@ -1,6 +1,7 @@
 package com.wakeagenda.app.alarm
 
 import android.content.Intent
+import android.content.Context
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -20,6 +21,7 @@ import com.wakeagenda.app.ui.alarmring.MorningBriefScreen
 import com.wakeagenda.app.ui.theme.SyncSystemBars
 import com.wakeagenda.app.ui.theme.WakeAgendaTheme
 import com.wakeagenda.app.ui.theme.isDark
+import com.wakeagenda.app.i18n.LanguageManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -32,6 +34,10 @@ class AlarmActivity : ComponentActivity() {
     private val briefViewModel: MorningBriefViewModel by viewModels()
     @javax.inject.Inject lateinit var userPrefs: com.wakeagenda.app.data.prefs.UserPrefs
     private var sawRinging = false
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LanguageManager.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

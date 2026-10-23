@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.components
 
+import com.wakeagenda.app.i18n.tr
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Star
@@ -18,7 +19,7 @@ fun FavoriteStar(isFavorite: Boolean, name: String, onToggle: () -> Unit, modifi
     IconButton(onClick = onToggle, modifier = modifier.size(52.dp)) {
         Icon(
             imageVector = if (isFavorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-            contentDescription = if (isFavorite) "Quitar $name de favoritos" else "Añadir $name a favoritos",
+            contentDescription = if (isFavorite) tr("Quitar $name de favoritos", "Remove $name from favorites") else tr("Añadir $name a favoritos", "Add $name to favorites"),
             tint = if (isFavorite) Amber else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(32.dp),
         )

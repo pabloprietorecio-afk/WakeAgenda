@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.components
 
+import com.wakeagenda.app.i18n.tr
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -29,12 +30,12 @@ import java.io.File
 
 /** Imágenes de perfil prediseñadas (emojis) agrupadas por tema. */
 object AvatarCatalog {
-    val categories: List<Pair<String, List<String>>> = listOf(
-        "Personas" to listOf("😀", "😎", "🤓", "🥳", "😇", "🤠", "🧑‍🚀", "🧑‍🍳", "🧑‍🎨", "🧑‍🔬", "🧑‍💻", "🦸", "🧙", "🥷", "👩‍⚕️", "👨‍🚒"),
-        "Animales" to listOf("🐶", "🐱", "🐼", "🦊", "🦁", "🐯", "🐸", "🐵", "🐧", "🦉", "🐢", "🐬", "🦄", "🐨", "🐰", "🐻"),
-        "Paisajes" to listOf("🏔️", "🌅", "🌄", "🏝️", "🌋", "🌲", "🌸", "🌊", "🏜️", "🌌", "🌈", "🍂"),
-        "Vehículos" to listOf("🚗", "🏎️", "🚲", "🏍️", "🚀", "✈️", "⛵", "🚁", "🚂", "🛵", "🚜", "🚒"),
-        "Deportes" to listOf("⚽", "🏀", "🎾", "🏐", "🏈", "⚾", "🏓", "🥊", "⛳", "🏊", "🚴", "🧗"),
+    val categories: List<Pair<String, List<String>>> get() = listOf(
+        tr("Personas", "People") to listOf("😀", "😎", "🤓", "🥳", "😇", "🤠", "🧑‍🚀", "🧑‍🍳", "🧑‍🎨", "🧑‍🔬", "🧑‍💻", "🦸", "🧙", "🥷", "👩‍⚕️", "👨‍🚒"),
+        tr("Animales", "Animals") to listOf("🐶", "🐱", "🐼", "🦊", "🦁", "🐯", "🐸", "🐵", "🐧", "🦉", "🐢", "🐬", "🦄", "🐨", "🐰", "🐻"),
+        tr("Paisajes", "Landscapes") to listOf("🏔️", "🌅", "🌄", "🏝️", "🌋", "🌲", "🌸", "🌊", "🏜️", "🌌", "🌈", "🍂"),
+        tr("Vehículos", "Vehicles") to listOf("🚗", "🏎️", "🚲", "🏍️", "🚀", "✈️", "⛵", "🚁", "🚂", "🛵", "🚜", "🚒"),
+        tr("Deportes", "Sports") to listOf("⚽", "🏀", "🎾", "🏐", "🏈", "⚾", "🏓", "🥊", "⛳", "🏊", "🚴", "🧗"),
     )
 
     const val EMOJI_PREFIX = "emoji:"
@@ -89,14 +90,14 @@ fun Avatar(
                     runCatching { BitmapFactory.decodeFile(AvatarPhoto.file(context).path) }.getOrNull()
                 }
                 if (bitmap != null) {
-                    Image(bitmap.asImageBitmap(), contentDescription = "Foto de perfil", contentScale = ContentScale.Crop, modifier = Modifier.size(size))
+                    Image(bitmap.asImageBitmap(), contentDescription = tr("Foto de perfil", "Profile photo"), contentScale = ContentScale.Crop, modifier = Modifier.size(size))
                 } else {
-                    Icon(Icons.Rounded.Person, contentDescription = "Perfil", tint = Blue, modifier = Modifier.size(size * 0.58f))
+                    Icon(Icons.Rounded.Person, contentDescription = tr("Perfil", "Profile"), tint = Blue, modifier = Modifier.size(size * 0.58f))
                 }
             }
             avatar.startsWith(AvatarCatalog.EMOJI_PREFIX) ->
                 Text(avatar.removePrefix(AvatarCatalog.EMOJI_PREFIX), fontSize = (size.value * 0.56f).sp)
-            else -> Icon(Icons.Rounded.Person, contentDescription = "Perfil", tint = Blue, modifier = Modifier.size(size * 0.58f))
+            else -> Icon(Icons.Rounded.Person, contentDescription = tr("Perfil", "Profile"), tint = Blue, modifier = Modifier.size(size * 0.58f))
         }
     }
 }

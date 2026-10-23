@@ -1,5 +1,6 @@
 package com.wakeagenda.app.morning
 
+import com.wakeagenda.app.i18n.tr
 import android.content.Context
 import android.net.Uri
 import androidx.media3.common.AudioAttributes
@@ -69,7 +70,7 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
                     // Si hay otra emisión alternativa de la misma emisora, se prueba antes de dar error.
                     if (tryNext()) return
                     p.stop()
-                    _state.value = RadioState(name, RadioStatus.Error, "No he podido reproducir esta emisora ahora mismo. (${error.errorCodeName})")
+                    _state.value = RadioState(name, RadioStatus.Error, tr("No he podido reproducir esta emisora ahora mismo. (${error.errorCodeName})", "I couldn't play this station right now. (${error.errorCodeName})"))
                 }
             })
             player = p
@@ -87,13 +88,13 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
         job = scope.launch {
             val urls = cache[station.search] ?: withContext(Dispatchers.IO) { findStreams(station.search) }
             if (urls.isEmpty()) {
-                _state.value = RadioState(station.name, RadioStatus.Error, "No he encontrado la emisión de esta emisora.")
+                _state.value = RadioState(station.name, RadioStatus.Error, tr("No he encontrado la emisión de esta emisora.", "I couldn't find this station's stream."))
                 return@launch
             }
             cache[station.search] = urls
             queue = ArrayDeque(urls)
             if (!tryNext()) {
-                _state.value = RadioState(station.name, RadioStatus.Error, "No he podido reproducir esta emisora ahora mismo.")
+                _state.value = RadioState(station.name, RadioStatus.Error, tr("No he podido reproducir esta emisora ahora mismo.", "I couldn't play this station right now."))
             }
         }
     }

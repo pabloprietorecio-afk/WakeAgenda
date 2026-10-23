@@ -3,6 +3,7 @@ package com.wakeagenda.app
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -17,6 +18,7 @@ import com.wakeagenda.app.ui.navigation.AppNav
 import com.wakeagenda.app.ui.theme.SyncSystemBars
 import com.wakeagenda.app.ui.theme.isDark
 import com.wakeagenda.app.ui.theme.WakeAgendaTheme
+import com.wakeagenda.app.i18n.LanguageManager
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -28,6 +30,10 @@ class MainActivity : ComponentActivity() {
 
     private val notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { /* sin acción */ }
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LanguageManager.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

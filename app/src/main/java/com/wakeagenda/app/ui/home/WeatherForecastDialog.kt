@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.home
 
+import com.wakeagenda.app.i18n.tr
 import com.wakeagenda.app.ui.components.scrollWithBar
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -71,7 +72,7 @@ sealed interface ForecastState {
     data class Ready(val city: String, val data: WeekForecast, val located: Boolean = false) : ForecastState
 }
 
-private val es = Locale.forLanguageTag("es-ES")
+private val es: Locale get() = com.wakeagenda.app.i18n.appLocale()
 
 /** Icono del tiempo; de noche el cielo despejado o casi despejado se muestra como luna. */
 fun weatherIconFor(code: Int, isDay: Boolean): ImageVector =
@@ -89,12 +90,12 @@ fun WeatherForecastDialog(state: ForecastState, onDismiss: () -> Unit) {
                     ForecastState.Loading -> Box(Modifier.fillMaxWidth().height(220.dp), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator()
                     }
-                    ForecastState.NoCity -> Message("Permite la ubicación o elige tu ciudad en «Más → Mi ciudad» y te mostraré la previsión del tiempo.")
-                    ForecastState.Failed -> Message("No he podido consultar el tiempo. Comprueba tu conexión e inténtalo de nuevo.")
+                    ForecastState.NoCity -> Message(tr("Permite la ubicación o elige tu ciudad en «Más → Mi ciudad» y te mostraré la previsión del tiempo.", "Allow location or choose your city in “More → My city” and I will show you the weather forecast."))
+                    ForecastState.Failed -> Message(tr("No he podido consultar el tiempo. Comprueba tu conexión e inténtalo de nuevo.", "Could not check the weather. Check your connection and try again."))
                     is ForecastState.Ready -> ForecastContent(state)
                 }
                 Box(Modifier.padding(16.dp)) {
-                    BigButton("Cerrar", onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
+                    BigButton(tr("Cerrar", "Close"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
                 }
             }
         }
@@ -125,7 +126,7 @@ private fun ForecastContent(state: ForecastState.Ready) {
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             today?.let { WeatherForecastParserAdvice(it, data) }
 
-            SectionTitle("Próximas horas")
+            SectionTitle(tr("Próximas horas", "Next hours"))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(data.hours) { h ->
                     Column(
@@ -149,11 +150,11 @@ private fun ForecastContent(state: ForecastState.Ready) {
             }
 
             if (today != null) {
-                SectionTitle("Hoy en detalle")
+                SectionTitle(tr("Hoy en detalle", "Today in detail"))
                 Details(today, data)
             }
 
-            SectionTitle("Próximos días")
+            SectionTitle(tr("Próximos días", "Next days"))
             val weekMin = data.days.minOf { it.minC }
             val weekMax = data.days.maxOf { it.maxC }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -162,7 +163,7 @@ private fun ForecastContent(state: ForecastState.Ready) {
                 }
             }
             Text(
-                (if (data.source.isBlank()) "" else "Datos: ${data.source}. ") + "Previsión orientativa.",
+                (if (data.source.isBlank()) "" else tr("Datos: ${data.source}. ", "Data: ${data.source}. ")) + tr("Previsión orientativa.", "Approximate forecast."),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -205,7 +206,7 @@ private fun Hero(city: String, data: WeekForecast, located: Boolean) {
         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(Modifier.align(Alignment.End), verticalAlignment = Alignment.CenterVertically) {
                 if (located) {
-                    Icon(Icons.Rounded.MyLocation, contentDescription = "Tu ubicación", tint = ink.copy(alpha = 0.85f), modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.MyLocation, contentDescription = tr("Tu ubicación", "Your location"), tint = ink.copy(alpha = 0.85f), modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
                 }
                 Text(city, style = MaterialTheme.typography.titleMedium, color = ink.copy(alpha = 0.85f))
@@ -215,7 +216,7 @@ private fun Hero(city: String, data: WeekForecast, located: Boolean) {
                     Text("${cur.tempC}°", style = MaterialTheme.typography.displayLarge, fontSize = 72.sp, lineHeight = 76.sp, fontWeight = FontWeight.Bold, color = ink)
                     Text(weatherVisual(cur.code).label, style = MaterialTheme.typography.titleLarge, color = ink)
                     today?.let {
-                        Text("Máx ${it.maxC}° · Mín ${it.minC}°", style = MaterialTheme.typography.titleMedium, color = ink.copy(alpha = 0.85f))
+                        Text(tr("Máx ${it.maxC}° · Mín ${it.minC}°", "Max ${it.maxC}° · Min ${it.minC}°"), style = MaterialTheme.typography.titleMedium, color = ink.copy(alpha = 0.85f))
                     }
                 }
                 Icon(
@@ -233,12 +234,12 @@ private fun Hero(city: String, data: WeekForecast, located: Boolean) {
 private fun Details(today: DayForecast, data: WeekForecast) {
     val cur = data.current
     val items = listOf(
-        Triple(Icons.Rounded.Thermostat, "Sensación", "${cur.feelsC}°"),
-        Triple(Icons.Rounded.WaterDrop, "Humedad", "${cur.humidity}%"),
-        Triple(Icons.Rounded.Air, "Viento", "${cur.windKmh} km/h"),
-        Triple(Icons.Rounded.WbSunny, "Índice UV", "${today.uv}"),
-        Triple(Icons.Rounded.WbTwilight, "Amanece", today.sunrise?.let { "%02d:%02d".format(it.hour, it.minute) } ?: "—"),
-        Triple(Icons.Rounded.NightsStay, "Anochece", today.sunset?.let { "%02d:%02d".format(it.hour, it.minute) } ?: "—"),
+        Triple(Icons.Rounded.Thermostat, tr("Sensación", "Feels like"), "${cur.feelsC}°"),
+        Triple(Icons.Rounded.WaterDrop, tr("Humedad", "Humidity"), "${cur.humidity}%"),
+        Triple(Icons.Rounded.Air, tr("Viento", "Wind"), "${cur.windKmh} km/h"),
+        Triple(Icons.Rounded.WbSunny, tr("Índice UV", "UV index"), "${today.uv}"),
+        Triple(Icons.Rounded.WbTwilight, tr("Amanece", "Sunrise"), today.sunrise?.let { "%02d:%02d".format(it.hour, it.minute) } ?: "—"),
+        Triple(Icons.Rounded.NightsStay, tr("Anochece", "Sunset"), today.sunset?.let { "%02d:%02d".format(it.hour, it.minute) } ?: "—"),
     )
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         items.chunked(3).forEach { row ->
@@ -261,7 +262,7 @@ private fun Details(today: DayForecast, data: WeekForecast) {
         }
         if (today.rainMm >= 0.1) {
             Text(
-                "Precipitación prevista hoy: ${"%.1f".format(es, today.rainMm)} mm",
+                tr("Precipitación prevista hoy: ${"%.1f".format(es, today.rainMm)} mm", "Expected rainfall today: ${"%.1f".format(es, today.rainMm)} mm"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -272,8 +273,8 @@ private fun Details(today: DayForecast, data: WeekForecast) {
 @Composable
 private fun DayRow(day: DayForecast, index: Int, weekMin: Int, weekMax: Int) {
     val name = when (index) {
-        0 -> "Hoy"
-        1 -> "Mañana"
+        0 -> tr("Hoy", "Today")
+        1 -> tr("Mañana", "Tomorrow")
         else -> day.date.dayOfWeek.getDisplayName(TextStyle.FULL, es).replaceFirstChar { it.titlecase(es) }
     }
     Row(

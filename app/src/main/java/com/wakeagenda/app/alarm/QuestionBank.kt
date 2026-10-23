@@ -1,5 +1,7 @@
 package com.wakeagenda.app.alarm
 
+import com.wakeagenda.app.i18n.isSpanish
+
 /** Pregunta de banco: enunciado, respuesta correcta y tres opciones incorrectas. */
 internal class BankItem(val text: String, val correct: String, val wrong: List<String>)
 
@@ -265,7 +267,7 @@ internal object QuestionBank {
     /** Banco completo de una categoría (base + ampliación, sin enunciados repetidos). */
     private fun merged(base: List<BankItem>, extra: List<BankItem>): List<BankItem> = (base + extra).distinctBy { it.text }
 
-    private val handWritten: Map<QuestionCategory, List<BankItem>> = mapOf(
+    private val handWrittenEs: Map<QuestionCategory, List<BankItem>> = mapOf(
         QuestionCategory.GENERAL to merged(general, QuestionBankExtra.general),
         QuestionCategory.GEOGRAPHY to merged(geography, QuestionBankExtra.geography),
         QuestionCategory.HISTORY to merged(history, QuestionBankExtra.history),
@@ -277,18 +279,37 @@ internal object QuestionBank {
         QuestionCategory.LOGIC to merged(logic, QuestionBankExtra.logic),
     )
 
+    private val handWrittenEn: Map<QuestionCategory, List<BankItem>> get() = QuestionBankEn.all
+
+    // Banco activo de cada idioma: las preguntas escritas a mano más las generadas que se instalen.
+    @Volatile private var activeEs: Map<QuestionCategory, List<BankItem>> = handWrittenEs
+    @Volatile private var activeEn: Map<QuestionCategory, List<BankItem>>? = null
+
+    private fun english(): Map<QuestionCategory, List<BankItem>> = activeEn ?: handWrittenEn.also { activeEn = it }
+
     val allLogic: List<BankItem> get() = byCategory.getValue(QuestionCategory.LOGIC)
 
-    /** Banco activo. Empieza con las preguntas escritas a mano y [install] le suma las generadas. */
-    @Volatile
-    var byCategory: Map<QuestionCategory, List<BankItem>> = handWritten
-        private set
+    /** Banco activo según el idioma de la app. */
+    val byCategory: Map<QuestionCategory, List<BankItem>>
+        get() = if (isSpanish()) activeEs else english()
 
-    /** Añade el banco generado (sin repetir enunciados ya existentes en ninguna categoría). */
+    /** Añade el banco generado en español (sin repetir enunciados ya existentes en ninguna categoría). */
     fun install(extra: Map<QuestionCategory, List<BankItem>>) {
-        val seen = handWritten.values.flatten().mapTo(HashSet()) { it.text }
-        byCategory = QuestionCategory.entries.mapNotNull { category ->
-            val base = handWritten[category].orEmpty()
+        activeEs = combine(handWrittenEs, extra)
+    }
+
+    /** Añade el banco generado en inglés. */
+    fun installEnglish(extra: Map<QuestionCategory, List<BankItem>>) {
+        activeEn = combine(handWrittenEn, extra)
+    }
+
+    private fun combine(
+        hand: Map<QuestionCategory, List<BankItem>>,
+        extra: Map<QuestionCategory, List<BankItem>>,
+    ): Map<QuestionCategory, List<BankItem>> {
+        val seen = hand.values.flatten().mapTo(HashSet()) { it.text }
+        return QuestionCategory.entries.mapNotNull { category ->
+            val base = hand[category].orEmpty()
             val added = extra[category].orEmpty().filter { seen.add(it.text) }
             if (base.isEmpty() && added.isEmpty()) null else category to (base + added)
         }.toMap()

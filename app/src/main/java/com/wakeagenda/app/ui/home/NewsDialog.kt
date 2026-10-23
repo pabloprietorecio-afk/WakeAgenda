@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.home
 
+import com.wakeagenda.app.i18n.tr
 import com.wakeagenda.app.ui.components.scrollWithBar
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -78,7 +79,7 @@ fun NewsDialog(
         SoftCard {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Noticias", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                    Text(tr("Noticias", "News"), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
                     if (result is NewsResult.Headlines) {
                         val reading = readingIndex >= 0
                         Surface(
@@ -94,7 +95,7 @@ fun NewsDialog(
                             ) {
                                 Icon(
                                     if (reading) Icons.Rounded.Stop else Icons.Rounded.RecordVoiceOver,
-                                    contentDescription = if (reading) "Parar la lectura" else "Leer las noticias en voz alta",
+                                    contentDescription = if (reading) tr("Parar la lectura", "Stop reading") else tr("Leer las noticias en voz alta", "Read the news aloud"),
                                     tint = Color.White,
                                     modifier = Modifier.size(26.dp),
                                 )
@@ -111,7 +112,7 @@ fun NewsDialog(
                     ) {
                         result.items.forEachIndexed { index, item -> NewsItemRow(item, highlighted = index == readingIndex) }
                         Text(
-                            "Toca una noticia para abrirla en el navegador.",
+                            tr("Toca una noticia para abrirla en el navegador.", "Tap a story to open it in your browser."),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 6.dp),
@@ -125,7 +126,7 @@ fun NewsDialog(
                         showTv = true
                     }, Modifier.weight(1f), ButtonStyle.Green, compact = true)
                 }
-                BigButton("Cerrar", onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
+                BigButton(tr("Cerrar", "Close"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
             }
         }
     }

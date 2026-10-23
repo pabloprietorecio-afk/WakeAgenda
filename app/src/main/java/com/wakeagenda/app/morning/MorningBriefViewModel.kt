@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import com.wakeagenda.app.i18n.tr
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
@@ -28,7 +29,7 @@ enum class NewsPhase { HIDDEN, ASKING, LOADING, READING, DONE, UNAVAILABLE }
 
 data class MorningUiState(
     val loading: Boolean = true,
-    val greeting: String = "¡Buenos días!",
+    val greeting: String = tr("¡Buenos días!", "Good morning!"),
     val summary: String = "",
     val city: String? = null,
     val weatherCode: Int? = null,
@@ -192,7 +193,7 @@ class MorningBriefViewModel @Inject constructor(
                     newsPhase = NewsPhase.ASKING,
                 )
             }
-            if (spoke) voice.speak("¿Quieres oír las noticias?")
+            if (spoke) voice.speak(tr("¿Quieres oír las noticias?", "Would you like to hear the news?"))
         }
     }
 

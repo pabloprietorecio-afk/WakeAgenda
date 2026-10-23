@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ads
 
+import com.wakeagenda.app.i18n.tr
 import android.app.Activity
 import android.content.Context
 import com.android.billingclient.api.AcknowledgePurchaseParams
@@ -110,7 +111,7 @@ class PremiumManager @Inject constructor(
     fun purchase(activity: Activity) {
         val product = details
         if (!client.isReady || product == null) {
-            _status.value = PurchaseStatus.Error("Google Play no está disponible ahora. Inténtalo de nuevo en unos segundos.")
+            _status.value = PurchaseStatus.Error(tr("Google Play no está disponible ahora. Inténtalo de nuevo en unos segundos.", "Google Play isn't available right now. Try again in a few seconds."))
             connect()
             return
         }
@@ -122,7 +123,7 @@ class PremiumManager @Inject constructor(
         _status.value = PurchaseStatus.Working
         val result = client.launchBillingFlow(activity, params)
         if (result.responseCode != BillingClient.BillingResponseCode.OK) {
-            _status.value = PurchaseStatus.Error("No se pudo abrir el pago (código ${result.responseCode}).")
+            _status.value = PurchaseStatus.Error(tr("No se pudo abrir el pago (código ${result.responseCode}).", "Could not open the payment (code ${result.responseCode})."))
         }
     }
 
@@ -137,7 +138,7 @@ class PremiumManager @Inject constructor(
                 _status.value = PurchaseStatus.Idle
                 refresh()
             }
-            else -> _status.value = PurchaseStatus.Error("No se completó la compra (código ${result.responseCode}).")
+            else -> _status.value = PurchaseStatus.Error(tr("No se completó la compra (código ${result.responseCode}).", "The purchase was not completed (code ${result.responseCode})."))
         }
     }
 

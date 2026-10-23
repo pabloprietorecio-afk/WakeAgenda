@@ -1,13 +1,17 @@
 package com.wakeagenda.app.domain.model
 
+import com.wakeagenda.app.i18n.tr
 import java.time.DayOfWeek
 
-enum class RepeatMode(val label: String) {
-    ONCE("Una vez"),
-    DAILY("Diaria"),
-    WEEKDAYS("Lun a vie"),
-    WEEKENDS("Fines de semana"),
-    CUSTOM("Personalizada"),
+enum class RepeatMode(private val es: String, private val en: String) {
+    ONCE("Una vez", "Once"),
+    DAILY("Diaria", "Daily"),
+    WEEKDAYS("Lun a vie", "Mon to Fri"),
+    WEEKENDS("Fines de semana", "Weekends"),
+    CUSTOM("Personalizada", "Custom"),
+    ;
+
+    val label: String get() = tr(es, en)
 }
 
 /** Bit 0 = lunes ... bit 6 = domingo. */
@@ -47,15 +51,18 @@ data class Alarm(
         }
 }
 
-enum class EventCategory(val label: String) {
-    PERSONAL("Personal"),
-    WORK("Trabajo"),
-    HEALTH("Salud"),
-    TRAVEL("Viajes"),
-    STUDIES("Estudios"),
-    FAMILY("Familia"),
-    BIRTHDAY("Cumpleaños"),
-    ANNIVERSARY("Aniversarios"),
+enum class EventCategory(private val es: String, private val en: String) {
+    PERSONAL("Personal", "Personal"),
+    WORK("Trabajo", "Work"),
+    HEALTH("Salud", "Health"),
+    TRAVEL("Viajes", "Travel"),
+    STUDIES("Estudios", "Studies"),
+    FAMILY("Familia", "Family"),
+    BIRTHDAY("Cumpleaños", "Birthday"),
+    ANNIVERSARY("Aniversarios", "Anniversaries"),
+    ;
+
+    val label: String get() = tr(es, en)
 }
 
 data class Event(
@@ -81,11 +88,12 @@ data class Event(
 
 /** Opciones de recordatorio previstas en la especificación. */
 object ReminderOptions {
-    val presets: List<Pair<Int, String>> = listOf(
-        5 to "5 minutos antes",
-        15 to "15 minutos antes",
-        30 to "30 minutos antes",
-        60 to "1 hora antes",
-        1440 to "1 día antes",
-    )
+    val presets: List<Pair<Int, String>>
+        get() = listOf(
+            5 to tr("5 minutos antes", "5 minutes before"),
+            15 to tr("15 minutos antes", "15 minutes before"),
+            30 to tr("30 minutos antes", "30 minutes before"),
+            60 to tr("1 hora antes", "1 hour before"),
+            1440 to tr("1 día antes", "1 day before"),
+        )
 }

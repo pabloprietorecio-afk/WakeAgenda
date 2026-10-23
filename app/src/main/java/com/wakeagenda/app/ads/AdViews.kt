@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ads
 
+import com.wakeagenda.app.i18n.tr
 import android.content.Context
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -138,7 +139,7 @@ fun NativeAdCard(modifier: Modifier = Modifier, onRemoveAds: () -> Unit = {}) {
 @Composable
 private fun RemoveAdsLink(onClick: () -> Unit) {
     Text(
-        text = "Quitar anuncios",
+        text = tr("Quitar anuncios", "Remove ads"),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.primary,
         textDecoration = TextDecoration.Underline,
@@ -160,7 +161,7 @@ private fun rounded(color: Int, radiusPx: Int) = GradientDrawable().apply {
 
 private fun buildNativeView(ctx: Context, p: NativePalette): NativeAdView {
     val badge = TextView(ctx).apply {
-        text = "Anuncio"
+        text = tr("Anuncio", "Ad")
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
         setTextColor(p.onAccent)
         setTypeface(typeface, Typeface.BOLD)

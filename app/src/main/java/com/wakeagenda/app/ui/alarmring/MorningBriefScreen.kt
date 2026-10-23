@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.alarmring
 
+import com.wakeagenda.app.i18n.tr
 import com.wakeagenda.app.ui.components.scrollWithBar
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -147,7 +148,7 @@ fun MorningBriefScreen(
             com.wakeagenda.app.ui.home.RadioStrip(radioState, onStop = onStopRadio, onRestart = onRestartRadio)
             Spacer(Modifier.height(8.dp))
             BigButton(
-                text = "RADIO",
+                text = tr("RADIO", "RADIO"),
                 onClick = { showRadio = true },
                 icon = Icons.Rounded.Radio,
                 style = ButtonStyle.Blue,
@@ -166,7 +167,7 @@ fun MorningBriefScreen(
             )
             Spacer(Modifier.height(12.dp))
             BigButton(
-                text = "EMPEZAR EL DÍA",
+                text = tr("EMPEZAR EL DÍA", "START THE DAY"),
                 onClick = onClose,
                 icon = Icons.Rounded.Check,
                 modifier = Modifier.fillMaxWidth(),
@@ -187,14 +188,14 @@ private fun NewsSection(state: MorningUiState, onNews: (Boolean) -> Unit) {
         NewsPhase.ASKING -> {
             Spacer(Modifier.height(16.dp))
             Text(
-                "¿Quieres oír las noticias?",
+                tr("¿Quieres oír las noticias?", "Want to hear the news?"),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground,
             )
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                BigButton("SÍ", { onNews(true) }, Modifier.weight(1f), ButtonStyle.Green, Icons.Rounded.Check)
-                BigButton("NO", { onNews(false) }, Modifier.weight(1f), ButtonStyle.Soft, Icons.Rounded.Close)
+                BigButton(tr("SÍ", "YES"), { onNews(true) }, Modifier.weight(1f), ButtonStyle.Green, Icons.Rounded.Check)
+                BigButton(tr("NO", "NO"), { onNews(false) }, Modifier.weight(1f), ButtonStyle.Soft, Icons.Rounded.Close)
             }
         }
         NewsPhase.LOADING -> {
@@ -211,9 +212,9 @@ private fun NewsSection(state: MorningUiState, onNews: (Boolean) -> Unit) {
             Spacer(Modifier.height(16.dp))
             SoftCard {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Titulares", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                    Text(tr("Titulares", "Headlines"), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                     state.headlines.forEach { item -> com.wakeagenda.app.ui.components.NewsItemRow(item) }
-                    Text("Toca una noticia para abrirla en el navegador.", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(tr("Toca una noticia para abrirla en el navegador.", "Tap a story to open it in your browser."), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }

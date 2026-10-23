@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.agenda
 
+import com.wakeagenda.app.i18n.tr
 import com.wakeagenda.app.ui.components.scrollWithBar
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.foundation.BorderStroke
@@ -57,7 +58,7 @@ import com.wakeagenda.app.ui.theme.BlueSoft
 import com.wakeagenda.app.ui.theme.Orange
 import com.wakeagenda.app.ui.util.longLabel
 import com.wakeagenda.app.ui.util.monthYearLabel
-import com.wakeagenda.app.ui.util.spanishLocale
+import com.wakeagenda.app.i18n.appLocale
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -65,11 +66,11 @@ import java.time.format.TextStyle
 
 private val weekLetters = listOf("L", "M", "X", "J", "V", "S", "D")
 
-private fun String.cap() = replaceFirstChar { it.titlecase(spanishLocale) }
+private fun String.cap() = replaceFirstChar { it.titlecase(appLocale()) }
 
-private fun monthName(month: YearMonth): String = month.month.getDisplayName(TextStyle.FULL, spanishLocale).cap()
+private fun monthName(month: YearMonth): String = month.month.getDisplayName(TextStyle.FULL, appLocale()).cap()
 
-private fun shortMonth(date: LocalDate): String = date.month.getDisplayName(TextStyle.SHORT, spanishLocale).replace(".", "")
+private fun shortMonth(date: LocalDate): String = date.month.getDisplayName(TextStyle.SHORT, appLocale()).replace(".", "")
 
 /** Texto bajo el título «Agenda» según la vista elegida. */
 internal fun AgendaUiState.headerSubtitle(): String = when (mode) {
@@ -137,7 +138,7 @@ internal fun WeekView(
 ) {
     val today = LocalDate.now()
     Column(modifier) {
-        NavRow(state.headerSubtitle(), onPrev, onNext, "Semana anterior", "Semana siguiente")
+        NavRow(state.headerSubtitle(), onPrev, onNext, tr("Semana anterior", "Previous week"), tr("Semana siguiente", "Next week"))
         Column(
             Modifier
                 .weight(1f)
@@ -177,7 +178,7 @@ internal fun WeekView(
                         modifier = Modifier.weight(1f),
                     )
                     Text(
-                        if (events.isEmpty()) "Libre" else if (events.size == 1) "1 evento" else "${events.size} eventos",
+                        if (events.isEmpty()) tr("Libre", "Free") else if (events.size == 1) tr("1 evento", "1 event") else tr("${events.size} eventos", "${events.size} events"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -241,7 +242,7 @@ internal fun MonthView(
         }
     }
     Column(modifier) {
-        NavRow("${monthName(month)} ${month.year}", onPrev, onNext, "Mes anterior", "Mes siguiente")
+        NavRow("${monthName(month)} ${month.year}", onPrev, onNext, tr("Mes anterior", "Previous month"), tr("Mes siguiente", "Next month"))
         Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.End) {
             Surface(
                 onClick = { detail = true },
@@ -253,7 +254,7 @@ internal fun MonthView(
                 Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.ViewAgenda, contentDescription = null, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Detalle", style = MaterialTheme.typography.titleMedium)
+                    Text(tr("Detalle", "Details"), style = MaterialTheme.typography.titleMedium)
                 }
             }
         }
@@ -312,7 +313,7 @@ internal fun MonthView(
             )
             if (state.selectedEvents.isEmpty()) {
                 Text(
-                    "Sin eventos este día.",
+                    tr("Sin eventos este día.", "No events this day."),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -356,7 +357,7 @@ private fun DetailMonthDialog(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onPrev, modifier = Modifier.size(44.dp)) {
-                    Icon(Icons.Rounded.ChevronLeft, contentDescription = "Mes anterior", tint = MaterialTheme.colorScheme.onSurface)
+                    Icon(Icons.Rounded.ChevronLeft, contentDescription = tr("Mes anterior", "Previous month"), tint = MaterialTheme.colorScheme.onSurface)
                 }
                 Text(
                     "${monthName(month)} ${month.year}",
@@ -366,10 +367,10 @@ private fun DetailMonthDialog(
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = onNext, modifier = Modifier.size(44.dp)) {
-                    Icon(Icons.Rounded.ChevronRight, contentDescription = "Mes siguiente", tint = MaterialTheme.colorScheme.onSurface)
+                    Icon(Icons.Rounded.ChevronRight, contentDescription = tr("Mes siguiente", "Next month"), tint = MaterialTheme.colorScheme.onSurface)
                 }
                 IconButton(onClick = onDismiss, modifier = Modifier.size(44.dp)) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Cerrar", tint = MaterialTheme.colorScheme.onSurface)
+                    Icon(Icons.Rounded.Close, contentDescription = tr("Cerrar", "Close"), tint = MaterialTheme.colorScheme.onSurface)
                 }
             }
             Row(Modifier.fillMaxWidth()) {
@@ -478,7 +479,7 @@ private fun DetailCell(
         }
         val hidden = events.size - shown.size
         if (hidden > 0) {
-            Text("+$hidden más", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
+            Text(tr("+$hidden más", "+$hidden more"), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
         }
     }
 }
@@ -541,7 +542,7 @@ internal fun YearView(
     val year = state.selected.year
     val today = LocalDate.now()
     Column(modifier) {
-        NavRow(year.toString(), onPrev, onNext, "Año anterior", "Año siguiente")
+        NavRow(year.toString(), onPrev, onNext, tr("Año anterior", "Previous year"), tr("Año siguiente", "Next year"))
         Column(
             Modifier
                 .weight(1f)

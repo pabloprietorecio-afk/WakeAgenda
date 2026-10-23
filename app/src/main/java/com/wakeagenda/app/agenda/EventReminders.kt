@@ -1,5 +1,6 @@
 package com.wakeagenda.app.agenda
 
+import com.wakeagenda.app.i18n.tr
 import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -81,7 +82,7 @@ class EventReminderReceiver : BroadcastReceiver() {
                 val time = Instant.ofEpochMilli(event.startMillis).atZone(ZoneId.systemDefault())
                     .format(DateTimeFormatter.ofPattern("HH:mm"))
                 val details = buildString {
-                    append("A las $time")
+                    append(tr("A las $time", "At $time"))
                     if (event.location.isNotBlank()) append(" · ${event.location}")
                     event.weatherAdvice?.let { append("\n$it") }
                 }

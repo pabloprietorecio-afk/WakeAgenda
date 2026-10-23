@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.agenda
 
+import com.wakeagenda.app.i18n.tr
 import com.wakeagenda.app.ui.components.scrollWithBar
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -57,7 +58,7 @@ import com.wakeagenda.app.ui.theme.Blue
 import com.wakeagenda.app.ui.theme.BlueSoft
 import com.wakeagenda.app.ui.util.longLabel
 import com.wakeagenda.app.ui.util.monthYearLabel
-import com.wakeagenda.app.ui.util.spanishLocale
+import com.wakeagenda.app.i18n.appLocale
 import com.wakeagenda.app.weather.EventWeatherRefresher
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -75,7 +76,11 @@ import java.time.ZoneId
 import java.time.format.TextStyle
 import javax.inject.Inject
 
-enum class AgendaMode(val label: String) { DAY("Día"), WEEK("Semana"), MONTH("Mes"), YEAR("Año") }
+enum class AgendaMode(private val es: String, private val en: String) {
+    DAY("Día", "Day"), WEEK("Semana", "Week"), MONTH("Mes", "Month"), YEAR("Año", "Year");
+
+    val label: String get() = tr(es, en)
+}
 
 data class AgendaUiState(
     val selected: LocalDate = LocalDate.now(),
@@ -153,7 +158,7 @@ fun AgendaScreen(
             .padding(horizontal = 20.dp),
     ) {
         Box(Modifier.fillMaxWidth()) {
-            ScreenHeader("Agenda", state.headerSubtitle())
+            ScreenHeader(tr("Agenda", "Agenda"), state.headerSubtitle())
             if (state.selected != LocalDate.now()) {
                 Surface(
                     onClick = viewModel::goToday,
@@ -166,7 +171,7 @@ fun AgendaScreen(
                     Row(Modifier.padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.Today, contentDescription = null, modifier = Modifier.size(22.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Hoy", style = MaterialTheme.typography.titleMedium)
+                        Text(tr("Hoy", "Today"), style = MaterialTheme.typography.titleMedium)
                     }
                 }
             }
@@ -230,7 +235,7 @@ fun AgendaScreen(
         }
 
         BigButton(
-            text = "Nuevo evento",
+            text = tr("Nuevo evento", "New event"),
             onClick = { onEdit(-1L) },
             icon = Icons.Rounded.Add,
             style = ButtonStyle.Blue,
@@ -253,7 +258,7 @@ private fun WeekStrip(
     SoftCard(contentPadding = 10.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onPrev, modifier = Modifier.size(32.dp)) {
-                Icon(Icons.Rounded.ChevronLeft, contentDescription = "Semana anterior", tint = MaterialTheme.colorScheme.onSurface)
+                Icon(Icons.Rounded.ChevronLeft, contentDescription = tr("Semana anterior", "Previous week"), tint = MaterialTheme.colorScheme.onSurface)
             }
             Row(Modifier.weight(1f)) {
                 (0L..6L).map { state.weekStart.plusDays(it) }.forEach { date ->
@@ -268,8 +273,8 @@ private fun WeekStrip(
                             .padding(vertical = 4.dp),
                     ) {
                         Text(
-                            date.dayOfWeek.getDisplayName(TextStyle.SHORT, spanishLocale)
-                                .take(3).replaceFirstChar { it.titlecase(spanishLocale) },
+                            date.dayOfWeek.getDisplayName(TextStyle.SHORT, appLocale())
+                                .take(3).replaceFirstChar { it.titlecase(appLocale()) },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -302,7 +307,7 @@ private fun WeekStrip(
                 }
             }
             IconButton(onClick = onNext, modifier = Modifier.size(32.dp)) {
-                Icon(Icons.Rounded.ChevronRight, contentDescription = "Semana siguiente", tint = MaterialTheme.colorScheme.onSurface)
+                Icon(Icons.Rounded.ChevronRight, contentDescription = tr("Semana siguiente", "Next week"), tint = MaterialTheme.colorScheme.onSurface)
             }
         }
     }
@@ -316,9 +321,9 @@ private fun EmptyDay(modifier: Modifier = Modifier) {
     ) {
         IconBadge(Icons.Rounded.CalendarMonth, tint = Blue, background = BlueSoft, size = 96.dp)
         Spacer(Modifier.height(12.dp))
-        Text("Día libre", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
+        Text(tr("Día libre", "Day off"), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
         Text(
-            "No hay eventos. Añade uno y verás la previsión del tiempo.",
+            tr("No hay eventos. Añade uno y verás la previsión del tiempo.", "No events. Add one and you will see the weather forecast."),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

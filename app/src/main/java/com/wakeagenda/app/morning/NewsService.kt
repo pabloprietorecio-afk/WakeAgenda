@@ -1,6 +1,8 @@
 package com.wakeagenda.app.morning
 
 import kotlinx.coroutines.Dispatchers
+import com.wakeagenda.app.i18n.isSpanish
+import com.wakeagenda.app.i18n.tr
 import kotlinx.coroutines.withContext
 import org.w3c.dom.Element
 import java.io.ByteArrayInputStream
@@ -26,17 +28,17 @@ class NewsService @Inject constructor() {
 
     suspend fun headlines(countryCode: String?, maxItems: Int = 6): NewsResult = withContext(Dispatchers.IO) {
         if (countryCode.isNullOrBlank()) {
-            return@withContext NewsResult.Unavailable("Elige tu ciudad en «Más» para oír las noticias de tu zona.")
+            return@withContext NewsResult.Unavailable(tr("Elige tu ciudad en «Más» para oír las noticias de tu zona.", "Choose your city in “More” to hear the news for your area."))
         }
         val feeds = feedsFor(countryCode)
-            ?: return@withContext NewsResult.Unavailable("Por ahora solo tengo noticias de España.")
+            ?: return@withContext NewsResult.Unavailable(tr("Por ahora solo tengo noticias de España.", "For now I only have news from Spain."))
         val collected = mutableListOf<NewsItem>()
         for (feed in feeds) {
             val items = runCatching { parseItems(download(feed.url), PER_FEED) }.getOrDefault(emptyList())
             items.forEach { collected += NewsItem("${feed.source}: ${it.text}", it.url) }
             if (collected.size >= maxItems) break
         }
-        if (collected.isEmpty()) NewsResult.Unavailable("No he podido cargar las noticias. Revisa tu conexión.")
+        if (collected.isEmpty()) NewsResult.Unavailable(tr("No he podido cargar las noticias. Revisa tu conexión.", "I couldn't load the news. Check your connection."))
         else NewsResult.Headlines(collected.take(maxItems))
     }
 
@@ -68,8 +70,18 @@ class NewsService @Inject constructor() {
             NewsFeed("RTVE", "https://www.rtve.es/api/noticias.rss"),
         )
 
-        fun feedsFor(countryCode: String): List<NewsFeed>? =
-            if (countryCode.equals("ES", ignoreCase = true)) spain else null
+        /** Titulares en inglés para la interfaz en inglés: portada general, sin depender del país. */
+        private val english = listOf(
+            NewsFeed("BBC News", "https://feeds.bbci.co.uk/news/rss.xml"),
+            NewsFeed("NPR", "https://feeds.npr.org/1001/rss.xml"),
+            NewsFeed("The Guardian", "https://www.theguardian.com/world/rss"),
+        )
+
+        fun feedsFor(countryCode: String): List<NewsFeed>? = when {
+            !isSpanish() -> english
+            countryCode.equals("ES", ignoreCase = true) -> spain
+            else -> null
+        }
 
         /** Extrae los títulos de los `<item>` de un RSS (ignora el título del canal). */
         fun parseHeadlines(xml: ByteArray, max: Int): List<String> = parseItems(xml, max).map { it.text }

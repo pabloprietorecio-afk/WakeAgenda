@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.home
 
+import com.wakeagenda.app.i18n.tr
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
@@ -58,23 +59,28 @@ object DailyTip {
         if (count <= 0) 0 else Math.floorMod(date.toEpochDay() + shift, count.toLong()).toInt()
 
     fun headline(kind: PlaceKind): String = when (kind) {
-        PlaceKind.CAFE -> "Hoy toca un café o una pastelería"
-        PlaceKind.CULTURE -> "Hoy toca un poco de cultura"
-        PlaceKind.NATURE -> "Hoy toca aire libre"
-        PlaceKind.RESTAURANT -> "Hoy toca comer algo rico"
-        PlaceKind.LEISURE -> "Hoy toca un plan de ocio"
-        PlaceKind.GETAWAY -> "Hoy toca pensar en una escapada"
-        PlaceKind.WELLNESS -> "Hoy toca cuidarte"
-        PlaceKind.GIFTS -> "Hoy toca un detalle especial"
-        PlaceKind.NIGHTLIFE -> "Hoy toca salir de copas"
+        PlaceKind.CAFE -> tr("Hoy toca un café o una pastelería", "Time for a coffee or a pastry")
+        PlaceKind.CULTURE -> tr("Hoy toca un poco de cultura", "Time for a bit of culture")
+        PlaceKind.NATURE -> tr("Hoy toca aire libre", "Time for some fresh air")
+        PlaceKind.RESTAURANT -> tr("Hoy toca comer algo rico", "Time for something tasty to eat")
+        PlaceKind.LEISURE -> tr("Hoy toca un plan de ocio", "Time for a leisure plan")
+        PlaceKind.GETAWAY -> tr("Hoy toca pensar en una escapada", "Time to think about a getaway")
+        PlaceKind.WELLNESS -> tr("Hoy toca cuidarte", "Time to look after yourself")
+        PlaceKind.GIFTS -> tr("Hoy toca un detalle especial", "Time for a special gesture")
+        PlaceKind.NIGHTLIFE -> tr("Hoy toca salir de copas", "Time to go out for drinks")
     }
 
-    const val INFO = "Cada día te propongo un plan distinto para tu tiempo libre: un café, un museo, un paseo, " +
-        "una buena comida, cine, una escapada o un rato para cuidarte. Busco sitios reales cerca de donde estás (si das permiso de ubicación) o, si no, " +
-        "del centro de la ciudad que has elegido en «Más → Mi ciudad». Pulsa «Otra» para ver otra idea y «Cómo llegar» para abrirla en tu mapa."
+    val INFO: String get() = tr(
+        "Cada día te propongo un plan distinto para tu tiempo libre: un café, un museo, un paseo, " +
+            "una buena comida, cine, una escapada o un rato para cuidarte. Busco sitios reales cerca de donde estás (si das permiso de ubicación) o, si no, " +
+            "del centro de tu ciudad (se detecta sola o la eliges en «Más → Mi ciudad»). Pulsa «Otra» para ver otra idea y «Cómo llegar» para abrirla en tu mapa.",
+        "Every day I suggest a different plan for your free time: a coffee, a museum, a walk, " +
+            "a good meal, a movie, a getaway or some time to look after yourself. I look for real places near where you are (if you allow location) or, if not, " +
+            "from the center of your city (detected automatically or chosen in “More → My city”). Tap “Another” for a different idea and “Directions” to open it in your map.",
+    )
 
     fun distanceText(meters: Int): String =
-        if (meters < 1000) "a $meters m" else "a ${"%.1f".format(java.util.Locale.forLanguageTag("es-ES"), meters / 1000.0)} km"
+        if (meters < 1000) tr("a $meters m", "$meters m away") else { val km = "%.1f".format(com.wakeagenda.app.i18n.appLocale(), meters / 1000.0); tr("a $km km", "$km km away") }
 }
 
 /** Abre una búsqueda de Google con el nombre y la dirección del sitio. */
@@ -115,12 +121,12 @@ fun DailyTipDialog(
                         active = showInfo,
                         accent = MaterialTheme.colorScheme.primary,
                         onClick = { showInfo = !showInfo },
-                        description = "¿Qué es la sugerencia del día?",
+                        description = tr("¿Qué es la sugerencia del día?", "What is the idea of the day?"),
                         modifier = Modifier.align(Alignment.TopEnd),
                     )
                 }
                 Spacer(Modifier.height(8.dp))
-                Text("Sugerencia del día", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                Text(tr("Sugerencia del día", "Idea of the day"), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                 if (showInfo) {
                     Spacer(Modifier.height(8.dp))
                     if (ready == null) {
@@ -129,13 +135,13 @@ fun DailyTipDialog(
                         CircularProgressIndicator(Modifier.size(28.dp))
                     } else {
                         Text(info!!.text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-                        if (info!!.source.isNotBlank()) Text("Fuente: ${info!!.source}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (info!!.source.isNotBlank()) Text(tr("Fuente: ${info!!.source}", "Source: ${info!!.source}"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 Spacer(Modifier.height(12.dp))
                 when (state) {
                     TipState.Loading -> CircularProgressIndicator()
-                    TipState.NoCity -> Message("Elige tu ciudad en «Más → Mi ciudad» y te sugeriré planes cerca de ti.")
+                    TipState.NoCity -> Message(tr("Permite la ubicación o elige tu ciudad en «Más → Mi ciudad» y te sugeriré planes cerca de ti.", "Allow location or choose your city in “More → My city” and I will suggest plans near you."))
                     is TipState.Failed -> Message(state.message)
                     is TipState.Ready -> {
                         Text(
@@ -151,13 +157,13 @@ fun DailyTipDialog(
                             color = MaterialTheme.colorScheme.onSurface,
                             textAlign = TextAlign.Center,
                         )
-                        val where = listOf(state.place.address, if (state.fromGps) "${DailyTip.distanceText(state.place.distanceMeters)} de ti" else "${DailyTip.distanceText(state.place.distanceMeters)} del centro de ${state.city}")
+                        val where = listOf(state.place.address, if (state.fromGps) tr("${DailyTip.distanceText(state.place.distanceMeters)} de ti", "${DailyTip.distanceText(state.place.distanceMeters)} from you") else tr("${DailyTip.distanceText(state.place.distanceMeters)} del centro de ${state.city}", "${DailyTip.distanceText(state.place.distanceMeters)} from the center of ${state.city}"))
                             .filter { it.isNotBlank() }.joinToString(" · ")
                         Text(where, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                         Spacer(Modifier.height(16.dp))
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             BigButton(
-                                text = "Cómo llegar",
+                                text = tr("Cómo llegar", "Directions"),
                                 onClick = {
                                     val p = state.place
                                     val uri = Uri.parse("geo:${p.latitude},${p.longitude}?q=${p.latitude},${p.longitude}(${Uri.encode(p.name)})")
@@ -183,9 +189,9 @@ fun DailyTipDialog(
                     Spacer(Modifier.height(10.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         if (state !is TipState.NoCity) {
-                            BigButton("Otra", onAnother, Modifier.weight(1f), ButtonStyle.Soft, Icons.Rounded.Refresh, compact = true)
+                            BigButton(tr("Otra", "Another"), onAnother, Modifier.weight(1f), ButtonStyle.Soft, Icons.Rounded.Refresh, compact = true)
                         }
-                        BigButton("Cerrar", onDismiss, Modifier.weight(1f), ButtonStyle.Orange, compact = true)
+                        BigButton(tr("Cerrar", "Close"), onDismiss, Modifier.weight(1f), ButtonStyle.Orange, compact = true)
                     }
                 }
             }

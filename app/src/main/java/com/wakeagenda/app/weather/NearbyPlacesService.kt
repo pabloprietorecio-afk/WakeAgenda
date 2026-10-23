@@ -105,7 +105,7 @@ class NearbyPlacesService @Inject constructor() {
         for ((index, term) in nominatimTerms(kind).withIndex()) {
             if (index > 0) Thread.sleep(1_100) // política de uso de Nominatim: 1 petición por segundo
             val url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=20&bounded=1&addressdetails=1" +
-                "&accept-language=es&viewbox=$box&q=${URLEncoder.encode(term, "UTF-8")}"
+                "&accept-language=${com.wakeagenda.app.i18n.LanguageManager.currentOrDefault().tag}&viewbox=$box&q=${URLEncoder.encode(term, "UTF-8")}"
             try {
                 val connection = (URL(url).openConnection() as HttpURLConnection).apply {
                     connectTimeout = 8_000
@@ -145,7 +145,7 @@ class NearbyPlacesService @Inject constructor() {
         val body = JSONObject()
             .put("includedTypes", JSONArray(kind.googleTypes))
             .put("maxResultCount", 20)
-            .put("languageCode", "es")
+            .put("languageCode", com.wakeagenda.app.i18n.LanguageManager.currentOrDefault().tag)
             .put(
                 "locationRestriction",
                 JSONObject().put(
@@ -279,7 +279,19 @@ class NearbyPlacesService @Inject constructor() {
         private const val PRIOR_WEIGHT = 20.0
 
         /** Palabras con las que se pregunta a Nominatim para cada tipo de plan. */
-        fun nominatimTerms(kind: PlaceKind): List<String> = when (kind) {
+        fun nominatimTerms(kind: PlaceKind): List<String> = if (!com.wakeagenda.app.i18n.isSpanish()) {
+            when (kind) {
+                PlaceKind.RESTAURANT -> listOf("restaurant")
+                PlaceKind.CAFE -> listOf("cafe", "bakery")
+                PlaceKind.LEISURE -> listOf("cinema", "theatre", "bowling")
+                PlaceKind.CULTURE -> listOf("museum")
+                PlaceKind.NATURE -> listOf("park")
+                PlaceKind.WELLNESS -> listOf("spa", "massage")
+                PlaceKind.GIFTS -> listOf("florist", "gift shop")
+                PlaceKind.NIGHTLIFE -> listOf("bar")
+                PlaceKind.GETAWAY -> listOf("hotel")
+            }
+        } else when (kind) {
             PlaceKind.RESTAURANT -> listOf("restaurante")
             PlaceKind.CAFE -> listOf("cafetería", "pastelería")
             PlaceKind.LEISURE -> listOf("cine", "teatro", "bolera")

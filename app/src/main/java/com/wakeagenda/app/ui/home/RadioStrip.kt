@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.home
 
+import com.wakeagenda.app.i18n.tr
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -73,7 +74,7 @@ fun RadioStrip(state: RadioState, onStop: () -> Unit, onRestart: () -> Unit) {
             IconButton(onClick = if (live) onStop else onRestart, modifier = Modifier.size(32.dp)) {
                 Icon(
                     if (live) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
-                    contentDescription = if (live) "Parar la radio" else "Reiniciar la radio",
+                    contentDescription = if (live) tr("Parar la radio", "Stop the radio") else tr("Reiniciar la radio", "Restart the radio"),
                     tint = color,
                     modifier = Modifier.size(22.dp),
                 )

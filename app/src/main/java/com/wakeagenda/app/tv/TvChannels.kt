@@ -1,5 +1,6 @@
 package com.wakeagenda.app.tv
 
+import com.wakeagenda.app.i18n.tr
 import java.net.HttpURLConnection
 import java.net.URL
 import javax.inject.Inject
@@ -64,7 +65,7 @@ object TvChannelsParser {
                     // Si no, no hay nada que reproducir y el canal no se muestra.
                 }
             }
-            if (list.isNotEmpty()) result += TvAmbit(ambit.optString("name").trim().ifEmpty { "Canales" }, list)
+            if (list.isNotEmpty()) result += TvAmbit(ambit.optString("name").trim().ifEmpty { tr("Canales", "Channels") }, list)
         }
         return result
     }

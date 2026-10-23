@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.trivia
 
+import com.wakeagenda.app.i18n.tr
 import com.wakeagenda.app.ui.components.scrollWithBar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -146,9 +147,9 @@ fun TriviaScreen(onBack: () -> Unit, viewModel: TriviaViewModel = hiltViewModel(
                 onClick = { if (state.phase == TriviaPhase.PLAYING) viewModel.backToMenu() else onBack() },
                 modifier = Modifier.size(52.dp),
             ) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Volver", modifier = Modifier.size(30.dp))
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tr("Volver", "Back"), modifier = Modifier.size(30.dp))
             }
-            Text("Trivial", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground)
+            Text(tr("Trivial", "Trivia"), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground)
         }
         when (state.phase) {
             TriviaPhase.MENU -> Menu(summary, viewModel::start)
@@ -162,11 +163,11 @@ fun TriviaScreen(onBack: () -> Unit, viewModel: TriviaViewModel = hiltViewModel(
 @Composable
 private fun Menu(summary: StatsSummary, onStart: (QuestionCategory?) -> Unit) {
     Text(
-        "Rondas de ${Scoring.TRIVIA_ROUND_SIZE} preguntas. Acertar suma ${Scoring.TRIVIA_CORRECT} puntos en la categoría; fallar resta ${-Scoring.TRIVIA_WRONG}.",
+        tr("Rondas de ${Scoring.TRIVIA_ROUND_SIZE} preguntas. Acertar suma ${Scoring.TRIVIA_CORRECT} puntos en la categoría; fallar resta ${-Scoring.TRIVIA_WRONG}.", "Rounds of ${Scoring.TRIVIA_ROUND_SIZE} questions. A correct answer adds ${Scoring.TRIVIA_CORRECT} points to the category; a wrong one subtracts ${-Scoring.TRIVIA_WRONG}."),
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    BigButton("Mezcla de todo", { onStart(null) }, Modifier.fillMaxWidth(), ButtonStyle.Orange)
+    BigButton(tr("Mezcla de todo", "Mix of everything"), { onStart(null) }, Modifier.fillMaxWidth(), ButtonStyle.Orange)
     summary.byCategory.forEach { stat ->
         SoftCard(onClick = { onStart(stat.category) }, contentPadding = 14.dp) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 48.dp)) {
@@ -178,7 +179,7 @@ private fun Menu(summary: StatsSummary, onStart: (QuestionCategory?) -> Unit) {
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f),
                 )
-                Text("${stat.score} pts", style = MaterialTheme.typography.titleMedium, color = stat.category.accent())
+                Text(tr("${stat.score} pts", "${stat.score} pts"), style = MaterialTheme.typography.titleMedium, color = stat.category.accent())
             }
         }
     }
@@ -222,7 +223,7 @@ private fun Playing(state: TriviaUiState, onAnswer: (Int) -> Unit) {
     }
     state.lastDelta?.let { delta ->
         Text(
-            if (delta >= 0) "+$delta puntos" else "$delta puntos",
+            if (delta >= 0) tr("+$delta puntos", "+$delta points") else tr("$delta puntos", "$delta points"),
             style = MaterialTheme.typography.headlineMedium,
             color = if (delta >= 0) SuccessGreen else MaterialTheme.colorScheme.error,
             fontWeight = FontWeight.Bold,
@@ -236,16 +237,16 @@ private fun Playing(state: TriviaUiState, onAnswer: (Int) -> Unit) {
 private fun Result(state: TriviaUiState, onAgain: () -> Unit, onMenu: () -> Unit) {
     SoftCard {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("¡Ronda terminada!", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
+            Text(tr("¡Ronda terminada!", "Round over!"), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
             Spacer(Modifier.height(8.dp))
-            Text("${state.correct} de ${state.total} aciertos", style = MaterialTheme.typography.titleLarge, color = Amber)
+            Text(tr("${state.correct} de ${state.total} aciertos", "${state.correct} of ${state.total} correct"), style = MaterialTheme.typography.titleLarge, color = Amber)
             Text(
-                if (state.points >= 0) "+${state.points} puntos" else "${state.points} puntos",
+                if (state.points >= 0) tr("+${state.points} puntos", "+${state.points} points") else tr("${state.points} puntos", "${state.points} points"),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
-    BigButton("Otra ronda", onAgain, Modifier.fillMaxWidth(), ButtonStyle.Orange, Icons.Rounded.Refresh)
-    BigButton("Elegir categoría", onMenu, Modifier.fillMaxWidth(), ButtonStyle.Soft)
+    BigButton(tr("Otra ronda", "Another round"), onAgain, Modifier.fillMaxWidth(), ButtonStyle.Orange, Icons.Rounded.Refresh)
+    BigButton(tr("Elegir categoría", "Choose category"), onMenu, Modifier.fillMaxWidth(), ButtonStyle.Soft)
 }

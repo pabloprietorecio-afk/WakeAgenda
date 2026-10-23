@@ -1,5 +1,6 @@
 package com.wakeagenda.app.alarm
 
+import com.wakeagenda.app.i18n.tr
 import android.app.Notification
 import android.app.PendingIntent
 import android.app.Service
@@ -133,8 +134,8 @@ class AlarmService : Service() {
         val overlay = android.provider.Settings.canDrawOverlays(this)
         return NotificationCompat.Builder(this, if (overlay) AlarmConstants.CHANNEL_ALARMS_QUIET else AlarmConstants.CHANNEL_ALARMS)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle(label.ifBlank { "Alarma" })
-            .setContentText("Toca para responder y apagarla")
+            .setContentTitle(label.ifBlank { tr("Alarma", "Alarm") })
+            .setContentText(tr("Toca para responder y apagarla", "Tap to answer and turn it off"))
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(if (overlay) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_MAX)
             .setOngoing(true)

@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.components
 
+import com.wakeagenda.app.i18n.tr
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -27,7 +28,7 @@ fun SearchField(value: String, onValueChange: (String) -> Unit, placeholder: Str
         leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
         trailingIcon = {
             if (value.isNotEmpty()) {
-                IconButton(onClick = { onValueChange("") }) { Icon(Icons.Rounded.Close, contentDescription = "Borrar la búsqueda") }
+                IconButton(onClick = { onValueChange("") }) { Icon(Icons.Rounded.Close, contentDescription = tr("Borrar la búsqueda", "Clear search")) }
             }
         },
     )

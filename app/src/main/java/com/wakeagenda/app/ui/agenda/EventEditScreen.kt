@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.agenda
 
+import com.wakeagenda.app.i18n.tr
 import com.wakeagenda.app.ui.components.scrollWithBar
 import androidx.compose.animation.Crossfade
 import androidx.compose.material3.LocalContentColor
@@ -204,7 +205,7 @@ class EventEditViewModel @Inject constructor(
     }
 
     fun locationPermissionDenied() {
-        _state.update { it.copy(locationMessage = "Sin permiso de ubicación. Puedes escribir el lugar a mano.") }
+        _state.update { it.copy(locationMessage = tr("Sin permiso de ubicación. Puedes escribir el lugar a mano.", "No location permission. You can type the place by hand.")) }
     }
 
     fun useCurrentLocation() {
@@ -214,12 +215,12 @@ class EventEditViewModel @Inject constructor(
             _state.update { it.copy(locating = true, locationMessage = null) }
             val fix = places.currentLocation()
             if (fix == null) {
-                _state.update { it.copy(locating = false, locationMessage = "No se pudo obtener tu ubicación. Activa la ubicación del móvil e inténtalo de nuevo.") }
+                _state.update { it.copy(locating = false, locationMessage = tr("No se pudo obtener tu ubicación. Activa la ubicación del móvil e inténtalo de nuevo.", "Could not get your location. Turn on your phone's location and try again.")) }
                 return@launch
             }
             val place = places.reverse(fix.latitude, fix.longitude)
             if (place == null) {
-                _state.update { it.copy(locating = false, locationMessage = "Ubicación obtenida, pero no se pudo averiguar el nombre del lugar. Escríbelo a mano.") }
+                _state.update { it.copy(locating = false, locationMessage = tr("Ubicación obtenida, pero no se pudo averiguar el nombre del lugar. Escríbelo a mano.", "Location found, but the place name could not be determined. Type it by hand.")) }
                 return@launch
             }
             _state.update {
@@ -271,7 +272,7 @@ class EventEditViewModel @Inject constructor(
         if (s.location.isBlank()) {
             _state.update {
                 it.copy(
-                    weatherMessage = "Añade una ubicación para consultar el tiempo.",
+                    weatherMessage = tr("Añade una ubicación para consultar el tiempo.", "Add a location to check the weather."),
                     weatherSummary = null, weatherAdvice = null, weatherCode = null, weatherTempC = null,
                 )
             }
@@ -293,15 +294,15 @@ class EventEditViewModel @Inject constructor(
                     is WeatherResult.LocationNotFound -> st.copy(
                         weatherLoading = false, weatherSummary = null, weatherAdvice = null,
                         weatherCode = null, weatherTempC = null,
-                        weatherMessage = "No encuentro «${result.query}». Prueba con ciudad o población.",
+                        weatherMessage = tr("No encuentro «${result.query}». Prueba con ciudad o población.", "I can't find “${result.query}”. Try a city or town."),
                     )
                     WeatherResult.OutOfRange -> st.copy(
                         weatherLoading = false, weatherSummary = null, weatherAdvice = null,
-                        weatherMessage = "La previsión solo está disponible para los próximos 9 días.",
+                        weatherMessage = tr("La previsión solo está disponible para los próximos 9 días.", "The forecast is only available for the next 9 days."),
                     )
                     WeatherResult.NetworkError -> st.copy(
                         weatherLoading = false,
-                        weatherMessage = "No se pudo consultar el tiempo. Inténtalo de nuevo.",
+                        weatherMessage = tr("No se pudo consultar el tiempo. Inténtalo de nuevo.", "Could not check the weather. Try again."),
                     )
                 }
             }
@@ -315,7 +316,7 @@ class EventEditViewModel @Inject constructor(
             saveEvent(
                 Event(
                     id = s.id,
-                    title = s.title.trim().ifBlank { "Evento" },
+                    title = s.title.trim().ifBlank { tr("Evento", "Event") },
                     startMillis = start,
                     location = s.location.trim(),
                     description = s.description.trim(),
@@ -342,7 +343,7 @@ class EventEditViewModel @Inject constructor(
     }
 }
 
-private val dateFormatter = DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.forLanguageTag("es-ES"))
+private fun dateFormatter(): DateTimeFormatter = DateTimeFormatter.ofPattern("EEE d MMM yyyy", com.wakeagenda.app.i18n.appLocale())
 private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -374,10 +375,10 @@ fun EventEditScreen(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onClose, modifier = Modifier.size(56.dp)) {
-                Icon(Icons.Rounded.ArrowBack, contentDescription = "Volver", modifier = Modifier.size(30.dp))
+                Icon(Icons.Rounded.ArrowBack, contentDescription = tr("Volver", "Back"), modifier = Modifier.size(30.dp))
             }
             Text(
-                if (state.isNew) "Crear evento" else "Editar evento",
+                if (state.isNew) tr("Crear evento", "Create event") else tr("Editar evento", "Edit event"),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.padding(start = 8.dp),
@@ -388,7 +389,7 @@ fun EventEditScreen(
             OutlinedTextField(
                 value = state.title,
                 onValueChange = { v -> viewModel.update { it.copy(title = v) } },
-                label = { Text("Título del evento") },
+                label = { Text(tr("Título del evento", "Event title")) },
                 singleLine = true,
                 shape = MaterialTheme.shapes.medium,
                 textStyle = MaterialTheme.typography.titleMedium,
@@ -398,10 +399,10 @@ fun EventEditScreen(
 
         SoftCard {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SectionTitle("Cuándo")
+                SectionTitle(tr("Cuándo", "When"))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                     BigButton(
-                        text = state.date.format(dateFormatter),
+                        text = state.date.format(dateFormatter()),
                         onClick = { showDate = true },
                         icon = Icons.Rounded.Event,
                         style = ButtonStyle.Soft,
@@ -426,7 +427,7 @@ fun EventEditScreen(
                     OutlinedTextField(
                         value = state.location,
                         onValueChange = viewModel::onLocationTyped,
-                        label = { Text("Ubicación (ciudad o población)") },
+                        label = { Text(tr("Ubicación (ciudad o población)", "Location (city or town)")) },
                         singleLine = true,
                         shape = MaterialTheme.shapes.medium,
                         textStyle = MaterialTheme.typography.bodyLarge,
@@ -436,7 +437,7 @@ fun EventEditScreen(
                     )
                 }
                 BigButton(
-                    text = if (state.locating) "Buscando tu ubicación…" else "Usar mi ubicación (GPS)",
+                    text = if (state.locating) tr("Buscando tu ubicación…", "Finding your location…") else tr("Usar mi ubicación (GPS)", "Use my location (GPS)"),
                     onClick = {
                         val fine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
                         val coarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
@@ -469,7 +470,7 @@ fun EventEditScreen(
                                 Text(place.subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
-                        if (index == 0) Text("Más probable", style = MaterialTheme.typography.bodyMedium, color = Blue)
+                        if (index == 0) Text(tr("Más probable", "Most likely"), style = MaterialTheme.typography.bodyMedium, color = Blue)
                     }
                 }
             }
@@ -484,7 +485,7 @@ fun EventEditScreen(
                 OutlinedTextField(
                     value = state.description,
                     onValueChange = { v -> viewModel.update { it.copy(description = v) } },
-                    label = { Text("Descripción") },
+                    label = { Text(tr("Descripción", "Description")) },
                     minLines = 2,
                     shape = MaterialTheme.shapes.medium,
                     textStyle = MaterialTheme.typography.bodyLarge,
@@ -495,7 +496,7 @@ fun EventEditScreen(
 
         SoftCard {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SectionTitle("Categoría")
+                SectionTitle(tr("Categoría", "Category"))
                 BigChoiceRow(
                     options = EventCategory.entries.map { it to it.label },
                     selected = state.category,
@@ -510,10 +511,10 @@ fun EventEditScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconBadge(Icons.Rounded.Notifications, tint = Amber, background = AmberSoft, size = 40.dp)
                     Spacer(Modifier.width(10.dp))
-                    SectionTitle("Recordatorio")
+                    SectionTitle(tr("Recordatorio", "Reminder"))
                 }
                 BigChoiceRow(
-                    options = ReminderOptions.presets + (CUSTOM_REMINDER to "Personalizado"),
+                    options = ReminderOptions.presets + (CUSTOM_REMINDER to tr("Personalizado", "Custom")),
                     selected = state.reminderChoice,
                     onSelect = { c -> viewModel.update { it.copy(reminderChoice = c) } },
                     accent = Blue,
@@ -522,7 +523,7 @@ fun EventEditScreen(
                     OutlinedTextField(
                         value = state.customReminderText,
                         onValueChange = { v -> viewModel.update { it.copy(customReminderText = v.filter(Char::isDigit).take(5)) } },
-                        label = { Text("Minutos antes") },
+                        label = { Text(tr("Minutos antes", "Minutes before")) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         shape = MaterialTheme.shapes.medium,
@@ -535,7 +536,7 @@ fun EventEditScreen(
 
         Spacer(Modifier.height(4.dp))
         BigButton(
-            text = "Guardar evento",
+            text = tr("Guardar evento", "Save event"),
             onClick = { viewModel.save { onClose(); activity?.let(adsViewModel::onItemSaved) } },
             icon = Icons.Rounded.Done,
             style = ButtonStyle.Blue,
@@ -543,7 +544,7 @@ fun EventEditScreen(
         )
         if (!state.isNew) {
             BigButton(
-                text = "Eliminar evento",
+                text = tr("Eliminar evento", "Delete event"),
                 onClick = { viewModel.delete(onClose) },
                 icon = Icons.Rounded.Delete,
                 style = ButtonStyle.Danger,
@@ -567,9 +568,9 @@ fun EventEditScreen(
                         if (state.location.isNotBlank()) viewModel.refreshWeather()
                     }
                     showDate = false
-                }) { Text("Aceptar") }
+                }) { Text(tr("Aceptar", "OK")) }
             },
-            dismissButton = { TextButton(onClick = { showDate = false }) { Text("Cancelar") } },
+            dismissButton = { TextButton(onClick = { showDate = false }) { Text(tr("Cancelar", "Cancel")) } },
         ) { DatePicker(state = pickerState) }
     }
 
@@ -584,9 +585,9 @@ fun EventEditScreen(
                     viewModel.update { it.copy(time = LocalTime.of(pickerState.hour, pickerState.minute)) }
                     if (state.location.isNotBlank()) viewModel.refreshWeather()
                     showTime = false
-                }) { Text("Aceptar") }
+                }) { Text(tr("Aceptar", "OK")) }
             },
-            dismissButton = { TextButton(onClick = { showTime = false }) { Text("Cancelar") } },
+            dismissButton = { TextButton(onClick = { showTime = false }) { Text(tr("Cancelar", "Cancel")) } },
             text = {
                 // El selector de hora dibuja los números con displayLarge (96 sp en esta app) dentro de
                 // casillas de tamaño fijo y los cortaba; aquí se reduce solo para este selector.
@@ -622,7 +623,7 @@ private fun WeatherCard(state: EventEditState) {
     }
 }
 
-private val summaryRegex = Regex("""(.+?) · máx (-?\d+)° / mín (-?\d+)° · lluvia (\d+)%""")
+private val summaryRegex = Regex("""(.+?) · (?:máx|max) (-?\d+)° / (?:mín|min) (-?\d+)° · (?:lluvia|rain) (\d+)%""")
 
 @Composable
 private fun WeatherCardContent(state: EventEditState, scene: SceneColors?) {
@@ -649,7 +650,7 @@ private fun WeatherCardContent(state: EventEditState, scene: SceneColors?) {
                     }
                 }
                 Text(
-                    if (state.weatherLoading) "Actualizando…" else "Tiempo previsto",
+                    if (state.weatherLoading) tr("Actualizando…", "Updating…") else tr("Tiempo previsto", "Forecast"),
                     style = MaterialTheme.typography.labelLarge,
                     color = soft,
                     modifier = Modifier.padding(top = 2.dp),
@@ -660,15 +661,15 @@ private fun WeatherCardContent(state: EventEditState, scene: SceneColors?) {
                 Text(sky, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = ink)
                 // Tres datos siempre en las mismas columnas.
                 Row(Modifier.fillMaxWidth()) {
-                    WeatherStat("Máx", "$max°", ink, soft, Modifier.weight(1f))
-                    WeatherStat("Mín", "$min°", ink, soft, Modifier.weight(1f))
-                    WeatherStat("Lluvia", "$rain%", ink, soft, Modifier.weight(1f))
+                    WeatherStat(tr("Máx", "Max"), "$max°", ink, soft, Modifier.weight(1f))
+                    WeatherStat(tr("Mín", "Min"), "$min°", ink, soft, Modifier.weight(1f))
+                    WeatherStat(tr("Lluvia", "Rain"), "$rain%", ink, soft, Modifier.weight(1f))
                 }
             } else {
                 when {
                     state.weatherSummary != null -> Text(state.weatherSummary, style = MaterialTheme.typography.bodyLarge, color = ink)
                     state.weatherMessage != null -> Text(state.weatherMessage, style = MaterialTheme.typography.bodyMedium, color = soft)
-                    else -> Text("Indica ubicación y fecha para ver la previsión.", style = MaterialTheme.typography.bodyMedium, color = soft)
+                    else -> Text(tr("Indica ubicación y fecha para ver la previsión.", "Enter a location and date to see the forecast."), style = MaterialTheme.typography.bodyMedium, color = soft)
                 }
             }
             state.weatherAdvice?.let {

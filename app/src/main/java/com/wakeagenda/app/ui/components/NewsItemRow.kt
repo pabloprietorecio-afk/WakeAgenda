@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.components
 
+import com.wakeagenda.app.i18n.tr
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -46,7 +47,7 @@ fun NewsItemRow(item: NewsItem, modifier: Modifier = Modifier, highlighted: Bool
         if (url != null) {
             Icon(
                 Icons.AutoMirrored.Rounded.OpenInNew,
-                contentDescription = "Abrir la noticia",
+                contentDescription = tr("Abrir la noticia", "Open the story"),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(start = 10.dp).size(22.dp),
             )

@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.alarmring
 
+import com.wakeagenda.app.i18n.tr
 import com.wakeagenda.app.ui.components.VoiceToggle
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.rounded.VolumeOff
@@ -95,7 +96,7 @@ fun AlarmRingScreen(
                 VoiceToggle(voiceOn, onToggleVoice, Modifier.align(Alignment.CenterEnd))
             }
             Text(
-                state.label.ifBlank { "Despierta" },
+                state.label.ifBlank { tr("Despierta", "Wake up") },
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -133,7 +134,7 @@ fun AlarmRingScreen(
             Spacer(Modifier.height(10.dp))
             if (!state.finished) {
                 BigButton(
-                    text = "SUSPENDER · 3 MIN",
+                    text = tr("SUSPENDER · 3 MIN", "SNOOZE · 3 MIN"),
                     onClick = onSnooze,
                     icon = Icons.Rounded.Snooze,
                     style = ButtonStyle.Blue,
@@ -283,16 +284,16 @@ private fun SuccessOverlay(correct: Int, total: Int, onDone: () -> Unit) {
                 modifier = Modifier.size(160.dp),
             )
             Spacer(Modifier.height(16.dp))
-            Text("¡Buenos días!", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
+            Text(tr("¡Buenos días!", "Good morning!"), style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
             Text(
-                "Alarma desactivada",
+                tr("Alarma desactivada", "Alarm turned off"),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
             )
             if (correct > 0) {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "+${correct * com.wakeagenda.app.quiz.Scoring.ALARM_CORRECT} XP · $correct de $total aciertos",
+                    tr("+${correct * com.wakeagenda.app.quiz.Scoring.ALARM_CORRECT} XP · $correct de $total aciertos", "+${correct * com.wakeagenda.app.quiz.Scoring.ALARM_CORRECT} XP · $correct of $total correct"),
                     style = MaterialTheme.typography.titleMedium,
                     color = com.wakeagenda.app.ui.theme.Amber,
                 )

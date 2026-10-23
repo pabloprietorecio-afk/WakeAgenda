@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.components
 
+import com.wakeagenda.app.i18n.tr
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
@@ -32,14 +33,14 @@ import com.wakeagenda.app.ui.theme.Violet
 data class WeatherVisual(val icon: ImageVector, val tint: Color, val label: String)
 
 fun weatherVisual(code: Int): WeatherVisual = when (code) {
-    0 -> WeatherVisual(Icons.Rounded.WbSunny, Amber, "Despejado")
-    1, 2 -> WeatherVisual(Icons.Rounded.WbCloudy, Amber, "Poco nuboso")
-    3 -> WeatherVisual(Icons.Rounded.Cloud, InkSoft, "Nublado")
-    45, 48 -> WeatherVisual(Icons.Rounded.Cloud, InkSoft, "Niebla")
-    in 51..67, in 80..82 -> WeatherVisual(Icons.Rounded.Opacity, Blue, "Lluvia")
-    in 71..77, 85, 86 -> WeatherVisual(Icons.Rounded.AcUnit, Cyan, "Nieve")
-    95, 96, 99 -> WeatherVisual(Icons.Rounded.FlashOn, Violet, "Tormenta")
-    else -> WeatherVisual(Icons.Rounded.WbCloudy, InkSoft, "Variable")
+    0 -> WeatherVisual(Icons.Rounded.WbSunny, Amber, tr("Despejado", "Clear"))
+    1, 2 -> WeatherVisual(Icons.Rounded.WbCloudy, Amber, tr("Poco nuboso", "Partly cloudy"))
+    3 -> WeatherVisual(Icons.Rounded.Cloud, InkSoft, tr("Nublado", "Cloudy"))
+    45, 48 -> WeatherVisual(Icons.Rounded.Cloud, InkSoft, tr("Niebla", "Fog"))
+    in 51..67, in 80..82 -> WeatherVisual(Icons.Rounded.Opacity, Blue, tr("Lluvia", "Rain"))
+    in 71..77, 85, 86 -> WeatherVisual(Icons.Rounded.AcUnit, Cyan, tr("Nieve", "Snow"))
+    95, 96, 99 -> WeatherVisual(Icons.Rounded.FlashOn, Violet, tr("Tormenta", "Thunderstorm"))
+    else -> WeatherVisual(Icons.Rounded.WbCloudy, InkSoft, tr("Variable", "Changeable"))
 }
 
 /**

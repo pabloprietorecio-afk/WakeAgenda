@@ -1,5 +1,7 @@
 package com.wakeagenda.app.morning
 
+import com.wakeagenda.app.i18n.isSpanish
+import com.wakeagenda.app.i18n.tr
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -13,7 +15,7 @@ object MorningText {
         return minutes in (5 * 60)..(11 * 60)
     }
 
-    private val phrases = listOf(
+    private val phrasesEs = listOf(
         "Hoy es un buen día para empezar algo pequeño que te haga sentir orgulloso.",
         "Respira hondo: lo difícil ya lo has hecho, que es levantarte.",
         "Cada mañana es una hoja en blanco. Escribe una buena.",
@@ -47,6 +49,42 @@ object MorningText {
         "Cada día es una nueva oportunidad para hacerlo bien.",
     )
 
+    private val phrasesEn = listOf(
+        "Today is a good day to start something small that makes you proud.",
+        "Breathe deep: you've already done the hard part, which is getting up.",
+        "Every morning is a blank page. Write a good one.",
+        "You don't need to do it all today, just take the first step.",
+        "You can handle whatever comes. You've handled more before.",
+        "An early smile changes the rest of the day.",
+        "Today brings a new opportunity. Make the most of it.",
+        "Consistency beats talent when talent doesn't get up early.",
+        "Start calmly and move forward with enthusiasm.",
+        "The best part of the day hasn't happened yet.",
+        "A glass of water, a stretch, and off you go.",
+        "Do something today that tomorrow's you will thank you for.",
+        "Big changes start with small habits. This is one of them.",
+        "Choose the attitude you want for the next few hours.",
+        "Don't compare yourself to anyone. Compare yourself to yesterday's you.",
+        "Today, do it a little better than yesterday.",
+        "Today's effort is tomorrow's rest.",
+        "Trust yourself: you've spent your whole life solving things.",
+        "You deserve a great day. Go and get it.",
+        "Early risers don't always win, but they enjoy the whole day.",
+        "One step after another and you'll go far.",
+        "Don't let anything take away your drive today.",
+        "Look after yourself: eat well, move, and be kind to yourself.",
+        "Laugh early, because the day is contagious.",
+        "Do one thing at a time and do it well.",
+        "Today is one more day to be the best version of yourself.",
+        "Luck favours those who get moving.",
+        "What worries you shrinks once you start acting.",
+        "Start the day with good news: you're here.",
+        "Chin up, the world is waiting for you.",
+        "Every day is a new chance to get it right.",
+    )
+
+    private val phrases: List<String> get() = if (isSpanish()) phrasesEs else phrasesEn
+
     /** La frase cambia cada día y no se repite hasta pasadas [phraseCount] jornadas. */
     fun phraseFor(date: LocalDate): String = phrases[Math.floorMod(date.toEpochDay(), phrases.size.toLong()).toInt()]
 
@@ -54,32 +92,32 @@ object MorningText {
 
     /** «soleado», «lluvioso»... para completar «un día ...». */
     fun weatherAdjective(code: Int): String = when (code) {
-        0 -> "soleado"
-        1, 2 -> "con algunas nubes"
-        3 -> "nublado"
-        45, 48 -> "con niebla"
-        in 51..67, in 80..82 -> "lluvioso"
-        in 71..77, 85, 86 -> "con nieve"
-        95, 96, 99 -> "de tormenta"
-        else -> "variable"
+        0 -> tr("soleado", "sunny")
+        1, 2 -> tr("con algunas nubes", "partly cloudy")
+        3 -> tr("nublado", "cloudy")
+        45, 48 -> tr("con niebla", "foggy")
+        in 51..67, in 80..82 -> tr("lluvioso", "rainy")
+        in 71..77, 85, 86 -> tr("con nieve", "snowy")
+        95, 96, 99 -> tr("de tormenta", "stormy")
+        else -> tr("variable", "changeable")
     }
 
-    private val hourFormat = DateTimeFormatter.ofPattern("HH:mm")
+    private val hourFormat get() = DateTimeFormatter.ofPattern("HH:mm")
 
-    fun greeting(name: String): String = if (name.isBlank()) "¡Buenos días!" else "¡Buenos días, ${name.trim()}!"
+    fun greeting(name: String): String = if (name.isBlank()) tr("¡Buenos días!", "Good morning!") else tr("¡Buenos días, ${name.trim()}!", "Good morning, ${name.trim()}!")
 
     /** «Hoy te espera un día lluvioso en Madrid (14°C).» Sin datos del tiempo devuelve null. */
     fun weatherLine(city: String?, code: Int?, tempC: Int?): String? {
         if (code == null) return null
-        val place = city?.takeIf { it.isNotBlank() }?.let { " en $it" }.orEmpty()
+        val place = city?.takeIf { it.isNotBlank() }?.let { tr(" en $it", " in $it") }.orEmpty()
         val temp = tempC?.let { " ($it°C)" }.orEmpty()
-        return "Hoy te espera un día ${weatherAdjective(code)}$place$temp."
+        return tr("Hoy te espera un día ${weatherAdjective(code)}$place$temp.", "Today looks ${weatherAdjective(code)}$place$temp.")
     }
 
     /** «Tu primer evento es a las 09:00» o «Hoy no tienes eventos». */
     fun firstEventLine(title: String?, time: LocalTime?): String =
-        if (title == null || time == null) "Hoy no tienes más eventos en tu agenda."
-        else "Tu primer evento es a las ${time.format(hourFormat)}: $title."
+        if (title == null || time == null) tr("Hoy no tienes más eventos en tu agenda.", "You have no more events in your agenda today.")
+        else tr("Tu primer evento es a las ${time.format(hourFormat)}: $title.", "Your first event is at ${time.format(hourFormat)}: $title.")
 
     /** Texto completo que se muestra (sin saludo ni frase). */
     fun summary(city: String?, code: Int?, tempC: Int?, eventTitle: String?, eventTime: LocalTime?): String =

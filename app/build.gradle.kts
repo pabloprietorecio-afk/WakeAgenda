@@ -82,6 +82,14 @@ android {
         }
     }
 
+    // El idioma se elige dentro de la app (ES/EN): el AAB debe llevar ambos idiomas en el APK base
+    // y no dividirlos por idioma del móvil; si no, Google Play podría no entregar el inglés a un móvil en español.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

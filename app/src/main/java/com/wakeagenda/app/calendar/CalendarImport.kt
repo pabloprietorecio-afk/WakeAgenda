@@ -1,5 +1,6 @@
 package com.wakeagenda.app.calendar
 
+import com.wakeagenda.app.i18n.tr
 import com.wakeagenda.app.domain.model.Event
 import com.wakeagenda.app.domain.model.EventCategory
 import java.text.Normalizer
@@ -89,7 +90,7 @@ object CalendarImport {
     }
 
     fun toEvent(raw: RawInstance, zone: ZoneId): Event = Event(
-        title = raw.title?.trim().orEmpty().ifBlank { "(Sin título)" },
+        title = raw.title?.trim().orEmpty().ifBlank { tr("(Sin título)", "(No title)") },
         category = categoryFor(raw.title.orEmpty()),
         startMillis = startMillis(raw, zone),
         location = raw.location?.trim().orEmpty(),

@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.theme
 
+import com.wakeagenda.app.i18n.tr
 import android.graphics.Color as AndroidColor
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -18,14 +19,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 /** Preferencia de tema del usuario. */
-enum class ThemeMode(val label: String) {
-    SYSTEM("Automático (del sistema)"),
-    LIGHT("Claro"),
-    DARK("Oscuro"),
-    OCEAN("Océano"),
-    FOREST("Bosque"),
-    SUNSET("Atardecer"),
-    MIDNIGHT("Medianoche"),
+enum class ThemeMode(private val es: String, private val en: String) {
+    SYSTEM("Automático (del sistema)", "Automatic (system)"),
+    LIGHT("Claro", "Light"),
+    DARK("Oscuro", "Dark"),
+    OCEAN("Océano", "Ocean"),
+    FOREST("Bosque", "Forest"),
+    SUNSET("Atardecer", "Sunset"),
+    MIDNIGHT("Medianoche", "Midnight"),
+    ;
+
+    /** Nombre en el idioma activo (se calcula al pedirlo, no al cargar la clase). */
+    val label: String get() = tr(es, en)
 }
 
 /** Paleta de acento del tema elegido. */

@@ -28,10 +28,18 @@ object Scoring {
         AnswerSource.TRIVIA -> if (correct) TRIVIA_CORRECT else TRIVIA_WRONG
     }
 
-    private val titles = listOf(
-        "Dormilón", "Madrugador", "Despierto", "Espabilado", "Curioso",
-        "Listo", "Sabio", "Erudito", "Maestro", "Leyenda",
-    )
+    private val titles: List<String>
+        get() = if (com.wakeagenda.app.i18n.isSpanish()) {
+            listOf(
+                "Dormilón", "Madrugador", "Despierto", "Espabilado", "Curioso",
+                "Listo", "Sabio", "Erudito", "Maestro", "Leyenda",
+            )
+        } else {
+            listOf(
+                "Sleepyhead", "Early Bird", "Awake", "Sharp", "Curious",
+                "Clever", "Wise", "Scholar", "Master", "Legend",
+            )
+        }
 
     /** XP necesaria para llegar al nivel [n]: 50·n·(n−1) → nivel 2 = 100, nivel 3 = 300, nivel 4 = 600... */
     fun xpForLevel(n: Int): Int = 50 * n * (n - 1)

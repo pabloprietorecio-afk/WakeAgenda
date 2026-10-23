@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.more
 
+import com.wakeagenda.app.i18n.tr
 import com.wakeagenda.app.ui.components.scrollWithBar
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -95,8 +96,8 @@ class ImportCalendarViewModel @Inject constructor(
             _state.update {
                 it.copy(
                     loading = false,
-                    resultMessage = if (merged.isEmpty()) "No hay eventos próximos en los calendarios elegidos."
-                    else "Listo: ${merged.size} eventos al día en tu agenda.",
+                    resultMessage = if (merged.isEmpty()) tr("No hay eventos próximos en los calendarios elegidos.", "There are no upcoming events in the chosen calendars.")
+                    else tr("Listo: ${merged.size} eventos al día en tu agenda.", "Done: ${merged.size} events up to date in your agenda."),
                 )
             }
         }
@@ -116,26 +117,26 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
     Dialog(onDismissRequest = onDismiss) {
         SoftCard {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Importar calendario del móvil", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
+                Text(tr("Importar calendario del móvil", "Import phone calendar"), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
                 when {
                     !state.hasPermission -> {
                         Text(
-                            "Necesito leer los calendarios de tu teléfono (Google, Outlook/Hotmail… los que tengas añadidos en sus ajustes). Solo los leo; no cambio nada en ellos.",
+                            tr("Necesito leer los calendarios de tu teléfono (Google, Outlook/Hotmail… los que tengas añadidos en sus ajustes). Solo los leo; no cambio nada en ellos.", "I need to read the calendars on your phone (Google, Outlook/Hotmail… whichever you have added in its settings). I only read them; I don't change anything in them."),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        BigButton("Dar permiso", { launcher.launch(Manifest.permission.READ_CALENDAR) }, Modifier.fillMaxWidth(), ButtonStyle.Blue, Icons.Rounded.CalendarMonth)
+                        BigButton(tr("Dar permiso", "Grant permission"), { launcher.launch(Manifest.permission.READ_CALENDAR) }, Modifier.fillMaxWidth(), ButtonStyle.Blue, Icons.Rounded.CalendarMonth)
                     }
                     state.loading -> CircularProgressIndicator()
                     state.resultMessage != null -> Text(state.resultMessage.orEmpty(), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center)
                     state.calendars.isEmpty() -> Text(
-                        "No encuentro calendarios en el teléfono. Añade tu cuenta de Google u Outlook en Ajustes del móvil y vuelve a intentarlo.",
+                        tr("No encuentro calendarios en el teléfono. Añade tu cuenta de Google u Outlook en Ajustes del móvil y vuelve a intentarlo.", "I can't find any calendars on the phone. Add your Google or Outlook account in your phone's Settings and try again."),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     else -> {
                         Text(
-                            "Elige qué calendarios traer (los próximos 12 meses). Se puede repetir sin duplicar.",
+                            tr("Elige qué calendarios traer (los próximos 12 meses). Se puede repetir sin duplicar.", "Choose which calendars to bring in (the next 12 months). You can repeat it without creating duplicates."),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -154,10 +155,10 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
                                 }
                             }
                         }
-                        BigButton("Importar", viewModel::import, Modifier.fillMaxWidth(), ButtonStyle.Orange, enabled = state.selected.isNotEmpty())
+                        BigButton(tr("Importar", "Import"), viewModel::import, Modifier.fillMaxWidth(), ButtonStyle.Orange, enabled = state.selected.isNotEmpty())
                     }
                 }
-                BigButton("Cerrar", onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Soft)
+                BigButton(tr("Cerrar", "Close"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Soft)
             }
         }
     }

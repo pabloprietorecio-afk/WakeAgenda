@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.agenda
 
+import com.wakeagenda.app.i18n.tr
 import com.wakeagenda.app.ui.components.scrollWithBar
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -72,7 +73,7 @@ fun EventPopupScreen(event: Event?, onDismiss: () -> Unit, onOpen: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (event == null) {
-                Text("Cargando recordatorio…", style = MaterialTheme.typography.titleLarge)
+                Text(tr("Cargando recordatorio…", "Loading reminder…"), style = MaterialTheme.typography.titleLarge)
                 return@Column
             }
             val style = event.category.style()
@@ -80,8 +81,8 @@ fun EventPopupScreen(event: Event?, onDismiss: () -> Unit, onOpen: () -> Unit) {
             val start = Instant.ofEpochMilli(event.startMillis).atZone(zone)
             val minutes = Duration.between(Instant.now(), start.toInstant()).toMinutes()
             val whenText = when {
-                minutes in 1..59 -> "En $minutes min · ${start.format(hourFormat)}"
-                minutes <= 0 -> "Ahora · ${start.format(hourFormat)}"
+                minutes in 1..59 -> tr("En $minutes min · ${start.format(hourFormat)}", "In $minutes min · ${start.format(hourFormat)}")
+                minutes <= 0 -> tr("Ahora · ${start.format(hourFormat)}", "Now · ${start.format(hourFormat)}")
                 else -> "${start.toLocalDate().relativeLabel()} · ${start.format(hourFormat)}"
             }
 
@@ -96,7 +97,7 @@ fun EventPopupScreen(event: Event?, onDismiss: () -> Unit, onOpen: () -> Unit) {
                     )
                     Spacer(Modifier.height(14.dp))
                     Text(
-                        "RECORDATORIO · ${event.category.label.uppercase()}",
+                        tr("RECORDATORIO", "REMINDER") + " · ${event.category.label.uppercase()}",
                         style = MaterialTheme.typography.titleMedium,
                         color = style.accent,
                     )
@@ -133,7 +134,7 @@ fun EventPopupScreen(event: Event?, onDismiss: () -> Unit, onOpen: () -> Unit) {
 
             Spacer(Modifier.height(24.dp))
             BigButton(
-                text = "Entendido",
+                text = tr("Entendido", "Got it"),
                 onClick = onDismiss,
                 icon = Icons.Rounded.Done,
                 style = ButtonStyle.Blue,
@@ -141,7 +142,7 @@ fun EventPopupScreen(event: Event?, onDismiss: () -> Unit, onOpen: () -> Unit) {
             )
             Spacer(Modifier.height(12.dp))
             BigButton(
-                text = "Abrir WakeAgenda",
+                text = tr("Abrir WakeAgenda", "Open WakeAgenda"),
                 onClick = onOpen,
                 style = ButtonStyle.Soft,
                 modifier = Modifier.fillMaxWidth(),

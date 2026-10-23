@@ -67,10 +67,41 @@ class UserPrefs @Inject constructor(
     private val _homePlace = MutableStateFlow(readHomePlace())
     val homePlace: StateFlow<HomePlace?> = _homePlace.asStateFlow()
 
+    /**
+     * `true` si el usuario eligió su ciudad a mano (entonces nunca se sustituye). Quien ya tenía una ciudad
+     * guardada antes de existir la detección automática se considera «manual».
+     */
+    val homeIsManual: Boolean
+        get() = if (prefs.contains(KEY_HOME_MANUAL)) prefs.getBoolean(KEY_HOME_MANUAL, false) else _homePlace.value != null
+
+    /** Cuándo se detectó por última vez la ciudad con el GPS (0 = nunca). */
+    val homeAutoDetectedAt: Long get() = prefs.getLong(KEY_HOME_AUTO_AT, 0L)
+
+    /** Si ya se pidió el permiso de ubicación al abrir la app (para no insistir en cada arranque). */
+    var locationPermissionAsked: Boolean
+        get() = prefs.getBoolean(KEY_LOCATION_ASKED, false)
+        set(value) { prefs.edit().putBoolean(KEY_LOCATION_ASKED, value).apply() }
+
+    /** Guarda la ciudad detectada por GPS; no hace nada si el usuario eligió la suya a mano. */
+    fun setAutoHomePlace(place: HomePlace) {
+        if (homeIsManual) return
+        prefs.edit()
+            .putBoolean(KEY_HOME_MANUAL, false)
+            .putLong(KEY_HOME_AUTO_AT, System.currentTimeMillis())
+            .putString(KEY_HOME_NAME, place.name)
+            .putString(KEY_HOME_LAT, place.latitude.toString())
+            .putString(KEY_HOME_LON, place.longitude.toString())
+            .putString(KEY_HOME_COUNTRY, place.countryCode)
+            .apply()
+        _homePlace.value = place
+    }
+
+    /** Ciudad elegida por el usuario (manual). Con `null` se vuelve a la detección automática. */
     fun setHomePlace(place: HomePlace?) {
         prefs.edit().apply {
+            putBoolean(KEY_HOME_MANUAL, place != null)
             if (place == null) {
-                remove(KEY_HOME_NAME).remove(KEY_HOME_LAT).remove(KEY_HOME_LON).remove(KEY_HOME_COUNTRY)
+                remove(KEY_HOME_NAME).remove(KEY_HOME_LAT).remove(KEY_HOME_LON).remove(KEY_HOME_COUNTRY).remove(KEY_HOME_AUTO_AT)
             } else {
                 putString(KEY_HOME_NAME, place.name)
                 putString(KEY_HOME_LAT, place.latitude.toString())
@@ -120,6 +151,9 @@ class UserPrefs @Inject constructor(
         const val KEY_HOME_LAT = "home_lat"
         const val KEY_HOME_LON = "home_lon"
         const val KEY_HOME_COUNTRY = "home_country"
+        const val KEY_HOME_MANUAL = "home_manual"
+        const val KEY_HOME_AUTO_AT = "home_auto_at"
+        const val KEY_LOCATION_ASKED = "location_asked"
         const val KEY_FAV_TV = "favorite_tv"
         const val KEY_FAV_RADIO = "favorite_radio"
     }

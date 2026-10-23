@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.tv
 
+import com.wakeagenda.app.i18n.tr
 import com.wakeagenda.app.ui.components.scrollWithBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -99,11 +100,11 @@ fun TvDialog(
     Dialog(onDismissRequest = onDismiss) {
         SoftCard {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Televisión", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                Text(tr("Televisión", "Television"), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                 when (result) {
                     null -> Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                     is TvChannelsResult.Error -> Text(
-                        "No he podido cargar los canales. Comprueba tu conexión e inténtalo de nuevo." +
+                        tr("No he podido cargar los canales. Comprueba tu conexión e inténtalo de nuevo.", "Could not load the channels. Check your connection and try again.") +
                             if (result.detail.isBlank()) "" else "\n(${result.detail})",
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -121,7 +122,7 @@ fun TvDialog(
                             openChosen = true
                             openName = if (open == key) null else key
                         }
-                        SearchField(query, { query = it }, "Buscar una cadena")
+                        SearchField(query, { query = it }, tr("Buscar una cadena", "Search for a channel"))
                         val startWatching = { channel: TvChannel ->
                             onWatching()
                             // Sin emisión directa (Mediaset): se abre su web fuera de la app; el visor integrado no pinta el vídeo.
@@ -135,7 +136,7 @@ fun TvDialog(
                                 val found = allChannels.filter { matchesSearch(it.name, query) }
                                 if (found.isEmpty()) {
                                     Text(
-                                        "Ninguna cadena coincide con «${query.trim()}».",
+                                        tr("Ninguna cadena coincide con «${query.trim()}».", "No channel matches “${query.trim()}”."),
                                         style = MaterialTheme.typography.bodyLarge,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.padding(vertical = 10.dp),
@@ -147,7 +148,7 @@ fun TvDialog(
                             } else {
                                 if (favoriteChannels.isNotEmpty()) {
                                     val expanded = open == FAVORITES_KEY
-                                    SectionHeader("Favoritos (${favoriteChannels.size})", expanded, favorite = true) { toggleSection(FAVORITES_KEY) }
+                                    SectionHeader(tr("Favoritos (${favoriteChannels.size})", "Favorites (${favoriteChannels.size})"), expanded, favorite = true) { toggleSection(FAVORITES_KEY) }
                                     if (expanded) {
                                         favoriteChannels.forEach { channel ->
                                             ChannelRow(channel, true, { onToggleFavorite(channel.name) }) { startWatching(channel) }
@@ -166,13 +167,13 @@ fun TvDialog(
                             }
                         }
                         Text(
-                            "Toca la estrella para guardar un canal en Favoritos.",
+                            tr("Toca la estrella para guardar un canal en Favoritos.", "Tap the star to save a channel to Favorites."),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
-                BigButton("Cerrar", onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
+                BigButton(tr("Cerrar", "Close"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
             }
         }
     }
@@ -193,7 +194,7 @@ private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: 
             .setHandleAudioBecomingNoisy(true)
             .build()
     }
-    var message by remember(channel.name) { mutableStateOf<String?>("Conectando…") }
+    var message by remember(channel.name) { mutableStateOf<String?>(tr("Conectando…", "Connecting…")) }
     var failed by remember(channel.name) { mutableStateOf(false) }
     DisposableEffect(player) {
         val queue = ArrayDeque(channel.urls)
@@ -207,7 +208,7 @@ private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: 
         val listener = object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
                 when (playbackState) {
-                    Player.STATE_BUFFERING -> if (!failed) message = "Conectando…"
+                    Player.STATE_BUFFERING -> if (!failed) message = tr("Conectando…", "Connecting…")
                     Player.STATE_READY -> message = null
                     else -> Unit
                 }
@@ -216,13 +217,13 @@ private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: 
             override fun onPlayerError(error: PlaybackException) {
                 if (next()) return
                 failed = true
-                message = "No he podido reproducir este canal ahora mismo. (${error.errorCodeName})"
+                message = tr("No he podido reproducir este canal ahora mismo. (${error.errorCodeName})", "Could not play this channel right now. (${error.errorCodeName})")
             }
         }
         player.addListener(listener)
         if (!next()) {
             failed = true
-            message = "Este canal no tiene emisión disponible."
+            message = tr("Este canal no tiene emisión disponible.", "This channel has no stream available.")
         }
         onDispose {
             player.removeListener(listener)
@@ -260,25 +261,25 @@ private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: 
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Text(
-                            "Ver la tele en horizontal es Premium",
+                            tr("Ver la tele en horizontal es Premium", "Watching TV in landscape is Premium"),
                             color = Color.White,
                             style = MaterialTheme.typography.titleLarge,
                             textAlign = TextAlign.Center,
                         )
                         Text(
-                            "Gira el móvil a vertical para seguir viéndola gratis.",
+                            tr("Gira el móvil a vertical para seguir viéndola gratis.", "Turn your phone upright to keep watching for free."),
                             color = Color.White.copy(alpha = 0.85f),
                             style = MaterialTheme.typography.bodyMedium,
                             textAlign = TextAlign.Center,
                         )
-                        BigButton("Pásate a Premium", onGoPremium, Modifier.widthIn(max = 360.dp).fillMaxWidth(), ButtonStyle.Orange, compact = true)
+                        BigButton(tr("Pásate a Premium", "Go Premium"), onGoPremium, Modifier.widthIn(max = 360.dp).fillMaxWidth(), ButtonStyle.Orange, compact = true)
                     }
                 }
             }
             Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(channel.name, color = Color.White, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).padding(start = 8.dp))
                 IconButton(onClick = onClose) {
-                    Icon(Icons.Rounded.Close, "Cerrar el canal", tint = Color.White, modifier = Modifier.size(30.dp))
+                    Icon(Icons.Rounded.Close, tr("Cerrar el canal", "Close the channel"), tint = Color.White, modifier = Modifier.size(30.dp))
                 }
             }
         }

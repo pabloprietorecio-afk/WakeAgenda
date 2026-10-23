@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.alarms
 
+import com.wakeagenda.app.i18n.tr
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.LaunchedEffect
 import android.content.Intent
@@ -159,8 +160,8 @@ fun AlarmListScreen(
             )
         } else {
             ScreenHeader(
-                "Alarmas",
-                if (alarms.size >= 2) "Mantén pulsada una alarma para seleccionar varias" else "Tus despertadores, siempre a tiempo",
+                tr("Alarmas", "Alarms"),
+                if (alarms.size >= 2) tr("Mantén pulsada una alarma para seleccionar varias", "Press and hold an alarm to select several") else tr("Tus despertadores, siempre a tiempo", "Your alarms, always on time"),
             )
             FullScreenIntentBanner()
             OverlayBanner()
@@ -209,14 +210,14 @@ fun AlarmListScreen(
                     .padding(vertical = 12.dp),
             ) {
                 BigButton(
-                    text = "Cancelar",
+                    text = tr("Cancelar", "Cancel"),
                     onClick = viewModel::clearSelection,
                     icon = Icons.Rounded.Close,
                     style = ButtonStyle.Soft,
                     modifier = Modifier.weight(1f),
                 )
                 BigButton(
-                    text = "Eliminar (${selected.size})",
+                    text = tr("Eliminar (${selected.size})", "Delete (${selected.size})"),
                     onClick = { confirmDelete = true },
                     icon = Icons.Rounded.Delete,
                     style = ButtonStyle.Danger,
@@ -225,7 +226,7 @@ fun AlarmListScreen(
             }
         } else {
             BigButton(
-                text = "Nueva alarma",
+                text = tr("Nueva alarma", "New alarm"),
                 onClick = { onEdit(-1L) },
                 icon = Icons.Rounded.Add,
                 style = ButtonStyle.Orange,
@@ -258,17 +259,17 @@ fun AlarmListScreen(
         val n = selected.size
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text(if (n == 1) "¿Eliminar 1 alarma?" else "¿Eliminar $n alarmas?") },
-            text = { Text("Esta acción no se puede deshacer.") },
+            title = { Text(if (n == 1) tr("¿Eliminar 1 alarma?", "Delete 1 alarm?") else tr("¿Eliminar $n alarmas?", "Delete $n alarms?")) },
+            text = { Text(tr("Esta acción no se puede deshacer.", "This action cannot be undone.")) },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.deleteSelected()
                     confirmDelete = false
-                }) { Text("Eliminar", style = MaterialTheme.typography.titleMedium, color = ErrorRed) }
+                }) { Text(tr("Eliminar", "Delete"), style = MaterialTheme.typography.titleMedium, color = ErrorRed) }
             },
             dismissButton = {
                 TextButton(onClick = { confirmDelete = false }) {
-                    Text("Cancelar", style = MaterialTheme.typography.titleMedium)
+                    Text(tr("Cancelar", "Cancel"), style = MaterialTheme.typography.titleMedium)
                 }
             },
         )
@@ -289,10 +290,10 @@ private fun SelectionHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onCancel, modifier = Modifier.size(52.dp)) {
-            Icon(Icons.Rounded.Close, contentDescription = "Salir de la selección", modifier = Modifier.size(30.dp))
+            Icon(Icons.Rounded.Close, contentDescription = tr("Salir de la selección", "Exit selection"), modifier = Modifier.size(30.dp))
         }
         Text(
-            if (count == 1) "1 seleccionada" else "$count seleccionadas",
+            if (count == 1) tr("1 seleccionada", "1 selected") else tr("$count seleccionadas", "$count selected"),
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier
@@ -301,7 +302,7 @@ private fun SelectionHeader(
         )
         if (!allSelected) {
             TextButton(onClick = onSelectAll) {
-                Text("Todas", style = MaterialTheme.typography.titleMedium, color = Orange)
+                Text(tr("Todas", "All"), style = MaterialTheme.typography.titleMedium, color = Orange)
             }
         }
     }
@@ -339,7 +340,7 @@ private fun AlarmCard(
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha),
                 )
                 Text(
-                    "${alarm.label.ifBlank { "Alarma" }} · ${alarm.repeatSummary()}",
+                    "${alarm.label.ifBlank { tr("Alarma", "Alarm") }} · ${alarm.repeatSummary()}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha),
                     maxLines = 1,
@@ -368,7 +369,7 @@ private fun SelectionMark(selected: Boolean) {
         contentAlignment = Alignment.Center,
     ) {
         if (selected) {
-            Icon(Icons.Rounded.Check, contentDescription = "Seleccionada", tint = Color.White, modifier = Modifier.size(28.dp))
+            Icon(Icons.Rounded.Check, contentDescription = tr("Seleccionada", "Selected"), tint = Color.White, modifier = Modifier.size(28.dp))
         }
     }
 }
@@ -383,12 +384,12 @@ private fun EmptyAlarms(modifier: Modifier = Modifier) {
         IconBadge(Icons.Rounded.Alarm, tint = Orange, background = OrangeSoft, size = 120.dp)
         Spacer(Modifier.height(16.dp))
         Text(
-            "Aún no tienes alarmas",
+            tr("Aún no tienes alarmas", "You have no alarms yet"),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onBackground,
         )
         Text(
-            "Crea la primera en un toque",
+            tr("Crea la primera en un toque", "Create the first one in one tap"),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -415,12 +416,12 @@ private fun FullScreenIntentBanner() {
     SoftCard(Modifier.padding(bottom = 14.dp), container = OrangeSoft) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                "Activa las notificaciones a pantalla completa para que la alarma pueda abrirse con el móvil bloqueado.",
+                tr("Activa las notificaciones a pantalla completa para que la alarma pueda abrirse con el móvil bloqueado.", "Turn on full-screen notifications so the alarm can open while your phone is locked."),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             BigButton(
-                text = "Abrir ajustes",
+                text = tr("Abrir ajustes", "Open settings"),
                 onClick = {
                     context.startActivity(
                         Intent(
@@ -449,12 +450,12 @@ private fun OverlayBanner() {
     SoftCard(Modifier.padding(bottom = 14.dp), container = OrangeSoft) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                "Para que la alarma y los avisos aparezcan como ventana aunque uses otra app, activa «Mostrar sobre otras apps».",
+                tr("Para que la alarma y los avisos aparezcan como ventana aunque uses otra app, activa «Mostrar sobre otras apps».", "So the alarm and alerts appear as a window even when you are using another app, turn on “Display over other apps”."),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             BigButton(
-                text = "Activar ventana emergente",
+                text = tr("Activar ventana emergente", "Turn on pop-up window"),
                 onClick = {
                     context.startActivity(
                         Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))

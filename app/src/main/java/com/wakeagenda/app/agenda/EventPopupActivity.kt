@@ -2,6 +2,7 @@ package com.wakeagenda.app.agenda
 
 import android.app.NotificationManager
 import android.content.Intent
+import android.content.Context
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -19,6 +20,7 @@ import com.wakeagenda.app.ui.agenda.EventPopupScreen
 import com.wakeagenda.app.ui.theme.SyncSystemBars
 import com.wakeagenda.app.ui.theme.WakeAgendaTheme
 import com.wakeagenda.app.ui.theme.isDark
+import com.wakeagenda.app.i18n.LanguageManager
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -45,6 +47,10 @@ class EventPopupActivity : ComponentActivity() {
 
     private val viewModel: EventPopupViewModel by viewModels()
     @Inject lateinit var userPrefs: com.wakeagenda.app.data.prefs.UserPrefs
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LanguageManager.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

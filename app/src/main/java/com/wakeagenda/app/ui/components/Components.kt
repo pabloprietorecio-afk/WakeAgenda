@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.components
 
+import com.wakeagenda.app.i18n.tr
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -264,7 +265,7 @@ fun WakeLogo(modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.headlineMedium,
             )
             Text(
-                "Despierta · Organiza · Vive mejor",
+                tr("Despierta · Organiza · Vive mejor", "Wake up · Organize · Live better"),
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.premium
 
+import com.wakeagenda.app.i18n.tr
 import com.wakeagenda.app.ui.components.scrollWithBar
 import android.app.Activity
 import android.content.Context
@@ -71,7 +72,7 @@ fun PremiumScreen(onBack: () -> Unit, viewModel: AdsViewModel = hiltViewModel())
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack, modifier = Modifier.size(52.dp)) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Volver", modifier = Modifier.size(30.dp))
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tr("Volver", "Back"), modifier = Modifier.size(30.dp))
             }
             Text("Premium", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground)
         }
@@ -81,14 +82,14 @@ fun PremiumScreen(onBack: () -> Unit, viewModel: AdsViewModel = hiltViewModel())
                 IconBadge(Icons.Rounded.WorkspacePremium, tint = Amber, background = OrangeSoft, size = 88.dp)
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    if (isPremium) "Ya eres Premium" else "WakeAgenda sin anuncios",
+                    if (isPremium) tr("Ya eres Premium", "You're Premium") else tr("WakeAgenda sin anuncios", "WakeAgenda without ads"),
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    if (isPremium) "Gracias por apoyar WakeAgenda." else "Disfruta la app sin interrupciones.",
+                    if (isPremium) tr("Gracias por apoyar WakeAgenda.", "Thank you for supporting WakeAgenda.") else tr("Disfruta la app sin interrupciones.", "Enjoy the app without interruptions."),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -98,16 +99,16 @@ fun PremiumScreen(onBack: () -> Unit, viewModel: AdsViewModel = hiltViewModel())
 
         SoftCard {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Benefit(Icons.Rounded.Block, "Sin banners ni pantallas de anuncio")
-                Benefit(Icons.Rounded.Payments, "Pago único: sin suscripción ni renovaciones")
-                Benefit(Icons.Rounded.AlarmOn, "Las alarmas nunca llevan anuncios, ni con la versión gratuita")
-                Benefit(Icons.Rounded.Favorite, "Ayudas a que WakeAgenda siga mejorando")
+                Benefit(Icons.Rounded.Block, tr("Sin banners ni pantallas de anuncio", "No banners or ad screens"))
+                Benefit(Icons.Rounded.Payments, tr("Pago único: sin suscripción ni renovaciones", "One-time payment: no subscription or renewals"))
+                Benefit(Icons.Rounded.AlarmOn, tr("Las alarmas nunca llevan anuncios, ni con la versión gratuita", "Alarms never show ads, not even in the free version"))
+                Benefit(Icons.Rounded.Favorite, tr("Ayudas a que WakeAgenda siga mejorando", "You help WakeAgenda keep improving"))
             }
         }
 
         if (!isPremium) {
             BigButton(
-                text = price?.let { "Quitar anuncios · $it" } ?: "Cargando precio…",
+                text = price?.let { tr("Quitar anuncios · $it", "Remove ads · $it") } ?: tr("Cargando precio…", "Loading price…"),
                 onClick = { activity?.let(viewModel::purchase) },
                 icon = Icons.Rounded.WorkspacePremium,
                 style = ButtonStyle.Orange,
@@ -115,7 +116,7 @@ fun PremiumScreen(onBack: () -> Unit, viewModel: AdsViewModel = hiltViewModel())
                 modifier = Modifier.fillMaxWidth(),
             )
             BigButton(
-                text = "Restaurar compra",
+                text = tr("Restaurar compra", "Restore purchase"),
                 onClick = viewModel::refreshPremium,
                 style = ButtonStyle.Soft,
                 modifier = Modifier.fillMaxWidth(),
@@ -123,10 +124,10 @@ fun PremiumScreen(onBack: () -> Unit, viewModel: AdsViewModel = hiltViewModel())
         }
 
         val message = when (val s = status) {
-            PurchaseStatus.Pending -> "Tu pago está pendiente. Premium se activará cuando Google Play lo confirme."
-            PurchaseStatus.Cancelled -> "Compra cancelada. No se ha cobrado nada."
+            PurchaseStatus.Pending -> tr("Tu pago está pendiente. Premium se activará cuando Google Play lo confirme.", "Your payment is pending. Premium will activate when Google Play confirms it.")
+            PurchaseStatus.Cancelled -> tr("Compra cancelada. No se ha cobrado nada.", "Purchase cancelled. You have not been charged.")
             is PurchaseStatus.Error -> s.message
-            else -> if (!isPremium && price == null) "Si el precio no aparece, comprueba tu conexión y que Google Play esté disponible." else null
+            else -> if (!isPremium && price == null) tr("Si el precio no aparece, comprueba tu conexión y que Google Play esté disponible.", "If the price doesn't appear, check your connection and that Google Play is available.") else null
         }
         if (message != null) {
             Text(

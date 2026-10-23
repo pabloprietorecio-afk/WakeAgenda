@@ -1,19 +1,23 @@
 package com.wakeagenda.app.alarm
 
+import com.wakeagenda.app.i18n.tr
 import java.time.LocalDate
 import kotlin.random.Random
 
-enum class QuestionCategory(val label: String) {
-    GENERAL("Cultura general"),
-    GEOGRAPHY("Geografía"),
-    HISTORY("Historia"),
-    SCIENCE("Ciencia"),
-    ARTS("Arte y literatura"),
-    LANGUAGE("Lengua"),
-    SPORTS("Deportes"),
-    TRIVIA("Curiosidades"),
-    MATH("Cálculo"),
-    LOGIC("Lógica"),
+enum class QuestionCategory(private val es: String, private val en: String) {
+    GENERAL("Cultura general", "General knowledge"),
+    GEOGRAPHY("Geografía", "Geography"),
+    HISTORY("Historia", "History"),
+    SCIENCE("Ciencia", "Science"),
+    ARTS("Arte y literatura", "Art and literature"),
+    LANGUAGE("Lengua", "Language"),
+    SPORTS("Deportes", "Sports"),
+    TRIVIA("Curiosidades", "Fun facts"),
+    MATH("Cálculo", "Math"),
+    LOGIC("Lógica", "Logic"),
+    ;
+
+    val label: String get() = tr(es, en)
 }
 
 data class Question(
@@ -104,7 +108,7 @@ object QuestionGenerator {
                 20 -> rnd.nextInt(1, 21) * 5
                 else -> rnd.nextInt(1, 21) * 10
             }
-            "$percent% de $base =" to base * percent / 100
+            tr("$percent% de $base =", "$percent% of $base =") to base * percent / 100
         }
         5 -> { val n = rnd.nextInt(2, 16); "${n}² =" to n * n }
         6 -> { val a = rnd.nextInt(2, 20); val b = rnd.nextInt(2, 10); val c = rnd.nextInt(2, 10); "$a + $b × $c =" to a + b * c }
@@ -124,7 +128,11 @@ object QuestionGenerator {
 
     // --- Lógica procedural: secuencias, letras, días y horas ----------------------------------
 
-    private val weekDays = listOf("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
+    private val weekDays: List<String>
+        get() = tr(
+            "lunes|martes|miércoles|jueves|viernes|sábado|domingo",
+            "Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday",
+        ).split('|')
 
     private fun logicQuestion(day: Long, slot: Int, rnd: Random): Question = when (rnd.nextInt(6)) {
         0 -> sequenceQuestion(rnd)
@@ -135,7 +143,7 @@ object QuestionGenerator {
     }
 
     private fun letterSequenceQuestion(rnd: Random): Question {
-        val alphabet = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ"
+        val alphabet = tr("ABCDEFGHIJKLMNÑOPQRSTUVWXYZ", "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
         val step = rnd.nextInt(1, 4)
         val start = rnd.nextInt(0, alphabet.length - step * 5)
         val letters = List(5) { alphabet[start + step * it].toString() }
@@ -150,7 +158,7 @@ object QuestionGenerator {
             .take(3)
         return buildQuestion(
             QuestionCategory.LOGIC,
-            "¿Qué letra sigue?\n${letters.take(4).joinToString(", ")}, …",
+            tr("¿Qué letra sigue?", "Which letter comes next?") + "\n${letters.take(4).joinToString(", ")}, …",
             answer, distractors, rnd,
         )
     }
@@ -160,8 +168,8 @@ object QuestionGenerator {
         val n = rnd.nextInt(2, 13).let { if (it == 7) 9 else it }
         val future = rnd.nextBoolean()
         val answerIndex = Math.floorMod(if (future) today + n else today - n, 7)
-        val text = if (future) "Si hoy es ${weekDays[today]}, ¿qué día será dentro de $n días?"
-        else "Si hoy es ${weekDays[today]}, ¿qué día fue hace $n días?"
+        val text = if (future) tr("Si hoy es ${weekDays[today]}, ¿qué día será dentro de $n días?", "If today is ${weekDays[today]}, what day will it be in $n days?")
+        else tr("Si hoy es ${weekDays[today]}, ¿qué día fue hace $n días?", "If today is ${weekDays[today]}, what day was it $n days ago?")
         val others = weekDays.indices.filter { it != answerIndex }.shuffled(rnd).take(3).map { weekDays[it].replaceFirstChar(Char::titlecase) }
         return buildQuestion(QuestionCategory.LOGIC, text, weekDays[answerIndex].replaceFirstChar(Char::titlecase), others, rnd)
     }
@@ -179,7 +187,7 @@ object QuestionGenerator {
             .take(3)
         return buildQuestion(
             QuestionCategory.LOGIC,
-            "Son las ${fmt(startMinutes)}. ¿Qué hora será dentro de $delta minutos?",
+            tr("Son las ${fmt(startMinutes)}. ¿Qué hora será dentro de $delta minutos?", "It is ${fmt(startMinutes)}. What time will it be in $delta minutes?"),
             answer, distractors, rnd,
         )
     }
@@ -207,7 +215,7 @@ object QuestionGenerator {
             .take(3)
         return buildQuestion(
             QuestionCategory.LOGIC,
-            "¿Cuál continúa la secuencia?\n$shown, …",
+            tr("¿Cuál continúa la secuencia?", "Which number continues the sequence?") + "\n$shown, …",
             answer.toString(),
             distractors.map { it.toString() },
             rnd,

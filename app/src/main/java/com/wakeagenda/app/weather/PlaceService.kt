@@ -57,7 +57,7 @@ internal fun httpGetJson(url: String): JSONObject {
 class PlaceService @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
-    private val spanish = Locale.forLanguageTag("es-ES")
+    private val spanish: Locale get() = com.wakeagenda.app.i18n.appLocale()
 
     /** Busca poblaciones por nombre con el Geocoder del sistema (sin claves ni servicios de terceros). */
     suspend fun search(query: String): List<Place> = withContext(Dispatchers.IO) {

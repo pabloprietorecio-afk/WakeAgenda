@@ -26,7 +26,7 @@ class MorningSpeaker(context: Context, private val usage: Int = AudioAttributes.
             if (status != TextToSpeech.SUCCESS || engine == null) {
                 ready.complete(false)
             } else {
-                val lang = engine.setLanguage(Locale.forLanguageTag("es-ES"))
+                val lang = engine.setLanguage(com.wakeagenda.app.i18n.appLocale())
                 val ok = lang != TextToSpeech.LANG_MISSING_DATA && lang != TextToSpeech.LANG_NOT_SUPPORTED
                 if (ok) {
                     engine.setAudioAttributes(

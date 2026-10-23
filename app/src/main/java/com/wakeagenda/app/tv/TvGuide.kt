@@ -1,5 +1,6 @@
 package com.wakeagenda.app.tv
 
+import com.wakeagenda.app.i18n.tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -110,12 +111,12 @@ object TvSelection {
     }
 
     fun genreLabel(genre: String?): String = when (genre) {
-        "FILM" -> "Película"
-        "SERIES" -> "Serie"
-        "DOCUMENTARY" -> "Documental"
-        "MUSIC" -> "Música"
-        "CULTURE" -> "Cultura"
-        else -> "Programa"
+        "FILM" -> tr("Película", "Film")
+        "SERIES" -> tr("Serie", "Series")
+        "DOCUMENTARY" -> tr("Documental", "Documentary")
+        "MUSIC" -> tr("Música", "Music")
+        "CULTURE" -> tr("Cultura", "Culture")
+        else -> tr("Programa", "Show")
     }
 }
 

@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ui.navigation
 
+import com.wakeagenda.app.i18n.tr
 import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
@@ -90,12 +91,12 @@ private data class Tab(val route: String, val label: String, val icon: ImageVect
 
 private fun tabIndexOf(route: String?): Int = tabs.indexOfFirst { it.route == route }
 
-private val tabs = listOf(
-    Tab(Routes.HOME, "Inicio", Icons.Rounded.Home) { Orange },
-    Tab(Routes.ALARMS, "Alarmas", Icons.Rounded.Alarm) { Orange },
-    Tab(Routes.AGENDA, "Agenda", Icons.Rounded.CalendarMonth) { Blue },
-    Tab(Routes.IDEAS, "Ideas", Icons.Rounded.Lightbulb) { Amber },
-    Tab(Routes.MORE, "Más", Icons.Rounded.MoreHoriz) { Orange },
+private val tabs: List<Tab> get() = listOf(
+    Tab(Routes.HOME, tr("Inicio", "Home"), Icons.Rounded.Home) { Orange },
+    Tab(Routes.ALARMS, tr("Alarmas", "Alarms"), Icons.Rounded.Alarm) { Orange },
+    Tab(Routes.AGENDA, tr("Agenda", "Agenda"), Icons.Rounded.CalendarMonth) { Blue },
+    Tab(Routes.IDEAS, tr("Ideas", "Ideas"), Icons.Rounded.Lightbulb) { Amber },
+    Tab(Routes.MORE, tr("Más", "More"), Icons.Rounded.MoreHoriz) { Orange },
 )
 
 @Composable

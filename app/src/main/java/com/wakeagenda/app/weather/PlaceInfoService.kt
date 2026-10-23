@@ -1,5 +1,6 @@
 package com.wakeagenda.app.weather
 
+import com.wakeagenda.app.i18n.tr
 import com.wakeagenda.app.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -48,14 +49,14 @@ class PlaceInfoService @Inject constructor() {
 
     private fun fromWikipedia(place: NearbyPlace): String? {
         val geo = getJson(
-            "https://es.wikipedia.org/w/api.php?action=query&list=geosearch&gscoord=${place.latitude}%7C${place.longitude}" +
+            "https://${com.wakeagenda.app.i18n.LanguageManager.currentOrDefault().tag}.wikipedia.org/w/api.php?action=query&list=geosearch&gscoord=${place.latitude}%7C${place.longitude}" +
                 "&gsradius=1500&gslimit=15&format=json&formatversion=2",
         ) ?: return null
         val results = geo.optJSONObject("query")?.optJSONArray("geosearch") ?: return null
         val titles = (0 until results.length()).map { results.getJSONObject(it).optString("title") }
         val title = titles.firstOrNull { namesMatch(place.name, it) } ?: return null
         val page = getJson(
-            "https://es.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exsentences=3" +
+            "https://${com.wakeagenda.app.i18n.LanguageManager.currentOrDefault().tag}.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exsentences=3" +
                 "&redirects=1&format=json&formatversion=2&titles=${URLEncoder.encode(title, "UTF-8")}",
         ) ?: return null
         val extract = page.optJSONObject("query")?.optJSONArray("pages")?.optJSONObject(0)?.optString("extract").orEmpty().trim()
@@ -171,6 +172,38 @@ class PlaceInfoService @Inject constructor() {
             "sushi" to "de sushi", "vegetarian" to "vegetariana", "seafood" to "de mar", "steak_house" to "de carnes", "greek" to "griega",
         )
 
+        private val osmTypesEn = mapOf(
+            "cafe" to "a café", "bar" to "a bar", "restaurant" to "a restaurant", "pub" to "a pub",
+            "fast_food" to "a fast-food place", "ice_cream" to "an ice-cream shop", "bakery" to "a bakery",
+            "pastry" to "a pastry shop", "confectionery" to "a sweet shop", "cinema" to "a cinema",
+            "theatre" to "a theatre", "museum" to "a museum", "gallery" to "an art gallery", "park" to "a park",
+            "garden" to "a garden", "nature_reserve" to "a nature reserve", "hotel" to "a hotel", "hostel" to "a hostel",
+            "guest_house" to "a guest house", "spa" to "a spa", "bowling_alley" to "a bowling alley",
+            "nightclub" to "a nightclub", "biergarten" to "a beer garden", "florist" to "a florist",
+            "gift" to "a gift shop", "books" to "a bookshop",
+        )
+
+        private fun describeOsmEn(name: String, type: String, cuisine: String, road: String, houseNumber: String, town: String, website: String, extras: OsmExtras): String? {
+            val label = osmTypesEn[type] ?: return null
+            val kind = cuisine.substringBefore(';').trim().replace('_', ' ')
+            val kitchen = if (kind.isNotBlank()) " serving $kind cuisine" else ""
+            val street = listOf(listOf(road, houseNumber).filter { it.isNotBlank() }.joinToString(" "), town).filter { it.isNotBlank() }.joinToString(", ")
+            val where = if (street.isNotBlank()) ", located at $street" else ""
+            val site = website.takeIf { it.startsWith("http") }?.let { "Website: ${it.removePrefix("https://").removePrefix("http://").removePrefix("www.").trimEnd('/')}." }.orEmpty()
+            val features = listOfNotNull(
+                "a terrace".takeIf { extras.terrace }, "takeaway".takeIf { extras.takeaway },
+                "home delivery".takeIf { extras.delivery }, "vegetarian options".takeIf { extras.vegetarian },
+                "vegan options".takeIf { extras.vegan }, "wheelchair access".takeIf { extras.wheelchair },
+            )
+            val parts = mutableListOf("$name is $label$kitchen$where.")
+            if (extras.description.length in 20..300) parts += extras.description.trim().let { if (it.endsWith(".")) it else "$it." }
+            if (features.isNotEmpty()) parts += "It has ${features.joinToString(", ")}."
+            if (extras.openingHours.isNotBlank()) parts += "Opening hours: ${extras.openingHours.replace("PH", "public holidays").replace("; ", " · ").trim().trimEnd('.')}."
+            if (extras.phone.isNotBlank()) parts += "Phone: ${extras.phone}."
+            if (site.isNotBlank()) parts += site
+            return parts.joinToString(" ")
+        }
+
         /** Horario de OpenStreetMap («Mo-Fr 08:00-20:00; Sa off») con los días en español. */
         fun spanishHours(raw: String): String {
             val days = mapOf("Mo" to "L", "Tu" to "M", "We" to "X", "Th" to "J", "Fr" to "V", "Sa" to "S", "Su" to "D", "PH" to "festivos", "off" to "cerrado")
@@ -180,6 +213,7 @@ class PlaceInfoService @Inject constructor() {
 
         /** Frase con lo que dice OpenStreetMap del sitio; null si no se conoce ni su tipo. */
         fun describeOsm(name: String, type: String, cuisine: String, road: String, houseNumber: String, town: String, website: String, extras: OsmExtras = OsmExtras()): String? {
+            if (!com.wakeagenda.app.i18n.isSpanish()) return describeOsmEn(name, type, cuisine, road, houseNumber, town, website, extras)
             val (label, feminine) = osmTypes[type] ?: return null
             val kitchen = cuisines[cuisine.substringBefore(';').trim()]?.let { if (it.startsWith("de ")) " $it" else " de cocina $it" }.orEmpty()
             val street = listOf(listOf(road, houseNumber).filter { it.isNotBlank() }.joinToString(" "), town).filter { it.isNotBlank() }.joinToString(", ")
@@ -199,16 +233,29 @@ class PlaceInfoService @Inject constructor() {
             return parts.joinToString(" ")
         }
 
-        fun generic(kind: PlaceKind): String = when (kind) {
-            PlaceKind.CAFE -> "Un sitio para tomar un café o algo dulce con calma."
-            PlaceKind.CULTURE -> "Un lugar de arte o historia para visitar y aprender algo nuevo."
-            PlaceKind.NATURE -> "Una zona verde para pasear, respirar aire libre y desconectar."
-            PlaceKind.RESTAURANT -> "Un restaurante cercano para comer o cenar fuera."
-            PlaceKind.LEISURE -> "Un plan de ocio: cine, teatro o juegos para pasar un buen rato."
-            PlaceKind.GETAWAY -> "Un alojamiento cercano, por si te apetece una escapada."
-            PlaceKind.WELLNESS -> "Un lugar para relajarte y cuidarte."
-            PlaceKind.GIFTS -> "Una tienda donde buscar un detalle especial."
-            PlaceKind.NIGHTLIFE -> "Un local para tomar algo y salir de noche."
-        } + " No tengo más datos de este sitio; pulsa «Google» para ver más información, fotos y opiniones."
+        fun generic(kind: PlaceKind): String = tr(
+            when (kind) {
+                PlaceKind.CAFE -> "Un sitio para tomar un café o algo dulce con calma."
+                PlaceKind.CULTURE -> "Un lugar de arte o historia para visitar y aprender algo nuevo."
+                PlaceKind.NATURE -> "Una zona verde para pasear, respirar aire libre y desconectar."
+                PlaceKind.RESTAURANT -> "Un restaurante cercano para comer o cenar fuera."
+                PlaceKind.LEISURE -> "Un plan de ocio: cine, teatro o juegos para pasar un buen rato."
+                PlaceKind.GETAWAY -> "Un alojamiento cercano, por si te apetece una escapada."
+                PlaceKind.WELLNESS -> "Un lugar para relajarte y cuidarte."
+                PlaceKind.GIFTS -> "Una tienda donde buscar un detalle especial."
+                PlaceKind.NIGHTLIFE -> "Un local para tomar algo y salir de noche."
+            } + " No tengo más datos de este sitio; pulsa «Google» para ver más información, fotos y opiniones.",
+            when (kind) {
+                PlaceKind.CAFE -> "A place to enjoy a coffee or something sweet at your own pace."
+                PlaceKind.CULTURE -> "A place of art or history to visit and learn something new."
+                PlaceKind.NATURE -> "A green space to stroll, breathe fresh air and unwind."
+                PlaceKind.RESTAURANT -> "A nearby restaurant for a meal out."
+                PlaceKind.LEISURE -> "A leisure plan: cinema, theatre or games for a good time."
+                PlaceKind.GETAWAY -> "Nearby accommodation, in case you fancy a getaway."
+                PlaceKind.WELLNESS -> "A place to relax and look after yourself."
+                PlaceKind.GIFTS -> "A shop to find something special."
+                PlaceKind.NIGHTLIFE -> "A venue for a drink and a night out."
+            } + " I don't have more details about this place; tap “Google” for more information, photos and reviews.",
+        )
     }
 }
