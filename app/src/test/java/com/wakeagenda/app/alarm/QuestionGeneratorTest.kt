@@ -3,12 +3,16 @@ package com.wakeagenda.app.alarm
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import java.time.LocalDate
 
 class QuestionGeneratorTest {
 
     private val start = LocalDate.of(2026, 10, 20)
+
+    @Before
+    fun installBanks() = TestBanks.installAll()
 
     @Test
     fun alwaysThreeWellFormedQuestions() {

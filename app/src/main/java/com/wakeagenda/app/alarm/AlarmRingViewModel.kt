@@ -11,6 +11,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -26,6 +27,8 @@ data class RingUiState(
     val briefing: Boolean = false,
     /** Aciertos del reto de hoy (cada uno da XP). */
     val correctCount: Int = 0,
+    /** La ficha del tutor está abierta: no se pasa de pregunta hasta que se cierre. */
+    val tutorOpen: Boolean = false,
 ) {
     val current: Question? get() = questions.getOrNull(index)
     val total: Int get() = questions.size
@@ -73,12 +76,15 @@ class AlarmRingViewModel @Inject constructor(
         s.current?.let { q -> viewModelScope.launch { stats.record(q.category, correct, AnswerSource.ALARM) } }
         viewModelScope.launch {
             delay(FEEDBACK_MILLIS)
+            _state.first { !it.tutorOpen }
             _state.update { st ->
                 if (st.index + 1 >= st.total) st.copy(finished = true)
                 else st.copy(index = st.index + 1, selected = null)
             }
         }
     }
+
+    fun setTutorOpen(open: Boolean) = _state.update { it.copy(tutorOpen = open) }
 
     fun startBriefing() = _state.update { it.copy(briefing = true) }
 

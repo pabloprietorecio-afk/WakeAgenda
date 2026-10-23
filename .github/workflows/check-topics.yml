@@ -1,0 +1,22 @@
+name: Comprobar temas del tutor
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'fase-*'
+    paths:
+      - 'app/src/main/assets/*.tsv'
+      - 'tools/check_topics.py'
+      - '.github/workflows/check-topics.yml'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Comprobar que los temas existen en Wikipedia
+        run: python tools/check_topics.py

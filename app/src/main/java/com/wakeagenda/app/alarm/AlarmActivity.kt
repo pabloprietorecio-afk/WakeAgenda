@@ -112,6 +112,7 @@ class AlarmActivity : ComponentActivity() {
                         state = state,
                         voiceOn = voiceOn,
                         onToggleVoice = viewModel::toggleVoice,
+                        onTutorOpenChange = viewModel::setTutorOpen,
                         onAnswer = viewModel::onAnswer,
                         onSnooze = { sendToService(AlarmConstants.ACTION_SNOOZE) },
                         onStop = { sendToService(AlarmConstants.ACTION_STOP) },

@@ -64,6 +64,7 @@ import com.wakeagenda.app.ui.components.BigButton
 import com.wakeagenda.app.ui.components.BigControlHeight
 import com.wakeagenda.app.ui.components.ButtonStyle
 import com.wakeagenda.app.ui.components.SoftCard
+import com.wakeagenda.app.ui.components.TutorButton
 import com.wakeagenda.app.ui.theme.SuccessGreen
 import kotlinx.coroutines.delay
 import java.time.LocalTime
@@ -74,6 +75,7 @@ fun AlarmRingScreen(
     state: RingUiState,
     voiceOn: Boolean = true,
     onToggleVoice: () -> Unit = {},
+    onTutorOpenChange: (Boolean) -> Unit = {},
     onAnswer: (Int) -> Unit,
     onSnooze: () -> Unit,
     onStop: () -> Unit = {},
@@ -135,6 +137,7 @@ fun AlarmRingScreen(
                         question = question,
                         selected = if (index == state.index) state.selected else null,
                         onAnswer = onAnswer,
+                        onTutorOpenChange = onTutorOpenChange,
                     )
                 }
             }
@@ -177,25 +180,29 @@ fun AlarmRingScreen(
 }
 
 @Composable
-private fun QuestionBlock(question: Question, selected: Int?, onAnswer: (Int) -> Unit) {
+private fun QuestionBlock(question: Question, selected: Int?, onAnswer: (Int) -> Unit, onTutorOpenChange: (Boolean) -> Unit) {
     // Ocupa todo el alto disponible: la tarjeta de la pregunta se reparte el sobrante y las 4 respuestas
     // quedan siempre a la vista, sin scroll. El texto se reduce si la pregunta es larga.
     val questionSize = when {
-        question.text.length <= 55 -> 26.sp
-        question.text.length <= 95 -> 22.sp
+        question.displayText.length <= 55 -> 26.sp
+        question.displayText.length <= 95 -> 22.sp
         else -> 19.sp
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxSize()) {
         SoftCard(modifier = Modifier.weight(1f), contentPadding = 14.dp) {
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
-                Text(
-                    question.category.label.uppercase(),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        question.category.label.uppercase(),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TutorButton(question, answered = selected != null, onOpenChange = onTutorOpenChange)
+                }
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    question.text,
+                    question.displayText,
                     style = MaterialTheme.typography.headlineMedium,
                     fontSize = questionSize,
                     lineHeight = questionSize * 1.2f,

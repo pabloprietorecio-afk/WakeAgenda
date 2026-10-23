@@ -14,3 +14,4 @@ app/release/
 keystore.properties
 # Excepción: keystore de DEBUG (sin valor de seguridad), necesaria para firmar siempre igual
 !app/wakeagenda-debug.keystore
+__pycache__/

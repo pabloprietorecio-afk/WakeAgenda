@@ -1,12 +1,33 @@
 package com.wakeagenda.app.alarm
 
 import com.wakeagenda.app.i18n.isSpanish
-
-/** Pregunta de banco: enunciado, respuesta correcta y tres opciones incorrectas. */
-internal class BankItem(val text: String, val correct: String, val wrong: List<String>)
+import java.time.LocalDate
+import java.time.YearMonth
 
 /**
- * Bancos de preguntas por categoría. Solo hechos estables (nada que dependa de la actualidad).
+ * Pregunta de banco: enunciado, respuesta correcta y tres opciones incorrectas.
+ *
+ * [expires] es opcional: las preguntas cuya respuesta puede cambiar con el tiempo (cargos, cifras, hechos de
+ * actualidad) llevan la última fecha en que siguen siendo válidas y dejan de salir después de ella. [asOf] es el mes en
+ * que se comprobó el dato y se muestra junto al enunciado. [topic] es el artículo de Wikipedia que explica el tutor.
+ */
+internal class BankItem(
+    val text: String,
+    val correct: String,
+    val wrong: List<String>,
+    val expires: LocalDate? = null,
+    val topic: String? = null,
+    val asOf: YearMonth? = null,
+) {
+    /** Tipo de pregunta (sus primeras palabras): sirve para no repetir la misma plantilla una y otra vez. */
+    val family: String by lazy(LazyThreadSafetyMode.NONE) { QuestionPicker.family(text) }
+
+    fun isValidOn(today: LocalDate): Boolean = expires == null || !today.isAfter(expires)
+}
+
+/**
+ * Bancos de preguntas por categoría escritos a mano en código: solo hechos estables. Las categorías de política,
+ * geopolítica y actualidad viven en assets/ (ver BankLoader) porque admiten preguntas con fecha de caducidad.
  * Cada elemento debe tener exactamente 3 opciones incorrectas, todas distintas de la correcta.
  */
 internal object QuestionBank {
@@ -293,7 +314,10 @@ internal object QuestionBank {
     val byCategory: Map<QuestionCategory, List<BankItem>>
         get() = if (isSpanish()) activeEs else english()
 
-    /** Añade el banco generado en español (sin repetir enunciados ya existentes en ninguna categoría). */
+    /**
+     * Añade los bancos cargados de assets en español (sin repetir enunciados ya existentes en ninguna categoría). Cada
+     * llamada parte de las preguntas escritas a mano, así que se le pasa todo lo cargado de una vez (ver BankLoader.merge).
+     */
     fun install(extra: Map<QuestionCategory, List<BankItem>>) {
         activeEs = combine(handWrittenEs, extra)
     }

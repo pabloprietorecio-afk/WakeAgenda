@@ -29,7 +29,10 @@ BAD_ARTICLE = re.compile(r"(tuvo lugar la (Sitio|Asedio|Batallas|Conflicto|Ofens
 
 
 def fix(parts):
-    cat, q, correct, *wrong = parts
+    if len(parts) < 6:
+        return None
+    cat, q, correct, *rest = parts
+    wrong, extra = rest[:3], rest[3:]  # columnas opcionales (caducidad, tema, vigencia) pasan intactas
     if q.startswith(DROP_PREFIXES) or BAD_ARTICLE.search(q):
         return None
     opts = [correct] + wrong
@@ -50,7 +53,7 @@ def fix(parts):
     # La respuesta no puede aparecer en el enunciado (p. ej. «¿En qué provincia está Sevilla?» → Sevilla).
     if len(opts[0]) >= 4 and opts[0].lower() in q.lower():
         return None
-    return [cat, q] + opts
+    return [cat, q] + opts + extra
 
 
 def main():

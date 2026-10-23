@@ -64,15 +64,18 @@ def clean_label(s):
     return s.strip()
 
 
-def entity_query(type_qids, prop, min_sl, limit, extra="", subject_filter=""):
+def entity_query(type_qids, prop, min_sl, limit, extra="", subject_filter="", group_prop=None):
     values = " ".join(f"wd:{t}" for t in type_qids)
+    gsel = " ?g" if group_prop else ""
+    gopt = f"OPTIONAL {{ ?s wdt:{group_prop} ?g }}" if group_prop else ""
     return f"""
-SELECT ?s ?sLabel ?v ?vLabel ?sl WHERE {{
+SELECT ?s ?sLabel ?v ?vLabel ?sl{gsel} WHERE {{
   VALUES ?t {{ {values} }}
   ?s wdt:P31 ?t ; wdt:{prop} ?v ; wikibase:sitelinks ?sl .
   FILTER(?sl >= {min_sl})
   ?art schema:about ?s ; schema:isPartOf <https://es.wikipedia.org/> .
   {extra}
+  {gopt}
   SERVICE wikibase:label {{ bd:serviceParam wikibase:language "es". }}
 }} LIMIT {limit}"""
 
@@ -168,7 +171,7 @@ def build_entity_questions(cat, rows, template, cap, group_of=None, human_answer
         wrong = pool.pick(v, g)
         text = template.format(s=sj)
         if valid_question(text, v, wrong, subject=sj):
-            out.append((cat, text, v, wrong))
+            out.append((cat, text, v, wrong, sj))  # 5.º elemento: tema (artículo de Wikipedia) para el tutor
         if len(out) >= cap:
             break
     return out
@@ -214,7 +217,7 @@ def build_year_questions(cat, rows, template, cap, valuekey="year"):
         wrong = year_distractors(y)
         text = template.format(s=sj)
         if wrong and valid_question(text, str(y), wrong):
-            out.append((cat, text, str(y), wrong))
+            out.append((cat, text, str(y), wrong, sj))
         if len(out) >= cap:
             break
     return out
@@ -256,20 +259,61 @@ def templates():
 
     ent = build_entity_questions
 
+    def by_continent(r):
+        g = r.get("g")
+        return qid(g) if g else None
+
+    def ent_g(cat, rows, template, cap):
+        return ent(cat, rows, template, cap, group_of=by_continent)
+
     # ---------------- GEOGRAFÍA / LENGUA ----------------
     add("capital de país", "GEOGRAPHY",
-        lambda: sparql(entity_query([STATE], "P36", 0, 1500, NOT_DISSOLVED)),
-        lambda rows, cap: ent("GEOGRAPHY", rows, "¿Cuál es la capital de {s}?", cap), 220)
+        lambda: sparql(entity_query([STATE], "P36", 0, 1500, NOT_DISSOLVED, group_prop="P30")),
+        lambda rows, cap: ent_g("GEOGRAPHY", rows, "¿Cuál es la capital de {s}?", cap), 220)
     add("país de la capital", "GEOGRAPHY",
         lambda: [dict(r, sLabel=r.get("vLabel"), vLabel=r.get("sLabel"), s=r.get("v"), v=r.get("s")) for r in
-                 sparql(entity_query([STATE], "P36", 0, 1500, NOT_DISSOLVED))],
-        lambda rows, cap: ent("GEOGRAPHY", rows, "¿De qué país es capital {s}?", cap), 160)
+                 sparql(entity_query([STATE], "P36", 0, 1500, NOT_DISSOLVED, group_prop="P30"))],
+        lambda rows, cap: ent_g("GEOGRAPHY", rows, "¿De qué país es capital {s}?", cap), 160)
     add("continente del país", "GEOGRAPHY",
         lambda: sparql(entity_query([STATE], "P30", 0, 1500, NOT_DISSOLVED)),
         lambda rows, cap: ent("GEOGRAPHY", rows, "¿En qué continente está {s}?", cap), 150)
     add("moneda del país", "GEOGRAPHY",
-        lambda: sparql(entity_query([STATE], "P38", 0, 1500, NOT_DISSOLVED)),
-        lambda rows, cap: ent("GEOGRAPHY", rows, "¿Qué moneda se usa en {s}?", cap), 120)
+        lambda: sparql(entity_query([STATE], "P38", 0, 1500, NOT_DISSOLVED, group_prop="P30")),
+        lambda rows, cap: ent_g("GEOGRAPHY", rows, "¿Qué moneda se usa en {s}?", cap), 120)
+    def build_borders(rows, cap):
+        """«¿Cuál de estos países limita con X?»: correcta = vecino real; falsas = mismo continente sin frontera."""
+        nb = collections.defaultdict(set)
+        label, cont = {}, {}
+        for r in rows:
+            a, b = r.get("s"), r.get("v")
+            la, lb = clean_label(r.get("sLabel")), clean_label(r.get("vLabel"))
+            if not (a and b and la and lb):
+                continue
+            nb[a].add(b)
+            nb[b].add(a)
+            label[a], label[b] = la, lb
+            if r.get("g"):
+                cont[a] = qid(r["g"])
+        out = []
+        countries = sorted(label)
+        for a in sorted(nb, key=lambda x: label[x]):
+            if len(nb[a]) < 1 or a not in cont:
+                continue
+            same = [c for c in countries if cont.get(c) == cont[a] and c != a and c not in nb[a]]
+            if len(same) < 3:
+                continue
+            correct = label[rng.choice(sorted(nb[a]))]
+            wrong = [label[c] for c in rng.sample(same, 3)]
+            text = f"¿Cuál de estos países tiene frontera terrestre con {label[a]}?"
+            if valid_question("%s" % text, correct, wrong, subject=label[a]):
+                out.append(("GEOPOLITICS", text, correct, wrong))
+            if len(out) >= cap:
+                break
+        return out
+
+    add("fronteras", "GEOPOLITICS",
+        lambda: sparql(entity_query([STATE], "P47", 0, 3000, "?v wdt:P31 wd:" + STATE + " .", group_prop="P30")),
+        build_borders, 120)
     add("idioma oficial", "LANGUAGE",
         lambda: sparql(entity_query([STATE], "P37", 0, 1500, NOT_DISSOLVED)),
         lambda rows, cap: ent("LANGUAGE", rows, "¿Qué idioma es oficial en {s}?", cap), 100)
@@ -467,14 +511,23 @@ def selftest():
     rows.append({"s": "http://x/Q1888", "sLabel": "Q1888", "v": "http://x/Q5003", "vLabel": "Tres", "sl": "90"})
     qs = build_entity_questions("GEOGRAPHY", rows, "¿Cuál es la capital de {s}?", 50)
     assert len(qs) == 6, qs
-    for cat, text, correct, wrong in qs:
+    for cat, text, correct, wrong, *_ in qs:
         assert len({correct, *wrong}) == 4 and correct not in wrong
     assert not any("Doble" in q[1] or "Q1888" in q[1] for q in qs)
     yrows = [{"s": f"http://x/P{i}", "sLabel": f"Persona {i}", "d": f"{1800 + i}-05-01T00:00:00Z", "sl": str(100 - i)} for i in range(10)]
     yq = build_year_questions("HISTORY", yrows, "¿En qué año nació {s}?", 5)
     assert len(yq) == 5
-    for _, t, c, w in yq:
+    for _, t, c, w, *_ in yq:
         assert len({c, *w}) == 4
+    # distractores del mismo continente
+    grows = []
+    for i, n in enumerate(["P1", "P2", "P3", "P4", "P5", "P6"]):
+        grows.append({"s": f"http://x/Q{100+i}", "sLabel": f"Pais{n}", "v": f"http://x/Q{200+i}", "vLabel": f"Cap{n}",
+                      "sl": "50", "g": "http://x/Q15" if i < 4 else "http://x/Q46"})
+    gq = build_entity_questions("GEOGRAPHY", grows, "¿Capital de {s}?", 50, group_of=lambda r: r["g"].rsplit("/", 1)[-1])
+    for _, t, c, w, *_ in gq:
+        if "PaisP1" in t:
+            assert set(w) <= {"CapP2", "CapP3", "CapP4"}, w
     assert parse_year("-0044-03-15T00:00:00Z") is None
     assert parse_year("1769-08-15T00:00:00Z") == 1769
     print("selftest OK")
@@ -482,16 +535,20 @@ def selftest():
 
 def write_outputs(all_q, report, out_path, report_path):
     seen = set()
-    lines = ["# Fuente: Wikidata (CC0). Generado por tools/build_question_bank.py. Formato: categoria<TAB>pregunta<TAB>correcta<TAB>fallo1<TAB>fallo2<TAB>fallo3"]
+    lines = ["# Fuente: Wikidata (CC0). Generado por tools/build_question_bank.py. Formato: categoria<TAB>pregunta<TAB>correcta<TAB>fallo1<TAB>fallo2<TAB>fallo3<TAB>(caducidad vacía)<TAB>tema<TAB>(vigencia vacía)"]
     final = []
-    for cat, text, correct, wrong in all_q:
+    for cat, text, correct, wrong, *rest in all_q:
+        topic = rest[0] if rest else ""
         if text in seen:
             continue
         seen.add(text)
         opts = [correct] + wrong
         if any("\t" in o or "\n" in o for o in opts):
             continue
-        lines.append("\t".join([cat, text, correct] + wrong))
+        if "\t" in topic or "\n" in topic:
+            topic = ""
+        # Las columnas 7 (caducidad) y 9 (vigencia) quedan vacías: son datos estables; la 8 es el tema del tutor.
+        lines.append("\t".join([cat, text, correct] + wrong + ["", topic, ""]))
         final.append((cat, text, correct, wrong))
     import os
     for target in (out_path, report_path):

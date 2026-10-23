@@ -2,12 +2,18 @@ package com.wakeagenda.app.alarm
 
 import com.wakeagenda.app.i18n.tr
 import java.time.LocalDate
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlin.random.Random
 
 enum class QuestionCategory(private val es: String, private val en: String) {
     GENERAL("Cultura general", "General knowledge"),
     GEOGRAPHY("Geografía", "Geography"),
     HISTORY("Historia", "History"),
+    POLITICS("Política", "Politics"),
+    GEOPOLITICS("Geopolítica", "Geopolitics"),
+    CURRENT("Actualidad", "Current affairs"),
     SCIENCE("Ciencia", "Science"),
     ARTS("Arte y literatura", "Art and literature"),
     LANGUAGE("Lengua", "Language"),
@@ -20,12 +26,27 @@ enum class QuestionCategory(private val es: String, private val en: String) {
     val label: String get() = tr(es, en)
 }
 
+/**
+ * [topic] es el título del artículo de Wikipedia (es) de quien/qué trata la pregunta, si se conoce: el tutor lo usa
+ * para explicarlo. [asOf] marca los datos que pueden cambiar con el tiempo («presidente de EE. UU., octubre 2026»).
+ * Los identificadores de historial y exclusión usan [text]; lo que se pinta en pantalla es [displayText].
+ */
 data class Question(
     val category: QuestionCategory,
     val text: String,
     val options: List<String>,
     val correctIndex: Int,
-)
+    val topic: String? = null,
+    val asOf: YearMonth? = null,
+) {
+    /** Enunciado tal como se muestra: los datos caducables llevan al final el mes en que se comprobaron. */
+    val displayText: String get() = if (asOf == null) text else "$text (${asOfLabel(asOf)})"
+
+    companion object {
+        private val monthYear = DateTimeFormatter.ofPattern("LLLL yyyy", Locale("es", "ES"))
+        fun asOfLabel(month: YearMonth): String = month.format(monthYear)
+    }
+}
 
 /**
  * Genera 3 preguntas distintas cada día. Es determinista por (fecha, alarma): al volver a sonar
@@ -33,6 +54,9 @@ data class Question(
  *
  * Las preguntas de banco (ver QuestionBank) se recorren con una permutación por ciclo, de modo que
  * no se repiten hasta agotar el banco; las de cálculo y lógica se generan al vuelo.
+ *
+ * (En la app el reto real es [generateRandom], que usa [QuestionPicker]: categorías con pesos y variedad de
+ * tipos de pregunta. Esta versión determinista se mantiene para las pruebas.)
  */
 object QuestionGenerator {
 
@@ -41,25 +65,38 @@ object QuestionGenerator {
     fun generate(date: LocalDate, alarmId: Long): List<Question> {
         val day = date.toEpochDay()
         val seed = day * 1009L + alarmId
-        val categories = QuestionCategory.entries.shuffled(Random(seed)).take(QUESTIONS_PER_ALARM)
+        // Camino determinista (solo pruebas): usa solo preguntas sin caducidad, para que la rotación no dependa de la fecha.
+        val banks = QuestionBank.byCategory.mapValues { (_, items) -> items.filter { it.expires == null } }
+        val available = QuestionPicker.availableCategories(banks, date)
+        val categories = available.shuffled(Random(seed)).take(QUESTIONS_PER_ALARM)
         return categories.mapIndexed { slot, category ->
             val rnd = Random(seed * 31 + slot)
             when (category) {
                 QuestionCategory.MATH -> mathQuestion(rnd)
                 QuestionCategory.LOGIC -> logicQuestion(day, slot, rnd)
-                else -> fromBank(category, QuestionBank.byCategory.getValue(category), day, slot, rnd)
+                else -> fromBank(category, banks.getValue(category), day, slot, rnd)
             }
         }
     }
 
     /**
-     * Tres preguntas al azar de tres categorías distintas, evitando las vistas hace poco ([exclude]) y
-     * repeticiones entre ellas. Cada vez que suena la alarma sale un reto nuevo.
+     * Tres preguntas al azar de tres categorías distintas (sorteadas con pesos: política, geopolítica y actualidad
+     * salen más), evitando las vistas hace poco ([exclude]), repeticiones entre ellas y dos del mismo tipo
+     * de pregunta. Cada vez que suena la alarma sale un reto nuevo.
      */
-    fun generateRandom(rnd: Random = Random.Default, exclude: Set<String> = emptySet()): List<Question> {
+    fun generateRandom(
+        rnd: Random = Random.Default,
+        exclude: Set<String> = emptySet(),
+        today: LocalDate = LocalDate.now(),
+    ): List<Question> {
         val used = exclude.toMutableSet()
-        return QuestionCategory.entries.shuffled(rnd).take(QUESTIONS_PER_ALARM).map { category ->
-            random(category, rnd, used).also { used += it.text }
+        val families = HashSet<String>()
+        val available = QuestionPicker.availableCategories(QuestionBank.byCategory, today)
+        return QuestionPicker.pickCategories(available, QUESTIONS_PER_ALARM, rnd).map { category ->
+            random(category, rnd, used, today, families).also {
+                used += it.text
+                families += QuestionPicker.family(it.text)
+            }
         }
     }
 
@@ -67,7 +104,17 @@ object QuestionGenerator {
      * Una pregunta al azar de [category] para el Trivial. Evita los enunciados de [exclude] (vistos hace
      * poco) siempre que queden otros; las de cálculo y lógica son generadas, así que casi nunca coinciden.
      */
-    fun random(category: QuestionCategory, rnd: Random, exclude: Set<String> = emptySet()): Question {
+    fun random(
+        category: QuestionCategory,
+        rnd: Random,
+        exclude: Set<String> = emptySet(),
+        today: LocalDate = LocalDate.now(),
+        avoidFamilies: Set<String> = emptySet(),
+    ): Question {
+        // Una categoría sin preguntas vigentes (p. ej. actualidad caducada, o un archivo que no cargó) cae a cultura general.
+        if (category != QuestionCategory.MATH && category != QuestionCategory.LOGIC &&
+            QuestionBank.byCategory[category].orEmpty().none { it.isValidOn(today) }
+        ) return random(QuestionCategory.GENERAL, rnd, exclude, today, avoidFamilies)
         var last: Question? = null
         repeat(8) {
             val q = when (category) {
@@ -77,9 +124,9 @@ object QuestionGenerator {
                     1 -> letterSequenceQuestion(rnd)
                     2 -> dayShiftQuestion(rnd)
                     3 -> clockQuestion(rnd)
-                    else -> bankPick(category, QuestionBank.allLogic, exclude, rnd)
+                    else -> bankPick(category, QuestionBank.allLogic, exclude, avoidFamilies, today, rnd)
                 }
-                else -> bankPick(category, QuestionBank.byCategory.getValue(category), exclude, rnd)
+                else -> bankPick(category, QuestionBank.byCategory.getValue(category), exclude, avoidFamilies, today, rnd)
             }
             if (q.text !in exclude) return q
             last = q
@@ -87,10 +134,16 @@ object QuestionGenerator {
         return last!!
     }
 
-    private fun bankPick(category: QuestionCategory, bank: List<BankItem>, exclude: Set<String>, rnd: Random): Question {
-        val fresh = bank.filter { it.text !in exclude }.ifEmpty { bank }
-        val item = fresh[rnd.nextInt(fresh.size)]
-        return buildQuestion(category, item.text, item.correct, item.wrong, rnd)
+    private fun bankPick(
+        category: QuestionCategory,
+        bank: List<BankItem>,
+        exclude: Set<String>,
+        avoidFamilies: Set<String>,
+        today: LocalDate,
+        rnd: Random,
+    ): Question {
+        val item = QuestionPicker.pickItem(bank, exclude, avoidFamilies, today, rnd)
+        return buildQuestion(category, item.text, item.correct, item.wrong, rnd, item.topic, item.asOf)
     }
 
     // --- Matemáticas ---------------------------------------------------------------------
@@ -230,7 +283,7 @@ object QuestionGenerator {
         val position = (counter % bank.size).toInt()
         val order = bank.indices.shuffled(Random(cycle))
         val item = bank[order[position]]
-        return buildQuestion(category, item.text, item.correct, item.wrong, rnd)
+        return buildQuestion(category, item.text, item.correct, item.wrong, rnd, item.topic, item.asOf)
     }
 
     private fun buildQuestion(
@@ -239,8 +292,10 @@ object QuestionGenerator {
         correct: String,
         wrong: List<String>,
         rnd: Random,
+        topic: String? = null,
+        asOf: YearMonth? = null,
     ): Question {
         val options = (wrong.take(3) + correct).shuffled(rnd)
-        return Question(category, text, options, options.indexOf(correct))
+        return Question(category, text, options, options.indexOf(correct), topic, asOf)
     }
 }

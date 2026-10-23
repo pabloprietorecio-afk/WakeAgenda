@@ -1,0 +1,178 @@
+package com.wakeagenda.app.ui.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.wakeagenda.app.alarm.Question
+import com.wakeagenda.app.tutor.TutorResult
+import com.wakeagenda.app.tutor.TutorService
+import com.wakeagenda.app.tutor.TutorTopics
+
+/**
+ * Icono de tutor: abre una ficha con quién o qué es el tema de la pregunta (personaje, hecho, libro, película…).
+ * No se pinta si la pregunta no tiene nada que explicar (cálculo, lógica, lengua).
+ *
+ * [answered] indica si ya se ha respondido: hasta entonces la ficha no usa la respuesta correcta para no chafar la
+ * pregunta. [onOpenChange] avisa de que la ficha se abre o se cierra, para que la pantalla no pase de pregunta mientras se lee.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TutorButton(
+    question: Question,
+    answered: Boolean,
+    modifier: Modifier = Modifier,
+    onOpenChange: (Boolean) -> Unit = {},
+) {
+    if (TutorTopics.candidates(question).isEmpty()) return
+    var open by remember(question.text) { mutableStateOf(false) }
+    IconButton(
+        onClick = {
+            open = true
+            onOpenChange(true)
+        },
+        modifier = modifier
+            .size(52.dp)
+            .semantics { contentDescription = "Tutor: qué o quién es el tema de la pregunta" },
+        colors = IconButtonDefaults.iconButtonColors(
+            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+            contentColor = MaterialTheme.colorScheme.primary,
+        ),
+    ) {
+        Icon(Icons.Rounded.School, contentDescription = null, modifier = Modifier.size(28.dp))
+    }
+    if (open) {
+        // Si la pregunta cambia o la pantalla se va con la ficha abierta, se avisa del cierre para no dejar la partida en pausa.
+        DisposableEffect(question.text) { onDispose { onOpenChange(false) } }
+        ModalBottomSheet(
+            onDismissRequest = {
+                open = false
+                onOpenChange(false)
+            },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            containerColor = MaterialTheme.colorScheme.surface,
+        ) {
+            TutorContent(question, answered)
+        }
+    }
+}
+
+@Composable
+private fun TutorContent(question: Question, answered: Boolean) {
+    val result by produceState<TutorResult?>(initialValue = null, question.text, answered) {
+        value = null
+        value = TutorService.explain(question, answered)
+    }
+    val uriHandler = LocalUriHandler.current
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp)
+            .padding(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Icon(Icons.Rounded.School, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
+            Text("Tutor", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+        }
+        when (val r = result) {
+            null -> Row(
+                Modifier.fillMaxWidth().padding(vertical = 28.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                CircularProgressIndicator(Modifier.size(32.dp), strokeWidth = 3.dp)
+            }
+            is TutorResult.Found -> {
+                val info = r.info
+                Text(info.title, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
+                if (info.description.isNotBlank()) {
+                    Text(
+                        info.description.replaceFirstChar { it.uppercase() },
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                if (info.aboutAnswer) {
+                    Text(
+                        "Esta ficha es de la respuesta correcta.",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    info.extract,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontSize = 18.sp,
+                    lineHeight = 26.sp,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Spacer(Modifier.height(6.dp))
+                BigButton(
+                    text = "Leer más en Wikipedia",
+                    onClick = { runCatching { uriHandler.openUri(info.url) } },
+                    icon = Icons.AutoMirrored.Rounded.OpenInNew,
+                    style = ButtonStyle.Soft,
+                    compact = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text(
+                    "Fuente: Wikipedia (CC BY-SA)",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            TutorResult.AnswerFirst -> Message("Responde primero y te cuento quién o qué es, para no chafarte la pregunta.")
+            TutorResult.NotFound -> Message("No tengo una ficha fiable sobre este tema. Prefiero no inventarla.")
+            TutorResult.Offline -> Message("No he podido consultar Wikipedia. Revisa la conexión e inténtalo de nuevo.")
+        }
+    }
+}
+
+@Composable
+private fun Message(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyLarge,
+        fontSize = 18.sp,
+        lineHeight = 26.sp,
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.padding(vertical = 12.dp),
+    )
+}

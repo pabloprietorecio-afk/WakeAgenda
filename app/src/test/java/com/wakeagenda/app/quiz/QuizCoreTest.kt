@@ -93,6 +93,7 @@ class QuizCoreTest {
 
     @Test
     fun everyCategoryProducesWellFormedRandomQuestions() {
+        com.wakeagenda.app.alarm.TestBanks.installAll()
         val rnd = Random(3)
         QuestionCategory.entries.forEach { cat ->
             repeat(60) {

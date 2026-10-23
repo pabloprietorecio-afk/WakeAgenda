@@ -8,14 +8,17 @@ import android.content.Context
 import com.wakeagenda.app.alarm.AlarmConstants
 import com.wakeagenda.app.alarm.BankLoader
 import com.wakeagenda.app.alarm.QuestionBank
+import com.wakeagenda.app.diagnostics.CrashReporter
 import com.wakeagenda.app.i18n.LanguageManager
 import dagger.hilt.android.HiltAndroidApp
 
 @HiltAndroidApp
 class WakeAgendaApp : Application() {
 
+    /** Lo primero que se ejecuta: así el aviso de errores (solo en pruebas) cubre también los fallos de arranque. */
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(LanguageManager.wrap(base))
+        CrashReporter.install(this)
     }
 
     override fun onCreate() {
@@ -24,18 +27,19 @@ class WakeAgendaApp : Application() {
         loadQuestionBank()
     }
 
-    /** Suma al banco de preguntas las generadas (assets/questions_es.tsv y questions_en.tsv). Si faltan o fallan, se sigue con las de siempre. */
+    /**
+     * Suma al banco de preguntas las de assets/: en español las generadas y las curadas de política, geopolítica y
+     * actualidad; en inglés las de questions_en*.tsv. Cada archivo que falte o falle se salta; se sigue con lo que haya.
+     */
     private fun loadQuestionBank() {
-        runCatching {
-            assets.open("questions_es.tsv").bufferedReader().use { reader ->
-                QuestionBank.install(BankLoader.parse(reader.lineSequence()))
-            }
+        val loaded = BankLoader.ASSET_FILES.mapNotNull { name ->
+            runCatching { assets.open(name).bufferedReader().use { BankLoader.parse(it.lineSequence()) } }.getOrNull()
         }
-        runCatching {
-            assets.open("questions_en.tsv").bufferedReader().use { reader ->
-                QuestionBank.installEnglish(BankLoader.parse(reader.lineSequence()))
-            }
+        if (loaded.isNotEmpty()) runCatching { QuestionBank.install(BankLoader.merge(loaded)) }
+        val loadedEn = BankLoader.ASSET_FILES_EN.mapNotNull { name ->
+            runCatching { assets.open(name).bufferedReader().use { BankLoader.parse(it.lineSequence()) } }.getOrNull()
         }
+        if (loadedEn.isNotEmpty()) runCatching { QuestionBank.installEnglish(BankLoader.merge(loadedEn)) }
     }
 
     private fun createChannels() {
