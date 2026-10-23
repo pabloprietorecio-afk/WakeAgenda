@@ -107,6 +107,7 @@ fun BigButton(
     icon: ImageVector? = null,
     enabled: Boolean = true,
     compact: Boolean = false,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -151,6 +152,10 @@ fun BigButton(
                 color = contentColor,
                 textAlign = TextAlign.Center,
             )
+            if (trailing != null) {
+                Spacer(Modifier.width(10.dp))
+                trailing()
+            }
         }
     }
 }

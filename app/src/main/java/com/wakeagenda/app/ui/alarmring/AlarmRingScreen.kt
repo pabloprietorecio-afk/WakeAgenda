@@ -16,7 +16,14 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -64,7 +71,6 @@ import com.wakeagenda.app.ui.components.BigButton
 import com.wakeagenda.app.ui.components.BigControlHeight
 import com.wakeagenda.app.ui.components.ButtonStyle
 import com.wakeagenda.app.ui.components.SoftCard
-import com.wakeagenda.app.ui.components.TutorButton
 import com.wakeagenda.app.ui.theme.SuccessGreen
 import kotlinx.coroutines.delay
 import java.time.LocalTime
@@ -75,8 +81,9 @@ fun AlarmRingScreen(
     state: RingUiState,
     voiceOn: Boolean = true,
     onToggleVoice: () -> Unit = {},
-    onTutorOpenChange: (Boolean) -> Unit = {},
     onAnswer: (Int) -> Unit,
+    snoozeMinutes: Int = AlarmConstants.SNOOZE_MINUTES,
+    onSnoozeMinutesChange: (Int) -> Unit = {},
     onSnooze: () -> Unit,
     onStop: () -> Unit = {},
     onDone: () -> Unit,
@@ -137,21 +144,34 @@ fun AlarmRingScreen(
                         question = question,
                         selected = if (index == state.index) state.selected else null,
                         onAnswer = onAnswer,
-                        onTutorOpenChange = onTutorOpenChange,
                     )
                 }
             }
 
             Spacer(Modifier.height(10.dp))
             if (!state.finished) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                ) {
                     BigButton(
-                        text = tr("SUSPENDER · 3 MIN", "SNOOZE · 3 MIN"),
+                        text = tr("SUSPENDER\n$snoozeMinutes MIN", "SNOOZE\n$snoozeMinutes MIN"),
                         onClick = onSnooze,
                         icon = Icons.Rounded.Snooze,
                         style = ButtonStyle.Blue,
                         compact = true,
-                        modifier = Modifier.weight(1.5f),
+                        modifier = Modifier.weight(1.5f).fillMaxHeight(),
+                        trailing = {
+                            // Flechas para subir o bajar los minutos de suspensión (se recuerdan para la próxima vez).
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                MinuteArrow(Icons.Rounded.KeyboardArrowUp, tr("Más minutos", "More minutes")) {
+                                    onSnoozeMinutesChange(snoozeMinutes + 1)
+                                }
+                                MinuteArrow(Icons.Rounded.KeyboardArrowDown, tr("Menos minutos", "Fewer minutes")) {
+                                    onSnoozeMinutesChange(snoozeMinutes - 1)
+                                }
+                            }
+                        },
                     )
                     BigButton(
                         text = "STOP $stopLeft",
@@ -162,7 +182,7 @@ fun AlarmRingScreen(
                         icon = Icons.Rounded.Stop,
                         style = ButtonStyle.Danger,
                         compact = true,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
                 }
             }
@@ -180,7 +200,21 @@ fun AlarmRingScreen(
 }
 
 @Composable
-private fun QuestionBlock(question: Question, selected: Int?, onAnswer: (Int) -> Unit, onTutorOpenChange: (Boolean) -> Unit) {
+private fun MinuteArrow(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(width = 40.dp, height = 28.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(Color.White.copy(alpha = 0.25f))
+            .clickable(role = Role.Button, onClickLabel = description, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = description, tint = Color.White, modifier = Modifier.size(24.dp))
+    }
+}
+
+@Composable
+private fun QuestionBlock(question: Question, selected: Int?, onAnswer: (Int) -> Unit) {
     // Ocupa todo el alto disponible: la tarjeta de la pregunta se reparte el sobrante y las 4 respuestas
     // quedan siempre a la vista, sin scroll. El texto se reduce si la pregunta es larga.
     val questionSize = when {
@@ -198,7 +232,6 @@ private fun QuestionBlock(question: Question, selected: Int?, onAnswer: (Int) ->
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.weight(1f),
                     )
-                    TutorButton(question, answered = selected != null, onOpenChange = onTutorOpenChange)
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(

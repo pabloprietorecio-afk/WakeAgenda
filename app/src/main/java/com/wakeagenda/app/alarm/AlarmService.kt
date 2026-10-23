@@ -52,7 +52,7 @@ class AlarmService : Service() {
         override fun onReceive(context: Context?, intent: Intent?) {
             val sinceStart = android.os.SystemClock.elapsedRealtime() - startedAtMillis
             if (currentAlarmId >= 0 && sinceStart > 2_000) {
-                scheduler.scheduleSnooze(currentAlarmId, AlarmConstants.SNOOZE_MINUTES)
+                scheduler.scheduleSnooze(currentAlarmId, SnoozePrefs.get(this))
                 stopRinging()
             }
         }
@@ -69,7 +69,7 @@ class AlarmService : Service() {
             }
             AlarmConstants.ACTION_SNOOZE -> {
                 val id = intent.getLongExtra(AlarmConstants.EXTRA_ALARM_ID, currentAlarmId)
-                if (id >= 0) scheduler.scheduleSnooze(id, AlarmConstants.SNOOZE_MINUTES)
+                if (id >= 0) scheduler.scheduleSnooze(id, SnoozePrefs.get(this))
                 stopRinging()
             }
             AlarmConstants.ACTION_STOP -> stopRinging()
@@ -116,7 +116,7 @@ class AlarmService : Service() {
 
         // Si nadie interactúa, suspendemos para que vuelva a sonar en 3 minutos.
         timeoutRunnable = Runnable {
-            if (currentAlarmId >= 0) scheduler.scheduleSnooze(currentAlarmId, AlarmConstants.SNOOZE_MINUTES)
+            if (currentAlarmId >= 0) scheduler.scheduleSnooze(currentAlarmId, SnoozePrefs.get(this))
             stopRinging()
         }.also { handler.postDelayed(it, AlarmConstants.MAX_RING_MILLIS) }
     }

@@ -21,7 +21,7 @@ object AlarmConstants {
     const val EXTRA_ALARM_ID = "alarm_id"
     const val EXTRA_IS_SNOOZE = "is_snooze"
 
-    /** Suspensión fija de 3 minutos según la especificación. */
+    /** Suspensión por defecto (3 minutos); el usuario la cambia con las flechas de la pantalla de la alarma. */
     const val SNOOZE_MINUTES = 3
 
     /** Si nadie interactúa, tras este tiempo la alarma se suspende automáticamente. */
