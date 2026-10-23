@@ -171,7 +171,7 @@ def build_entity_questions(cat, rows, template, cap, group_of=None, human_answer
         wrong = pool.pick(v, g)
         text = template.format(s=sj)
         if valid_question(text, v, wrong, subject=sj):
-            out.append((cat, text, v, wrong))
+            out.append((cat, text, v, wrong, sj))  # 5.º elemento: tema (artículo de Wikipedia) para el tutor
         if len(out) >= cap:
             break
     return out
@@ -217,7 +217,7 @@ def build_year_questions(cat, rows, template, cap, valuekey="year"):
         wrong = year_distractors(y)
         text = template.format(s=sj)
         if wrong and valid_question(text, str(y), wrong):
-            out.append((cat, text, str(y), wrong))
+            out.append((cat, text, str(y), wrong, sj))
         if len(out) >= cap:
             break
     return out
@@ -511,13 +511,13 @@ def selftest():
     rows.append({"s": "http://x/Q1888", "sLabel": "Q1888", "v": "http://x/Q5003", "vLabel": "Tres", "sl": "90"})
     qs = build_entity_questions("GEOGRAPHY", rows, "¿Cuál es la capital de {s}?", 50)
     assert len(qs) == 6, qs
-    for cat, text, correct, wrong in qs:
+    for cat, text, correct, wrong, *_ in qs:
         assert len({correct, *wrong}) == 4 and correct not in wrong
     assert not any("Doble" in q[1] or "Q1888" in q[1] for q in qs)
     yrows = [{"s": f"http://x/P{i}", "sLabel": f"Persona {i}", "d": f"{1800 + i}-05-01T00:00:00Z", "sl": str(100 - i)} for i in range(10)]
     yq = build_year_questions("HISTORY", yrows, "¿En qué año nació {s}?", 5)
     assert len(yq) == 5
-    for _, t, c, w in yq:
+    for _, t, c, w, *_ in yq:
         assert len({c, *w}) == 4
     # distractores del mismo continente
     grows = []
@@ -525,7 +525,7 @@ def selftest():
         grows.append({"s": f"http://x/Q{100+i}", "sLabel": f"Pais{n}", "v": f"http://x/Q{200+i}", "vLabel": f"Cap{n}",
                       "sl": "50", "g": "http://x/Q15" if i < 4 else "http://x/Q46"})
     gq = build_entity_questions("GEOGRAPHY", grows, "¿Capital de {s}?", 50, group_of=lambda r: r["g"].rsplit("/", 1)[-1])
-    for _, t, c, w in gq:
+    for _, t, c, w, *_ in gq:
         if "PaisP1" in t:
             assert set(w) <= {"CapP2", "CapP3", "CapP4"}, w
     assert parse_year("-0044-03-15T00:00:00Z") is None
@@ -535,16 +535,20 @@ def selftest():
 
 def write_outputs(all_q, report, out_path, report_path):
     seen = set()
-    lines = ["# Fuente: Wikidata (CC0). Generado por tools/build_question_bank.py. Formato: categoria<TAB>pregunta<TAB>correcta<TAB>fallo1<TAB>fallo2<TAB>fallo3"]
+    lines = ["# Fuente: Wikidata (CC0). Generado por tools/build_question_bank.py. Formato: categoria<TAB>pregunta<TAB>correcta<TAB>fallo1<TAB>fallo2<TAB>fallo3<TAB>(caducidad vacía)<TAB>tema<TAB>(vigencia vacía)"]
     final = []
-    for cat, text, correct, wrong in all_q:
+    for cat, text, correct, wrong, *rest in all_q:
+        topic = rest[0] if rest else ""
         if text in seen:
             continue
         seen.add(text)
         opts = [correct] + wrong
         if any("\t" in o or "\n" in o for o in opts):
             continue
-        lines.append("\t".join([cat, text, correct] + wrong))
+        if "\t" in topic or "\n" in topic:
+            topic = ""
+        # Las columnas 7 (caducidad) y 9 (vigencia) quedan vacías: son datos estables; la 8 es el tema del tutor.
+        lines.append("\t".join([cat, text, correct] + wrong + ["", topic, ""]))
         final.append((cat, text, correct, wrong))
     import os
     for target in (out_path, report_path):

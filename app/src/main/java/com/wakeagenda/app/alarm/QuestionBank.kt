@@ -1,18 +1,22 @@
 package com.wakeagenda.app.alarm
 
 import java.time.LocalDate
+import java.time.YearMonth
 
 /**
  * Pregunta de banco: enunciado, respuesta correcta y tres opciones incorrectas.
  *
  * [expires] es opcional: las preguntas cuya respuesta puede cambiar con el tiempo (cargos, cifras, hechos de
- * actualidad) llevan la última fecha en que siguen siendo válidas y dejan de salir después de ella.
+ * actualidad) llevan la última fecha en que siguen siendo válidas y dejan de salir después de ella. [asOf] es el mes en
+ * que se comprobó el dato y se muestra junto al enunciado. [topic] es el artículo de Wikipedia que explica el tutor.
  */
 internal class BankItem(
     val text: String,
     val correct: String,
     val wrong: List<String>,
     val expires: LocalDate? = null,
+    val topic: String? = null,
+    val asOf: YearMonth? = null,
 ) {
     /** Tipo de pregunta (sus primeras palabras): sirve para no repetir la misma plantilla una y otra vez. */
     val family: String by lazy(LazyThreadSafetyMode.NONE) { QuestionPicker.family(text) }

@@ -35,13 +35,36 @@ class BankLoaderTest {
                 "# comentario",
                 "",
                 line("CURRENT", "Mala fecha", "A", "B", "C", "D", "mañana"),
-                line("CURRENT", "Demasiadas columnas", "A", "B", "C", "D", "2026-11-04", "x"),
+                line("CURRENT", "Demasiadas columnas", "A", "B", "C", "D", "2026-11-04", "x", "2026-10", "y"),
+                line("CURRENT", "Mes mal escrito", "A", "B", "C", "D", "", "Tema", "octubre"),
                 line("CURRENT", "Opciones repetidas", "A", "a", "C", "D"),
                 line("NOEXISTE", "Categoría desconocida", "A", "B", "C", "D"),
                 line("CURRENT", "Buena", "A", "B", "C", "D"),
             ),
         )
         assertEquals(listOf("Buena"), parsed.getValue(QuestionCategory.CURRENT).map { it.text })
+    }
+
+    @Test
+    fun eighthAndNinthColumnsAreTopicAndAsOf() {
+        val parsed = BankLoader.parse(
+            sequenceOf(
+                line("CURRENT", "Con todo", "A", "B", "C", "D", "2026-12-31", "António Guterres", "2026-10"),
+                line("POLITICS", "Solo tema", "A", "B", "C", "D", "", "Montesquieu", ""),
+                line("POLITICS", "Vacías", "A", "B", "C", "D", "", "", ""),
+            ),
+        )
+        val all = parsed.getValue(QuestionCategory.CURRENT) + parsed.getValue(QuestionCategory.POLITICS)
+        val full = all.first { it.text == "Con todo" }
+        assertEquals("António Guterres", full.topic)
+        assertEquals(java.time.YearMonth.of(2026, 10), full.asOf)
+        assertEquals(LocalDate.of(2026, 12, 31), full.expires)
+        val onlyTopic = all.first { it.text == "Solo tema" }
+        assertEquals("Montesquieu", onlyTopic.topic)
+        assertNull(onlyTopic.expires)
+        assertNull(onlyTopic.asOf)
+        val empty = all.first { it.text == "Vacías" }
+        assertNull(empty.topic)
     }
 
     @Test

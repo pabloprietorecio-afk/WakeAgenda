@@ -45,6 +45,7 @@ import com.wakeagenda.app.quiz.StatsSummary
 import com.wakeagenda.app.ui.components.BigButton
 import com.wakeagenda.app.ui.components.ButtonStyle
 import com.wakeagenda.app.ui.components.SoftCard
+import com.wakeagenda.app.ui.components.TutorButton
 import com.wakeagenda.app.ui.theme.Amber
 import com.wakeagenda.app.ui.theme.Orange
 import com.wakeagenda.app.ui.theme.SuccessGreen
@@ -54,6 +55,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -73,6 +75,8 @@ data class TriviaUiState(
     val lastDelta: Int? = null,
     val correct: Int = 0,
     val points: Int = 0,
+    /** La ficha del tutor está abierta: no se pasa de pregunta hasta que se cierre. */
+    val tutorOpen: Boolean = false,
 ) {
     val total: Int get() = Scoring.TRIVIA_ROUND_SIZE
 }
@@ -117,12 +121,15 @@ class TriviaViewModel @Inject constructor(
                 it.copy(lastDelta = delta, correct = it.correct + if (ok) 1 else 0, points = it.points + delta)
             }
             delay(1200)
+            _state.first { !it.tutorOpen }
             _state.update { st ->
                 if (st.index + 1 >= st.total) st.copy(phase = TriviaPhase.RESULT, selected = null, lastDelta = null)
                 else st.copy(index = st.index + 1, question = nextQuestion(st.category), selected = null, lastDelta = null)
             }
         }
     }
+
+    fun setTutorOpen(open: Boolean) = _state.update { it.copy(tutorOpen = open) }
 
     fun backToMenu() {
         _state.value = TriviaUiState()
@@ -152,7 +159,7 @@ fun TriviaScreen(onBack: () -> Unit, viewModel: TriviaViewModel = hiltViewModel(
         }
         when (state.phase) {
             TriviaPhase.MENU -> Menu(summary, viewModel::start)
-            TriviaPhase.PLAYING -> Playing(state, viewModel::answer)
+            TriviaPhase.PLAYING -> Playing(state, viewModel::answer, viewModel::setTutorOpen)
             TriviaPhase.RESULT -> Result(state, onAgain = { viewModel.start(state.category) }, onMenu = viewModel::backToMenu)
         }
         Spacer(Modifier.height(16.dp))
@@ -185,7 +192,7 @@ private fun Menu(summary: StatsSummary, onStart: (QuestionCategory?) -> Unit) {
 }
 
 @Composable
-private fun Playing(state: TriviaUiState, onAnswer: (Int) -> Unit) {
+private fun Playing(state: TriviaUiState, onAnswer: (Int) -> Unit, onTutorOpenChange: (Boolean) -> Unit) {
     val q = state.question ?: return
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
@@ -195,9 +202,10 @@ private fun Playing(state: TriviaUiState, onAnswer: (Int) -> Unit) {
             modifier = Modifier.weight(1f),
         )
         Text("${state.index + 1}/${state.total}", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        TutorButton(q, answered = state.selected != null, modifier = Modifier.padding(start = 10.dp), onOpenChange = onTutorOpenChange)
     }
     SoftCard {
-        Text(q.text, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+        Text(q.displayText, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
     }
     q.options.forEachIndexed { i, option ->
         val answered = state.selected != null

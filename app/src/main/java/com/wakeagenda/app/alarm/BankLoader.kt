@@ -1,16 +1,19 @@
 package com.wakeagenda.app.alarm
 
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.format.DateTimeParseException
 
 /**
  * Lee los bancos de preguntas de assets/ (questions_es.tsv generado, y los bancos curados de política,
  * geopolítica y actualidad). Una pregunta por línea:
  *
- *     categoría ⇥ enunciado ⇥ correcta ⇥ fallo1 ⇥ fallo2 ⇥ fallo3 [⇥ válida hasta (AAAA-MM-DD)]
+ *     categoría ⇥ enunciado ⇥ correcta ⇥ fallo1 ⇥ fallo2 ⇥ fallo3 [⇥ válida hasta ⇥ tema ⇥ vigente a]
  *
- * La séptima columna es opcional: las preguntas que dependen de la fecha (cargos, cifras, actualidad) la llevan y
- * dejan de salir al pasar ese día. Las líneas que empiezan por «#» son comentarios. Las líneas mal formadas se
+ * Las tres últimas columnas son opcionales y pueden ir vacías: «válida hasta» (AAAA-MM-DD) es para lo que depende de
+ * la fecha (cargos, cifras, actualidad): deja de salir al pasar ese día; «tema» es el título del artículo de Wikipedia
+ * (es) que el tutor explica; «vigente a» (AAAA-MM) es el mes en que se comprobó el dato y se muestra en la pregunta.
+ * Una fecha mal escrita descarta la línea. Las líneas que empiezan por «#» son comentarios. Las líneas mal formadas se
  * ignoran en vez de romper la app.
  */
 internal object BankLoader {
@@ -23,15 +26,21 @@ internal object BankLoader {
         for (line in lines) {
             if (line.isBlank() || line.startsWith("#")) continue
             val parts = line.split('\t')
-            if (parts.size != 6 && parts.size != 7) continue
+            if (parts.size !in 6..9) continue
             val category = runCatching { QuestionCategory.valueOf(parts[0]) }.getOrNull() ?: continue
             val text = parts[1].trim()
             val correct = parts[2].trim()
             val wrong = parts.subList(3, 6).map { it.trim() }
             val options = wrong + correct
             if (text.isEmpty() || options.any { it.isEmpty() } || options.map { it.lowercase() }.toSet().size != 4) continue
-            val expires = if (parts.size == 7) parseDate(parts[6]) ?: continue else null
-            out.getOrPut(category) { mutableListOf() } += BankItem(text, correct, wrong, expires)
+            val expiresRaw = parts.getOrNull(6)?.trim().orEmpty()
+            val expires = if (expiresRaw.isEmpty()) null else parseDate(expiresRaw)
+            if (expiresRaw.isNotEmpty() && expires == null) continue
+            val topic = parts.getOrNull(7)?.trim()?.takeIf { it.isNotEmpty() }
+            val asOfRaw = parts.getOrNull(8)?.trim().orEmpty()
+            val asOf = if (asOfRaw.isEmpty()) null else parseMonth(asOfRaw)
+            if (asOfRaw.isNotEmpty() && asOf == null) continue
+            out.getOrPut(category) { mutableListOf() } += BankItem(text, correct, wrong, expires, topic, asOf)
         }
         return out
     }
@@ -42,6 +51,9 @@ internal object BankLoader {
         banks.forEach { bank -> bank.forEach { (category, items) -> out.getOrPut(category) { mutableListOf() } += items } }
         return out
     }
+
+    private fun parseMonth(raw: String): YearMonth? =
+        try { YearMonth.parse(raw.trim()) } catch (_: DateTimeParseException) { null }
 
     private fun parseDate(raw: String): LocalDate? =
         try { LocalDate.parse(raw.trim()) } catch (_: DateTimeParseException) { null }

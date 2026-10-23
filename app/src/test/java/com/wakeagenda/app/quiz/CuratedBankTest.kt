@@ -32,8 +32,20 @@ class CuratedBankTest {
             assertEquals("opciones repetidas en $where", 4, (item.wrong + item.correct).map { it.lowercase() }.toSet().size)
             item.expires?.let {
                 assertTrue("fecha límite absurda en $where", it.isAfter(LocalDate.of(2026, 1, 1)) && it.isBefore(LocalDate.of(2032, 1, 1)))
+                // Lo que caduca debe enseñar el mes en que se comprobó: «(octubre 2026)».
+                assertTrue("falta la columna «vigente a» en $where", item.asOf != null)
+            }
+            item.asOf?.let {
+                assertTrue("vigencia fuera de rango en $where", it >= java.time.YearMonth.of(2026, 1) && it <= java.time.YearMonth.of(2032, 1))
+                assertTrue("enunciado con fecha demasiado largo en $where", item.text.length + 16 <= 175)
+            }
+            item.topic?.let {
+                assertTrue("tema vacío o enorme en $where", it.isNotBlank() && it.length <= 100 && '|' !in it)
             }
         }
+        // Casi todas llevan tema para el tutor; las que no, es porque no hay nada que explicar.
+        val withTopic = items.count { it.topic != null }
+        assertTrue("$name: solo $withTopic de ${items.size} tienen tema", withTopic * 100 >= items.size * 90)
     }
 
     @Test

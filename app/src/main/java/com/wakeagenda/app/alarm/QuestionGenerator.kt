@@ -1,6 +1,9 @@
 package com.wakeagenda.app.alarm
 
 import java.time.LocalDate
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlin.random.Random
 
 enum class QuestionCategory(val label: String) {
@@ -19,12 +22,27 @@ enum class QuestionCategory(val label: String) {
     LOGIC("Lógica"),
 }
 
+/**
+ * [topic] es el título del artículo de Wikipedia (es) de quien/qué trata la pregunta, si se conoce: el tutor lo usa
+ * para explicarlo. [asOf] marca los datos que pueden cambiar con el tiempo («presidente de EE. UU., octubre 2026»).
+ * Los identificadores de historial y exclusión usan [text]; lo que se pinta en pantalla es [displayText].
+ */
 data class Question(
     val category: QuestionCategory,
     val text: String,
     val options: List<String>,
     val correctIndex: Int,
-)
+    val topic: String? = null,
+    val asOf: YearMonth? = null,
+) {
+    /** Enunciado tal como se muestra: los datos caducables llevan al final el mes en que se comprobaron. */
+    val displayText: String get() = if (asOf == null) text else "$text (${asOfLabel(asOf)})"
+
+    companion object {
+        private val monthYear = DateTimeFormatter.ofPattern("LLLL yyyy", Locale("es", "ES"))
+        fun asOfLabel(month: YearMonth): String = month.format(monthYear)
+    }
+}
 
 /**
  * Genera 3 preguntas distintas cada día. Es determinista por (fecha, alarma): al volver a sonar
@@ -121,7 +139,7 @@ object QuestionGenerator {
         rnd: Random,
     ): Question {
         val item = QuestionPicker.pickItem(bank, exclude, avoidFamilies, today, rnd)
-        return buildQuestion(category, item.text, item.correct, item.wrong, rnd)
+        return buildQuestion(category, item.text, item.correct, item.wrong, rnd, item.topic, item.asOf)
     }
 
     // --- Matemáticas ---------------------------------------------------------------------
@@ -257,7 +275,7 @@ object QuestionGenerator {
         val position = (counter % bank.size).toInt()
         val order = bank.indices.shuffled(Random(cycle))
         val item = bank[order[position]]
-        return buildQuestion(category, item.text, item.correct, item.wrong, rnd)
+        return buildQuestion(category, item.text, item.correct, item.wrong, rnd, item.topic, item.asOf)
     }
 
     private fun buildQuestion(
@@ -266,8 +284,10 @@ object QuestionGenerator {
         correct: String,
         wrong: List<String>,
         rnd: Random,
+        topic: String? = null,
+        asOf: YearMonth? = null,
     ): Question {
         val options = (wrong.take(3) + correct).shuffled(rnd)
-        return Question(category, text, options, options.indexOf(correct))
+        return Question(category, text, options, options.indexOf(correct), topic, asOf)
     }
 }
