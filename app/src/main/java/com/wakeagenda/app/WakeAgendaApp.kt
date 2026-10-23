@@ -17,13 +17,15 @@ class WakeAgendaApp : Application() {
         loadQuestionBank()
     }
 
-    /** Suma al banco de preguntas las generadas (assets/questions_es.tsv). Si falta o falla, se sigue con las de siempre. */
+    /**
+     * Suma al banco de preguntas las de assets/ (generadas y curadas de política, geopolítica y actualidad).
+     * Cada archivo que falte o falle se salta; se sigue con lo que haya.
+     */
     private fun loadQuestionBank() {
-        runCatching {
-            assets.open("questions_es.tsv").bufferedReader().use { reader ->
-                QuestionBank.install(BankLoader.parse(reader.lineSequence()))
-            }
+        val loaded = BankLoader.ASSET_FILES.mapNotNull { name ->
+            runCatching { assets.open(name).bufferedReader().use { BankLoader.parse(it.lineSequence()) } }.getOrNull()
         }
+        if (loaded.isNotEmpty()) runCatching { QuestionBank.install(BankLoader.merge(loaded)) }
     }
 
     private fun createChannels() {

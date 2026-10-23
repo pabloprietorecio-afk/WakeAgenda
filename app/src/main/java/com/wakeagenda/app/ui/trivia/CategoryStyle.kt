@@ -6,7 +6,9 @@ import com.wakeagenda.app.alarm.QuestionCategory
 import com.wakeagenda.app.ui.theme.Amber
 import com.wakeagenda.app.ui.theme.Blue
 import com.wakeagenda.app.ui.theme.Cyan
+import com.wakeagenda.app.ui.theme.Green
 import com.wakeagenda.app.ui.theme.Orange
+import com.wakeagenda.app.ui.theme.Pink
 import com.wakeagenda.app.ui.theme.Violet
 
 /** Emoji y color de cada categoría, compartidos por Trivial y Estadísticas. */
@@ -14,6 +16,9 @@ fun QuestionCategory.emoji(): String = when (this) {
     QuestionCategory.GENERAL -> "🧠"
     QuestionCategory.GEOGRAPHY -> "🗺️"
     QuestionCategory.HISTORY -> "🏛️"
+    QuestionCategory.POLITICS -> "🗳️"
+    QuestionCategory.GEOPOLITICS -> "🌍"
+    QuestionCategory.CURRENT -> "📰"
     QuestionCategory.SCIENCE -> "🔬"
     QuestionCategory.ARTS -> "🎨"
     QuestionCategory.LANGUAGE -> "📖"
@@ -28,6 +33,9 @@ fun QuestionCategory.accent(): Color = when (this) {
     QuestionCategory.GENERAL -> Blue
     QuestionCategory.GEOGRAPHY -> Cyan
     QuestionCategory.HISTORY -> Amber
+    QuestionCategory.POLITICS -> Blue
+    QuestionCategory.GEOPOLITICS -> Green
+    QuestionCategory.CURRENT -> Pink
     QuestionCategory.SCIENCE -> Violet
     QuestionCategory.ARTS -> Orange
     QuestionCategory.LANGUAGE -> Blue
