@@ -47,6 +47,9 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import android.content.Intent
 import android.net.Uri
+import android.view.View
+import android.webkit.PermissionRequest
+import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.media3.common.AudioAttributes
@@ -295,8 +298,16 @@ private fun TvWebDialog(channel: TvChannel, onClose: () -> Unit) {
     val context = LocalContext.current
     val url = channel.web ?: return
     var loading by remember(channel.name) { mutableStateOf(true) }
+    // Vídeo a pantalla completa que pide la propia web (botón de pantalla completa del reproductor).
+    var fullscreenView by remember(channel.name) { mutableStateOf<View?>(null) }
+    var fullscreenDone by remember(channel.name) { mutableStateOf<WebChromeClient.CustomViewCallback?>(null) }
+    val leaveFullscreen = {
+        fullscreenView = null
+        fullscreenDone?.onCustomViewHidden()
+        fullscreenDone = null
+    }
     Dialog(
-        onDismissRequest = onClose,
+        onDismissRequest = { if (fullscreenView != null) leaveFullscreen() else onClose() },
         properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false),
     ) {
         Box(Modifier.fillMaxSize().background(Color.Black)) {
@@ -308,6 +319,25 @@ private fun TvWebDialog(channel: TvChannel, onClose: () -> Unit) {
                         settings.domStorageEnabled = true
                         settings.mediaPlaybackRequiresUserGesture = false
                         keepScreenOn = true
+                        // Capa por hardware: sin ella, en algunos móviles el vídeo se queda en negro y solo se oye.
+                        setLayerType(View.LAYER_TYPE_HARDWARE, null)
+                        webChromeClient = object : WebChromeClient() {
+                            // Los directos de Mediaset llevan contenido protegido (DRM): hay que permitirlo para que se vea.
+                            override fun onPermissionRequest(request: PermissionRequest) {
+                                val allowed = request.resources.filter { it == PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID }.toTypedArray()
+                                if (allowed.isNotEmpty()) request.grant(allowed) else request.deny()
+                            }
+
+                            override fun onShowCustomView(view: View, callback: CustomViewCallback) {
+                                fullscreenView = view
+                                fullscreenDone = callback
+                            }
+
+                            override fun onHideCustomView() {
+                                fullscreenView = null
+                                fullscreenDone = null
+                            }
+                        }
                         webViewClient = object : WebViewClient() {
                             override fun onPageFinished(view: WebView?, url: String?) {
                                 loading = false
@@ -326,6 +356,9 @@ private fun TvWebDialog(channel: TvChannel, onClose: () -> Unit) {
                     CircularProgressIndicator(color = Color.White)
                 }
             }
+            fullscreenView?.let { video ->
+                AndroidView(factory = { video }, modifier = Modifier.fillMaxSize().background(Color.Black))
+            }
             Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(channel.name, color = Color.White, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).padding(start = 8.dp))
                 IconButton(onClick = {
@@ -333,7 +366,7 @@ private fun TvWebDialog(channel: TvChannel, onClose: () -> Unit) {
                 }) {
                     Icon(Icons.Rounded.Public, "Abrir ${channel.name} en el navegador", tint = Color.White, modifier = Modifier.size(30.dp))
                 }
-                IconButton(onClick = onClose) {
+                IconButton(onClick = { if (fullscreenView != null) leaveFullscreen() else onClose() }) {
                     Icon(Icons.Rounded.Close, "Cerrar el canal", tint = Color.White, modifier = Modifier.size(30.dp))
                 }
             }
