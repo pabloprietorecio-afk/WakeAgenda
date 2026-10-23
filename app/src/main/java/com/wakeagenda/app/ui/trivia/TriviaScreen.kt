@@ -46,6 +46,7 @@ import com.wakeagenda.app.quiz.StatsSummary
 import com.wakeagenda.app.ui.components.BigButton
 import com.wakeagenda.app.ui.components.ButtonStyle
 import com.wakeagenda.app.ui.components.SoftCard
+import com.wakeagenda.app.tutor.TutorTopics
 import com.wakeagenda.app.ui.components.TutorButton
 import com.wakeagenda.app.ui.theme.Amber
 import com.wakeagenda.app.ui.theme.Orange
@@ -121,7 +122,8 @@ class TriviaViewModel @Inject constructor(
             _state.update {
                 it.copy(lastDelta = delta, correct = it.correct + if (ok) 1 else 0, points = it.points + delta)
             }
-            delay(1200)
+            // Con tutor disponible se da tiempo a pulsarlo tras responder; sin él, el ritmo de siempre.
+            delay(if (TutorTopics.candidates(q).isEmpty()) 1200 else 3500)
             _state.first { !it.tutorOpen }
             _state.update { st ->
                 if (st.index + 1 >= st.total) st.copy(phase = TriviaPhase.RESULT, selected = null, lastDelta = null)

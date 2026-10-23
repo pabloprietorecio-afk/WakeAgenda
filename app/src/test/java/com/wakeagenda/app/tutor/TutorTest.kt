@@ -122,4 +122,15 @@ class TutorTest {
         // Sin tildes ni mayúsculas.
         assertTrue(TutorService.revealsAnswer(info.copy(extract = "Nació en CÓRCEGA."), "Corcega"))
     }
+
+    @Test
+    fun properNounsInTheQuestionAreSpoilerFreeTopics() {
+        assertEquals(listOf("Arabia Saudí"), TutorTopics.properNouns("¿En qué continente está Arabia Saudí?"))
+        assertEquals(listOf("Segunda Guerra Mundial"), TutorTopics.properNouns("¿En qué año terminó la Segunda Guerra Mundial?"))
+        assertEquals(listOf("Reino de Aragón"), TutorTopics.properNouns("¿Quién gobernó el Reino de Aragón en 1300?"))
+        assertTrue(TutorTopics.properNouns("¿Cuál es la capital más grande?").isEmpty())
+        val c = TutorTopics.candidates(q("¿En qué continente está Arabia Saudí?", "Asia", QuestionCategory.GEOGRAPHY))
+        assertEquals(listOf("Arabia Saudí", "Asia"), c.map { it.title })
+        assertTrue(TutorTopics.hasSpoilerFreeTopic(q("¿En qué continente está Arabia Saudí?", "Asia", QuestionCategory.GEOGRAPHY)))
+    }
 }

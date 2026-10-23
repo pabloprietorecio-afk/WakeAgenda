@@ -58,9 +58,50 @@ object TutorTopics {
             val t = (m.groupValues[1].ifEmpty { m.groupValues[2] }).trim()
             if (t.isNotEmpty()) out.putIfAbsent(t.lowercase(), TopicCandidate(t, false))
         }
+        val answerKey = q.options.getOrNull(q.correctIndex).orEmpty().trim().lowercase()
+        properNouns(q.text).forEach { if (it.lowercase() != answerKey) out.putIfAbsent(it.lowercase(), TopicCandidate(it, false)) }
         val answer = q.options.getOrNull(q.correctIndex).orEmpty().trim()
         if (looksLikeEntity(answer)) out.putIfAbsent(answer.lowercase(), TopicCandidate(answer, true))
         return out.values.toList()
+    }
+
+    private val connectors = setOf("de", "del", "la", "las", "los", "el", "y", "of", "the", "and", "von", "van", "da", "di")
+
+    /**
+     * Nombres propios del enunciado («Arabia Saudí», «Segunda Guerra Mundial»): secuencias de palabras con mayúscula que no
+     * abren frase ni están entre comillas. Si no existe artículo con ese nombre el tutor no inventa nada (NotFound).
+     */
+    fun properNouns(text: String): List<String> {
+        val clean = quoted.replace(text, " ")
+        val out = LinkedHashSet<String>()
+        val current = ArrayList<String>()
+        var pendingConnectors = ArrayList<String>()
+        fun flush() {
+            if (current.isNotEmpty()) {
+                val name = current.joinToString(" ")
+                if (name.count { it.isLetter() } >= 3 && current.size <= 5) out += name
+            }
+            current.clear(); pendingConnectors = ArrayList()
+        }
+        var atStart = true
+        for (raw in clean.split(Regex("\\s+"))) {
+            val word = raw.trim { !it.isLetterOrDigit() }
+            if (word.isEmpty()) { flush(); continue }
+            val isFirst = atStart
+            atStart = raw.endsWith("?") || raw.endsWith("!") || (raw.endsWith(".") && word.length > 3)
+            if (word[0].isUpperCase() && !isFirst) {
+                if (current.isNotEmpty()) current.addAll(pendingConnectors)
+                pendingConnectors = ArrayList()
+                current.add(word)
+            } else if (current.isNotEmpty() && word.lowercase() in connectors) {
+                pendingConnectors.add(word)
+            } else {
+                flush()
+            }
+            if (raw.last() in ",;:.?!") flush()
+        }
+        flush()
+        return out.toList()
     }
 
     /** ¿Hay algo que explicar sin revelar la respuesta? */

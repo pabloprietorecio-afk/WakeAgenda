@@ -7,6 +7,7 @@ import com.wakeagenda.app.quiz.AnswerSource
 import com.wakeagenda.app.quiz.QuestionHistory
 import com.wakeagenda.app.quiz.StatsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import com.wakeagenda.app.tutor.TutorTopics
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -75,7 +76,7 @@ class AlarmRingViewModel @Inject constructor(
         _state.update { it.copy(selected = optionIndex, correctCount = it.correctCount + if (correct) 1 else 0) }
         s.current?.let { q -> viewModelScope.launch { stats.record(q.category, correct, AnswerSource.ALARM) } }
         viewModelScope.launch {
-            delay(FEEDBACK_MILLIS)
+            delay(if (s.current?.let { TutorTopics.candidates(it).isNotEmpty() } == true) FEEDBACK_TUTOR_MILLIS else FEEDBACK_MILLIS)
             _state.first { !it.tutorOpen }
             _state.update { st ->
                 if (st.index + 1 >= st.total) st.copy(finished = true)
@@ -90,5 +91,6 @@ class AlarmRingViewModel @Inject constructor(
 
     private companion object {
         const val FEEDBACK_MILLIS = 900L
+        const val FEEDBACK_TUTOR_MILLIS = 3000L
     }
 }
