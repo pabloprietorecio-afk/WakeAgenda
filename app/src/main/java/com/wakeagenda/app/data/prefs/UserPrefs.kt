@@ -157,6 +157,13 @@ class UserPrefs @Inject constructor(
         prefs.edit().putStringSet(KEY_EVENT_CALS, ids.map { it.toString() }.toSet()).apply()
     }
 
+    /** Última vista elegida en la agenda («DAY», «WEEK», «MONTH», «YEAR»); null = nunca se ha elegido. */
+    val agendaModeName: String? get() = prefs.getString(KEY_AGENDA_MODE, null)
+
+    fun setAgendaModeName(name: String) {
+        prefs.edit().putString(KEY_AGENDA_MODE, name).apply()
+    }
+
     fun markCalendarSynced(atMillis: Long) {
         prefs.edit().putLong(KEY_CAL_LAST_AT, atMillis).apply()
     }
@@ -187,6 +194,7 @@ class UserPrefs @Inject constructor(
         const val KEY_FAV_RADIO = "favorite_radio"
         const val KEY_CAL_IDS = "calendar_sync_ids"
         const val KEY_EVENT_CALS = "event_calendar_ids"
+        const val KEY_AGENDA_MODE = "agenda_mode"
         const val KEY_CAL_AUTO = "calendar_auto_sync"
         const val KEY_CAL_LAST_AT = "calendar_last_sync_at"
     }

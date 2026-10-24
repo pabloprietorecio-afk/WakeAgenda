@@ -172,6 +172,12 @@ class ImportCalendarViewModel @Inject constructor(
         }
     }
 
+    /** Se añade al terminar cada sincronización para que se sepa qué NO se importa. */
+    private val tasksNotice: String get() = tr(
+        "Ojo: las tareas de Google Tasks no se importan, solo los eventos del calendario.",
+        "Note: Google Tasks are not imported, only calendar events.",
+    )
+
     private fun message(result: SyncResult): String = when (result) {
         is SyncResult.NoPermission -> tr("Falta el permiso para leer el calendario.", "The permission to read the calendar is missing.")
         is SyncResult.Failed -> tr("No he podido leer el calendario del móvil. Inténtalo de nuevo.", "I couldn't read the phone's calendar. Try again.")
@@ -179,13 +185,14 @@ class ImportCalendarViewModel @Inject constructor(
             result.total == 0 && result.removed == 0 -> tr(
                 "No hay eventos próximos en los calendarios elegidos. Si esperabas verlos, comprueba que la sincronización de calendario está activada en los ajustes de la cuenta del móvil.",
                 "There are no upcoming events in the chosen calendars. If you expected some, check that calendar sync is turned on in the account settings on your phone.",
-            )
+            ) + "\n" + tasksNotice
             else -> buildString {
                 append(tr("Listo: ${result.total} eventos al día en tu agenda", "Done: ${result.total} events up to date in your agenda"))
                 if (result.created > 0) append(tr(" (${result.created} nuevos)", " (${result.created} new)"))
                 if (result.removed > 0) append(tr(" · ${result.removed} quitados porque ya no están en tu calendario", " · ${result.removed} removed because they are no longer in your calendar"))
                 if (result.failed > 0) append(tr(" · ${result.failed} no se pudieron guardar", " · ${result.failed} could not be saved"))
                 append('.')
+                append('\n').append(tasksNotice)
             }
         }
     }

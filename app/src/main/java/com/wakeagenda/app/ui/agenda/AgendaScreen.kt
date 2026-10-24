@@ -47,6 +47,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.wakeagenda.app.data.prefs.UserPrefs
 import com.wakeagenda.app.domain.model.Event
 import com.wakeagenda.app.domain.model.Recurrence
 import com.wakeagenda.app.domain.repository.EventRepository
@@ -86,7 +87,7 @@ enum class AgendaMode(private val es: String, private val en: String) {
 data class AgendaUiState(
     val selected: LocalDate = LocalDate.now(),
     val events: List<Event> = emptyList(),
-    val mode: AgendaMode = AgendaMode.DAY,
+    val mode: AgendaMode = AgendaMode.MONTH,
 ) {
     val weekStart: LocalDate get() = selected.with(DayOfWeek.MONDAY)
     val eventsByDate: Map<LocalDate, List<Event>>
@@ -104,6 +105,7 @@ private fun Event.date(): LocalDate =
 class AgendaViewModel @Inject constructor(
     private val repository: EventRepository,
     private val weatherRefresher: EventWeatherRefresher,
+    private val prefs: UserPrefs,
 ) : ViewModel() {
 
     init {
@@ -114,7 +116,10 @@ class AgendaViewModel @Inject constructor(
     }
 
     private val selected = MutableStateFlow(LocalDate.now())
-    private val mode = MutableStateFlow(AgendaMode.DAY)
+    /** La vista que el usuario eligió la última vez; la primera vez, el mes. */
+    private val mode = MutableStateFlow(
+        runCatching { AgendaMode.valueOf(prefs.agendaModeName.orEmpty()) }.getOrDefault(AgendaMode.MONTH),
+    )
 
     val state: StateFlow<AgendaUiState> = combine(repository.observeEvents(), selected, mode) { events, sel, m ->
         // Las series que se repiten se convierten en sus ocurrencias del año visible (y un mes a cada lado).
@@ -122,11 +127,16 @@ class AgendaViewModel @Inject constructor(
         val from = LocalDate.of(sel.year, 1, 1).minusMonths(1)
         val to = LocalDate.of(sel.year, 12, 31).plusMonths(1)
         AgendaUiState(selected = sel, events = Recurrence.expandForRange(events, from, to, zone), mode = m)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AgendaUiState())
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AgendaUiState(mode = mode.value))
 
     fun select(date: LocalDate) = selected.update { date }
     fun goToday() = selected.update { LocalDate.now() }
-    fun setMode(value: AgendaMode) = mode.update { value }
+    fun setMode(value: AgendaMode) = changeMode(value)
+
+    private fun changeMode(value: AgendaMode) {
+        mode.update { value }
+        prefs.setAgendaModeName(value.name)
+    }
     fun shiftWeek(weeks: Long) = selected.update { it.plusWeeks(weeks) }
 
     /** Avanza o retrocede una unidad de la vista actual: semana, mes o año. */
@@ -140,12 +150,12 @@ class AgendaViewModel @Inject constructor(
 
     fun openDay(date: LocalDate) {
         selected.update { date }
-        mode.update { AgendaMode.DAY }
+        changeMode(AgendaMode.DAY)
     }
 
     fun openMonth(month: YearMonth) {
         selected.update { if (YearMonth.from(it) == month) it else month.atDay(1) }
-        mode.update { AgendaMode.MONTH }
+        changeMode(AgendaMode.MONTH)
     }
 }
 
