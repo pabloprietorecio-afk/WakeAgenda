@@ -196,7 +196,7 @@ fun AlarmRingScreen(
                             }
                         },
                     )
-                    NukeStopButton(
+                    StopOrbButton(
                         count = stopLeft,
                         onClick = {
                             stopLeft -= 1

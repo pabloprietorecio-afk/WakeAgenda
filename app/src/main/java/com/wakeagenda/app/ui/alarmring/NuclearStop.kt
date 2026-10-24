@@ -1,6 +1,11 @@
 package com.wakeagenda.app.ui.alarmring
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -9,7 +14,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -44,6 +51,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.wakeagenda.app.i18n.tr
 import kotlin.math.PI
 import kotlin.math.cos
@@ -53,68 +61,101 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.random.Random
 
-/** Rojo suavizado hacia naranja: sigue leyéndose como «parar», pero sin el rojo agresivo. */
-private val StopRed = Color(0xFFE8613B)
+/** Naranja del botón: sigue leyéndose como «parar», pero sin el rojo agresivo. */
+private val OrbTop = Color(0xFFFF9A4D)
+private val OrbBottom = Color(0xFFF2702A)
+private val OrbGlow = Color(0x66F2702A)
 
 /**
- * Botón STOP redondo: disco rojo con aro blanco, trébol de tres aspas y la cuenta atrás (3, 2, 1) en el centro.
- * Cada pulsación hace girar las aspas un tercio de vuelta; la tercera dispara [NuclearBlast].
+ * Botón STOP plano: disco naranja liso con el mismo resplandor que los demás botones de la app, que late suavemente.
+ * Tres esferas pequeñas giran a su alrededor y son las pulsaciones que quedan ([count]): con cada toque una se funde en
+ * el centro. La última pulsación lanza el efecto final de la pantalla.
  */
 @Composable
-fun NukeStopButton(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier, diameter: Dp = 104.dp) {
+fun StopOrbButton(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier, diameter: Dp = 84.dp) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val press by animateFloatAsState(
         targetValue = if (pressed) 0.93f else 1f,
         animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
-        label = "nukeStopPress",
+        label = "orbPress",
     )
-    // Un tercio de vuelta por cada pulsación ya hecha (3 → 0°, 2 → 120°, 1 → 240°).
-    val spin by animateFloatAsState(
-        targetValue = (3 - count).coerceAtLeast(0) * 120f,
-        animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessLow),
-        label = "nukeStopSpin",
+    // Rebote del número en cada pulsación.
+    val numberScale = remember { Animatable(1f) }
+    LaunchedEffect(count) {
+        numberScale.snapTo(1.25f)
+        numberScale.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMedium))
+    }
+    val presence = List(3) { i ->
+        animateFloatAsState(
+            targetValue = if (count > i) 1f else 0f,
+            animationSpec = tween(550, easing = FastOutSlowInEasing),
+            label = "orbSat$i",
+        )
+    }
+    val infinite = rememberInfiniteTransition(label = "orb")
+    val orbit by infinite.animateFloat(0f, 360f, infiniteRepeatable(tween(9000, easing = LinearEasing)), label = "orbit")
+    val breath by infinite.animateFloat(
+        1f, 1.035f,
+        infiniteRepeatable(tween(1300, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "breath",
     )
+    val halo by infinite.animateFloat(0f, 1f, infiniteRepeatable(tween(2600, easing = LinearOutSlowInEasing)), label = "halo")
+
+    val satellite = diameter * 0.13f
+    val orbitRadius = diameter * 0.5f + satellite * 0.5f + 7.dp
+    val outer = (orbitRadius + satellite * 0.5f) * 2f
     val description = tr("Detener la alarma, pulsaciones restantes: $count", "Stop the alarm, taps left: $count")
     Box(
         modifier = modifier
-            .size(diameter)
-            .scale(press)
-            .shadow(10.dp, CircleShape, ambientColor = Color(0x66E8613B), spotColor = Color(0x66E8613B))
+            .size(outer)
             .semantics { contentDescription = description }
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(Modifier.size(diameter)) {
+        Canvas(Modifier.size(outer)) {
             val c = center
-            val r = size.minDimension / 2f
-            drawCircle(StopRed, r, c)
-            drawCircle(Color.White, r * 0.885f, c, style = Stroke(width = r * 0.04f))
-            withTransform({ rotate(spin, c) }) {
-                listOf(240f, 120f, 0f).forEach { start ->
-                    drawPath(blade(c, r * 0.40f, r * 0.76f, start, 60f), Color.White)
+            val r = diameter.toPx() / 2f
+            // Aro que se expande y se desvanece: invita a pulsar.
+            drawCircle(OrbBottom.copy(alpha = 0.5f * (1f - halo)), r * (1f + 0.3f * halo), c, style = Stroke(width = 2.dp.toPx()))
+            presence.forEachIndexed { i, p ->
+                val v = p.value
+                if (v > 0.01f) {
+                    val angle = Math.toRadians((orbit + i * 120.0)).toFloat()
+                    val dist = orbitRadius.toPx() * v
+                    val sc = Offset(c.x + cos(angle) * dist, c.y + sin(angle) * dist)
+                    val sr = satellite.toPx() / 2f * (0.3f + 0.7f * v)
+                    drawCircle(
+                        Brush.verticalGradient(listOf(OrbTop, OrbBottom), startY = sc.y - sr, endY = sc.y + sr),
+                        sr, sc, alpha = v,
+                    )
                 }
             }
-            drawCircle(Color.White, r * 0.30f, c)
         }
         val density = LocalDensity.current
-        val numberSize = with(density) { (diameter * 0.26f).toSp() }
-        val stopSize = with(density) { (diameter * 0.115f).toSp() }
-        Text(count.toString(), color = StopRed, fontSize = numberSize, fontWeight = FontWeight.Black)
-        Text(
-            "STOP",
-            color = Color.White,
-            fontSize = stopSize,
-            fontWeight = FontWeight.Black,
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = diameter * 0.12f),
-        )
+        val numberSize = with(density) { (diameter * 0.40f).toSp() }
+        val stopSize = with(density) { (diameter * 0.125f).toSp() }
+        Box(
+            Modifier
+                .size(diameter)
+                .scale(press * breath)
+                .shadow(10.dp, CircleShape, ambientColor = OrbGlow, spotColor = OrbGlow)
+                .background(Brush.verticalGradient(listOf(OrbTop, OrbBottom)), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    count.toString(),
+                    color = Color.White,
+                    fontSize = numberSize,
+                    fontWeight = FontWeight.Black,
+                    lineHeight = numberSize,
+                    modifier = Modifier.scale(numberScale.value),
+                )
+                Text("STOP", color = Color.White, fontSize = stopSize, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
+            }
+        }
     }
-}
-
-private fun blade(center: Offset, rIn: Float, rOut: Float, startDeg: Float, sweep: Float): Path = Path().apply {
-    arcTo(Rect(center, rOut), startDeg, sweep, true)
-    arcTo(Rect(center, rIn), startDeg + sweep, -sweep, false)
-    close()
 }
 
 /** Tiempos y reparto de la explosión, sin dibujo para poder probarlos. Todos los tiempos en segundos. */
