@@ -94,6 +94,7 @@ import com.wakeagenda.app.ui.premium.findActivity
 import com.wakeagenda.app.ui.components.restartInNewLanguage
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.PrivacyTip
+import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.WorkspacePremium
 import com.wakeagenda.app.ui.theme.Blue
 import com.wakeagenda.app.ui.theme.BlueSoft
@@ -115,6 +116,8 @@ class MoreViewModel @Inject constructor(
     val avatar = prefs.avatar
     fun setAvatar(value: String) = prefs.setAvatar(value)
     val homePlace = prefs.homePlace
+    val morningVoice = prefs.morningVoice
+    fun setMorningVoice(value: Boolean) = prefs.setMorningVoice(value)
 
     fun setHomePlace(place: Place) {
         prefs.setHomePlace(HomePlace(place.name, place.latitude, place.longitude, place.countryCode))
@@ -153,6 +156,7 @@ fun MoreScreen(
     var showCredits by remember { mutableStateOf(false) }
     val avatar by viewModel.avatar.collectAsStateWithLifecycle()
     val homePlace by viewModel.homePlace.collectAsStateWithLifecycle()
+    val morningVoice by viewModel.morningVoice.collectAsStateWithLifecycle()
     var pickingAvatar by remember { mutableStateOf(false) }
     var pickingCity by remember { mutableStateOf(false) }
     var importing by remember { mutableStateOf(false) }
@@ -246,6 +250,10 @@ fun MoreScreen(
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                     )
                 }
+                MoreRow(
+                    Icons.Rounded.RecordVoiceOver, tr("Voz del resumen y noticias", "Voice for summary and news"),
+                    value = if (morningVoice) tr("Activada", "On") else tr("Desactivada", "Off"),
+                ) { viewModel.setMorningVoice(!morningVoice) }
                 MoreRow(
                     if (themeMode == ThemeMode.DARK || themeMode == ThemeMode.MIDNIGHT) Icons.Rounded.DarkMode else Icons.Rounded.LightMode,
                     tr("Tema", "Theme"),

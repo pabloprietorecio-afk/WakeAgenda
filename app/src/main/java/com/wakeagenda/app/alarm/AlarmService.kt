@@ -78,6 +78,12 @@ class AlarmService : Service() {
                 soundPlayer.stop()
                 getSystemService(VibratorManager::class.java).defaultVibrator.cancel()
             }
+            AlarmConstants.ACTION_SILENCE -> {
+                // Solo calla: la alarma sigue activa y conserva el plazo de 15 min por si el usuario se vuelve a dormir.
+                soundPlayer.stop()
+                getSystemService(VibratorManager::class.java).defaultVibrator.cancel()
+                RingingState.setMuted(true)
+            }
             AlarmConstants.ACTION_STOP -> stopRinging()
             else -> stopSelf()
         }
@@ -116,8 +122,11 @@ class AlarmService : Service() {
                 getSystemService(android.app.NotificationManager::class.java)
                     .notify(AlarmConstants.NOTIFICATION_ID_RING, buildNotification(alarmId, alarm.label))
             }
-            playSound(alarm)
-            vibrate(alarm?.vibrate ?: true)
+            // Si el usuario ya pulsó el altavoz mientras se cargaba la alarma, no debe empezar a sonar después.
+            if (!RingingState.muted.value) {
+                playSound(alarm)
+                vibrate(alarm?.vibrate ?: true)
+            }
         }
 
         // Si nadie interactúa, suspendemos para que vuelva a sonar en 3 minutos.

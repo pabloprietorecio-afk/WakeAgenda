@@ -9,7 +9,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.foundation.layout.Box
-import com.wakeagenda.app.ui.components.VoiceToggle
+import com.wakeagenda.app.ui.components.TalkingLipsButton
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
@@ -57,7 +57,7 @@ fun MorningBriefScreen(
     onNews: (Boolean) -> Unit,
     onClose: () -> Unit,
     voiceOn: Boolean = true,
-    onToggleVoice: () -> Unit = {},
+    onStopVoice: () -> Unit = {},
     radioStations: List<com.wakeagenda.app.morning.RadioStation>? = null,
     radioState: com.wakeagenda.app.morning.RadioState = com.wakeagenda.app.morning.RadioState(),
     onPlayRadio: (com.wakeagenda.app.morning.RadioStation) -> Unit = {},
@@ -173,10 +173,13 @@ fun MorningBriefScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        VoiceToggle(
-            voiceOn, onToggleVoice,
-            Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 8.dp, end = 20.dp),
-        )
+        // Los labios solo aparecen mientras la voz lee el resumen o las noticias; al pulsarlos se calla.
+        if (voiceOn && (state.speaking || state.newsPhase == NewsPhase.READING)) {
+            TalkingLipsButton(
+                onStopVoice,
+                Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 8.dp, end = 20.dp),
+            )
+        }
         }
     }
 }

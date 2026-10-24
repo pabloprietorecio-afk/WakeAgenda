@@ -86,7 +86,7 @@ class AlarmActivity : ComponentActivity() {
                     val briefFavoriteRadio by briefViewModel.favoriteRadio.collectAsStateWithLifecycle()
                     MorningBriefScreen(
                         voiceOn = briefVoiceOn,
-                        onToggleVoice = briefViewModel::toggleVoice,
+                        onStopVoice = briefViewModel::stopVoice,
                         state = brief,
                         onNews = briefViewModel::answerNews,
                         onClose = { finish() },
@@ -110,7 +110,7 @@ class AlarmActivity : ComponentActivity() {
                         },
                     )
                 } else {
-                    val voiceOn by viewModel.voiceOn.collectAsStateWithLifecycle()
+                    val muted by RingingState.muted.collectAsStateWithLifecycle()
                     var snoozeMinutes by remember { mutableIntStateOf(SnoozePrefs.get(this@AlarmActivity)) }
                     AlarmRingScreen(
                         state = state,
@@ -119,8 +119,8 @@ class AlarmActivity : ComponentActivity() {
                             snoozeMinutes = SnoozePrefs.clamp(it)
                             SnoozePrefs.set(this@AlarmActivity, snoozeMinutes)
                         },
-                        voiceOn = voiceOn,
-                        onToggleVoice = viewModel::toggleVoice,
+                        muted = muted,
+                        onSilence = { sendToService(AlarmConstants.ACTION_SILENCE) },
                         onAnswer = viewModel::onAnswer,
                         onSnooze = { sendToService(AlarmConstants.ACTION_SNOOZE) },
                         onBlastStart = { sendToService(AlarmConstants.ACTION_MUTE) },

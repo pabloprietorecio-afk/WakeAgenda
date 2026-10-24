@@ -1,7 +1,7 @@
 package com.wakeagenda.app.ui.alarmring
 
 import com.wakeagenda.app.i18n.tr
-import com.wakeagenda.app.ui.components.VoiceToggle
+import com.wakeagenda.app.ui.components.SilenceAlarmButton
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.VolumeUp
@@ -86,8 +86,8 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun AlarmRingScreen(
     state: RingUiState,
-    voiceOn: Boolean = true,
-    onToggleVoice: () -> Unit = {},
+    muted: Boolean = false,
+    onSilence: () -> Unit = {},
     onAnswer: (Int) -> Unit,
     snoozeMinutes: Int = AlarmConstants.SNOOZE_MINUTES,
     onSnoozeMinutesChange: (Int) -> Unit = {},
@@ -131,8 +131,8 @@ fun AlarmRingScreen(
                     lineHeight = 56.sp,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
-                // Voz del resumen y de las noticias: se recuerda para las siguientes alarmas.
-                VoiceToggle(voiceOn, onToggleVoice, Modifier.align(Alignment.CenterEnd))
+                // Calla solo la alarma que suena, para poder contestar las preguntas en silencio.
+                SilenceAlarmButton(muted, onSilence, Modifier.align(Alignment.CenterEnd))
             }
             Text(
                 state.label.ifBlank { tr("Despierta", "Wake up") },

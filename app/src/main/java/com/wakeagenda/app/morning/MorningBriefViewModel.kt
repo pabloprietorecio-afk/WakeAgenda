@@ -81,14 +81,9 @@ class MorningBriefViewModel @Inject constructor(
     private var speaker: MorningSpeaker? = null
     val voiceOn: kotlinx.coroutines.flow.StateFlow<Boolean> = prefs.morningVoice
 
-    /** Activa o silencia la voz; al silenciarla se calla al momento y el resto se lee en pantalla. */
-    fun toggleVoice() {
-        val enable = !prefs.morningVoice.value
-        prefs.setMorningVoice(enable)
-        if (!enable) silenceSpeech()
-    }
+    /** Calla la voz al momento y pasa a pantalla lo que faltaba por leer (sin cambiar el ajuste de la voz). */
+    fun stopVoice() = silenceSpeech()
 
-    /** Calla la voz al momento y pasa a pantalla lo que faltaba por leer (sin cambiar el ajuste). */
     private fun silenceSpeech() {
         speechJob?.cancel()
         newsJob?.cancel()

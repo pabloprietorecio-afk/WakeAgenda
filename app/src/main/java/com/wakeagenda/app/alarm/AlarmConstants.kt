@@ -18,6 +18,12 @@ object AlarmConstants {
     const val ACTION_SNOOZE = "com.wakeagenda.app.action.SNOOZE"
     /** Calla el sonido y la vibración sin terminar la alarma (efecto final del botón STOP). */
     const val ACTION_MUTE = "com.wakeagenda.app.action.MUTE_RING"
+    /**
+     * Botón del altavoz: calla solo el sonido y la vibración de la alarma que suena, para poder contestar al reto en
+     * silencio. A diferencia de [ACTION_MUTE] la alarma sigue viva: si nadie la apaga se suspende igualmente a los
+     * [MAX_RING_MILLIS] y vuelve a sonar.
+     */
+    const val ACTION_SILENCE = "com.wakeagenda.app.action.SILENCE_RING"
 
     /** Misma clave que lee el SavedStateHandle del ViewModel de la pantalla de alarma. */
     const val EXTRA_ALARM_ID = "alarm_id"
@@ -37,5 +43,14 @@ object RingingState {
     private val _alarmId = MutableStateFlow<Long?>(null)
     val alarmId: StateFlow<Long?> = _alarmId.asStateFlow()
 
-    fun set(id: Long?) { _alarmId.value = id }
+    fun set(id: Long?) {
+        _alarmId.value = id
+        _muted.value = false
+    }
+
+    private val _muted = MutableStateFlow(false)
+    /** `true` si el usuario ha callado el sonido de la alarma que está sonando (sigue activa, solo sin sonido). */
+    val muted: StateFlow<Boolean> = _muted.asStateFlow()
+
+    fun setMuted(value: Boolean) { _muted.value = value }
 }
