@@ -6,6 +6,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.rounded.Newspaper
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -69,7 +70,7 @@ import com.wakeagenda.app.ui.agenda.EventTimeline
 import com.wakeagenda.app.ui.alarms.repeatSummary
 import com.wakeagenda.app.ui.alarms.timeText
 import com.wakeagenda.app.ui.components.Avatar
-import com.wakeagenda.app.ui.components.LanguageButton
+import com.wakeagenda.app.ui.components.LanguageFlagButton
 import com.wakeagenda.app.ui.components.BigButton
 import com.wakeagenda.app.ui.components.ButtonStyle
 import com.wakeagenda.app.ui.components.IconBadge
@@ -482,8 +483,6 @@ fun HomeScreen(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     WakeLogo(Modifier.weight(1f))
-                    LanguageButton()
-                    Spacer(Modifier.width(10.dp))
                     val clock by rememberClockText()
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Avatar(
@@ -526,15 +525,18 @@ fun HomeScreen(
                 }
                 val radio by viewModel.radioState.collectAsStateWithLifecycle()
                 RadioStrip(radio, onStop = viewModel::stopRadio, onRestart = viewModel::restartRadio)
-                // La bombilla va a la derecha, al mismo margen que la foto de perfil y a la altura de la frase.
-                Row(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                // Botonera translúcida: idioma, noticias, tiempo y sugerencia del día, junto a la frase.
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp).height(IntrinsicSize.Min),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Box(
                         Modifier
                             .weight(1f)
+                            .fillMaxHeight()
                             .padding(end = 10.dp)
                             .clip(RoundedCornerShape(16.dp))
                             .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.62f))
-                            .heightIn(min = 64.dp)
                             .padding(horizontal = 12.dp, vertical = 8.dp),
                         contentAlignment = Alignment.CenterStart,
                     ) {
@@ -543,50 +545,65 @@ fun HomeScreen(
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                     }
-                    HeaderRoundButton(
-                        icon = Icons.Rounded.Public,
-                        description = tr("Noticias", "News"),
-                        colors = listOf(Color(0xFF5B8DEF), Color(0xFF3A57D6)),
-                        onClick = {
-                            showNews = true
-                            viewModel.loadNews()
-                        },
-                    )
-                    Spacer(Modifier.width(10.dp))
-                    HeaderRoundButton(
-                        icon = weatherIconFor(current?.code ?: 2, current?.isDay ?: (period != DayPeriod.NIGHT)),
-                        description = tr("Previsión del tiempo", "Weather forecast"),
-                        colors = listOf(Color(0xFF38C6D9), Color(0xFF1F8FBF)),
-                        onClick = {
-                            showForecast = true
-                            val granted = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED ||
-                                androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                            if (!granted && !askedLocation) {
-                                // Se pide una sola vez, para mostrar el tiempo de donde está el usuario.
-                                askedLocation = true
-                                locationPermission.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION))
-                            } else {
-                                viewModel.loadForecast()
-                            }
-                        },
-                    )
-                    Spacer(Modifier.width(10.dp))
-                    HeaderRoundButton(
-                        icon = Icons.Rounded.Lightbulb,
-                        description = tr("Sugerencia del día", "Idea of the day"),
-                        colors = listOf(Color(0xFFFFC53D), Color(0xFFF08A24)),
-                        onClick = {
-                            showTip = true
-                            val granted = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED ||
-                                androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                            if (!granted && !askedLocation) {
-                                askedLocation = true
-                                locationPermission.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION))
-                            } else {
-                                viewModel.loadTip()
-                            }
-                        },
-                    )
+                    Column(
+                        Modifier
+                            .clip(RoundedCornerShape(22.dp))
+                            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.40f))
+                            .border(1.dp, Color.White.copy(alpha = 0.55f), RoundedCornerShape(22.dp))
+                            .padding(7.dp),
+                        verticalArrangement = Arrangement.spacedBy(7.dp),
+                    ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                            LanguageFlagButton(size = PanelButtonSize)
+                            HeaderRoundButton(
+                                icon = Icons.Rounded.Newspaper,
+                                description = tr("Noticias", "News"),
+                                colors = listOf(Color(0xFF5B8DEF), Color(0xFF3A57D6)),
+                                size = PanelButtonSize,
+                                onClick = {
+                                    showNews = true
+                                    viewModel.loadNews()
+                                },
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        HeaderRoundButton(
+                            icon = weatherIconFor(current?.code ?: 2, current?.isDay ?: (period != DayPeriod.NIGHT)),
+                            description = tr("Previsión del tiempo", "Weather forecast"),
+                            colors = listOf(Color(0xFF38C6D9), Color(0xFF1F8FBF)),
+                            size = PanelButtonSize,
+                            onClick = {
+                                showForecast = true
+                                val granted = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED ||
+                                    androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                                if (!granted && !askedLocation) {
+                                    // Se pide una sola vez, para mostrar el tiempo de donde está el usuario.
+                                    askedLocation = true
+                                    locationPermission.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION))
+                                } else {
+                                    viewModel.loadForecast()
+                                }
+                            },
+                        )
+                        HeaderRoundButton(
+                            icon = Icons.Rounded.Lightbulb,
+                            description = tr("Sugerencia del día", "Idea of the day"),
+                            colors = listOf(Color(0xFFFFC53D), Color(0xFFF08A24)),
+                            size = PanelButtonSize,
+                            onClick = {
+                                showTip = true
+                                val granted = androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED ||
+                                    androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                                if (!granted && !askedLocation) {
+                                    askedLocation = true
+                                    locationPermission.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION))
+                                } else {
+                                    viewModel.loadTip()
+                                }
+                            },
+                        )
+                        }
+                    }
                 }
             }
         }
@@ -829,6 +846,9 @@ private fun NextEventCard(event: Event?, onClick: () -> Unit, modifier: Modifier
     }
 }
 
+/** Tamaño de los cuatro botones de la botonera de la cabecera. */
+private val PanelButtonSize = 46.dp
+
 /** Botón redondo de la cabecera: degradado propio de cada función e icono blanco. */
 @Composable
 private fun HeaderRoundButton(
@@ -836,19 +856,20 @@ private fun HeaderRoundButton(
     description: String,
     colors: List<Color>,
     onClick: () -> Unit,
+    size: androidx.compose.ui.unit.Dp = 48.dp,
 ) {
     Surface(
         onClick = onClick,
         shape = CircleShape,
         color = Color.Transparent,
         shadowElevation = 4.dp,
-        modifier = Modifier.size(48.dp),
+        modifier = Modifier.size(size),
     ) {
         Box(
             Modifier.background(androidx.compose.ui.graphics.Brush.linearGradient(colors)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, contentDescription = description, tint = Color.White, modifier = Modifier.size(27.dp))
+            Icon(icon, contentDescription = description, tint = Color.White, modifier = Modifier.size(size * 0.56f))
         }
     }
 }
