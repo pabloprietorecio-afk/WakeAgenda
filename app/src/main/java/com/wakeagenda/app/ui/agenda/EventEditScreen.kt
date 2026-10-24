@@ -2,6 +2,7 @@ package com.wakeagenda.app.ui.agenda
 
 import com.wakeagenda.app.i18n.tr
 import com.wakeagenda.app.calendar.CalendarExport
+import com.wakeagenda.app.data.prefs.UserPrefs
 import com.wakeagenda.app.calendar.DeviceCalendar
 import com.wakeagenda.app.calendar.DeviceCalendarSource
 import com.wakeagenda.app.calendar.DeviceCalendarWriter
@@ -187,6 +188,7 @@ class EventEditViewModel @Inject constructor(
     private val places: PlaceService,
     private val calendarSource: DeviceCalendarSource,
     private val calendarWriter: DeviceCalendarWriter,
+    private val prefs: UserPrefs,
 ) : ViewModel() {
 
     private val _calendarPick = MutableStateFlow(CalendarPickState())
@@ -216,7 +218,12 @@ class EventEditViewModel @Inject constructor(
             val current = _calendarPick.value
             val selected = when {
                 calendarsInitialised -> current.selected.intersect(ids)
-                _state.value.isNew -> ids
+                _state.value.isNew -> {
+                    // Los calendarios que se usaron la última vez; la primera vez (o si ya no existe ninguno), todos.
+                    val last = prefs.lastEventCalendarIds
+                    val remembered = last?.intersect(ids).orEmpty()
+                    if (last == null || (remembered.isEmpty() && last.isNotEmpty())) ids else remembered
+                }
                 else -> linkedCalendarIds.intersect(ids)
             }
             calendarsInitialised = true
@@ -325,7 +332,11 @@ class EventEditViewModel @Inject constructor(
                         Place(event.location, "", "", event.latitude, event.longitude)
                     } else null,
                 )
-            } else EventEditState(loaded = true)
+            } else {
+                // Un evento nuevo arranca en el día elegido en la agenda (si no se indica, hoy).
+                val picked = savedStateHandle.get<Long>("date")?.takeIf { it >= 0 }?.let(LocalDate::ofEpochDay)
+                if (picked != null) EventEditState(loaded = true, date = picked) else EventEditState(loaded = true)
+            }
             linkedCalendarIds = event?.let { CalendarExport.parseLinks(it.calendarLinks).map { l -> l.calendarId }.toSet() }.orEmpty()
             if (!_state.value.imported) refreshCalendars()
             // Al abrir un evento con ubicación se consulta el tiempo de su día y hora exactos.
@@ -387,6 +398,8 @@ class EventEditViewModel @Inject constructor(
         val calendarIds: Set<Long>? = if (pick.loaded && !s.imported) {
             pick.selected + (linkedCalendarIds - pick.calendars.map { it.id }.toSet())
         } else null
+        // Se recuerda la elección para los próximos eventos nuevos.
+        if (pick.loaded && !s.imported) prefs.setLastEventCalendarIds(pick.selected)
         viewModelScope.launch {
             val start = LocalDateTime.of(s.date, s.time).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
             saveEvent(

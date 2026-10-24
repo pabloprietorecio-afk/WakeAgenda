@@ -82,9 +82,10 @@ object Routes {
     const val TRIVIA = "trivia"
     const val PREMIUM = "premium"
     const val ALARM_EDIT = "alarm_edit/{id}"
-    const val EVENT_EDIT = "event_edit/{id}"
+    const val EVENT_EDIT = "event_edit/{id}?date={date}"
     fun alarmEdit(id: Long) = "alarm_edit/$id"
-    fun eventEdit(id: Long) = "event_edit/$id"
+    /** [dateEpochDay]: día con el que arranca un evento nuevo (el elegido en la agenda); -1 = hoy. */
+    fun eventEdit(id: Long, dateEpochDay: Long = -1L) = "event_edit/$id?date=$dateEpochDay"
 }
 
 private data class Tab(val route: String, val label: String, val icon: ImageVector, val accent: @Composable () -> Color)
@@ -106,6 +107,7 @@ fun AppNav() {
     val route = entry?.destination?.route
     val showBar = tabs.any { it.route == route }
     val idArg = listOf(navArgument("id") { type = NavType.LongType })
+    val eventArgs = idArg + navArgument("date") { type = NavType.LongType; defaultValue = -1L }
 
     val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val swipeThreshold = with(androidx.compose.ui.platform.LocalDensity.current) { 90.dp.toPx() }
@@ -203,7 +205,10 @@ fun AppNav() {
                     AlarmListScreen(onEdit = { nav.navigate(Routes.alarmEdit(it)) })
                 }
                 composable(Routes.AGENDA) {
-                    AgendaScreen(onEdit = { nav.navigate(Routes.eventEdit(it)) })
+                    AgendaScreen(
+                        onEdit = { nav.navigate(Routes.eventEdit(it)) },
+                        onNew = { day -> nav.navigate(Routes.eventEdit(-1L, day.toEpochDay())) },
+                    )
                 }
                 composable(Routes.IDEAS) { IdeasScreen(onOpenPremium = { nav.navigate(Routes.PREMIUM) }) }
                 composable(Routes.MORE) {
@@ -221,7 +226,7 @@ fun AppNav() {
                 composable(Routes.ALARM_EDIT, arguments = idArg) {
                     AlarmEditScreen(onClose = { nav.popBackStack() })
                 }
-                composable(Routes.EVENT_EDIT, arguments = idArg) {
+                composable(Routes.EVENT_EDIT, arguments = eventArgs) {
                     EventEditScreen(onClose = { nav.popBackStack() })
                 }
             }

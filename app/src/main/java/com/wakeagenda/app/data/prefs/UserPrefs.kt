@@ -149,6 +149,14 @@ class UserPrefs @Inject constructor(
             .apply()
     }
 
+    /** Calendarios del móvil marcados la última vez que se guardó un evento; null = nunca se ha elegido. */
+    val lastEventCalendarIds: Set<Long>?
+        get() = if (prefs.contains(KEY_EVENT_CALS)) readSet(KEY_EVENT_CALS).mapNotNull { it.toLongOrNull() }.toSet() else null
+
+    fun setLastEventCalendarIds(ids: Set<Long>) {
+        prefs.edit().putStringSet(KEY_EVENT_CALS, ids.map { it.toString() }.toSet()).apply()
+    }
+
     fun markCalendarSynced(atMillis: Long) {
         prefs.edit().putLong(KEY_CAL_LAST_AT, atMillis).apply()
     }
@@ -178,6 +186,7 @@ class UserPrefs @Inject constructor(
         const val KEY_FAV_TV = "favorite_tv"
         const val KEY_FAV_RADIO = "favorite_radio"
         const val KEY_CAL_IDS = "calendar_sync_ids"
+        const val KEY_EVENT_CALS = "event_calendar_ids"
         const val KEY_CAL_AUTO = "calendar_auto_sync"
         const val KEY_CAL_LAST_AT = "calendar_last_sync_at"
     }

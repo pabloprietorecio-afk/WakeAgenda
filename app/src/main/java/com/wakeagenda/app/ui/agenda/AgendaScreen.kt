@@ -152,6 +152,8 @@ class AgendaViewModel @Inject constructor(
 @Composable
 fun AgendaScreen(
     onEdit: (Long) -> Unit,
+    /** «Nuevo evento»: se abre con el día que está elegido en la agenda. */
+    onNew: (LocalDate) -> Unit,
     viewModel: AgendaViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -241,7 +243,7 @@ fun AgendaScreen(
 
         BigButton(
             text = tr("Nuevo evento", "New event"),
-            onClick = { onEdit(-1L) },
+            onClick = { onNew(state.selected) },
             icon = Icons.Rounded.Add,
             style = ButtonStyle.Blue,
             compact = true,
