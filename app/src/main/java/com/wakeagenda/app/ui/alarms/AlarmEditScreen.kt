@@ -715,9 +715,11 @@ private fun TimeInputDialog(
                     OutlinedTextField(
                         value = h,
                         onValueChange = { v ->
-                            val digits = v.text.filter(Char::isDigit).take(2)
-                            h = v.copy(text = digits)
-                            if (digits.length == 2) focusManager.moveFocus(FocusDirection.Next)
+                            val next = keepAllSelected(h, v)
+                            val typed = next.text != h.text
+                            h = next
+                            // Solo salta a los minutos al escribir la segunda cifra, no al tocar el campo.
+                            if (typed && next.text.length == 2) focusManager.moveFocus(FocusDirection.Next)
                         },
                         singleLine = true,
                         textStyle = fieldStyle,
@@ -732,7 +734,7 @@ private fun TimeInputDialog(
                     )
                     OutlinedTextField(
                         value = m,
-                        onValueChange = { v -> m = v.copy(text = v.text.filter(Char::isDigit).take(2)) },
+                        onValueChange = { v -> m = keepAllSelected(m, v) },
                         singleLine = true,
                         textStyle = fieldStyle,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
@@ -762,6 +764,19 @@ private fun TimeInputDialog(
             TextButton(onClick = onDismiss) { Text(tr("Cancelar", "Cancel"), style = MaterialTheme.typography.titleMedium) }
         },
     )
+}
+
+/**
+ * Valor nuevo de un campo de 2 cifras. Si el texto no cambia (el usuario solo tocó el campo y el cursor se colocó
+ * donde tocó), se vuelve a seleccionar todo para que lo siguiente que escriba lo sustituya, igual que en las horas.
+ */
+private fun keepAllSelected(old: TextFieldValue, new: TextFieldValue): TextFieldValue {
+    val digits = new.text.filter(Char::isDigit).take(2)
+    return if (digits == old.text && new.selection.collapsed) {
+        new.copy(text = digits, selection = TextRange(0, digits.length))
+    } else {
+        new.copy(text = digits)
+    }
 }
 
 /**
