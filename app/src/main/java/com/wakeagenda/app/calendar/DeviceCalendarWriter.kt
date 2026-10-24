@@ -1,0 +1,124 @@
+package com.wakeagenda.app.calendar
+
+import android.Manifest
+import android.content.ContentUris
+import android.content.ContentValues
+import android.content.Context
+import android.content.pm.PackageManager
+import android.provider.CalendarContract
+import androidx.core.content.ContextCompat
+import com.wakeagenda.app.domain.model.Event
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.time.ZoneId
+import java.util.TimeZone
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/** Una copia de un evento tal como está ahora en el calendario del móvil. */
+data class DeviceEventRow(
+    val id: Long,
+    val calendarId: Long,
+    val title: String?,
+    val beginMillis: Long,
+    val allDay: Boolean,
+    val location: String?,
+    val description: String?,
+)
+
+/**
+ * Crea, actualiza y borra en los calendarios del móvil las copias de los eventos de WakeAgenda. Android se encarga de
+ * subirlas a la cuenta (Google, Outlook…) con el sincronizador de esa cuenta.
+ *
+ * Los fallos de escritura devuelven null/false (quien llama conserva el enlace y reintenta más tarde); los de lectura
+ * se propagan como excepción para no confundir «no se pudo leer» con «el evento ya no existe».
+ */
+@Singleton
+class DeviceCalendarWriter @Inject constructor(@ApplicationContext private val context: Context) {
+
+    fun hasWritePermission(): Boolean =
+        granted(Manifest.permission.READ_CALENDAR) && granted(Manifest.permission.WRITE_CALENDAR)
+
+    private fun granted(permission: String) = ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+
+    /** Crea la copia en el calendario [calendarId]; devuelve el id del evento del móvil o null si no se pudo. */
+    suspend fun insert(calendarId: Long, event: Event): Long? = withContext(Dispatchers.IO) {
+        if (!hasWritePermission()) return@withContext null
+        try {
+            val uri = context.contentResolver.insert(CalendarContract.Events.CONTENT_URI, values(event, calendarId))
+            uri?.let { ContentUris.parseId(it) }?.takeIf { it > 0 }
+        } catch (e: RuntimeException) {
+            null
+        }
+    }
+
+    /** Actualiza la copia; false si no existe ya o no se pudo escribir. */
+    suspend fun update(deviceEventId: Long, event: Event): Boolean = withContext(Dispatchers.IO) {
+        if (!hasWritePermission()) return@withContext false
+        try {
+            val uri = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, deviceEventId)
+            context.contentResolver.update(uri, values(event, null), null, null) > 0
+        } catch (e: RuntimeException) {
+            false
+        }
+    }
+
+    suspend fun delete(deviceEventId: Long): Boolean = withContext(Dispatchers.IO) {
+        if (!hasWritePermission()) return@withContext false
+        try {
+            val uri = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, deviceEventId)
+            context.contentResolver.delete(uri, null, null) > 0
+        } catch (e: RuntimeException) {
+            false
+        }
+    }
+
+    /** Las copias que siguen existiendo (no borradas) entre [ids]. Lanza excepción si el sistema no responde. */
+    suspend fun read(ids: Collection<Long>): Map<Long, DeviceEventRow> = withContext(Dispatchers.IO) {
+        val found = HashMap<Long, DeviceEventRow>()
+        val projection = arrayOf(
+            CalendarContract.Events._ID,
+            CalendarContract.Events.CALENDAR_ID,
+            CalendarContract.Events.TITLE,
+            CalendarContract.Events.DTSTART,
+            CalendarContract.Events.ALL_DAY,
+            CalendarContract.Events.EVENT_LOCATION,
+            CalendarContract.Events.DESCRIPTION,
+        )
+        for (chunk in ids.distinct().chunked(400)) {
+            val selection = "${CalendarContract.Events._ID} IN (${chunk.joinToString(",") { "?" }}) AND ${CalendarContract.Events.DELETED} = 0"
+            val args = chunk.map { it.toString() }.toTypedArray()
+            val cursor = context.contentResolver.query(CalendarContract.Events.CONTENT_URI, projection, selection, args, null)
+                ?: throw IllegalStateException("El calendario del móvil no responde")
+            cursor.use { c ->
+                while (c.moveToNext()) {
+                    val row = DeviceEventRow(c.getLong(0), c.getLong(1), c.getString(2), c.getLong(3), c.getInt(4) == 1, c.getString(5), c.getString(6))
+                    found[row.id] = row
+                }
+            }
+        }
+        found
+    }
+
+    private fun values(event: Event, calendarId: Long?): ContentValues = ContentValues().apply {
+        if (calendarId != null) put(CalendarContract.Events.CALENDAR_ID, calendarId)
+        put(CalendarContract.Events.TITLE, event.title)
+        put(CalendarContract.Events.DTSTART, event.startMillis)
+        put(CalendarContract.Events.EVENT_TIMEZONE, TimeZone.getDefault().id)
+        put(CalendarContract.Events.EVENT_LOCATION, event.location)
+        put(CalendarContract.Events.DESCRIPTION, event.description)
+        put(CalendarContract.Events.ALL_DAY, 0)
+        val rule = CalendarExport.rrule(event.repeat, event.repeatEvery, event.repeatUntilEpochDay, ZoneId.systemDefault())
+        if (rule == null) {
+            put(CalendarContract.Events.DTEND, event.startMillis + CalendarExport.DEFAULT_DURATION_MILLIS)
+            putNull(CalendarContract.Events.DURATION)
+            putNull(CalendarContract.Events.RRULE)
+        } else {
+            // Android exige DURATION (y no DTEND) en los eventos que se repiten.
+            putNull(CalendarContract.Events.DTEND)
+            put(CalendarContract.Events.DURATION, CalendarExport.DEFAULT_DURATION_RFC)
+            put(CalendarContract.Events.RRULE, rule)
+        }
+    }
+}

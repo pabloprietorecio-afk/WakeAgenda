@@ -17,7 +17,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.LocalDate
 import java.time.ZoneId
@@ -45,7 +44,8 @@ sealed interface SyncResult {
  *   de Android; el resto se guarda sin aviso y lo recibe cuando se acerca, en una sincronización posterior.
  * - Lo que ya no está en el calendario del móvil (borrado, movido de hora, calendario desactivado) se quita de la agenda.
  * - Si se activa la sincronización automática: se actualiza al abrir la app y mientras está abierta cuando el
- *   calendario del móvil cambia. Con la app cerrada no se sincroniza (eso exigiría una tarea en segundo plano).
+ *   calendario del móvil cambia; con la app cerrada lo hace la tarea de [CalendarBackgroundSync].
+ * - Tras importar se cuadran en los dos sentidos los eventos creados en WakeAgenda y copiados al móvil ([CalendarTwoWay]).
  */
 @Singleton
 class CalendarSyncer @Inject constructor(
@@ -54,14 +54,16 @@ class CalendarSyncer @Inject constructor(
     private val events: EventRepository,
     private val reminders: EventReminderScheduler,
     private val prefs: UserPrefs,
+    private val twoWay: CalendarTwoWay,
 ) {
-    private val mutex = Mutex()
+    private val mutex = CalendarLock.mutex
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var observer: ContentObserver? = null
     private var debounce: Job? = null
 
     suspend fun sync(calendarIds: Set<Long>, zone: ZoneId = ZoneId.systemDefault()): SyncResult = mutex.withLock {
         if (!source.hasPermission()) return@withLock SyncResult.NoPermission
+        CalendarBackgroundSync.schedule(context)
         try {
             runSync(calendarIds, zone)
         } catch (e: CancellationException) {
@@ -79,7 +81,9 @@ class CalendarSyncer @Inject constructor(
 
         // Se lee un día de más por cada lado: los eventos de «todo el día» van a medianoche UTC y, según la zona,
         // caen en el día contiguo. Después se filtra por la hora ya convertida a la zona del usuario.
-        val raw = source.instances(calendarIds, from - DAY_MILLIS, to + DAY_MILLIS)
+        // Las copias de eventos de WakeAgenda que están en esos calendarios no se importan: ya existen en la agenda.
+        val ownCopies = twoWay.linkedDeviceEventIds()
+        val raw = source.instances(calendarIds, from - DAY_MILLIS, to + DAY_MILLIS).filter { it.eventId !in ownCopies }
         val incoming = raw.map { CalendarImport.toEvent(it, zone) }.filter { it.startMillis in from until to }
 
         val existing = events.getImported()
@@ -118,6 +122,15 @@ class CalendarSyncer @Inject constructor(
             }
         }
 
+        // Después de importar: los eventos creados en WakeAgenda se cuadran con sus copias del móvil (en los dos sentidos).
+        try {
+            twoWay.reconcile(zone)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            failed++
+        }
+
         prefs.markCalendarSynced(System.currentTimeMillis())
         val created = merged.count { existingByKey[it.externalId] == null }
         return SyncResult.Done(total = merged.size, created = created, removed = removed, failed = failed)
@@ -136,7 +149,7 @@ class CalendarSyncer @Inject constructor(
 
     /** Llamar al pasar la app a primer plano. */
     fun onAppStarted() {
-        if (!prefs.calendarAutoSync || !source.hasPermission()) return
+        if (!source.hasPermission()) return
         scope.launch { autoSync(force = false) }
         if (observer == null) {
             val obs = object : ContentObserver(Handler(Looper.getMainLooper())) {
@@ -168,10 +181,20 @@ class CalendarSyncer @Inject constructor(
     }
 
     private suspend fun autoSync(force: Boolean) {
-        val ids = prefs.calendarSyncIds
-        if (!prefs.calendarAutoSync || ids.isEmpty()) return
         if (!force && System.currentTimeMillis() - prefs.lastCalendarSyncAt < MIN_INTERVAL_MILLIS) return
-        sync(ids)
+        syncIfWanted()
+    }
+
+    /**
+     * Sincroniza lo que el usuario pidió: importar los calendarios elegidos (si dejó activada la sincronización
+     * automática) y cuadrar los eventos que guardó también en el calendario del móvil. Sin ninguna de las dos cosas no hace nada.
+     * Es lo que ejecuta también la tarea en segundo plano, con la app cerrada.
+     */
+    suspend fun syncIfWanted(): SyncResult? {
+        if (!source.hasPermission()) return null
+        val importIds = if (prefs.calendarAutoSync) prefs.calendarSyncIds else emptySet()
+        if (importIds.isEmpty() && events.getLinked().isEmpty()) return null
+        return sync(importIds)
     }
 
     private companion object {

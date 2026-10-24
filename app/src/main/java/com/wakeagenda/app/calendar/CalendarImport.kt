@@ -24,7 +24,14 @@ data class RawInstance(
  * Un calendario del móvil. [syncEnabled] es «sincronizar eventos» en los ajustes de la cuenta: si está apagado,
  * Android no trae sus eventos al teléfono y la importación saldría vacía aunque el calendario aparezca en la lista.
  */
-data class DeviceCalendar(val id: Long, val name: String, val account: String, val syncEnabled: Boolean = true)
+data class DeviceCalendar(
+    val id: Long,
+    val name: String,
+    val account: String,
+    val syncEnabled: Boolean = true,
+    /** Se pueden crear eventos en él (los de solo lectura, como «Festivos», no). */
+    val writable: Boolean = false,
+)
 
 /** Conversión (pura y comprobable) de los eventos del calendario del móvil a eventos de WakeAgenda. */
 object CalendarImport {

@@ -14,7 +14,7 @@ import javax.inject.Singleton
 
 /**
  * Lee los calendarios que ya tiene el móvil (Google, Outlook/Hotmail, Exchange... los que el usuario haya
- * añadido en los ajustes del teléfono). Solo lectura: no escribe nada en ellos.
+ * añadido en los ajustes del teléfono). Esta clase solo lee; escribir es cosa de [DeviceCalendarWriter].
  *
  * Los fallos del sistema (permiso retirado, proveedor caído...) se propagan como excepción: quien llama decide qué
  * decirle al usuario. Antes se convertían en una lista vacía y la app anunciaba «no hay eventos» sin ser cierto.
@@ -32,6 +32,7 @@ class DeviceCalendarSource @Inject constructor(@ApplicationContext private val c
             CalendarContract.Calendars.CALENDAR_DISPLAY_NAME,
             CalendarContract.Calendars.ACCOUNT_NAME,
             CalendarContract.Calendars.SYNC_EVENTS,
+            CalendarContract.Calendars.CALENDAR_ACCESS_LEVEL,
         )
         context.contentResolver.query(
             CalendarContract.Calendars.CONTENT_URI, projection, null, null,
@@ -39,7 +40,7 @@ class DeviceCalendarSource @Inject constructor(@ApplicationContext private val c
         )?.use { c ->
             buildList {
                 while (c.moveToNext()) {
-                    add(DeviceCalendar(c.getLong(0), c.getString(1).orEmpty(), c.getString(2).orEmpty(), c.getInt(3) == 1))
+                    add(DeviceCalendar(c.getLong(0), c.getString(1).orEmpty(), c.getString(2).orEmpty(), c.getInt(3) == 1, c.getInt(4) >= CalendarContract.Calendars.CAL_ACCESS_CONTRIBUTOR))
                 }
             }
         }.orEmpty()

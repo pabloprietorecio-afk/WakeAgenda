@@ -103,6 +103,8 @@ data class Event(
     val weatherUpdatedAt: Long = 0L,
     /** Si viene del calendario del móvil: «cal:<id del evento>:<inicio>». Sirve para no duplicar al reimportar. */
     val externalId: String? = null,
+    /** Copias en calendarios del móvil: «calendario:evento:huella» separadas por comas (ver CalendarExport). Vacío = ninguna. */
+    val calendarLinks: String = "",
     /** Repetición: unidad, «cada N» y último día (epoch day) en que puede ocurrir; null = sin fin. */
     val repeat: EventRepeat = EventRepeat.NONE,
     val repeatEvery: Int = 1,

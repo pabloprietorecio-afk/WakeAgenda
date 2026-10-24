@@ -46,6 +46,9 @@ interface EventDao {
 
     @Query("SELECT * FROM events WHERE externalId IS NOT NULL")
     suspend fun getImported(): List<EventEntity>
+
+    @Query("SELECT * FROM events WHERE calendarLinks != ''")
+    suspend fun getLinked(): List<EventEntity>
 }
 
 @Dao
@@ -57,7 +60,7 @@ interface AnswerDao {
     fun observeAll(): Flow<List<AnswerRecordEntity>>
 }
 
-@Database(entities = [AlarmEntity::class, EventEntity::class, AnswerRecordEntity::class], version = 6, exportSchema = true)
+@Database(entities = [AlarmEntity::class, EventEntity::class, AnswerRecordEntity::class], version = 7, exportSchema = true)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun alarmDao(): AlarmDao
     abstract fun eventDao(): EventDao
@@ -114,5 +117,12 @@ val MIGRATION_5_6 = object : androidx.room.migration.Migration(5, 6) {
         db.execSQL("ALTER TABLE alarms ADD COLUMN repeatUnit TEXT NOT NULL DEFAULT 'NONE'")
         db.execSQL("ALTER TABLE alarms ADD COLUMN repeatEvery INTEGER NOT NULL DEFAULT 1")
         db.execSQL("ALTER TABLE alarms ADD COLUMN repeatUntilEpochDay INTEGER")
+    }
+}
+
+/** v6 -> v7: copias de cada evento en los calendarios del móvil (sincronización en los dos sentidos). */
+val MIGRATION_6_7 = object : androidx.room.migration.Migration(6, 7) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE events ADD COLUMN calendarLinks TEXT NOT NULL DEFAULT ''")
     }
 }

@@ -18,6 +18,8 @@ interface EventRepository {
     suspend fun getUpcoming(fromMillis: Long): List<Event>
     /** Eventos que vienen del calendario del móvil (tienen identificador externo). */
     suspend fun getImported(): List<Event>
+    /** Eventos de la app que tienen copia en algún calendario del móvil. */
+    suspend fun getLinked(): List<Event>
     suspend fun upsert(event: Event): Long
     suspend fun delete(id: Long)
 }

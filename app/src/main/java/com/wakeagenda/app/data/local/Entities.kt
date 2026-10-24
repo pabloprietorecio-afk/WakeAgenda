@@ -44,6 +44,8 @@ data class EventEntity(
     val weatherUpdatedAt: Long = 0L,
     /** Identificador del evento en el calendario del móvil si se importó de allí (null = creado en la app). */
     val externalId: String? = null,
+    /** Copias del evento en calendarios del móvil («calendario:evento:huella», separadas por comas). */
+    val calendarLinks: String = "",
     /** Repetición: unidad («NONE», «DAILY»…), cada cuántas unidades y último día (epoch day) o null. */
     val repeatUnit: String = "NONE",
     val repeatEvery: Int = 1,
@@ -86,7 +88,7 @@ fun EventEntity.toDomain() = Event(
     reminderMinutes = reminderMinutes, weatherAdvice = weatherAdvice,
     latitude = latitude, longitude = longitude, weatherCode = weatherCode,
     weatherTempC = weatherTempC, weatherUpdatedAt = weatherUpdatedAt,
-    externalId = externalId,
+    externalId = externalId, calendarLinks = calendarLinks,
     repeat = runCatching { EventRepeat.valueOf(repeatUnit) }.getOrDefault(EventRepeat.NONE),
     repeatEvery = repeatEvery.coerceAtLeast(1), repeatUntilEpochDay = repeatUntilEpochDay,
 )
@@ -97,6 +99,6 @@ fun Event.toEntity() = EventEntity(
     reminderMinutes = reminderMinutes, weatherAdvice = weatherAdvice,
     latitude = latitude, longitude = longitude, weatherCode = weatherCode,
     weatherTempC = weatherTempC, weatherUpdatedAt = weatherUpdatedAt,
-    externalId = externalId,
+    externalId = externalId, calendarLinks = calendarLinks,
     repeatUnit = repeat.name, repeatEvery = repeatEvery, repeatUntilEpochDay = repeatUntilEpochDay,
 )

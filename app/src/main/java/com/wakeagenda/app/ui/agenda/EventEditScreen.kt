@@ -1,6 +1,10 @@
 package com.wakeagenda.app.ui.agenda
 
 import com.wakeagenda.app.i18n.tr
+import com.wakeagenda.app.calendar.CalendarExport
+import com.wakeagenda.app.calendar.DeviceCalendar
+import com.wakeagenda.app.calendar.DeviceCalendarSource
+import com.wakeagenda.app.calendar.DeviceCalendarWriter
 import com.wakeagenda.app.ui.components.scrollWithBar
 import androidx.compose.animation.Crossfade
 import androidx.compose.material3.LocalContentColor
@@ -155,12 +159,23 @@ data class EventEditState(
     val repeat: EventRepeat = EventRepeat.NONE,
     val repeatEvery: Int = 1,
     val repeatUntil: LocalDate? = null,
+    /** Evento traído del calendario del móvil: no se copia de vuelta (esa importación es de solo lectura). */
+    val imported: Boolean = false,
 ) {
     val isNew: Boolean get() = id == 0L
     val reminderMinutes: Int
         get() = if (reminderChoice == CUSTOM_REMINDER) customReminderText.toIntOrNull()?.coerceIn(0, 60 * 24 * 30) ?: 15
         else reminderChoice
 }
+
+/** Calendarios del móvil en los que se puede copiar el evento y cuáles están marcados. */
+data class CalendarPickState(
+    val permission: Boolean = false,
+    /** Se pudo leer la lista de calendarios; si no, no se toca ninguna copia al guardar. */
+    val loaded: Boolean = false,
+    val calendars: List<DeviceCalendar> = emptyList(),
+    val selected: Set<Long> = emptySet(),
+)
 
 @HiltViewModel
 class EventEditViewModel @Inject constructor(
@@ -170,7 +185,48 @@ class EventEditViewModel @Inject constructor(
     private val deleteEvent: DeleteEventUseCase,
     private val weather: WeatherService,
     private val places: PlaceService,
+    private val calendarSource: DeviceCalendarSource,
+    private val calendarWriter: DeviceCalendarWriter,
 ) : ViewModel() {
+
+    private val _calendarPick = MutableStateFlow(CalendarPickState())
+    val calendarPick: StateFlow<CalendarPickState> = _calendarPick.asStateFlow()
+    private var calendarsInitialised = false
+    private var linkedCalendarIds: Set<Long> = emptySet()
+
+    /**
+     * Lee los calendarios del móvil donde se puede escribir. La primera vez marca todos si el evento es nuevo, o solo
+     * aquellos donde ya tiene copia si es uno existente. Se llama al abrir y al volver de pedir el permiso.
+     */
+    fun refreshCalendars() {
+        viewModelScope.launch {
+            if (!calendarWriter.hasWritePermission()) {
+                _calendarPick.value = CalendarPickState(permission = false)
+                return@launch
+            }
+            val list = try {
+                calendarSource.calendars().filter { it.writable }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _calendarPick.value = CalendarPickState(permission = true, loaded = false)
+                return@launch
+            }
+            val ids = list.map { it.id }.toSet()
+            val current = _calendarPick.value
+            val selected = when {
+                calendarsInitialised -> current.selected.intersect(ids)
+                _state.value.isNew -> ids
+                else -> linkedCalendarIds.intersect(ids)
+            }
+            calendarsInitialised = true
+            _calendarPick.value = CalendarPickState(permission = true, loaded = true, calendars = list, selected = selected)
+        }
+    }
+
+    fun toggleCalendar(id: Long) = _calendarPick.update {
+        it.copy(selected = if (id in it.selected) it.selected - id else it.selected + id)
+    }
 
     private val _suggestions = MutableStateFlow<List<Place>>(emptyList())
     val suggestions: StateFlow<List<Place>> = _suggestions.asStateFlow()
@@ -264,11 +320,14 @@ class EventEditViewModel @Inject constructor(
                     weatherCode = event.weatherCode, weatherTempC = event.weatherTempC,
                     repeat = event.repeat, repeatEvery = event.repeatEvery,
                     repeatUntil = event.repeatUntilEpochDay?.let(LocalDate::ofEpochDay),
+                    imported = event.externalId != null,
                     place = if (event.latitude != null && event.longitude != null) {
                         Place(event.location, "", "", event.latitude, event.longitude)
                     } else null,
                 )
             } else EventEditState(loaded = true)
+            linkedCalendarIds = event?.let { CalendarExport.parseLinks(it.calendarLinks).map { l -> l.calendarId }.toSet() }.orEmpty()
+            if (!_state.value.imported) refreshCalendars()
             // Al abrir un evento con ubicación se consulta el tiempo de su día y hora exactos.
             if (event != null && event.location.isNotBlank()) refreshWeather()
         }
@@ -322,6 +381,12 @@ class EventEditViewModel @Inject constructor(
 
     fun save(onSaved: () -> Unit) {
         val s = _state.value
+        val pick = _calendarPick.value
+        // null = no tocar los calendarios (sin permiso, lista no leída o evento importado). Las copias en calendarios
+        // que no se muestran (p. ej. ya no editables) se conservan en vez de borrarse.
+        val calendarIds: Set<Long>? = if (pick.loaded && !s.imported) {
+            pick.selected + (linkedCalendarIds - pick.calendars.map { it.id }.toSet())
+        } else null
         viewModelScope.launch {
             val start = LocalDateTime.of(s.date, s.time).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
             saveEvent(
@@ -343,6 +408,7 @@ class EventEditViewModel @Inject constructor(
                     repeatEvery = s.repeatEvery.coerceIn(1, Recurrence.MAX_EVERY),
                     repeatUntilEpochDay = if (s.repeat == EventRepeat.NONE) null else s.repeatUntil?.toEpochDay(),
                 ),
+                calendarIds,
             )
             onSaved()
         }
@@ -372,6 +438,8 @@ fun EventEditScreen(
     var showRepeatMenu by remember { mutableStateOf(false) }
     var showTime by remember { mutableStateOf(false) }
     val suggestions by viewModel.suggestions.collectAsStateWithLifecycle()
+    val calendarPick by viewModel.calendarPick.collectAsStateWithLifecycle()
+    val calendarPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { viewModel.refreshCalendars() }
     val context = LocalContext.current
     val adsViewModel: AdsViewModel = hiltViewModel()
     val activity = context.findActivity()
@@ -631,6 +699,14 @@ fun EventEditScreen(
             }
         }
 
+        if (!state.imported) {
+            CalendarPickCard(
+                pick = calendarPick,
+                onToggle = viewModel::toggleCalendar,
+                onRequestPermission = { calendarPermission.launch(arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)) },
+            )
+        }
+
         Spacer(Modifier.height(4.dp))
         BigButton(
             text = tr("Guardar evento", "Save event"),
@@ -800,5 +876,67 @@ private fun WeatherStat(label: String, value: String, ink: Color, soft: Color, m
     Column(modifier) {
         Text(label, style = MaterialTheme.typography.labelLarge, color = soft)
         Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = ink)
+    }
+}
+
+/** Casillas para copiar el evento a los calendarios del móvil (Google, Outlook…); todas marcadas por defecto en los eventos nuevos. */
+@Composable
+private fun CalendarPickCard(pick: CalendarPickState, onToggle: (Long) -> Unit, onRequestPermission: () -> Unit) {
+    SoftCard {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconBadge(Icons.Rounded.Event, tint = Blue, background = BlueSoft, size = 40.dp)
+                Spacer(Modifier.width(10.dp))
+                SectionTitle(tr("Guardar también en tu calendario", "Also save to your calendar"))
+            }
+            when {
+                !pick.permission -> {
+                    Text(
+                        tr(
+                            "Para copiar el evento a Google Calendar u otro calendario del móvil, y ver aquí los cambios que hagas allí, necesito permiso para leer y escribir en tu calendario. Si el aviso no aparece, actívalo en Ajustes del móvil → Apps → WakeAgenda → Permisos.",
+                            "To copy the event to Google Calendar or another calendar on your phone, and see the changes you make there, I need permission to read and write your calendar. If the prompt doesn't appear, turn it on in your phone's Settings → Apps → WakeAgenda → Permissions.",
+                        ),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    BigButton(tr("Permitir acceso al calendario", "Allow calendar access"), onRequestPermission, Modifier.fillMaxWidth(), ButtonStyle.Soft, Icons.Rounded.Event)
+                }
+                !pick.loaded -> Text(
+                    tr("No he podido leer los calendarios del móvil. El evento se guardará solo en WakeAgenda.", "I couldn't read the phone's calendars. The event will be saved only in WakeAgenda."),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.error,
+                )
+                pick.calendars.isEmpty() -> Text(
+                    tr("No hay calendarios del móvil en los que se pueda escribir.", "There are no phone calendars you can write to."),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                else -> {
+                    Text(
+                        tr("Se copiará a los calendarios marcados y los cambios en cualquiera de los dos sitios se reflejarán en el otro.", "It will be copied to the checked calendars, and changes in either place will show up in the other."),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    pick.calendars.forEach { cal ->
+                        Row(
+                            Modifier.fillMaxWidth().clickable { onToggle(cal.id) }.heightIn(min = 56.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            androidx.compose.material3.Checkbox(checked = cal.id in pick.selected, onCheckedChange = { onToggle(cal.id) })
+                            Spacer(Modifier.width(6.dp))
+                            Column(Modifier.padding(vertical = 6.dp)) {
+                                Text(cal.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                                if (cal.account.isNotBlank()) Text(cal.account, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                if (!cal.syncEnabled) Text(
+                                    tr("Sin sincronizar en el móvil: no llegará a la nube hasta que lo actives en los ajustes de la cuenta", "Not synced on the phone: it won't reach the cloud until you turn it on in the account settings"),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.error,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }

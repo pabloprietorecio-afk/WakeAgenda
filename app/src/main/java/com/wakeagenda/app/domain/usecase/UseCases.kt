@@ -1,11 +1,15 @@
 package com.wakeagenda.app.domain.usecase
 
+import com.wakeagenda.app.calendar.CalendarLock
+import com.wakeagenda.app.calendar.CalendarTwoWay
 import com.wakeagenda.app.domain.model.Alarm
 import com.wakeagenda.app.domain.model.Event
 import com.wakeagenda.app.domain.repository.AlarmRepository
 import com.wakeagenda.app.domain.repository.EventRepository
 import com.wakeagenda.app.domain.scheduling.AlarmScheduler
 import com.wakeagenda.app.domain.scheduling.EventReminderScheduler
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 
 class SaveAlarmUseCase @Inject constructor(
@@ -68,20 +72,61 @@ class RescheduleAllUseCase @Inject constructor(
 class SaveEventUseCase @Inject constructor(
     private val repository: EventRepository,
     private val scheduler: EventReminderScheduler,
+    private val calendar: CalendarTwoWay,
 ) {
-    suspend operator fun invoke(event: Event): Long {
-        val id = repository.upsert(event)
-        scheduler.schedule(event.copy(id = id))
-        return id
+    /**
+     * Guarda el evento. Con [calendarIds] distinto de null (y un evento creado en la app) se copia también a esos
+     * calendarios del móvil y se quita de los que ya no estén en la lista; con null no se toca ningún calendario.
+     */
+    suspend operator fun invoke(event: Event, calendarIds: Set<Long>? = null): Long {
+        // Guardar reemplaza la fila entera: se conservan los datos que la pantalla de edición no maneja
+        // (enlace con el calendario del móvil y, en eventos importados, su identificador para no duplicarlos).
+        val previous = if (event.id > 0) repository.getEvent(event.id) else null
+        val base = event.copy(
+            calendarLinks = previous?.calendarLinks ?: event.calendarLinks,
+            externalId = event.externalId ?: previous?.externalId,
+        )
+        if (calendarIds == null || base.externalId != null) {
+            val id = repository.upsert(base)
+            scheduler.schedule(base.copy(id = id))
+            return id
+        }
+        return CalendarLock.mutex.withLock {
+            val id = repository.upsert(base)
+            val stored = base.copy(id = id)
+            val saved = try {
+                calendar.apply(stored, calendarIds)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                stored // el evento ya está guardado; las copias se cuadran en la próxima sincronización
+            }
+            if (saved.calendarLinks != stored.calendarLinks) repository.upsert(saved)
+            scheduler.schedule(saved)
+            id
+        }
     }
 }
 
 class DeleteEventUseCase @Inject constructor(
     private val repository: EventRepository,
     private val scheduler: EventReminderScheduler,
+    private val calendar: CalendarTwoWay,
 ) {
     suspend operator fun invoke(id: Long) {
         scheduler.cancel(id)
-        repository.delete(id)
+        CalendarLock.mutex.withLock {
+            val event = repository.getEvent(id)
+            if (event != null && event.calendarLinks.isNotEmpty()) {
+                try {
+                    calendar.deleteLinked(event)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // No impide borrar el evento de la agenda.
+                }
+            }
+            repository.delete(id)
+        }
     }
 }
