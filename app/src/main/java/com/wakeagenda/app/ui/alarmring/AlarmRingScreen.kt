@@ -17,9 +17,18 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.layer.toImageBitmap
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.ui.draw.clip
@@ -42,7 +51,6 @@ import androidx.compose.foundation.background
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Snooze
-import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -92,6 +100,18 @@ fun AlarmRingScreen(
     // Apagado definitivo: hay que pulsar STOP tres veces (3, 2, 1) para que no ocurra sin querer.
     var stopLeft by remember { mutableIntStateOf(AlarmConstants.STOP_TAPS) }
 
+    val layer = rememberGraphicsLayer()
+    val scope = rememberCoroutineScope()
+    var snapshot by remember { mutableStateOf<ImageBitmap?>(null) }
+    var stopCenter by remember { mutableStateOf(Offset.Zero) }
+
+    Box(Modifier.fillMaxSize()) {
+    Box(
+        Modifier.fillMaxSize().drawWithContent {
+            layer.record { this@drawWithContent.drawContent() }
+            drawLayer(layer)
+        },
+    ) {
     AppBackground(Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
@@ -152,7 +172,8 @@ fun AlarmRingScreen(
             if (!state.finished) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     BigButton(
                         text = tr("SUSPENDER\n$snoozeMinutes MIN", "SNOOZE\n$snoozeMinutes MIN"),
@@ -160,7 +181,7 @@ fun AlarmRingScreen(
                         icon = Icons.Rounded.Snooze,
                         style = ButtonStyle.Blue,
                         compact = true,
-                        modifier = Modifier.weight(1.5f).fillMaxHeight(),
+                        modifier = Modifier.weight(1f).height(88.dp),
                         trailing = {
                             // Flechas para subir o bajar los minutos de suspensión (se recuerdan para la próxima vez).
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -173,16 +194,18 @@ fun AlarmRingScreen(
                             }
                         },
                     )
-                    BigButton(
-                        text = "STOP $stopLeft",
+                    NukeStopButton(
+                        count = stopLeft,
                         onClick = {
                             stopLeft -= 1
-                            if (stopLeft <= 0) onStop()
+                            if (stopLeft <= 0 && snapshot == null) {
+                                // Tercera pulsación: se fotografía la pantalla y se lanza la explosión que la deshace.
+                                scope.launch { snapshot = layer.toImageBitmap() }
+                            }
                         },
-                        icon = Icons.Rounded.Stop,
-                        style = ButtonStyle.Danger,
-                        compact = true,
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        modifier = Modifier.onGloballyPositioned {
+                            stopCenter = it.positionInRoot() + Offset(it.size.width / 2f, it.size.height / 2f)
+                        },
                     )
                 }
             }
@@ -196,6 +219,9 @@ fun AlarmRingScreen(
         ) {
             SuccessOverlay(correct = state.correctCount, total = state.total, onDone = onDone)
         }
+    }
+    }
+    snapshot?.let { NuclearBlast(it, stopCenter, onFinished = onStop, modifier = Modifier.fillMaxSize()) }
     }
 }
 
