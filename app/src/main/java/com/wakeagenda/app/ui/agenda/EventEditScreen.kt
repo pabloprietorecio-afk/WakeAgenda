@@ -449,6 +449,7 @@ fun EventEditScreen(
                         icon = Icons.Rounded.Repeat,
                         style = ButtonStyle.Soft,
                         modifier = Modifier.fillMaxWidth(),
+                        dropdown = true,
                     )
                     DropdownMenu(expanded = showRepeatMenu, onDismissRequest = { showRepeatMenu = false }) {
                         EventRepeat.entries.forEach { option ->

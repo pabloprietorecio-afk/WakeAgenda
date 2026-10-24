@@ -132,6 +132,27 @@ class UserPrefs @Inject constructor(
         _favoriteRadio.value = next
     }
 
+    /** Calendarios del móvil (ids de CalendarContract) que se mantienen sincronizados con la agenda. */
+    val calendarSyncIds: Set<Long>
+        get() = readSet(KEY_CAL_IDS).mapNotNull { it.toLongOrNull() }.toSet()
+
+    /** Si la agenda se actualiza sola desde esos calendarios (al abrir la app y mientras está abierta). */
+    val calendarAutoSync: Boolean get() = prefs.getBoolean(KEY_CAL_AUTO, false)
+
+    /** Cuándo terminó la última sincronización correcta con el calendario del móvil (0 = nunca). */
+    val lastCalendarSyncAt: Long get() = prefs.getLong(KEY_CAL_LAST_AT, 0L)
+
+    fun setCalendarSync(ids: Set<Long>, auto: Boolean) {
+        prefs.edit()
+            .putStringSet(KEY_CAL_IDS, ids.map { it.toString() }.toSet())
+            .putBoolean(KEY_CAL_AUTO, auto)
+            .apply()
+    }
+
+    fun markCalendarSynced(atMillis: Long) {
+        prefs.edit().putLong(KEY_CAL_LAST_AT, atMillis).apply()
+    }
+
     // Se copia: el conjunto que devuelve SharedPreferences no se debe modificar.
     private fun readSet(key: String): Set<String> = prefs.getStringSet(key, emptySet())?.toSet().orEmpty()
 
@@ -156,5 +177,8 @@ class UserPrefs @Inject constructor(
         const val KEY_LOCATION_ASKED = "location_asked"
         const val KEY_FAV_TV = "favorite_tv"
         const val KEY_FAV_RADIO = "favorite_radio"
+        const val KEY_CAL_IDS = "calendar_sync_ids"
+        const val KEY_CAL_AUTO = "calendar_auto_sync"
+        const val KEY_CAL_LAST_AT = "calendar_last_sync_at"
     }
 }

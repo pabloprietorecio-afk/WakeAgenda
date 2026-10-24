@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Alarm
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -71,8 +72,11 @@ import com.wakeagenda.app.ui.theme.OrangeLight
 import com.wakeagenda.app.ui.theme.Pink
 import java.time.DayOfWeek
 
-/** Altura mínima de los controles principales: grandes e intuitivos. */
-val BigControlHeight = 72.dp
+/** Altura mínima de los controles principales: grandes e intuitivos, pero sin robar espacio al contenido. */
+val BigControlHeight = 60.dp
+
+/** Altura mínima de los botones compactos (diálogos, filas con varios botones). */
+private val CompactControlHeight = 46.dp
 
 private val ShadowTint = Color(0x332F5BA8)
 private val dayLetters = listOf("L", "M", "X", "J", "V", "S", "D")
@@ -97,7 +101,10 @@ private fun ButtonStyle.glow(): Color = when (this) {
     ButtonStyle.Soft -> Color.Transparent
 }
 
-/** Botón grande con degradado y microanimación de pulsación. */
+/**
+ * Botón grande con degradado y microanimación de pulsación.
+ * Con [dropdown] muestra una flecha ▾ a la derecha para indicar que abre un menú desplegable.
+ */
 @Composable
 fun BigButton(
     text: String,
@@ -108,6 +115,7 @@ fun BigButton(
     enabled: Boolean = true,
     compact: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
+    dropdown: Boolean = false,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -120,7 +128,7 @@ fun BigButton(
     val contentColor = if (style == ButtonStyle.Soft) MaterialTheme.colorScheme.onSurface else Color.White
     Box(
         modifier = modifier
-            .heightIn(min = if (compact) 52.dp else BigControlHeight)
+            .heightIn(min = if (compact) CompactControlHeight else BigControlHeight)
             .scale(scale)
             .alpha(if (enabled) 1f else 0.5f)
             .shadow(
@@ -135,13 +143,18 @@ fun BigButton(
                 interactionSource = interaction,
                 indication = LocalIndication.current,
                 enabled = enabled,
-                role = Role.Button,
+                role = if (dropdown) Role.DropdownList else Role.Button,
                 onClick = onClick,
             )
-            .padding(horizontal = 16.dp, vertical = if (compact) 8.dp else 14.dp),
+            .padding(horizontal = 16.dp, vertical = if (compact) 6.dp else 10.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+        // Con flecha, el contenido se reserva sitio a ambos lados para seguir centrado sin pisar la flecha.
+        Row(
+            modifier = if (dropdown) Modifier.padding(horizontal = 32.dp) else Modifier,
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+        ) {
             if (icon != null) {
                 Icon(icon, contentDescription = null, tint = contentColor, modifier = Modifier.size(28.dp))
                 Spacer(Modifier.width(10.dp))
@@ -156,6 +169,14 @@ fun BigButton(
                 Spacer(Modifier.width(10.dp))
                 trailing()
             }
+        }
+        if (dropdown) {
+            Icon(
+                Icons.Rounded.KeyboardArrowDown,
+                contentDescription = null,
+                tint = contentColor,
+                modifier = Modifier.align(Alignment.CenterEnd).size(30.dp),
+            )
         }
     }
 }

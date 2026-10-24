@@ -62,6 +62,41 @@ class CalendarImportTest {
     }
 
     @Test
+    fun eventsGoneFromThePhoneCalendarAreRemovedOnlyInsideTheReadWindow() {
+        val stays = Event(id = 1, title = "A", startMillis = 1500, externalId = "cal:1:1500")
+        val gone = Event(id = 2, title = "B", startMillis = 1600, externalId = "cal:2:1600")
+        val movedOldCopy = Event(id = 3, title = "C", startMillis = 1700, externalId = "cal:3:1700")
+        val beforeWindow = Event(id = 4, title = "D", startMillis = 500, externalId = "cal:4:500")
+        val afterWindow = Event(id = 5, title = "E", startMillis = 3000, externalId = "cal:5:3000")
+        val manual = Event(id = 6, title = "F", startMillis = 1800)
+        val incoming = listOf(
+            Event(title = "A", startMillis = 1500, externalId = "cal:1:1500"),
+            Event(title = "C", startMillis = 1900, externalId = "cal:3:1900"),
+        )
+        val stale = CalendarImport.staleIds(listOf(stays, gone, movedOldCopy, beforeWindow, afterWindow, manual), incoming, 1000, 2000)
+        assertEquals(listOf(2L, 3L), stale)
+    }
+
+    @Test
+    fun onlyTheNearestFutureEventsGetAReminder() {
+        val events = listOf(
+            Event(title = "pasado", startMillis = 500, externalId = "cal:1:500"),
+            Event(title = "lejano", startMillis = 9000, externalId = "cal:2:9000"),
+            Event(title = "cercano", startMillis = 2000, externalId = "cal:3:2000"),
+            Event(title = "medio", startMillis = 5000, externalId = "cal:4:5000"),
+        )
+        val budget = CalendarImport.reminderBudget(events, nowMillis = 1000, max = 2)
+        assertEquals(listOf("cal:3:2000", "cal:4:5000"), budget.map { it.externalId })
+    }
+
+    @Test
+    fun unchangedEventStaysEqualAfterMergeSoItIsNotRewritten() {
+        val old = Event(id = 5, title = "X", startMillis = 1000, location = "A", description = "n", externalId = "cal:1:1000")
+        val same = Event(title = "X", startMillis = 1000, location = "A", description = "n", externalId = "cal:1:1000")
+        assertEquals(old, CalendarImport.merge(listOf(old), listOf(same)).single())
+    }
+
+    @Test
     fun categoryIsGuessedFromTitleWords() {
         val f = CalendarImport::categoryFor
         org.junit.Assert.assertEquals(com.wakeagenda.app.domain.model.EventCategory.BIRTHDAY, f("Cumpleaños de Ana"))

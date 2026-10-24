@@ -57,7 +57,14 @@ class EventReminderSchedulerImpl @Inject constructor(
         try {
             alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent(event.id, next.startMillis))
         } catch (e: SecurityException) {
-            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent(event.id, next.startMillis))
+            try {
+                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent(event.id, next.startMillis))
+            } catch (e2: RuntimeException) {
+                // Android limita las alarmas de cada app (unas 500): este aviso se queda sin programar y se
+                // reintenta en la próxima sincronización o al reiniciar. Lanzar el error cortaría todo lo demás.
+            }
+        } catch (e: IllegalStateException) {
+            // Mismo límite de alarmas en versiones donde se notifica con esta excepción.
         }
     }
 

@@ -15,6 +15,9 @@ import javax.inject.Singleton
 /**
  * Lee los calendarios que ya tiene el móvil (Google, Outlook/Hotmail, Exchange... los que el usuario haya
  * añadido en los ajustes del teléfono). Solo lectura: no escribe nada en ellos.
+ *
+ * Los fallos del sistema (permiso retirado, proveedor caído...) se propagan como excepción: quien llama decide qué
+ * decirle al usuario. Antes se convertían en una lista vacía y la app anunciaba «no hay eventos» sin ser cierto.
  */
 @Singleton
 class DeviceCalendarSource @Inject constructor(@ApplicationContext private val context: Context) {
@@ -28,14 +31,18 @@ class DeviceCalendarSource @Inject constructor(@ApplicationContext private val c
             CalendarContract.Calendars._ID,
             CalendarContract.Calendars.CALENDAR_DISPLAY_NAME,
             CalendarContract.Calendars.ACCOUNT_NAME,
+            CalendarContract.Calendars.SYNC_EVENTS,
         )
-        runCatching {
-            context.contentResolver.query(CalendarContract.Calendars.CONTENT_URI, projection, null, null, null)?.use { c ->
-                buildList {
-                    while (c.moveToNext()) add(DeviceCalendar(c.getLong(0), c.getString(1).orEmpty(), c.getString(2).orEmpty()))
+        context.contentResolver.query(
+            CalendarContract.Calendars.CONTENT_URI, projection, null, null,
+            "${CalendarContract.Calendars.ACCOUNT_NAME} ASC, ${CalendarContract.Calendars.CALENDAR_DISPLAY_NAME} ASC",
+        )?.use { c ->
+            buildList {
+                while (c.moveToNext()) {
+                    add(DeviceCalendar(c.getLong(0), c.getString(1).orEmpty(), c.getString(2).orEmpty(), c.getInt(3) == 1))
                 }
-            }.orEmpty()
-        }.getOrDefault(emptyList())
+            }
+        }.orEmpty()
     }
 
     suspend fun instances(calendarIds: Set<Long>, fromMillis: Long, toMillis: Long): List<RawInstance> = withContext(Dispatchers.IO) {
@@ -52,15 +59,15 @@ class DeviceCalendarSource @Inject constructor(@ApplicationContext private val c
             CalendarContract.Instances.EVENT_LOCATION,
             CalendarContract.Instances.DESCRIPTION,
         )
-        val selection = "${CalendarContract.Instances.CALENDAR_ID} IN (${calendarIds.joinToString(",")})"
-        runCatching {
-            context.contentResolver.query(uri, projection, selection, null, "${CalendarContract.Instances.BEGIN} ASC")?.use { c ->
-                buildList {
-                    while (c.moveToNext()) {
-                        add(RawInstance(c.getLong(0), c.getString(1), c.getLong(2), c.getInt(3) == 1, c.getString(4), c.getString(5)))
-                    }
+        val ids = calendarIds.toList()
+        val selection = "${CalendarContract.Instances.CALENDAR_ID} IN (${ids.joinToString(",") { "?" }})"
+        val args = ids.map { it.toString() }.toTypedArray()
+        context.contentResolver.query(uri, projection, selection, args, "${CalendarContract.Instances.BEGIN} ASC")?.use { c ->
+            buildList {
+                while (c.moveToNext()) {
+                    add(RawInstance(c.getLong(0), c.getString(1), c.getLong(2), c.getInt(3) == 1, c.getString(4), c.getString(5)))
                 }
-            }.orEmpty()
-        }.getOrDefault(emptyList())
+            }
+        }.orEmpty()
     }
 }

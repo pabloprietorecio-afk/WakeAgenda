@@ -3,6 +3,9 @@ package com.wakeagenda.app.ui.more
 import com.wakeagenda.app.i18n.tr
 import com.wakeagenda.app.ui.components.scrollWithBar
 import android.Manifest
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -21,12 +24,14 @@ import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -34,90 +39,159 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import com.wakeagenda.app.calendar.CalendarImport
+import com.wakeagenda.app.calendar.CalendarSyncer
 import com.wakeagenda.app.calendar.DeviceCalendar
 import com.wakeagenda.app.calendar.DeviceCalendarSource
-import com.wakeagenda.app.domain.repository.EventRepository
-import com.wakeagenda.app.domain.usecase.SaveEventUseCase
+import com.wakeagenda.app.calendar.SyncResult
+import com.wakeagenda.app.data.prefs.UserPrefs
 import com.wakeagenda.app.ui.components.BigButton
 import com.wakeagenda.app.ui.components.ButtonStyle
 import com.wakeagenda.app.ui.components.SoftCard
+import com.wakeagenda.app.ui.components.appSwitchColors
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import java.time.ZoneId
 import javax.inject.Inject
 
 data class ImportUiState(
     val hasPermission: Boolean = false,
+    /** Se pidió el permiso y sigue sin concederse: Android ya no vuelve a preguntar, hay que ir a Ajustes. */
+    val permissionDenied: Boolean = false,
     val loading: Boolean = false,
     val calendars: List<DeviceCalendar> = emptyList(),
     val selected: Set<Long> = emptySet(),
+    /** Mantener la agenda al día sola (al abrir la app y mientras está abierta). */
+    val keepSynced: Boolean = true,
     val resultMessage: String? = null,
+    val resultIsError: Boolean = false,
 )
 
 @HiltViewModel
 class ImportCalendarViewModel @Inject constructor(
     private val source: DeviceCalendarSource,
-    private val events: EventRepository,
-    private val saveEvent: SaveEventUseCase,
+    private val syncer: CalendarSyncer,
+    private val prefs: UserPrefs,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(ImportUiState(hasPermission = source.hasPermission()))
+    private val _state = MutableStateFlow(
+        ImportUiState(
+            hasPermission = source.hasPermission(),
+            // Quien ya había sincronizado conserva su elección; quien llega por primera vez lo tiene activado.
+            keepSynced = prefs.calendarSyncIds.isEmpty() || prefs.calendarAutoSync,
+        ),
+    )
     val state: StateFlow<ImportUiState> = _state.asStateFlow()
 
-    fun refresh() {
+    /** Se llama al abrir el diálogo y al volver de pedir el permiso o de los ajustes. Limpia el resultado anterior. */
+    fun refresh(afterPermissionRequest: Boolean = false) {
         val granted = source.hasPermission()
-        _state.update { it.copy(hasPermission = granted, loading = granted) }
+        _state.update {
+            it.copy(
+                hasPermission = granted,
+                permissionDenied = !granted && (afterPermissionRequest || it.permissionDenied),
+                loading = granted,
+                resultMessage = null,
+                resultIsError = false,
+            )
+        }
         if (!granted) return
         viewModelScope.launch {
-            val list = source.calendars()
-            _state.update { it.copy(loading = false, calendars = list, selected = it.selected.ifEmpty { list.map { c -> c.id }.toSet() }) }
+            val list = try {
+                source.calendars()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+            if (list == null) {
+                _state.update {
+                    it.copy(
+                        loading = false,
+                        resultMessage = tr("No he podido leer los calendarios del móvil. Inténtalo de nuevo.", "I couldn't read the phone's calendars. Try again."),
+                        resultIsError = true,
+                    )
+                }
+                return@launch
+            }
+            val available = list.map { c -> c.id }.toSet()
+            // Primero lo que se eligió la última vez; si no, los calendarios que el móvil sí está sincronizando.
+            val remembered = prefs.calendarSyncIds.intersect(available)
+            val defaults = list.filter { c -> c.syncEnabled }.map { c -> c.id }.toSet()
+            _state.update { it.copy(loading = false, calendars = list, selected = it.selected.ifEmpty { remembered.ifEmpty { defaults } }) }
         }
     }
 
     fun toggle(id: Long) = _state.update { it.copy(selected = if (id in it.selected) it.selected - id else it.selected + id) }
 
+    fun setKeepSynced(value: Boolean) = _state.update { it.copy(keepSynced = value) }
+
     fun import() {
-        val ids = _state.value.selected
-        if (ids.isEmpty()) return
-        _state.update { it.copy(loading = true, resultMessage = null) }
+        val current = _state.value
+        val ids = current.selected
+        if (ids.isEmpty() || current.loading) return
+        _state.update { it.copy(loading = true, resultMessage = null, resultIsError = false) }
         viewModelScope.launch {
-            val zone = ZoneId.systemDefault()
-            val from = LocalDate.now().atStartOfDay(zone).toInstant().toEpochMilli()
-            val to = LocalDate.now().plusDays(IMPORT_DAYS).atStartOfDay(zone).toInstant().toEpochMilli()
-            val incoming = source.instances(ids, from, to).map { CalendarImport.toEvent(it, zone) }
-            val merged = CalendarImport.merge(events.getImported(), incoming)
-            merged.forEach { saveEvent(it) }
+            val result = syncer.sync(ids)
+            if (result is SyncResult.Done) prefs.setCalendarSync(ids, current.keepSynced)
             _state.update {
                 it.copy(
                     loading = false,
-                    resultMessage = if (merged.isEmpty()) tr("No hay eventos próximos en los calendarios elegidos.", "There are no upcoming events in the chosen calendars.")
-                    else tr("Listo: ${merged.size} eventos al día en tu agenda.", "Done: ${merged.size} events up to date in your agenda."),
+                    hasPermission = result !is SyncResult.NoPermission,
+                    resultMessage = message(result),
+                    resultIsError = result !is SyncResult.Done || result.failed > 0,
                 )
             }
         }
     }
 
-    private companion object {
-        const val IMPORT_DAYS = 365L
+    private fun message(result: SyncResult): String = when (result) {
+        is SyncResult.NoPermission -> tr("Falta el permiso para leer el calendario.", "The permission to read the calendar is missing.")
+        is SyncResult.Failed -> tr("No he podido leer el calendario del móvil. Inténtalo de nuevo.", "I couldn't read the phone's calendar. Try again.")
+        is SyncResult.Done -> when {
+            result.total == 0 && result.removed == 0 -> tr(
+                "No hay eventos próximos en los calendarios elegidos. Si esperabas verlos, comprueba que la sincronización de calendario está activada en los ajustes de la cuenta del móvil.",
+                "There are no upcoming events in the chosen calendars. If you expected some, check that calendar sync is turned on in the account settings on your phone.",
+            )
+            else -> buildString {
+                append(tr("Listo: ${result.total} eventos al día en tu agenda", "Done: ${result.total} events up to date in your agenda"))
+                if (result.created > 0) append(tr(" (${result.created} nuevos)", " (${result.created} new)"))
+                if (result.removed > 0) append(tr(" · ${result.removed} quitados porque ya no están en tu calendario", " · ${result.removed} removed because they are no longer in your calendar"))
+                if (result.failed > 0) append(tr(" · ${result.failed} no se pudieron guardar", " · ${result.failed} could not be saved"))
+                append('.')
+            }
+        }
     }
 }
 
 @Composable
 fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { viewModel.refresh() }
+    val context = LocalContext.current
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { viewModel.refresh(afterPermissionRequest = true) }
+    // Al volver de los ajustes de la app se vuelve a mirar si ya se concedió el permiso.
+    val settingsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { viewModel.refresh() }
     LaunchedEffect(Unit) { viewModel.refresh() }
 
     Dialog(onDismissRequest = onDismiss) {
         SoftCard {
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 Text(tr("Importar calendario del móvil", "Import phone calendar"), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
+                if (state.hasPermission) state.resultMessage?.let { message ->
+                    Text(
+                        message,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = if (state.resultIsError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                        textAlign = TextAlign.Center,
+                    )
+                }
                 when {
                     !state.hasPermission -> {
                         Text(
@@ -125,10 +199,28 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        BigButton(tr("Dar permiso", "Grant permission"), { launcher.launch(Manifest.permission.READ_CALENDAR) }, Modifier.fillMaxWidth(), ButtonStyle.Blue, Icons.Rounded.CalendarMonth)
+                        if (state.permissionDenied) {
+                            Text(
+                                tr("Android ya no me deja volver a preguntar. Abre los ajustes de la app, entra en Permisos → Calendario y elige «Permitir».", "Android won't let me ask again. Open the app settings, go to Permissions → Calendar and choose “Allow”."),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                            BigButton(
+                                tr("Abrir ajustes de la app", "Open app settings"),
+                                {
+                                    settingsLauncher.launch(
+                                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
+                                    )
+                                },
+                                Modifier.fillMaxWidth(),
+                                ButtonStyle.Blue,
+                                Icons.Rounded.CalendarMonth,
+                            )
+                        } else {
+                            BigButton(tr("Dar permiso", "Grant permission"), { permissionLauncher.launch(Manifest.permission.READ_CALENDAR) }, Modifier.fillMaxWidth(), ButtonStyle.Blue, Icons.Rounded.CalendarMonth)
+                        }
                     }
                     state.loading -> CircularProgressIndicator()
-                    state.resultMessage != null -> Text(state.resultMessage.orEmpty(), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center)
                     state.calendars.isEmpty() -> Text(
                         tr("No encuentro calendarios en el teléfono. Añade tu cuenta de Google u Outlook en Ajustes del móvil y vuelve a intentarlo.", "I can't find any calendars on the phone. Add your Google or Outlook account in your phone's Settings and try again."),
                         style = MaterialTheme.typography.bodyLarge,
@@ -151,11 +243,30 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
                                     Column(Modifier.padding(vertical = 6.dp)) {
                                         Text(cal.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                                         if (cal.account.isNotBlank()) Text(cal.account, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        if (!cal.syncEnabled) Text(
+                                            tr("Sin sincronizar en el móvil: actívalo en los ajustes de la cuenta o saldrá vacío", "Not synced on the phone: turn it on in the account settings or it will come out empty"),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.error,
+                                        )
                                     }
                                 }
                             }
                         }
-                        BigButton(tr("Importar", "Import"), viewModel::import, Modifier.fillMaxWidth(), ButtonStyle.Orange, enabled = state.selected.isNotEmpty())
+                        Row(
+                            Modifier.fillMaxWidth().clickable { viewModel.setKeepSynced(!state.keepSynced) }.heightIn(min = 56.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                                Text(tr("Mantener sincronizado", "Keep in sync"), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                                Text(
+                                    tr("Se actualiza al abrir la app y mientras la usas", "Updates when you open the app and while you use it"),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Switch(checked = state.keepSynced, onCheckedChange = viewModel::setKeepSynced, colors = appSwitchColors())
+                        }
+                        BigButton(tr("Sincronizar", "Sync"), viewModel::import, Modifier.fillMaxWidth(), ButtonStyle.Orange, enabled = state.selected.isNotEmpty())
                     }
                 }
                 BigButton(tr("Cerrar", "Close"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Soft)

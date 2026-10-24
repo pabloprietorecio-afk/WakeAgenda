@@ -45,6 +45,9 @@ class DeleteAlarmUseCase @Inject constructor(
     }
 }
 
+/** Máximo de avisos de agenda programados a la vez (ver [RescheduleAllUseCase]). */
+const val MAX_EVENT_REMINDERS = 250
+
 class RescheduleAllUseCase @Inject constructor(
     private val alarms: AlarmRepository,
     private val events: EventRepository,
@@ -53,7 +56,12 @@ class RescheduleAllUseCase @Inject constructor(
 ) {
     suspend operator fun invoke() {
         alarms.getEnabledAlarms().forEach(alarmScheduler::schedule)
-        events.getUpcoming(System.currentTimeMillis()).forEach(eventScheduler::schedule)
+        // Solo los avisos más próximos: programar miles de eventos importados agotaría el límite de alarmas de Android
+        // y dejaría sin aviso a las alarmas y eventos propios. Los demás se programan al irse acercando (al abrir la app).
+        events.getUpcoming(System.currentTimeMillis())
+            .sortedBy { it.startMillis }
+            .take(MAX_EVENT_REMINDERS)
+            .forEach { event -> runCatching { eventScheduler.schedule(event) } }
     }
 }
 

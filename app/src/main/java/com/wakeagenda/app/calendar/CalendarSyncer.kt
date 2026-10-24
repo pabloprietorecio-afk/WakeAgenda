@@ -1,0 +1,183 @@
+package com.wakeagenda.app.calendar
+
+import android.content.Context
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
+import android.provider.CalendarContract
+import com.wakeagenda.app.data.prefs.UserPrefs
+import com.wakeagenda.app.domain.model.Event
+import com.wakeagenda.app.domain.repository.EventRepository
+import com.wakeagenda.app.domain.scheduling.EventReminderScheduler
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.time.LocalDate
+import java.time.ZoneId
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/** Resultado de una sincronización con el calendario del móvil. */
+sealed interface SyncResult {
+    /** [total] eventos al día; [created] nuevos; [removed] borrados por haber desaparecido del móvil; [failed] que no se pudieron guardar. */
+    data class Done(val total: Int, val created: Int, val removed: Int, val failed: Int) : SyncResult
+
+    /** La app no tiene (o ya no tiene) permiso para leer el calendario. */
+    object NoPermission : SyncResult
+
+    /** El sistema falló al leer el calendario; [detail] es solo para diagnóstico. */
+    data class Failed(val detail: String) : SyncResult
+}
+
+/**
+ * Trae los eventos de los calendarios del móvil a la agenda y los mantiene al día.
+ *
+ * - Una sola sincronización a la vez ([mutex]): el botón manual y la automática no se pisan.
+ * - Cada evento se guarda por separado: si uno falla, los demás siguen (antes un fallo cortaba la importación a medias).
+ * - Solo los [CalendarImport.MAX_REMINDERS] eventos más próximos programan aviso, para no agotar el límite de alarmas
+ *   de Android; el resto se guarda sin aviso y lo recibe cuando se acerca, en una sincronización posterior.
+ * - Lo que ya no está en el calendario del móvil (borrado, movido de hora, calendario desactivado) se quita de la agenda.
+ * - Si se activa la sincronización automática: se actualiza al abrir la app y mientras está abierta cuando el
+ *   calendario del móvil cambia. Con la app cerrada no se sincroniza (eso exigiría una tarea en segundo plano).
+ */
+@Singleton
+class CalendarSyncer @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val source: DeviceCalendarSource,
+    private val events: EventRepository,
+    private val reminders: EventReminderScheduler,
+    private val prefs: UserPrefs,
+) {
+    private val mutex = Mutex()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private var observer: ContentObserver? = null
+    private var debounce: Job? = null
+
+    suspend fun sync(calendarIds: Set<Long>, zone: ZoneId = ZoneId.systemDefault()): SyncResult = mutex.withLock {
+        if (!source.hasPermission()) return@withLock SyncResult.NoPermission
+        try {
+            runSync(calendarIds, zone)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            SyncResult.Failed(e.message ?: e.javaClass.simpleName)
+        }
+    }
+
+    private suspend fun runSync(calendarIds: Set<Long>, zone: ZoneId): SyncResult.Done {
+        val now = System.currentTimeMillis()
+        val today = LocalDate.now(zone)
+        val from = today.atStartOfDay(zone).toInstant().toEpochMilli()
+        val to = today.plusDays(WINDOW_DAYS).atStartOfDay(zone).toInstant().toEpochMilli()
+
+        // Se lee un día de más por cada lado: los eventos de «todo el día» van a medianoche UTC y, según la zona,
+        // caen en el día contiguo. Después se filtra por la hora ya convertida a la zona del usuario.
+        val raw = source.instances(calendarIds, from - DAY_MILLIS, to + DAY_MILLIS)
+        val incoming = raw.map { CalendarImport.toEvent(it, zone) }.filter { it.startMillis in from until to }
+
+        val existing = events.getImported()
+        val existingByKey = existing.associateBy { it.externalId }
+        val merged = CalendarImport.merge(existing, incoming)
+        val withReminder = CalendarImport.reminderBudget(merged, now).mapNotNull { it.externalId }.toSet()
+
+        var failed = 0
+        for (event in merged) {
+            try {
+                // Solo se escribe lo que cambió: cada escritura hace recomponer la agenda.
+                val changed = existingByKey[event.externalId] != event
+                val id = if (changed) events.upsert(event) else event.id
+                updateReminder(event, id, event.externalId in withReminder)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                failed++
+            }
+        }
+
+        // Una lectura vacía es más probable que sea un estado pasajero (cuenta resincronizando) que el usuario
+        // vaciando su calendario: en ese caso no se borra nada y se reintenta en la próxima sincronización.
+        var removed = 0
+        if (incoming.isNotEmpty()) {
+            for (id in CalendarImport.staleIds(existing, incoming, from, to)) {
+                try {
+                    reminders.cancel(id)
+                    events.delete(id)
+                    removed++
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    failed++
+                }
+            }
+        }
+
+        prefs.markCalendarSynced(System.currentTimeMillis())
+        val created = merged.count { existingByKey[it.externalId] == null }
+        return SyncResult.Done(total = merged.size, created = created, removed = removed, failed = failed)
+    }
+
+    /** Programar o quitar el aviso nunca debe romper la sincronización: el evento ya está guardado. */
+    private fun updateReminder(event: Event, id: Long, wanted: Boolean) {
+        try {
+            if (wanted) reminders.schedule(event.copy(id = id)) else reminders.cancel(id)
+        } catch (e: RuntimeException) {
+            // Límite de alarmas del sistema o permiso de alarma exacta: el aviso se reintenta en la próxima sincronización.
+        }
+    }
+
+    // ── Sincronización automática ────────────────────────────────────────────────────────────────────────────────
+
+    /** Llamar al pasar la app a primer plano. */
+    fun onAppStarted() {
+        if (!prefs.calendarAutoSync || !source.hasPermission()) return
+        scope.launch { autoSync(force = false) }
+        if (observer == null) {
+            val obs = object : ContentObserver(Handler(Looper.getMainLooper())) {
+                override fun onChange(selfChange: Boolean) = requestSync()
+            }
+            try {
+                context.contentResolver.registerContentObserver(CalendarContract.Events.CONTENT_URI, true, obs)
+                observer = obs
+            } catch (e: SecurityException) {
+                // Sin permiso no se vigila el calendario; se sincronizará al abrir la app.
+            }
+        }
+    }
+
+    /** Llamar al salir de primer plano. */
+    fun onAppStopped() {
+        observer?.let { runCatching { context.contentResolver.unregisterContentObserver(it) } }
+        observer = null
+        debounce?.cancel()
+    }
+
+    /** Google suele avisar de muchos cambios seguidos: se espera a que se calme antes de sincronizar. */
+    private fun requestSync() {
+        debounce?.cancel()
+        debounce = scope.launch {
+            delay(DEBOUNCE_MILLIS)
+            autoSync(force = true)
+        }
+    }
+
+    private suspend fun autoSync(force: Boolean) {
+        val ids = prefs.calendarSyncIds
+        if (!prefs.calendarAutoSync || ids.isEmpty()) return
+        if (!force && System.currentTimeMillis() - prefs.lastCalendarSyncAt < MIN_INTERVAL_MILLIS) return
+        sync(ids)
+    }
+
+    private companion object {
+        const val WINDOW_DAYS = 365L
+        const val DAY_MILLIS = 24L * 60 * 60 * 1000
+        const val DEBOUNCE_MILLIS = 3_000L
+        const val MIN_INTERVAL_MILLIS = 5L * 60 * 1000
+    }
+}

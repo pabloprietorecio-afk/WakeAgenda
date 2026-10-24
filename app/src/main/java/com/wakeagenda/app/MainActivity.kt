@@ -13,6 +13,7 @@ import androidx.core.content.ContextCompat
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wakeagenda.app.ads.AdsManager
+import com.wakeagenda.app.calendar.CalendarSyncer
 import com.wakeagenda.app.data.prefs.UserPrefs
 import com.wakeagenda.app.ui.navigation.AppNav
 import com.wakeagenda.app.ui.theme.SyncSystemBars
@@ -27,12 +28,24 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var userPrefs: UserPrefs
     @Inject lateinit var adsManager: AdsManager
+    @Inject lateinit var calendarSyncer: CalendarSyncer
 
     private val notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { /* sin acción */ }
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LanguageManager.wrap(newBase))
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Si el usuario activó «Mantener sincronizado», la agenda se pone al día al abrir la app y mientras está abierta.
+        calendarSyncer.onAppStarted()
+    }
+
+    override fun onStop() {
+        calendarSyncer.onAppStopped()
+        super.onStop()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -3,6 +3,7 @@ package com.wakeagenda.app.calendar
 import com.wakeagenda.app.i18n.tr
 import com.wakeagenda.app.domain.model.Event
 import com.wakeagenda.app.domain.model.EventCategory
+import com.wakeagenda.app.domain.usecase.MAX_EVENT_REMINDERS
 import java.text.Normalizer
 import java.time.Instant
 import java.time.LocalTime
@@ -19,13 +20,23 @@ data class RawInstance(
     val description: String?,
 )
 
-data class DeviceCalendar(val id: Long, val name: String, val account: String)
+/**
+ * Un calendario del móvil. [syncEnabled] es «sincronizar eventos» en los ajustes de la cuenta: si está apagado,
+ * Android no trae sus eventos al teléfono y la importación saldría vacía aunque el calendario aparezca en la lista.
+ */
+data class DeviceCalendar(val id: Long, val name: String, val account: String, val syncEnabled: Boolean = true)
 
 /** Conversión (pura y comprobable) de los eventos del calendario del móvil a eventos de WakeAgenda. */
 object CalendarImport {
 
     const val ALL_DAY_HOUR = 9
     const val DEFAULT_REMINDER_MINUTES = 15
+
+    /**
+     * Máximo de avisos que se programan a la vez para eventos importados. Android limita las alarmas de cada app
+     * (unas 500 en total); un año de eventos diarios lo supera con facilidad y haría fallar el resto de la importación.
+     */
+    const val MAX_REMINDERS = MAX_EVENT_REMINDERS
 
     /**
      * Los eventos de «todo el día» vienen a medianoche UTC del día en cuestión (no de tu zona). Se pasan a
@@ -98,6 +109,23 @@ object CalendarImport {
         reminderMinutes = DEFAULT_REMINDER_MINUTES,
         externalId = externalId(raw),
     )
+
+    /**
+     * Ids de los eventos ya importados que han desaparecido del calendario del móvil (borrados, cancelados, movidos
+     * de hora o de un calendario que ya no se sincroniza). Solo cuenta lo que cae en la ventana
+     * [[fromMillis], [toMillis]) que se acaba de leer: lo anterior o posterior no se toca porque no se ha vuelto a mirar.
+     */
+    fun staleIds(existing: List<Event>, incoming: List<Event>, fromMillis: Long, toMillis: Long): List<Long> {
+        val alive = incoming.mapNotNull { it.externalId }.toSet()
+        return existing.filter { e ->
+            val key = e.externalId
+            key != null && key.startsWith("cal:") && e.id != 0L && key !in alive && e.startMillis >= fromMillis && e.startMillis < toMillis
+        }.map { it.id }
+    }
+
+    /** Los [max] eventos futuros más próximos: son los únicos que reciben aviso programado (el resto se guarda sin él). */
+    fun reminderBudget(events: List<Event>, nowMillis: Long, max: Int = MAX_REMINDERS): List<Event> =
+        events.filter { it.startMillis > nowMillis }.sortedBy { it.startMillis }.take(max)
 
     /**
      * Reimportar no duplica: si ya hay un evento con el mismo [Event.externalId] se actualiza título, hora,
