@@ -12,7 +12,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -88,6 +91,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.IntentCompat
@@ -135,7 +142,9 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.rememberDatePickerState
+import com.wakeagenda.app.ui.util.DragSteps
 import com.wakeagenda.app.ui.util.relativeLabel
+import kotlin.math.abs
 import android.os.VibrationEffect
 import android.os.VibratorManager
 import java.time.DayOfWeek
@@ -348,19 +357,19 @@ fun AlarmEditScreen(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TimeSpinner(value = state.hour, onStep = viewModel::stepHour, unit = tr("horas", "hours"), onTap = { showTimeInput = true })
+                TimeSpinner(value = state.hour, onStep = viewModel::stepHour, unit = tr("horas", "hours"), onTap = { showTimeInput = true }, swipeStepDp = 28.dp)
                 Text(
                     ":",
                     style = MaterialTheme.typography.displayMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(horizontal = 14.dp),
                 )
-                TimeSpinner(value = state.minute, onStep = viewModel::stepMinute, unit = tr("minutos", "minutes"), onTap = { showTimeInput = true })
+                TimeSpinner(value = state.minute, onStep = viewModel::stepMinute, unit = tr("minutos", "minutes"), onTap = { showTimeInput = true }, swipeStepDp = 12.dp)
             }
         }
 
         Text(
-            tr("Toca los números para escribir la hora", "Tap the numbers to type the time"),
+            tr("Desliza sobre los números para cambiar la hora, o tócalos para escribirla", "Swipe over the numbers to change the time, or tap them to type it"),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -755,8 +764,24 @@ private fun TimeInputDialog(
     )
 }
 
+/**
+ * Selector de una cifra de la hora. Además de las flechas y de tocar para escribir, se puede deslizar el dedo
+ * sobre el número como en una rueda: hacia arriba sube y hacia abajo baja; cada [swipeStepDp] de recorrido es un paso.
+ */
 @Composable
-private fun TimeSpinner(value: Int, onStep: (Int) -> Unit, unit: String, onTap: () -> Unit) {
+private fun TimeSpinner(value: Int, onStep: (Int) -> Unit, unit: String, onTap: () -> Unit, swipeStepDp: Dp) {
+    val currentStep by rememberUpdatedState(onStep)
+    val haptics = LocalHapticFeedback.current
+    val stepPx = with(LocalDensity.current) { swipeStepDp.toPx() }
+    val dragSteps = remember(stepPx) { DragSteps(stepPx) }
+    val dragState = rememberDraggableState { deltaY ->
+        val steps = dragSteps.consume(deltaY)
+        if (steps != 0) {
+            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            // Un paso cada vez: así la hora y los minutos dan la vuelta correctamente (23 → 00, 59 → 00).
+            repeat(abs(steps)) { currentStep(if (steps > 0) 1 else -1) }
+        }
+    }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         RepeatChevron(Icons.Rounded.KeyboardArrowUp, tr("Más $unit", "More $unit")) { onStep(1) }
         Box(
@@ -765,7 +790,13 @@ private fun TimeSpinner(value: Int, onStep: (Int) -> Unit, unit: String, onTap: 
                 .shadow(4.dp, RoundedCornerShape(28.dp))
                 .clip(RoundedCornerShape(28.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant)
-                .clickable(onClickLabel = tr("Escribir $unit", "Type $unit"), onClick = onTap),
+                .clickable(onClickLabel = tr("Escribir $unit", "Type $unit"), onClick = onTap)
+                .draggable(
+                    state = dragState,
+                    orientation = Orientation.Vertical,
+                    onDragStarted = { dragSteps.reset() },
+                    onDragStopped = { dragSteps.reset() },
+                ),
             contentAlignment = Alignment.Center,
         ) {
             Text(
