@@ -46,6 +46,26 @@ class DeviceCalendarSource @Inject constructor(@ApplicationContext private val c
         }.orEmpty()
     }
 
+    /**
+     * Cuántos eventos (ocurrencias) tiene cada calendario del móvil entre [fromMillis] y [toMillis], sin tener en cuenta
+     * qué calendarios están marcados. Sirve para ver si un evento llega al móvil y en qué calendario está.
+     */
+    suspend fun instanceCounts(fromMillis: Long, toMillis: Long): Map<Long, Int> = withContext(Dispatchers.IO) {
+        if (!hasPermission()) return@withContext emptyMap()
+        val uri = CalendarContract.Instances.CONTENT_URI.buildUpon().also {
+            ContentUris.appendId(it, fromMillis)
+            ContentUris.appendId(it, toMillis)
+        }.build()
+        val counts = HashMap<Long, Int>()
+        context.contentResolver.query(uri, arrayOf(CalendarContract.Instances.CALENDAR_ID), null, null, null)?.use { c ->
+            while (c.moveToNext()) {
+                val id = c.getLong(0)
+                counts[id] = (counts[id] ?: 0) + 1
+            }
+        }
+        counts
+    }
+
     suspend fun instances(calendarIds: Set<Long>, fromMillis: Long, toMillis: Long): List<RawInstance> = withContext(Dispatchers.IO) {
         if (!hasPermission() || calendarIds.isEmpty()) return@withContext emptyList()
         val uri = CalendarContract.Instances.CONTENT_URI.buildUpon().also {

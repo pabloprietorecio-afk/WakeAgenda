@@ -66,6 +66,8 @@ data class ImportUiState(
     val loading: Boolean = false,
     val calendars: List<DeviceCalendar> = emptyList(),
     val selected: Set<Long> = emptySet(),
+    /** Eventos próximos que tiene cada calendario en el móvil (para ver de un vistazo cuál trae qué). */
+    val counts: Map<Long, Int> = emptyMap(),
     /** Mantener la agenda al día sola (al abrir la app y mientras está abierta). */
     val keepSynced: Boolean = true,
     val resultMessage: String? = null,
@@ -127,7 +129,19 @@ class ImportCalendarViewModel @Inject constructor(
             // Primero lo que se eligió la última vez; si no, los calendarios que el móvil sí está sincronizando.
             val remembered = prefs.calendarSyncIds.intersect(available)
             val defaults = list.filter { c -> c.syncEnabled }.map { c -> c.id }.toSet()
-            _state.update { it.copy(loading = false, calendars = list, selected = it.selected.ifEmpty { remembered.ifEmpty { defaults } }) }
+            val counts = try {
+                val today = java.time.LocalDate.now()
+                val zone = java.time.ZoneId.systemDefault()
+                source.instanceCounts(
+                    today.atStartOfDay(zone).toInstant().toEpochMilli(),
+                    today.plusDays(365).atStartOfDay(zone).toInstant().toEpochMilli(),
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                emptyMap()
+            }
+            _state.update { it.copy(loading = false, calendars = list, counts = counts, selected = it.selected.ifEmpty { remembered.ifEmpty { defaults } }) }
         }
     }
 
@@ -259,6 +273,11 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
                                     Column(Modifier.padding(vertical = 6.dp)) {
                                         Text(cal.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                                         if (cal.account.isNotBlank()) Text(cal.account, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(
+                                            (state.counts[cal.id] ?: 0).let { n -> tr("$n eventos próximos en el móvil", "$n upcoming events on the phone") },
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
                                         if (!cal.syncEnabled) Text(
                                             tr("Sin sincronizar en el móvil: actívalo en los ajustes de la cuenta o saldrá vacío", "Not synced on the phone: turn it on in the account settings or it will come out empty"),
                                             style = MaterialTheme.typography.bodyMedium,
