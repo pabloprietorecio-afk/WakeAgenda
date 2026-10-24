@@ -31,10 +31,6 @@ data class DeviceCalendar(
     val syncEnabled: Boolean = true,
     /** Se pueden crear eventos en él (los de solo lectura, como «Festivos», no). */
     val writable: Boolean = false,
-    /** «Mostrar» en la app de calendario del móvil: en algunos móviles (p. ej. Samsung) uno oculto puede no traer eventos. */
-    val visible: Boolean = true,
-    /** Tipo de cuenta del sistema («com.google», «LOCAL», cuenta de Samsung…); sirve para saber de dónde viene el calendario. */
-    val accountType: String = "",
 )
 
 /** Conversión (pura y comprobable) de los eventos del calendario del móvil a eventos de WakeAgenda. */
