@@ -50,7 +50,9 @@ import com.wakeagenda.app.ui.components.SoftCard
 import com.wakeagenda.app.ui.components.appSwitchColors
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -85,6 +87,10 @@ class ImportCalendarViewModel @Inject constructor(
         ),
     )
     val state: StateFlow<ImportUiState> = _state.asStateFlow()
+
+    /** Aviso de una sincronización terminada sin problemas: el diálogo se cierra y muestra este mensaje. Es un evento (no estado) para que no se repita al reabrir. */
+    private val _completed = Channel<String>(Channel.BUFFERED)
+    val completed = _completed.receiveAsFlow()
 
     /** Se llama al abrir el diálogo y al volver de pedir el permiso o de los ajustes. Limpia el resultado anterior. */
     fun refresh(afterPermissionRequest: Boolean = false) {
@@ -137,14 +143,18 @@ class ImportCalendarViewModel @Inject constructor(
         viewModelScope.launch {
             val result = syncer.sync(ids)
             if (result is SyncResult.Done) prefs.setCalendarSync(ids, current.keepSynced)
+            val text = message(result)
             _state.update {
                 it.copy(
                     loading = false,
                     hasPermission = result !is SyncResult.NoPermission,
-                    resultMessage = message(result),
+                    resultMessage = text,
                     resultIsError = result !is SyncResult.Done || result.failed > 0,
                 )
             }
+            // Con eventos sincronizados y sin fallos no hay nada más que hacer aquí: se cierra. Si hubo un
+            // problema o no había eventos, el diálogo se queda abierto para que se lea el motivo.
+            if (result is SyncResult.Done && result.failed == 0 && result.total > 0) _completed.trySend(text)
         }
     }
 
@@ -175,6 +185,12 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
     // Al volver de los ajustes de la app se vuelve a mirar si ya se concedió el permiso.
     val settingsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { viewModel.refresh() }
     LaunchedEffect(Unit) { viewModel.refresh() }
+    LaunchedEffect(Unit) {
+        viewModel.completed.collect { text ->
+            android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_LONG).show()
+            onDismiss()
+        }
+    }
 
     Dialog(onDismissRequest = onDismiss) {
         SoftCard {
