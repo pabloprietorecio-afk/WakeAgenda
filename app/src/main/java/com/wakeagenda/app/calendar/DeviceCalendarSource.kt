@@ -33,6 +33,8 @@ class DeviceCalendarSource @Inject constructor(@ApplicationContext private val c
             CalendarContract.Calendars.ACCOUNT_NAME,
             CalendarContract.Calendars.SYNC_EVENTS,
             CalendarContract.Calendars.CALENDAR_ACCESS_LEVEL,
+            CalendarContract.Calendars.VISIBLE,
+            CalendarContract.Calendars.ACCOUNT_TYPE,
         )
         context.contentResolver.query(
             CalendarContract.Calendars.CONTENT_URI, projection, null, null,
@@ -40,7 +42,7 @@ class DeviceCalendarSource @Inject constructor(@ApplicationContext private val c
         )?.use { c ->
             buildList {
                 while (c.moveToNext()) {
-                    add(DeviceCalendar(c.getLong(0), c.getString(1).orEmpty(), c.getString(2).orEmpty(), c.getInt(3) == 1, c.getInt(4) >= CalendarContract.Calendars.CAL_ACCESS_CONTRIBUTOR))
+                    add(DeviceCalendar(c.getLong(0), c.getString(1).orEmpty(), c.getString(2).orEmpty(), c.getInt(3) == 1, c.getInt(4) >= CalendarContract.Calendars.CAL_ACCESS_CONTRIBUTOR, c.getInt(5) == 1, c.getString(6).orEmpty()))
                 }
             }
         }.orEmpty()
