@@ -92,6 +92,7 @@ fun AlarmRingScreen(
     snoozeMinutes: Int = AlarmConstants.SNOOZE_MINUTES,
     onSnoozeMinutesChange: (Int) -> Unit = {},
     onSnooze: () -> Unit,
+    onBlastStart: () -> Unit = {},
     onStop: () -> Unit = {},
     onDone: () -> Unit,
 ) {
@@ -102,6 +103,8 @@ fun AlarmRingScreen(
     val layer = rememberGraphicsLayer()
     val scope = rememberCoroutineScope()
     var snapshot by remember { mutableStateOf<ImageBitmap?>(null) }
+    // El final de la tercera pulsación se sortea al sonar la alarma, y el botón sigue igual de reconocible.
+    val effect = remember { ScreenEffect.entries.random() }
     var stopCenter by remember { mutableStateOf(Offset.Zero) }
 
     Box(Modifier.fillMaxSize()) {
@@ -199,6 +202,7 @@ fun AlarmRingScreen(
                             stopLeft -= 1
                             if (stopLeft <= 0 && snapshot == null) {
                                 // Tercera pulsación: se fotografía la pantalla y se lanza la explosión que la deshace.
+                                onBlastStart()
                                 scope.launch { snapshot = layer.toImageBitmap() }
                             }
                         },
@@ -220,7 +224,7 @@ fun AlarmRingScreen(
         }
     }
     }
-    snapshot?.let { NuclearBlast(it, stopCenter, onFinished = onStop, modifier = Modifier.fillMaxSize()) }
+    snapshot?.let { ScreenEffectOverlay(effect, it, stopCenter, onFinished = onStop, modifier = Modifier.fillMaxSize()) }
     }
 }
 

@@ -16,6 +16,8 @@ object AlarmConstants {
     const val STOP_TAPS = 3
     const val ACTION_STOP = "com.wakeagenda.app.action.STOP_RING"
     const val ACTION_SNOOZE = "com.wakeagenda.app.action.SNOOZE"
+    /** Calla el sonido y la vibración sin terminar la alarma (efecto final del botón STOP). */
+    const val ACTION_MUTE = "com.wakeagenda.app.action.MUTE_RING"
 
     /** Misma clave que lee el SavedStateHandle del ViewModel de la pantalla de alarma. */
     const val EXTRA_ALARM_ID = "alarm_id"

@@ -53,7 +53,8 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.random.Random
 
-private val StopRed = Color(0xFFD64045)
+/** Rojo suavizado hacia naranja: sigue leyéndose como «parar», pero sin el rojo agresivo. */
+private val StopRed = Color(0xFFE8613B)
 
 /**
  * Botón STOP redondo: disco rojo con aro blanco, trébol de tres aspas y la cuenta atrás (3, 2, 1) en el centro.
@@ -79,7 +80,7 @@ fun NukeStopButton(count: Int, onClick: () -> Unit, modifier: Modifier = Modifie
         modifier = modifier
             .size(diameter)
             .scale(press)
-            .shadow(10.dp, CircleShape, ambientColor = Color(0x66E5484D), spotColor = Color(0x66E5484D))
+            .shadow(10.dp, CircleShape, ambientColor = Color(0x66E8613B), spotColor = Color(0x66E8613B))
             .semantics { contentDescription = description }
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,

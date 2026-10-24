@@ -72,6 +72,12 @@ class AlarmService : Service() {
                 if (id >= 0) scheduler.scheduleSnooze(id, SnoozePrefs.get(this))
                 stopRinging()
             }
+            AlarmConstants.ACTION_MUTE -> {
+                timeoutRunnable?.let(handler::removeCallbacks)
+                timeoutRunnable = null
+                soundPlayer.stop()
+                getSystemService(VibratorManager::class.java).defaultVibrator.cancel()
+            }
             AlarmConstants.ACTION_STOP -> stopRinging()
             else -> stopSelf()
         }
