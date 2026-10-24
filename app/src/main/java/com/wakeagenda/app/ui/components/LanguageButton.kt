@@ -5,7 +5,9 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -25,43 +27,38 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.wakeagenda.app.i18n.LanguageManager
 import com.wakeagenda.app.i18n.tr
-import com.wakeagenda.app.ui.theme.Orange
 
 /**
- * Botón grande para cambiar de idioma (español ⇄ inglés). Muestra el idioma activo bajo el icono y, al
- * pulsarlo, guarda el otro idioma y vuelve a abrir la app desde cero para que todo el texto cambie.
+ * Selector de idioma discreto para la pantalla «Más»: globo apagado y el código del idioma activo (ES o EN).
+ * Al pulsarlo cambia al otro idioma y reinicia la app para que todo el texto cambie.
  */
 @Composable
-fun LanguageButton(modifier: Modifier = Modifier) {
+fun LanguageChip(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val current = LanguageManager.current(context)
     val label = tr("Cambiar idioma a inglés", "Change language to Spanish")
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Surface(
-            onClick = {
-                LanguageManager.set(context, current.other())
-                context.findActivity()?.restartInNewLanguage()
-            },
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.surface,
-            shadowElevation = 4.dp,
-            modifier = Modifier
-                .size(48.dp)
-                .semantics { contentDescription = label },
+    Surface(
+        onClick = {
+            LanguageManager.set(context, current.other())
+            context.findActivity()?.restartInNewLanguage()
+        },
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+        modifier = modifier.heightIn(min = 40.dp).semantics { contentDescription = label },
+    ) {
+        Row(
+            Modifier.padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Language, contentDescription = null, tint = Orange, modifier = Modifier.size(28.dp))
-            }
+            Icon(Icons.Rounded.Language, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+            Text(
+                current.tag.uppercase(),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
-        Text(
-            current.tag.uppercase(),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onBackground,
-            maxLines = 1,
-            softWrap = false,
-            modifier = Modifier.padding(top = 4.dp),
-        )
     }
 }
 
