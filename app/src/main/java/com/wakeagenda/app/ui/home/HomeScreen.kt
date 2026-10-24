@@ -70,7 +70,6 @@ import com.wakeagenda.app.ui.agenda.EventTimeline
 import com.wakeagenda.app.ui.alarms.repeatSummary
 import com.wakeagenda.app.ui.alarms.timeText
 import com.wakeagenda.app.ui.components.Avatar
-import com.wakeagenda.app.ui.components.LanguageFlagButton
 import com.wakeagenda.app.ui.components.BigButton
 import com.wakeagenda.app.ui.components.ButtonStyle
 import com.wakeagenda.app.ui.components.IconBadge
@@ -525,18 +524,15 @@ fun HomeScreen(
                 }
                 val radio by viewModel.radioState.collectAsStateWithLifecycle()
                 RadioStrip(radio, onStop = viewModel::stopRadio, onRestart = viewModel::restartRadio)
-                // Botonera translúcida: idioma, noticias, tiempo y sugerencia del día, junto a la frase.
-                Row(
-                    Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp).height(IntrinsicSize.Min),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+                // Botonera translúcida ovalada: noticias, tiempo y sugerencia del día, junto a la frase.
+                Row(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         Modifier
                             .weight(1f)
-                            .fillMaxHeight()
                             .padding(end = 10.dp)
                             .clip(RoundedCornerShape(16.dp))
                             .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.62f))
+                            .heightIn(min = 64.dp)
                             .padding(horizontal = 12.dp, vertical = 8.dp),
                         contentAlignment = Alignment.CenterStart,
                     ) {
@@ -545,28 +541,25 @@ fun HomeScreen(
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                     }
-                    Column(
+                    Row(
                         Modifier
-                            .clip(RoundedCornerShape(22.dp))
+                            .clip(CircleShape)
                             .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.40f))
-                            .border(1.dp, Color.White.copy(alpha = 0.55f), RoundedCornerShape(22.dp))
-                            .padding(7.dp),
-                        verticalArrangement = Arrangement.spacedBy(7.dp),
+                            .border(1.dp, Color.White.copy(alpha = 0.55f), CircleShape)
+                            .padding(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                            LanguageFlagButton(size = PanelButtonSize)
-                            HeaderRoundButton(
-                                icon = Icons.Rounded.Newspaper,
-                                description = tr("Noticias", "News"),
-                                colors = listOf(Color(0xFF5B8DEF), Color(0xFF3A57D6)),
-                                size = PanelButtonSize,
-                                onClick = {
-                                    showNews = true
-                                    viewModel.loadNews()
-                                },
-                            )
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        HeaderRoundButton(
+                            icon = Icons.Rounded.Newspaper,
+                            description = tr("Noticias", "News"),
+                            colors = listOf(Color(0xFF5B8DEF), Color(0xFF3A57D6)),
+                            size = PanelButtonSize,
+                            onClick = {
+                                showNews = true
+                                viewModel.loadNews()
+                            },
+                        )
                         HeaderRoundButton(
                             icon = weatherIconFor(current?.code ?: 2, current?.isDay ?: (period != DayPeriod.NIGHT)),
                             description = tr("Previsión del tiempo", "Weather forecast"),
@@ -602,7 +595,6 @@ fun HomeScreen(
                                 }
                             },
                         )
-                        }
                     }
                 }
             }

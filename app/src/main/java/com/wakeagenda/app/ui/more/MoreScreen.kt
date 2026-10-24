@@ -86,6 +86,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.wakeagenda.app.ui.components.IconBadge
+import com.wakeagenda.app.ui.components.LanguageChip
 import com.wakeagenda.app.ui.components.ScreenHeader
 import com.wakeagenda.app.ui.components.SoftCard
 import com.wakeagenda.app.ads.AdsViewModel
@@ -169,7 +170,11 @@ fun MoreScreen(
             .padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        ScreenHeader(tr("Más", "More"), tr("Tu perfil y ajustes", "Your profile and settings"))
+        ScreenHeader(
+            tr("Más", "More"),
+            tr("Tu perfil y ajustes", "Your profile and settings"),
+            trailing = { LanguageChip() },
+        )
 
         SoftCard(onClick = { editing = true }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
