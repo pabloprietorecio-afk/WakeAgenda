@@ -272,11 +272,20 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
                                     Spacer(Modifier.width(6.dp))
                                     Column(Modifier.padding(vertical = 6.dp)) {
                                         Text(cal.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                                        if (cal.account.isNotBlank()) Text(cal.account, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        if (cal.account.isNotBlank()) Text(
+                                            cal.account + accountKind(cal.accountType),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
                                         Text(
                                             (state.counts[cal.id] ?: 0).let { n -> tr("$n eventos próximos en el móvil", "$n upcoming events on the phone") },
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                        if (!cal.visible) Text(
+                                            tr("Oculto en la app de calendario del móvil: si no trae eventos, actívalo allí (Gestionar calendarios)", "Hidden in the phone's calendar app: if it brings no events, turn it on there (Manage calendars)"),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.error,
                                         )
                                         if (!cal.syncEnabled) Text(
                                             tr("Sin sincronizar en el móvil: actívalo en los ajustes de la cuenta o saldrá vacío", "Not synced on the phone: turn it on in the account settings or it will come out empty"),
@@ -308,4 +317,14 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
             }
         }
     }
+}
+
+/** « · Google», « · Samsung»…: de qué tipo de cuenta viene el calendario (ayuda a distinguir calendarios con el mismo nombre). */
+private fun accountKind(type: String): String = when {
+    type.isBlank() -> ""
+    type == "com.google" -> " · Google"
+    type == "LOCAL" -> tr(" · solo en el móvil", " · phone only")
+    type.contains("osp.app.signin") || type.contains("samsung", ignoreCase = true) -> " · Samsung"
+    type.contains("exchange", ignoreCase = true) || type.contains("outlook", ignoreCase = true) -> " · Outlook/Exchange"
+    else -> " · $type"
 }
