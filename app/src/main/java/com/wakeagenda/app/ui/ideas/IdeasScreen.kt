@@ -749,7 +749,7 @@ class IdeasViewModel @Inject constructor(
 
     val hasGoogleKey: Boolean get() = nearby.hasGoogleKey
 
-    fun permissionDenied(category: String) = set(category, SuggestState.Message(tr("Necesito el permiso de ubicación para buscar cerca de ti.", "I need location permission to search near you.")))
+    fun permissionDenied(category: String) = set(category, SuggestState.Message(tr("Necesito el permiso de ubicación para buscar cerca de ti.", "I need location permission to search near you.", "J’ai besoin de l’autorisation de localisation pour chercher près de toi.", "Ich brauche die Standortberechtigung, um in deiner Nähe zu suchen.", "Ho bisogno dell’autorizzazione alla posizione per cercare vicino a te.")))
 
     internal fun suggest(category: String, kind: PlaceKind) {
         set(category, SuggestState.Loading)

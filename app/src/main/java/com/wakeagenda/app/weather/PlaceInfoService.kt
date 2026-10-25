@@ -256,6 +256,39 @@ class PlaceInfoService @Inject constructor() {
                 PlaceKind.GIFTS -> "A shop to find something special."
                 PlaceKind.NIGHTLIFE -> "A venue for a drink and a night out."
             } + " I don't have more details about this place; tap “Google” for more information, photos and reviews.",
+            when (kind) {
+                PlaceKind.CAFE -> "Un endroit pour savourer un café ou une douceur, sans se presser."
+                PlaceKind.CULTURE -> "Un lieu d’art ou d’histoire à visiter pour apprendre quelque chose de nouveau."
+                PlaceKind.NATURE -> "Un espace vert pour se promener, respirer l’air frais et décompresser."
+                PlaceKind.RESTAURANT -> "Un restaurant à proximité pour déjeuner ou dîner dehors."
+                PlaceKind.LEISURE -> "Une sortie de loisirs : cinéma, théâtre ou jeux pour passer un bon moment."
+                PlaceKind.GETAWAY -> "Un hébergement à proximité, si l’envie d’une escapade vous prend."
+                PlaceKind.WELLNESS -> "Un endroit pour se détendre et prendre soin de soi."
+                PlaceKind.GIFTS -> "Une boutique pour trouver un petit cadeau original."
+                PlaceKind.NIGHTLIFE -> "Un lieu pour boire un verre et sortir le soir."
+            } + " Je n’ai pas plus d’informations sur cet endroit ; appuie sur « Google » pour voir plus de détails, de photos et d’avis.",
+            when (kind) {
+                PlaceKind.CAFE -> "Ein Ort für einen Kaffee oder etwas Süßes in aller Ruhe."
+                PlaceKind.CULTURE -> "Ein Ort voller Kunst oder Geschichte, an dem man etwas Neues lernt."
+                PlaceKind.NATURE -> "Eine Grünfläche zum Spazieren, Durchatmen und Abschalten."
+                PlaceKind.RESTAURANT -> "Ein Restaurant in der Nähe zum Essengehen."
+                PlaceKind.LEISURE -> "Ein Freizeitplan: Kino, Theater oder Spiele für eine schöne Zeit."
+                PlaceKind.GETAWAY -> "Eine Unterkunft in der Nähe, falls du Lust auf einen Kurztrip hast."
+                PlaceKind.WELLNESS -> "Ein Ort zum Entspannen und Auftanken."
+                PlaceKind.GIFTS -> "Ein Laden, in dem du etwas Besonderes findest."
+                PlaceKind.NIGHTLIFE -> "Ein Lokal für einen Drink und einen Abend in der Stadt."
+            } + " Zu diesem Ort habe ich keine weiteren Infos; tippe auf „Google“ für mehr Informationen, Fotos und Bewertungen.",
+            when (kind) {
+                PlaceKind.CAFE -> "Un posto dove gustare un caffè o qualcosa di dolce con calma."
+                PlaceKind.CULTURE -> "Un luogo d’arte o di storia da visitare per imparare qualcosa di nuovo."
+                PlaceKind.NATURE -> "Uno spazio verde per passeggiare, respirare aria aperta e staccare."
+                PlaceKind.RESTAURANT -> "Un ristorante vicino per pranzare o cenare fuori."
+                PlaceKind.LEISURE -> "Un’idea di svago: cinema, teatro o giochi per passare un bel momento."
+                PlaceKind.GETAWAY -> "Un alloggio vicino, se ti va una breve fuga."
+                PlaceKind.WELLNESS -> "Un posto per rilassarti e prenderti cura di te."
+                PlaceKind.GIFTS -> "Un negozio dove trovare un pensiero speciale."
+                PlaceKind.NIGHTLIFE -> "Un locale dove bere qualcosa e uscire la sera."
+            } + " Non ho altre informazioni su questo posto; tocca «Google» per vedere più dettagli, foto e recensioni.",
         )
     }
 }
