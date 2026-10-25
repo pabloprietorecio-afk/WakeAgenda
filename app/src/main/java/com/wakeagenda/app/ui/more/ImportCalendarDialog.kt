@@ -50,9 +50,7 @@ import com.wakeagenda.app.ui.components.SoftCard
 import com.wakeagenda.app.ui.components.appSwitchColors
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -72,6 +70,8 @@ data class ImportUiState(
     val keepSynced: Boolean = true,
     val resultMessage: String? = null,
     val resultIsError: Boolean = false,
+    /** La sincronización terminó sin problemas: se enseña solo el resultado (con su aviso) hasta que se pulse «Aceptar». */
+    val completed: Boolean = false,
 )
 
 @HiltViewModel
@@ -90,10 +90,6 @@ class ImportCalendarViewModel @Inject constructor(
     )
     val state: StateFlow<ImportUiState> = _state.asStateFlow()
 
-    /** Aviso de una sincronización terminada sin problemas: el diálogo se cierra y muestra este mensaje. Es un evento (no estado) para que no se repita al reabrir. */
-    private val _completed = Channel<String>(Channel.BUFFERED)
-    val completed = _completed.receiveAsFlow()
-
     /** Se llama al abrir el diálogo y al volver de pedir el permiso o de los ajustes. Limpia el resultado anterior. */
     fun refresh(afterPermissionRequest: Boolean = false) {
         val granted = source.hasPermission()
@@ -104,6 +100,7 @@ class ImportCalendarViewModel @Inject constructor(
                 loading = granted,
                 resultMessage = null,
                 resultIsError = false,
+                completed = false,
             )
         }
         if (!granted) return
@@ -157,18 +154,19 @@ class ImportCalendarViewModel @Inject constructor(
         viewModelScope.launch {
             val result = syncer.sync(ids)
             if (result is SyncResult.Done) prefs.setCalendarSync(ids, current.keepSynced)
-            val text = message(result)
+            // Con eventos sincronizados y sin fallos no hay nada más que elegir: se enseña solo el resultado, que se
+            // queda en pantalla hasta que el usuario pulse «Aceptar» (un aviso que desaparece solo no daba tiempo a leerlo).
+            // Si hubo un problema o no había eventos, se queda el formulario para poder corregirlo y repetir.
+            val clean = result is SyncResult.Done && result.failed == 0 && result.total > 0
             _state.update {
                 it.copy(
                     loading = false,
                     hasPermission = result !is SyncResult.NoPermission,
-                    resultMessage = text,
+                    resultMessage = message(result),
                     resultIsError = result !is SyncResult.Done || result.failed > 0,
+                    completed = clean,
                 )
             }
-            // Con eventos sincronizados y sin fallos no hay nada más que hacer aquí: se cierra. Si hubo un
-            // problema o no había eventos, el diálogo se queda abierto para que se lea el motivo.
-            if (result is SyncResult.Done && result.failed == 0 && result.total > 0) _completed.trySend(text)
         }
     }
 
@@ -206,12 +204,6 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
     // Al volver de los ajustes de la app se vuelve a mirar si ya se concedió el permiso.
     val settingsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { viewModel.refresh() }
     LaunchedEffect(Unit) { viewModel.refresh() }
-    LaunchedEffect(Unit) {
-        viewModel.completed.collect { text ->
-            android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_LONG).show()
-            onDismiss()
-        }
-    }
 
     Dialog(onDismissRequest = onDismiss) {
         SoftCard {
@@ -257,6 +249,7 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
                             BigButton(tr("Dar permiso", "Grant permission"), { permissionLauncher.launch(Manifest.permission.READ_CALENDAR) }, Modifier.fillMaxWidth(), ButtonStyle.Blue, Icons.Rounded.CalendarMonth)
                         }
                     }
+                    state.completed -> Unit // solo se ve el resultado de arriba
                     state.loading -> CircularProgressIndicator()
                     state.calendars.isEmpty() -> Text(
                         tr("No encuentro calendarios en el teléfono. Añade tu cuenta de Google u Outlook en Ajustes del móvil y vuelve a intentarlo.", "I can't find any calendars on the phone. Add your Google or Outlook account in your phone's Settings and try again."),
@@ -311,7 +304,11 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
                         BigButton(tr("Sincronizar", "Sync"), viewModel::import, Modifier.fillMaxWidth(), ButtonStyle.Orange, enabled = state.selected.isNotEmpty())
                     }
                 }
-                BigButton(tr("Cerrar", "Close"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Soft)
+                if (state.completed) {
+                    BigButton(tr("Aceptar", "OK"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Blue)
+                } else {
+                    BigButton(tr("Cerrar", "Close"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Soft)
+                }
             }
         }
     }
