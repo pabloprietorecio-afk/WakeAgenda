@@ -340,31 +340,30 @@ fun AlarmEditScreen(
             }
         }
 
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            IconBadge(Icons.Rounded.Alarm, tint = Orange, background = OrangeSoft, size = 96.dp)
-            Text(
-                tr("Empieza el día con energía", "Start the day with energy"),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 8.dp),
-            )
-        }
-
         // Selector de hora: dos columnas grandes con flechas (mantener pulsado para avanzar rápido)
         SoftCard {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TimeSpinner(value = state.hour, onStep = viewModel::stepHour, unit = tr("horas", "hours"), onTap = { showTimeInput = true }, swipeStepDp = 28.dp)
-                Text(
-                    ":",
-                    style = MaterialTheme.typography.displayMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(horizontal = 14.dp),
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                // El reloj de alarma, muy tenue, de fondo detrás de las cifras.
+                Icon(
+                    Icons.Rounded.Alarm,
+                    contentDescription = null,
+                    tint = Orange.copy(alpha = 0.10f),
+                    modifier = Modifier.size(230.dp),
                 )
-                TimeSpinner(value = state.minute, onStep = viewModel::stepMinute, unit = tr("minutos", "minutes"), onTap = { showTimeInput = true }, swipeStepDp = 12.dp)
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TimeSpinner(value = state.hour, onStep = viewModel::stepHour, unit = tr("horas", "hours"), onTap = { showTimeInput = true }, swipeStepDp = 28.dp)
+                    Text(
+                        ":",
+                        style = MaterialTheme.typography.displayMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(horizontal = 14.dp),
+                    )
+                    TimeSpinner(value = state.minute, onStep = viewModel::stepMinute, unit = tr("minutos", "minutes"), onTap = { showTimeInput = true }, swipeStepDp = 12.dp)
+                }
             }
         }
 

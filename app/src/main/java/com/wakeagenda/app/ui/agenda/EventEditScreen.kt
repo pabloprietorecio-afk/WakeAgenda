@@ -1,6 +1,7 @@
 package com.wakeagenda.app.ui.agenda
 
 import com.wakeagenda.app.i18n.tr
+import com.wakeagenda.app.ui.components.ClockTimePickerDialog
 import com.wakeagenda.app.calendar.CalendarExport
 import com.wakeagenda.app.data.prefs.UserPrefs
 import com.wakeagenda.app.calendar.DeviceCalendar
@@ -780,29 +781,13 @@ fun EventEditScreen(
     }
 
     if (showTime) {
-        val pickerState = rememberTimePickerState(
-            initialHour = state.time.hour, initialMinute = state.time.minute, is24Hour = true,
-        )
-        AlertDialog(
-            onDismissRequest = { showTime = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    viewModel.update { it.copy(time = LocalTime.of(pickerState.hour, pickerState.minute)) }
-                    if (state.location.isNotBlank()) viewModel.refreshWeather()
-                    showTime = false
-                }) { Text(tr("Aceptar", "OK")) }
-            },
-            dismissButton = { TextButton(onClick = { showTime = false }) { Text(tr("Cancelar", "Cancel")) } },
-            text = {
-                // El selector de hora dibuja los números con displayLarge (96 sp en esta app) dentro de
-                // casillas de tamaño fijo y los cortaba; aquí se reduce solo para este selector.
-                MaterialTheme(
-                    typography = MaterialTheme.typography.copy(
-                        displayLarge = MaterialTheme.typography.displayLarge.copy(fontSize = 44.sp, letterSpacing = 0.sp),
-                    ),
-                ) {
-                    TimePicker(state = pickerState)
-                }
+        ClockTimePickerDialog(
+            initial = state.time,
+            onDismiss = { showTime = false },
+            onConfirm = { picked ->
+                viewModel.update { it.copy(time = picked) }
+                if (state.location.isNotBlank()) viewModel.refreshWeather()
+                showTime = false
             },
         )
     }
