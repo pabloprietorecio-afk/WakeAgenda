@@ -28,17 +28,35 @@ class NewsService @Inject constructor() {
 
     suspend fun headlines(countryCode: String?, maxItems: Int = 6): NewsResult = withContext(Dispatchers.IO) {
         if (countryCode.isNullOrBlank()) {
-            return@withContext NewsResult.Unavailable(tr("Elige tu ciudad en «Más» para oír las noticias de tu zona.", "Choose your city in “More” to hear the news for your area."))
+            return@withContext NewsResult.Unavailable(tr(
+                "Elige tu ciudad en «Más» para oír las noticias de tu zona.",
+                "Choose your city in “More” to hear the news for your area.",
+                "Choisis ta ville dans «\u00A0Plus\u00A0» pour écouter les actualités de ta région.",
+                "Wähle unter „Mehr“ deine Stadt, um die Nachrichten aus deiner Region zu hören.",
+                "Scegli la tua città in «Altro» per ascoltare le notizie della tua zona.",
+            ))
         }
         val feeds = feedsFor(countryCode)
-            ?: return@withContext NewsResult.Unavailable(tr("Por ahora solo tengo noticias de España.", "For now I only have news from Spain."))
+            ?: return@withContext NewsResult.Unavailable(tr(
+                "Por ahora solo tengo noticias de España.",
+                "For now I only have news from Spain.",
+                "Pour l’instant, je n’ai que des actualités d’Espagne.",
+                "Im Moment habe ich nur Nachrichten aus Spanien.",
+                "Per ora ho solo notizie dalla Spagna.",
+            ))
         val collected = mutableListOf<NewsItem>()
         for (feed in feeds) {
             val items = runCatching { parseItems(download(feed.url), PER_FEED) }.getOrDefault(emptyList())
             items.forEach { collected += NewsItem("${feed.source}: ${it.text}", it.url) }
             if (collected.size >= maxItems) break
         }
-        if (collected.isEmpty()) NewsResult.Unavailable(tr("No he podido cargar las noticias. Revisa tu conexión.", "I couldn't load the news. Check your connection."))
+        if (collected.isEmpty()) NewsResult.Unavailable(tr(
+            "No he podido cargar las noticias. Revisa tu conexión.",
+            "I couldn't load the news. Check your connection.",
+            "Je n’ai pas pu charger les actualités. Vérifie ta connexion.",
+            "Ich konnte die Nachrichten nicht laden. Prüfe deine Verbindung.",
+            "Impossibile caricare le notizie. Controlla la connessione.",
+        ))
         else NewsResult.Headlines(collected.take(maxItems))
     }
 
@@ -76,6 +94,14 @@ class NewsService @Inject constructor() {
             NewsFeed("NPR", "https://feeds.npr.org/1001/rss.xml"),
             NewsFeed("The Guardian", "https://www.theguardian.com/world/rss"),
         )
+
+        /**
+         * Idioma en que están los titulares: español con la interfaz en español y, de momento, inglés en el resto
+         * de idiomas (los titulares en francés, alemán e italiano llegarán con sus propias fuentes). La voz que
+         * los lee debe usar este idioma y no el de la interfaz.
+         */
+        fun headlinesLocale(): java.util.Locale =
+            if (isSpanish()) com.wakeagenda.app.i18n.appLocale() else java.util.Locale.UK
 
         fun feedsFor(countryCode: String): List<NewsFeed>? = when {
             !isSpanish() -> english

@@ -106,7 +106,13 @@ fun StopOrbButton(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier
     val satellite = diameter * 0.13f
     val orbitRadius = diameter * 0.5f + satellite * 0.5f + 7.dp
     val outer = (orbitRadius + satellite * 0.5f) * 2f
-    val description = tr("Detener la alarma, pulsaciones restantes: $count", "Stop the alarm, taps left: $count")
+    val description = tr(
+        "Detener la alarma, pulsaciones restantes: $count",
+        "Stop the alarm, taps left: $count",
+        "Arrêter l’alarme, appuis restants\u00A0: $count",
+        "Wecker stoppen, verbleibende Tipps: $count",
+        "Ferma la sveglia, tocchi rimasti: $count",
+    )
     Box(
         modifier = modifier
             .size(outer)

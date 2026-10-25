@@ -29,15 +29,26 @@ object Scoring {
     }
 
     private val titles: List<String>
-        get() = if (com.wakeagenda.app.i18n.isSpanish()) {
-            listOf(
+        get() = when (com.wakeagenda.app.i18n.LanguageManager.currentOrDefault()) {
+            com.wakeagenda.app.i18n.AppLanguage.ES -> listOf(
                 "Dormilón", "Madrugador", "Despierto", "Espabilado", "Curioso",
                 "Listo", "Sabio", "Erudito", "Maestro", "Leyenda",
             )
-        } else {
-            listOf(
+            com.wakeagenda.app.i18n.AppLanguage.EN -> listOf(
                 "Sleepyhead", "Early Bird", "Awake", "Sharp", "Curious",
                 "Clever", "Wise", "Scholar", "Master", "Legend",
+            )
+            com.wakeagenda.app.i18n.AppLanguage.FR -> listOf(
+                "Marmotte", "Lève-tôt", "Réveillé", "Vif", "Curieux",
+                "Malin", "Sage", "Érudit", "Maître", "Légende",
+            )
+            com.wakeagenda.app.i18n.AppLanguage.DE -> listOf(
+                "Langschläfer", "Frühaufsteher", "Wach", "Aufgeweckt", "Neugierig",
+                "Clever", "Weise", "Gelehrter", "Meister", "Legende",
+            )
+            com.wakeagenda.app.i18n.AppLanguage.IT -> listOf(
+                "Dormiglione", "Mattiniero", "Sveglio", "Vispo", "Curioso",
+                "Furbo", "Saggio", "Erudito", "Maestro", "Leggenda",
             )
         }
 

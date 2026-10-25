@@ -73,7 +73,13 @@ fun EventPopupScreen(event: Event?, onDismiss: () -> Unit, onOpen: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (event == null) {
-                Text(tr("Cargando recordatorio…", "Loading reminder…"), style = MaterialTheme.typography.titleLarge)
+                Text(tr(
+                    "Cargando recordatorio…",
+                    "Loading reminder…",
+                    "Chargement du rappel…",
+                    "Erinnerung wird geladen …",
+                    "Caricamento del promemoria…",
+                ), style = MaterialTheme.typography.titleLarge)
                 return@Column
             }
             val style = event.category.style()
@@ -81,8 +87,20 @@ fun EventPopupScreen(event: Event?, onDismiss: () -> Unit, onOpen: () -> Unit) {
             val start = Instant.ofEpochMilli(event.startMillis).atZone(zone)
             val minutes = Duration.between(Instant.now(), start.toInstant()).toMinutes()
             val whenText = when {
-                minutes in 1..59 -> tr("En $minutes min · ${start.format(hourFormat)}", "In $minutes min · ${start.format(hourFormat)}")
-                minutes <= 0 -> tr("Ahora · ${start.format(hourFormat)}", "Now · ${start.format(hourFormat)}")
+                minutes in 1..59 -> tr(
+                    "En $minutes min · ${start.format(hourFormat)}",
+                    "In $minutes min · ${start.format(hourFormat)}",
+                    "Dans $minutes min · ${start.format(hourFormat)}",
+                    "In $minutes Min. · ${start.format(hourFormat)}",
+                    "Tra $minutes min · ${start.format(hourFormat)}",
+                )
+                minutes <= 0 -> tr(
+                    "Ahora · ${start.format(hourFormat)}",
+                    "Now · ${start.format(hourFormat)}",
+                    "Maintenant · ${start.format(hourFormat)}",
+                    "Jetzt · ${start.format(hourFormat)}",
+                    "Ora · ${start.format(hourFormat)}",
+                )
                 else -> "${start.toLocalDate().relativeLabel()} · ${start.format(hourFormat)}"
             }
 
@@ -97,7 +115,7 @@ fun EventPopupScreen(event: Event?, onDismiss: () -> Unit, onOpen: () -> Unit) {
                     )
                     Spacer(Modifier.height(14.dp))
                     Text(
-                        tr("RECORDATORIO", "REMINDER") + " · ${event.category.label.uppercase()}",
+                        tr("RECORDATORIO", "REMINDER", "RAPPEL", "ERINNERUNG", "PROMEMORIA") + " · ${event.category.label.uppercase()}",
                         style = MaterialTheme.typography.titleMedium,
                         color = style.accent,
                     )
@@ -134,7 +152,7 @@ fun EventPopupScreen(event: Event?, onDismiss: () -> Unit, onOpen: () -> Unit) {
 
             Spacer(Modifier.height(24.dp))
             BigButton(
-                text = tr("Entendido", "Got it"),
+                text = tr("Entendido", "Got it", "Compris", "Verstanden", "Capito"),
                 onClick = onDismiss,
                 icon = Icons.Rounded.Done,
                 style = ButtonStyle.Blue,
@@ -142,7 +160,7 @@ fun EventPopupScreen(event: Event?, onDismiss: () -> Unit, onOpen: () -> Unit) {
             )
             Spacer(Modifier.height(12.dp))
             BigButton(
-                text = tr("Abrir WakeAgenda", "Open WakeAgenda"),
+                text = tr("Abrir WakeAgenda", "Open WakeAgenda", "Ouvrir WakeAgenda", "WakeAgenda öffnen", "Apri WakeAgenda"),
                 onClick = onOpen,
                 style = ButtonStyle.Soft,
                 modifier = Modifier.fillMaxWidth(),

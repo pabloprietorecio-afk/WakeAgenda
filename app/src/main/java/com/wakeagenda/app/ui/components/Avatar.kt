@@ -31,11 +31,23 @@ import java.io.File
 /** Imágenes de perfil prediseñadas (emojis) agrupadas por tema. */
 object AvatarCatalog {
     val categories: List<Pair<String, List<String>>> get() = listOf(
-        tr("Personas", "People") to listOf("😀", "😎", "🤓", "🥳", "😇", "🤠", "🧑‍🚀", "🧑‍🍳", "🧑‍🎨", "🧑‍🔬", "🧑‍💻", "🦸", "🧙", "🥷", "👩‍⚕️", "👨‍🚒"),
-        tr("Animales", "Animals") to listOf("🐶", "🐱", "🐼", "🦊", "🦁", "🐯", "🐸", "🐵", "🐧", "🦉", "🐢", "🐬", "🦄", "🐨", "🐰", "🐻"),
-        tr("Paisajes", "Landscapes") to listOf("🏔️", "🌅", "🌄", "🏝️", "🌋", "🌲", "🌸", "🌊", "🏜️", "🌌", "🌈", "🍂"),
-        tr("Vehículos", "Vehicles") to listOf("🚗", "🏎️", "🚲", "🏍️", "🚀", "✈️", "⛵", "🚁", "🚂", "🛵", "🚜", "🚒"),
-        tr("Deportes", "Sports") to listOf("⚽", "🏀", "🎾", "🏐", "🏈", "⚾", "🏓", "🥊", "⛳", "🏊", "🚴", "🧗"),
+        tr(
+            "Personas",
+            "People",
+            "Personnes",
+            "Personen",
+            "Persone",
+        ) to listOf("😀", "😎", "🤓", "🥳", "😇", "🤠", "🧑‍🚀", "🧑‍🍳", "🧑‍🎨", "🧑‍🔬", "🧑‍💻", "🦸", "🧙", "🥷", "👩‍⚕️", "👨‍🚒"),
+        tr(
+            "Animales",
+            "Animals",
+            "Animaux",
+            "Tiere",
+            "Animali",
+        ) to listOf("🐶", "🐱", "🐼", "🦊", "🦁", "🐯", "🐸", "🐵", "🐧", "🦉", "🐢", "🐬", "🦄", "🐨", "🐰", "🐻"),
+        tr("Paisajes", "Landscapes", "Paysages", "Landschaften", "Paesaggi") to listOf("🏔️", "🌅", "🌄", "🏝️", "🌋", "🌲", "🌸", "🌊", "🏜️", "🌌", "🌈", "🍂"),
+        tr("Vehículos", "Vehicles", "Véhicules", "Fahrzeuge", "Veicoli") to listOf("🚗", "🏎️", "🚲", "🏍️", "🚀", "✈️", "⛵", "🚁", "🚂", "🛵", "🚜", "🚒"),
+        tr("Deportes", "Sports", "Sports", "Sport", "Sport") to listOf("⚽", "🏀", "🎾", "🏐", "🏈", "⚾", "🏓", "🥊", "⛳", "🏊", "🚴", "🧗"),
     )
 
     const val EMOJI_PREFIX = "emoji:"
@@ -90,14 +102,32 @@ fun Avatar(
                     runCatching { BitmapFactory.decodeFile(AvatarPhoto.file(context).path) }.getOrNull()
                 }
                 if (bitmap != null) {
-                    Image(bitmap.asImageBitmap(), contentDescription = tr("Foto de perfil", "Profile photo"), contentScale = ContentScale.Crop, modifier = Modifier.size(size))
+                    Image(bitmap.asImageBitmap(), contentDescription = tr(
+                        "Foto de perfil",
+                        "Profile photo",
+                        "Photo de profil",
+                        "Profilbild",
+                        "Foto del profilo",
+                    ), contentScale = ContentScale.Crop, modifier = Modifier.size(size))
                 } else {
-                    Icon(Icons.Rounded.Person, contentDescription = tr("Perfil", "Profile"), tint = Blue, modifier = Modifier.size(size * 0.58f))
+                    Icon(Icons.Rounded.Person, contentDescription = tr(
+                        "Perfil",
+                        "Profile",
+                        "Profil",
+                        "Profil",
+                        "Profilo",
+                    ), tint = Blue, modifier = Modifier.size(size * 0.58f))
                 }
             }
             avatar.startsWith(AvatarCatalog.EMOJI_PREFIX) ->
                 Text(avatar.removePrefix(AvatarCatalog.EMOJI_PREFIX), fontSize = (size.value * 0.56f).sp)
-            else -> Icon(Icons.Rounded.Person, contentDescription = tr("Perfil", "Profile"), tint = Blue, modifier = Modifier.size(size * 0.58f))
+            else -> Icon(Icons.Rounded.Person, contentDescription = tr(
+                "Perfil",
+                "Profile",
+                "Profil",
+                "Profil",
+                "Profilo",
+            ), tint = Blue, modifier = Modifier.size(size * 0.58f))
         }
     }
 }

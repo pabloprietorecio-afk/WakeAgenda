@@ -189,7 +189,13 @@ class MorningBriefViewModel @Inject constructor(
                     newsPhase = NewsPhase.ASKING,
                 )
             }
-            if (spoke) voice.speak(tr("¿Quieres oír las noticias?", "Would you like to hear the news?"))
+            if (spoke) voice.speak(tr(
+                "¿Quieres oír las noticias?",
+                "Would you like to hear the news?",
+                "Aimerais-tu écouter les actualités\u00A0?",
+                "Möchtest du die Nachrichten hören?",
+                "Vuoi ascoltare le notizie?",
+            ))
         }
     }
 
@@ -212,7 +218,7 @@ class MorningBriefViewModel @Inject constructor(
                     _state.update { it.copy(newsPhase = NewsPhase.READING, headlines = result.items) }
                     if (prefs.morningVoice.value) {
                         for (headline in result.items) {
-                            if (speaker?.speak(headline.text) != true) break
+                            if (speaker?.speak(headline.text, NewsService.headlinesLocale()) != true) break
                         }
                     }
                     _state.update { it.copy(newsPhase = NewsPhase.DONE) }

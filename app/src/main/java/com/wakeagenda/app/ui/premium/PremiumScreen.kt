@@ -72,7 +72,13 @@ fun PremiumScreen(onBack: () -> Unit, viewModel: AdsViewModel = hiltViewModel())
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack, modifier = Modifier.size(52.dp)) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tr("Volver", "Back"), modifier = Modifier.size(30.dp))
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tr(
+                    "Volver",
+                    "Back",
+                    "Retour",
+                    "Zurück",
+                    "Indietro",
+                ), modifier = Modifier.size(30.dp))
             }
             Text("Premium", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground)
         }
@@ -82,14 +88,38 @@ fun PremiumScreen(onBack: () -> Unit, viewModel: AdsViewModel = hiltViewModel())
                 IconBadge(Icons.Rounded.WorkspacePremium, tint = Amber, background = OrangeSoft, size = 88.dp)
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    if (isPremium) tr("Ya eres Premium", "You're Premium") else tr("WakeAgenda sin anuncios", "WakeAgenda without ads"),
+                    if (isPremium) tr(
+                        "Ya eres Premium",
+                        "You're Premium",
+                        "Tu es Premium",
+                        "Du bist Premium",
+                        "Sei Premium",
+                    ) else tr(
+                        "WakeAgenda sin anuncios",
+                        "WakeAgenda without ads",
+                        "WakeAgenda sans pub",
+                        "WakeAgenda ohne Werbung",
+                        "WakeAgenda senza annunci",
+                    ),
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    if (isPremium) tr("Gracias por apoyar WakeAgenda.", "Thank you for supporting WakeAgenda.") else tr("Disfruta la app sin interrupciones.", "Enjoy the app without interruptions."),
+                    if (isPremium) tr(
+                        "Gracias por apoyar WakeAgenda.",
+                        "Thank you for supporting WakeAgenda.",
+                        "Merci de soutenir WakeAgenda.",
+                        "Danke, dass du WakeAgenda unterstützt.",
+                        "Grazie per il tuo sostegno a WakeAgenda.",
+                    ) else tr(
+                        "Disfruta la app sin interrupciones.",
+                        "Enjoy the app without interruptions.",
+                        "Profite de l’appli sans interruption.",
+                        "Genieße die App ohne Unterbrechungen.",
+                        "Goditi l’app senza interruzioni.",
+                    ),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -99,16 +129,52 @@ fun PremiumScreen(onBack: () -> Unit, viewModel: AdsViewModel = hiltViewModel())
 
         SoftCard {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Benefit(Icons.Rounded.Block, tr("Sin banners ni pantallas de anuncio", "No banners or ad screens"))
-                Benefit(Icons.Rounded.Payments, tr("Pago único: sin suscripción ni renovaciones", "One-time payment: no subscription or renewals"))
-                Benefit(Icons.Rounded.AlarmOn, tr("Las alarmas nunca llevan anuncios, ni con la versión gratuita", "Alarms never show ads, not even in the free version"))
-                Benefit(Icons.Rounded.Favorite, tr("Ayudas a que WakeAgenda siga mejorando", "You help WakeAgenda keep improving"))
+                Benefit(Icons.Rounded.Block, tr(
+                    "Sin banners ni pantallas de anuncio",
+                    "No banners or ad screens",
+                    "Ni bannières ni écrans publicitaires",
+                    "Keine Banner oder Werbebildschirme",
+                    "Niente banner né schermate pubblicitarie",
+                ))
+                Benefit(Icons.Rounded.Payments, tr(
+                    "Pago único: sin suscripción ni renovaciones",
+                    "One-time payment: no subscription or renewals",
+                    "Paiement unique\u00A0: sans abonnement ni renouvellement",
+                    "Einmalzahlung: kein Abo, keine Verlängerung",
+                    "Pagamento unico: nessun abbonamento né rinnovo",
+                ))
+                Benefit(Icons.Rounded.AlarmOn, tr(
+                    "Las alarmas nunca llevan anuncios, ni con la versión gratuita",
+                    "Alarms never show ads, not even in the free version",
+                    "Les alarmes n’affichent jamais de pub, même dans la version gratuite",
+                    "Beim Wecker gibt es nie Werbung, auch nicht in der kostenlosen Version",
+                    "Le sveglie non mostrano mai annunci, nemmeno nella versione gratuita",
+                ))
+                Benefit(Icons.Rounded.Favorite, tr(
+                    "Ayudas a que WakeAgenda siga mejorando",
+                    "You help WakeAgenda keep improving",
+                    "Tu aides WakeAgenda à continuer de s’améliorer",
+                    "Du hilfst WakeAgenda, sich weiter zu verbessern",
+                    "Aiuti WakeAgenda a continuare a migliorare",
+                ))
             }
         }
 
         if (!isPremium) {
             BigButton(
-                text = price?.let { tr("Quitar anuncios · $it", "Remove ads · $it") } ?: tr("Cargando precio…", "Loading price…"),
+                text = price?.let { tr(
+                    "Quitar anuncios · $it",
+                    "Remove ads · $it",
+                    "Supprimer les pubs · $it",
+                    "Werbung entfernen · $it",
+                    "Rimuovi gli annunci · $it",
+                ) } ?: tr(
+                    "Cargando precio…",
+                    "Loading price…",
+                    "Chargement du prix…",
+                    "Preis wird geladen …",
+                    "Caricamento del prezzo…",
+                ),
                 onClick = { activity?.let(viewModel::purchase) },
                 icon = Icons.Rounded.WorkspacePremium,
                 style = ButtonStyle.Orange,
@@ -116,7 +182,7 @@ fun PremiumScreen(onBack: () -> Unit, viewModel: AdsViewModel = hiltViewModel())
                 modifier = Modifier.fillMaxWidth(),
             )
             BigButton(
-                text = tr("Restaurar compra", "Restore purchase"),
+                text = tr("Restaurar compra", "Restore purchase", "Restaurer l’achat", "Kauf wiederherstellen", "Ripristina acquisto"),
                 onClick = viewModel::refreshPremium,
                 style = ButtonStyle.Soft,
                 modifier = Modifier.fillMaxWidth(),
@@ -124,10 +190,28 @@ fun PremiumScreen(onBack: () -> Unit, viewModel: AdsViewModel = hiltViewModel())
         }
 
         val message = when (val s = status) {
-            PurchaseStatus.Pending -> tr("Tu pago está pendiente. Premium se activará cuando Google Play lo confirme.", "Your payment is pending. Premium will activate when Google Play confirms it.")
-            PurchaseStatus.Cancelled -> tr("Compra cancelada. No se ha cobrado nada.", "Purchase cancelled. You have not been charged.")
+            PurchaseStatus.Pending -> tr(
+                "Tu pago está pendiente. Premium se activará cuando Google Play lo confirme.",
+                "Your payment is pending. Premium will activate when Google Play confirms it.",
+                "Ton paiement est en attente. Premium s’activera quand Google Play le confirmera.",
+                "Deine Zahlung steht noch aus. Premium wird aktiviert, sobald Google Play sie bestätigt.",
+                "Il tuo pagamento è in sospeso. Premium si attiverà quando Google Play lo confermerà.",
+            )
+            PurchaseStatus.Cancelled -> tr(
+                "Compra cancelada. No se ha cobrado nada.",
+                "Purchase cancelled. You have not been charged.",
+                "Achat annulé. Aucun montant ne t’a été débité.",
+                "Kauf abgebrochen. Dir wurde nichts berechnet.",
+                "Acquisto annullato. Non ti è stato addebitato nulla.",
+            )
             is PurchaseStatus.Error -> s.message
-            else -> if (!isPremium && price == null) tr("Si el precio no aparece, comprueba tu conexión y que Google Play esté disponible.", "If the price doesn't appear, check your connection and that Google Play is available.") else null
+            else -> if (!isPremium && price == null) tr(
+                "Si el precio no aparece, comprueba tu conexión y que Google Play esté disponible.",
+                "If the price doesn't appear, check your connection and that Google Play is available.",
+                "Si le prix n’apparaît pas, vérifie ta connexion et que Google Play est disponible.",
+                "Wenn der Preis nicht erscheint, prüfe deine Verbindung und ob Google Play verfügbar ist.",
+                "Se il prezzo non appare, controlla la connessione e che Google Play sia disponibile.",
+            ) else null
         }
         if (message != null) {
             Text(

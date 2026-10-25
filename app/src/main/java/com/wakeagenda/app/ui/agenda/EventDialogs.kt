@@ -69,7 +69,13 @@ fun DayEventsDialog(date: LocalDate, events: List<Event>, onOpenEvent: (Event) -
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(date.longLabel(), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                 if (events.isEmpty()) {
-                    Text(tr("Sin eventos este día.", "No events this day."), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(tr(
+                        "Sin eventos este día.",
+                        "No events this day.",
+                        "Aucun événement ce jour-là.",
+                        "An diesem Tag gibt es keine Termine.",
+                        "Nessun evento in questo giorno.",
+                    ), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     Column(
                         Modifier.heightIn(max = 440.dp).scrollWithBar(),
@@ -97,7 +103,13 @@ fun DayEventsDialog(date: LocalDate, events: List<Event>, onOpenEvent: (Event) -
                         }
                     }
                 }
-                BigButton(tr("Cerrar", "Close"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
+                BigButton(tr(
+                    "Cerrar",
+                    "Close",
+                    "Fermer",
+                    "Schließen",
+                    "Chiudi",
+                ), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
             }
         }
     }
@@ -133,7 +145,19 @@ fun EventDetailDialog(event: Event, onEdit: () -> Unit, onDismiss: () -> Unit) {
                         ?.let { DetailLine(Icons.Rounded.Repeat, it, accent) }
                     DetailLine(
                         Icons.Rounded.Notifications,
-                        tr("Aviso: ", "Reminder: ") + (ReminderOptions.presets.firstOrNull { it.first == event.reminderMinutes }?.second ?: tr("${event.reminderMinutes} min antes", "${event.reminderMinutes} min before")),
+                        tr(
+                            "Aviso: ",
+                            "Reminder: ",
+                            "Rappel\u00A0: ",
+                            "Erinnerung: ",
+                            "Promemoria: ",
+                        ) + (ReminderOptions.presets.firstOrNull { it.first == event.reminderMinutes }?.second ?: tr(
+                            "${event.reminderMinutes} min antes",
+                            "${event.reminderMinutes} min before",
+                            "${event.reminderMinutes} min avant",
+                            "${event.reminderMinutes} Min. vorher",
+                            "${event.reminderMinutes} min prima",
+                        )),
                         accent,
                     )
                     if (event.description.isNotBlank()) DetailLine(Icons.Rounded.Subject, event.description, accent)
@@ -174,8 +198,20 @@ fun EventDetailDialog(event: Event, onEdit: () -> Unit, onDismiss: () -> Unit) {
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    BigButton(tr("Editar", "Edit"), onEdit, Modifier.weight(1f), ButtonStyle.Blue, Icons.Rounded.Edit, compact = true)
-                    BigButton(tr("Cerrar", "Close"), onDismiss, Modifier.weight(1f), ButtonStyle.Orange, compact = true)
+                    BigButton(tr(
+                        "Editar",
+                        "Edit",
+                        "Modifier",
+                        "Bearbeiten",
+                        "Modifica",
+                    ), onEdit, Modifier.weight(1f), ButtonStyle.Blue, Icons.Rounded.Edit, compact = true)
+                    BigButton(tr(
+                        "Cerrar",
+                        "Close",
+                        "Fermer",
+                        "Schließen",
+                        "Chiudi",
+                    ), onDismiss, Modifier.weight(1f), ButtonStyle.Orange, compact = true)
                 }
             }
         }

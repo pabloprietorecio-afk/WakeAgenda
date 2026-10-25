@@ -28,7 +28,13 @@ fun SearchField(value: String, onValueChange: (String) -> Unit, placeholder: Str
         leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
         trailingIcon = {
             if (value.isNotEmpty()) {
-                IconButton(onClick = { onValueChange("") }) { Icon(Icons.Rounded.Close, contentDescription = tr("Borrar la búsqueda", "Clear search")) }
+                IconButton(onClick = { onValueChange("") }) { Icon(Icons.Rounded.Close, contentDescription = tr(
+                    "Borrar la búsqueda",
+                    "Clear search",
+                    "Effacer la recherche",
+                    "Suche löschen",
+                    "Cancella la ricerca",
+                )) }
             }
         },
     )

@@ -278,7 +278,13 @@ class EventEditViewModel @Inject constructor(
     }
 
     fun locationPermissionDenied() {
-        _state.update { it.copy(locationMessage = tr("Sin permiso de ubicación. Puedes escribir el lugar a mano.", "No location permission. You can type the place by hand.")) }
+        _state.update { it.copy(locationMessage = tr(
+            "Sin permiso de ubicación. Puedes escribir el lugar a mano.",
+            "No location permission. You can type the place by hand.",
+            "Pas d’autorisation de localisation. Tu peux saisir le lieu à la main.",
+            "Keine Standortberechtigung. Du kannst den Ort manuell eingeben.",
+            "Nessun permesso di posizione. Puoi scrivere il luogo a mano.",
+        )) }
     }
 
     fun useCurrentLocation() {
@@ -288,12 +294,24 @@ class EventEditViewModel @Inject constructor(
             _state.update { it.copy(locating = true, locationMessage = null) }
             val fix = places.currentLocation()
             if (fix == null) {
-                _state.update { it.copy(locating = false, locationMessage = tr("No se pudo obtener tu ubicación. Activa la ubicación del móvil e inténtalo de nuevo.", "Could not get your location. Turn on your phone's location and try again.")) }
+                _state.update { it.copy(locating = false, locationMessage = tr(
+                    "No se pudo obtener tu ubicación. Activa la ubicación del móvil e inténtalo de nuevo.",
+                    "Could not get your location. Turn on your phone's location and try again.",
+                    "Impossible d’obtenir ta position. Active la localisation du téléphone et réessaie.",
+                    "Dein Standort konnte nicht ermittelt werden. Schalte die Standortfreigabe deines Handys ein und versuche es erneut.",
+                    "Impossibile ottenere la tua posizione. Attiva la posizione del telefono e riprova.",
+                )) }
                 return@launch
             }
             val place = places.reverse(fix.latitude, fix.longitude)
             if (place == null) {
-                _state.update { it.copy(locating = false, locationMessage = tr("Ubicación obtenida, pero no se pudo averiguar el nombre del lugar. Escríbelo a mano.", "Location found, but the place name could not be determined. Type it by hand.")) }
+                _state.update { it.copy(locating = false, locationMessage = tr(
+                    "Ubicación obtenida, pero no se pudo averiguar el nombre del lugar. Escríbelo a mano.",
+                    "Location found, but the place name could not be determined. Type it by hand.",
+                    "Position trouvée, mais le nom du lieu n’a pas pu être déterminé. Saisis-le à la main.",
+                    "Standort gefunden, aber der Ortsname konnte nicht ermittelt werden. Gib ihn manuell ein.",
+                    "Posizione trovata, ma non è stato possibile determinare il nome del luogo. Scrivilo a mano.",
+                )) }
                 return@launch
             }
             _state.update {
@@ -354,7 +372,13 @@ class EventEditViewModel @Inject constructor(
         if (s.location.isBlank()) {
             _state.update {
                 it.copy(
-                    weatherMessage = tr("Añade una ubicación para consultar el tiempo.", "Add a location to check the weather."),
+                    weatherMessage = tr(
+                        "Añade una ubicación para consultar el tiempo.",
+                        "Add a location to check the weather.",
+                        "Ajoute un lieu pour consulter la météo.",
+                        "Füge einen Ort hinzu, um das Wetter zu sehen.",
+                        "Aggiungi un luogo per vedere il meteo.",
+                    ),
                     weatherSummary = null, weatherAdvice = null, weatherCode = null, weatherTempC = null,
                 )
             }
@@ -376,15 +400,33 @@ class EventEditViewModel @Inject constructor(
                     is WeatherResult.LocationNotFound -> st.copy(
                         weatherLoading = false, weatherSummary = null, weatherAdvice = null,
                         weatherCode = null, weatherTempC = null,
-                        weatherMessage = tr("No encuentro «${result.query}». Prueba con ciudad o población.", "I can't find “${result.query}”. Try a city or town."),
+                        weatherMessage = tr(
+                            "No encuentro «${result.query}». Prueba con ciudad o población.",
+                            "I can't find “${result.query}”. Try a city or town.",
+                            "Je ne trouve pas «\u00A0${result.query}\u00A0». Essaie une ville ou un village.",
+                            "Ich finde „${result.query}“ nicht. Versuche eine Stadt oder einen Ort.",
+                            "Non trovo «${result.query}». Prova con una città o un paese.",
+                        ),
                     )
                     WeatherResult.OutOfRange -> st.copy(
                         weatherLoading = false, weatherSummary = null, weatherAdvice = null,
-                        weatherMessage = tr("La previsión solo está disponible para los próximos 9 días.", "The forecast is only available for the next 9 days."),
+                        weatherMessage = tr(
+                            "La previsión solo está disponible para los próximos 9 días.",
+                            "The forecast is only available for the next 9 days.",
+                            "Les prévisions ne sont disponibles que pour les 9 prochains jours.",
+                            "Die Vorhersage ist nur für die nächsten 9 Tage verfügbar.",
+                            "Le previsioni sono disponibili solo per i prossimi 9 giorni.",
+                        ),
                     )
                     WeatherResult.NetworkError -> st.copy(
                         weatherLoading = false,
-                        weatherMessage = tr("No se pudo consultar el tiempo. Inténtalo de nuevo.", "Could not check the weather. Try again."),
+                        weatherMessage = tr(
+                            "No se pudo consultar el tiempo. Inténtalo de nuevo.",
+                            "Could not check the weather. Try again.",
+                            "Impossible de consulter la météo. Réessaie.",
+                            "Das Wetter konnte nicht abgerufen werden. Versuche es erneut.",
+                            "Impossibile controllare il meteo. Riprova.",
+                        ),
                     )
                 }
             }
@@ -406,7 +448,7 @@ class EventEditViewModel @Inject constructor(
             saveEvent(
                 Event(
                     id = s.id,
-                    title = s.title.trim().ifBlank { tr("Evento", "Event") },
+                    title = s.title.trim().ifBlank { tr("Evento", "Event", "Événement", "Termin", "Evento") },
                     startMillis = start,
                     location = s.location.trim(),
                     description = s.description.trim(),
@@ -473,10 +515,28 @@ fun EventEditScreen(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onClose, modifier = Modifier.size(56.dp)) {
-                Icon(Icons.Rounded.ArrowBack, contentDescription = tr("Volver", "Back"), modifier = Modifier.size(30.dp))
+                Icon(Icons.Rounded.ArrowBack, contentDescription = tr(
+                    "Volver",
+                    "Back",
+                    "Retour",
+                    "Zurück",
+                    "Indietro",
+                ), modifier = Modifier.size(30.dp))
             }
             Text(
-                if (state.isNew) tr("Crear evento", "Create event") else tr("Editar evento", "Edit event"),
+                if (state.isNew) tr(
+                    "Crear evento",
+                    "Create event",
+                    "Créer un événement",
+                    "Termin erstellen",
+                    "Crea evento",
+                ) else tr(
+                    "Editar evento",
+                    "Edit event",
+                    "Modifier l’événement",
+                    "Termin bearbeiten",
+                    "Modifica evento",
+                ),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.padding(start = 8.dp),
@@ -487,7 +547,7 @@ fun EventEditScreen(
             OutlinedTextField(
                 value = state.title,
                 onValueChange = { v -> viewModel.update { it.copy(title = v) } },
-                label = { Text(tr("Título del evento", "Event title")) },
+                label = { Text(tr("Título del evento", "Event title", "Titre de l’événement", "Titel des Termins", "Titolo dell’evento")) },
                 singleLine = true,
                 shape = MaterialTheme.shapes.medium,
                 textStyle = MaterialTheme.typography.titleMedium,
@@ -497,7 +557,7 @@ fun EventEditScreen(
 
         SoftCard {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SectionTitle(tr("Cuándo", "When"))
+                SectionTitle(tr("Cuándo", "When", "Quand", "Wann", "Quando"))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                     BigButton(
                         text = state.date.format(dateFormatter()),
@@ -522,7 +582,7 @@ fun EventEditScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconBadge(Icons.Rounded.Repeat, tint = Blue, background = BlueSoft, size = 40.dp)
                     Spacer(Modifier.width(10.dp))
-                    SectionTitle(tr("Repetir", "Repeat"))
+                    SectionTitle(tr("Repetir", "Repeat", "Répéter", "Wiederholen", "Ripeti"))
                 }
                 Box(Modifier.fillMaxWidth()) {
                     BigButton(
@@ -575,8 +635,8 @@ fun EventEditScreen(
                         Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     BigButton(
-                        text = state.repeatUntil?.let { tr("Hasta el ", "Until ") + it.format(dateFormatter()) }
-                            ?: tr("Sin fecha de fin", "No end date"),
+                        text = state.repeatUntil?.let { tr("Hasta el ", "Until ", "Jusqu’au ", "Bis ", "Fino al ") + it.format(dateFormatter()) }
+                            ?: tr("Sin fecha de fin", "No end date", "Sans date de fin", "Kein Enddatum", "Senza data di fine"),
                         onClick = { showUntil = true },
                         icon = Icons.Rounded.Event,
                         style = ButtonStyle.Soft,
@@ -584,12 +644,24 @@ fun EventEditScreen(
                     )
                     if (state.repeatUntil != null) {
                         TextButton(onClick = { viewModel.update { it.copy(repeatUntil = null) } }) {
-                            Text(tr("Quitar fecha de fin", "Remove end date"))
+                            Text(tr(
+                                "Quitar fecha de fin",
+                                "Remove end date",
+                                "Supprimer la date de fin",
+                                "Enddatum entfernen",
+                                "Rimuovi la data di fine",
+                            ))
                         }
                     }
                     if (!state.isNew) {
                         Text(
-                            tr("Los cambios y el borrado afectan a toda la serie.", "Changes and deletion apply to the whole series."),
+                            tr(
+                                "Los cambios y el borrado afectan a toda la serie.",
+                                "Changes and deletion apply to the whole series.",
+                                "Les modifications et la suppression s’appliquent à toute la série.",
+                                "Änderungen und Löschen gelten für die gesamte Serie.",
+                                "Le modifiche e l’eliminazione si applicano a tutta la serie.",
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -606,7 +678,13 @@ fun EventEditScreen(
                     OutlinedTextField(
                         value = state.location,
                         onValueChange = viewModel::onLocationTyped,
-                        label = { Text(tr("Ubicación (ciudad o población)", "Location (city or town)")) },
+                        label = { Text(tr(
+                            "Ubicación (ciudad o población)",
+                            "Location (city or town)",
+                            "Lieu (ville ou village)",
+                            "Ort (Stadt oder Gemeinde)",
+                            "Luogo (città o paese)",
+                        )) },
                         singleLine = true,
                         shape = MaterialTheme.shapes.medium,
                         textStyle = MaterialTheme.typography.bodyLarge,
@@ -616,7 +694,19 @@ fun EventEditScreen(
                     )
                 }
                 BigButton(
-                    text = if (state.locating) tr("Buscando tu ubicación…", "Finding your location…") else tr("Usar mi ubicación (GPS)", "Use my location (GPS)"),
+                    text = if (state.locating) tr(
+                        "Buscando tu ubicación…",
+                        "Finding your location…",
+                        "Recherche de ta position…",
+                        "Standort wird ermittelt …",
+                        "Ricerca della tua posizione…",
+                    ) else tr(
+                        "Usar mi ubicación (GPS)",
+                        "Use my location (GPS)",
+                        "Utiliser ma position (GPS)",
+                        "Meinen Standort verwenden (GPS)",
+                        "Usa la mia posizione (GPS)",
+                    ),
                     onClick = {
                         val fine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
                         val coarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
@@ -649,7 +739,13 @@ fun EventEditScreen(
                                 Text(place.subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
-                        if (index == 0) Text(tr("Más probable", "Most likely"), style = MaterialTheme.typography.bodyMedium, color = Blue)
+                        if (index == 0) Text(tr(
+                            "Más probable",
+                            "Most likely",
+                            "Le plus probable",
+                            "Am wahrscheinlichsten",
+                            "Più probabile",
+                        ), style = MaterialTheme.typography.bodyMedium, color = Blue)
                     }
                 }
             }
@@ -664,7 +760,7 @@ fun EventEditScreen(
                 OutlinedTextField(
                     value = state.description,
                     onValueChange = { v -> viewModel.update { it.copy(description = v) } },
-                    label = { Text(tr("Descripción", "Description")) },
+                    label = { Text(tr("Descripción", "Description", "Description", "Beschreibung", "Descrizione")) },
                     minLines = 2,
                     shape = MaterialTheme.shapes.medium,
                     textStyle = MaterialTheme.typography.bodyLarge,
@@ -675,7 +771,7 @@ fun EventEditScreen(
 
         SoftCard {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SectionTitle(tr("Categoría", "Category"))
+                SectionTitle(tr("Categoría", "Category", "Catégorie", "Kategorie", "Categoria"))
                 BigChoiceRow(
                     options = EventCategory.entries.map { it to it.label },
                     selected = state.category,
@@ -690,10 +786,16 @@ fun EventEditScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconBadge(Icons.Rounded.Notifications, tint = Amber, background = AmberSoft, size = 40.dp)
                     Spacer(Modifier.width(10.dp))
-                    SectionTitle(tr("Recordatorio", "Reminder"))
+                    SectionTitle(tr("Recordatorio", "Reminder", "Rappel", "Erinnerung", "Promemoria"))
                 }
                 BigChoiceRow(
-                    options = ReminderOptions.presets + (CUSTOM_REMINDER to tr("Personalizado", "Custom")),
+                    options = ReminderOptions.presets + (CUSTOM_REMINDER to tr(
+                        "Personalizado",
+                        "Custom",
+                        "Personnalisé",
+                        "Benutzerdefiniert",
+                        "Personalizzato",
+                    )),
                     selected = state.reminderChoice,
                     onSelect = { c -> viewModel.update { it.copy(reminderChoice = c) } },
                     accent = Blue,
@@ -702,7 +804,7 @@ fun EventEditScreen(
                     OutlinedTextField(
                         value = state.customReminderText,
                         onValueChange = { v -> viewModel.update { it.copy(customReminderText = v.filter(Char::isDigit).take(5)) } },
-                        label = { Text(tr("Minutos antes", "Minutes before")) },
+                        label = { Text(tr("Minutos antes", "Minutes before", "Minutes avant", "Minuten vorher", "Minuti prima")) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         shape = MaterialTheme.shapes.medium,
@@ -723,7 +825,7 @@ fun EventEditScreen(
 
         Spacer(Modifier.height(4.dp))
         BigButton(
-            text = tr("Guardar evento", "Save event"),
+            text = tr("Guardar evento", "Save event", "Enregistrer l’événement", "Termin speichern", "Salva evento"),
             onClick = { viewModel.save { onClose(); activity?.let(adsViewModel::onItemSaved) } },
             icon = Icons.Rounded.Done,
             style = ButtonStyle.Blue,
@@ -731,7 +833,7 @@ fun EventEditScreen(
         )
         if (!state.isNew) {
             BigButton(
-                text = tr("Eliminar evento", "Delete event"),
+                text = tr("Eliminar evento", "Delete event", "Supprimer l’événement", "Termin löschen", "Elimina evento"),
                 onClick = { viewModel.delete(onClose) },
                 icon = Icons.Rounded.Delete,
                 style = ButtonStyle.Danger,
@@ -755,9 +857,9 @@ fun EventEditScreen(
                         if (state.location.isNotBlank()) viewModel.refreshWeather()
                     }
                     showDate = false
-                }) { Text(tr("Aceptar", "OK")) }
+                }) { Text(tr("Aceptar", "OK", "OK", "OK", "OK")) }
             },
-            dismissButton = { TextButton(onClick = { showDate = false }) { Text(tr("Cancelar", "Cancel")) } },
+            dismissButton = { TextButton(onClick = { showDate = false }) { Text(tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla")) } },
         ) { DatePicker(state = pickerState) }
     }
 
@@ -774,9 +876,9 @@ fun EventEditScreen(
                         viewModel.update { it.copy(repeatUntil = if (picked.isBefore(it.date)) it.date else picked) }
                     }
                     showUntil = false
-                }) { Text(tr("Aceptar", "OK")) }
+                }) { Text(tr("Aceptar", "OK", "OK", "OK", "OK")) }
             },
-            dismissButton = { TextButton(onClick = { showUntil = false }) { Text(tr("Cancelar", "Cancel")) } },
+            dismissButton = { TextButton(onClick = { showUntil = false }) { Text(tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla")) } },
         ) { DatePicker(state = pickerState) }
     }
 
@@ -840,7 +942,19 @@ private fun WeatherCardContent(state: EventEditState, scene: SceneColors?) {
                     }
                 }
                 Text(
-                    if (state.weatherLoading) tr("Actualizando…", "Updating…") else tr("Tiempo previsto", "Forecast"),
+                    if (state.weatherLoading) tr(
+                        "Actualizando…",
+                        "Updating…",
+                        "Mise à jour…",
+                        "Wird aktualisiert …",
+                        "Aggiornamento…",
+                    ) else tr(
+                        "Tiempo previsto",
+                        "Forecast",
+                        "Prévisions",
+                        "Vorhersage",
+                        "Previsioni",
+                    ),
                     style = MaterialTheme.typography.labelLarge,
                     color = soft,
                     modifier = Modifier.padding(top = 2.dp),
@@ -851,15 +965,21 @@ private fun WeatherCardContent(state: EventEditState, scene: SceneColors?) {
                 Text(sky, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = ink)
                 // Tres datos siempre en las mismas columnas.
                 Row(Modifier.fillMaxWidth()) {
-                    WeatherStat(tr("Máx", "Max"), "$max°", ink, soft, Modifier.weight(1f))
-                    WeatherStat(tr("Mín", "Min"), "$min°", ink, soft, Modifier.weight(1f))
-                    WeatherStat(tr("Lluvia", "Rain"), "$rain%", ink, soft, Modifier.weight(1f))
+                    WeatherStat(tr("Máx", "Max", "Max", "Max", "Max"), "$max°", ink, soft, Modifier.weight(1f))
+                    WeatherStat(tr("Mín", "Min", "Min", "Min", "Min"), "$min°", ink, soft, Modifier.weight(1f))
+                    WeatherStat(tr("Lluvia", "Rain", "Pluie", "Regen", "Pioggia"), "$rain%", ink, soft, Modifier.weight(1f))
                 }
             } else {
                 when {
                     state.weatherSummary != null -> Text(state.weatherSummary, style = MaterialTheme.typography.bodyLarge, color = ink)
                     state.weatherMessage != null -> Text(state.weatherMessage, style = MaterialTheme.typography.bodyMedium, color = soft)
-                    else -> Text(tr("Indica ubicación y fecha para ver la previsión.", "Enter a location and date to see the forecast."), style = MaterialTheme.typography.bodyMedium, color = soft)
+                    else -> Text(tr(
+                        "Indica ubicación y fecha para ver la previsión.",
+                        "Enter a location and date to see the forecast.",
+                        "Indique un lieu et une date pour voir les prévisions.",
+                        "Gib einen Ort und ein Datum ein, um die Vorhersage zu sehen.",
+                        "Inserisci un luogo e una data per vedere le previsioni.",
+                    ), style = MaterialTheme.typography.bodyMedium, color = soft)
                 }
             }
             state.weatherAdvice?.let {
@@ -885,7 +1005,13 @@ private fun CalendarPickCard(pick: CalendarPickState, onToggle: (Long) -> Unit, 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconBadge(Icons.Rounded.Event, tint = Blue, background = BlueSoft, size = 40.dp)
                 Spacer(Modifier.width(10.dp))
-                SectionTitle(tr("Guardar también en tu calendario", "Also save to your calendar"))
+                SectionTitle(tr(
+                    "Guardar también en tu calendario",
+                    "Also save to your calendar",
+                    "Enregistrer aussi dans ton calendrier",
+                    "Auch in deinem Kalender speichern",
+                    "Salva anche nel tuo calendario",
+                ))
             }
             when {
                 !pick.permission -> {
@@ -893,25 +1019,52 @@ private fun CalendarPickCard(pick: CalendarPickState, onToggle: (Long) -> Unit, 
                         tr(
                             "Para copiar el evento a Google Calendar u otro calendario del móvil, y ver aquí los cambios que hagas allí, necesito permiso para leer y escribir en tu calendario. Si el aviso no aparece, actívalo en Ajustes del móvil → Apps → WakeAgenda → Permisos.",
                             "To copy the event to Google Calendar or another calendar on your phone, and see the changes you make there, I need permission to read and write your calendar. If the prompt doesn't appear, turn it on in your phone's Settings → Apps → WakeAgenda → Permissions.",
+                            "Pour copier l’événement dans Google Agenda ou un autre calendrier de ton téléphone, et voir les modifications que tu y fais, j’ai besoin de l’autorisation de lire et d’écrire dans ton calendrier. Si la demande n’apparaît pas, active-la dans Réglages → Applications → WakeAgenda → Autorisations de ton téléphone.",
+                            "Um den Termin in Google Kalender oder einen anderen Kalender auf deinem Handy zu kopieren und die Änderungen dort zu sehen, brauche ich die Berechtigung, deinen Kalender zu lesen und zu schreiben. Wenn die Abfrage nicht erscheint, aktiviere sie in den Handy-Einstellungen unter Apps → WakeAgenda → Berechtigungen.",
+                            "Per copiare l’evento in Google Calendar o in un altro calendario del telefono, e vedere le modifiche che fai lì, ho bisogno del permesso di leggere e scrivere il tuo calendario. Se la richiesta non compare, attivalo in Impostazioni → App → WakeAgenda → Autorizzazioni del telefono.",
                         ),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    BigButton(tr("Permitir acceso al calendario", "Allow calendar access"), onRequestPermission, Modifier.fillMaxWidth(), ButtonStyle.Soft, Icons.Rounded.Event)
+                    BigButton(tr(
+                        "Permitir acceso al calendario",
+                        "Allow calendar access",
+                        "Autoriser l’accès au calendrier",
+                        "Kalenderzugriff erlauben",
+                        "Consenti l’accesso al calendario",
+                    ), onRequestPermission, Modifier.fillMaxWidth(), ButtonStyle.Soft, Icons.Rounded.Event)
                 }
                 !pick.loaded -> Text(
-                    tr("No he podido leer los calendarios del móvil. El evento se guardará solo en WakeAgenda.", "I couldn't read the phone's calendars. The event will be saved only in WakeAgenda."),
+                    tr(
+                        "No he podido leer los calendarios del móvil. El evento se guardará solo en WakeAgenda.",
+                        "I couldn't read the phone's calendars. The event will be saved only in WakeAgenda.",
+                        "Je n’ai pas pu lire les calendriers du téléphone. L’événement sera enregistré uniquement dans WakeAgenda.",
+                        "Ich konnte die Kalender des Handys nicht lesen. Der Termin wird nur in WakeAgenda gespeichert.",
+                        "Non è stato possibile leggere i calendari del telefono. L’evento verrà salvato solo in WakeAgenda.",
+                    ),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.error,
                 )
                 pick.calendars.isEmpty() -> Text(
-                    tr("No hay calendarios del móvil en los que se pueda escribir.", "There are no phone calendars you can write to."),
+                    tr(
+                        "No hay calendarios del móvil en los que se pueda escribir.",
+                        "There are no phone calendars you can write to.",
+                        "Aucun calendrier du téléphone n’est modifiable.",
+                        "Es gibt keine Handy-Kalender, in die du schreiben kannst.",
+                        "Non ci sono calendari del telefono in cui si possa scrivere.",
+                    ),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 else -> {
                     Text(
-                        tr("Se copiará a los calendarios marcados y los cambios en cualquiera de los dos sitios se reflejarán en el otro.", "It will be copied to the checked calendars, and changes in either place will show up in the other."),
+                        tr(
+                            "Se copiará a los calendarios marcados y los cambios en cualquiera de los dos sitios se reflejarán en el otro.",
+                            "It will be copied to the checked calendars, and changes in either place will show up in the other.",
+                            "Il sera copié dans les calendriers cochés, et les modifications faites d’un côté apparaîtront de l’autre.",
+                            "Er wird in die markierten Kalender kopiert, und Änderungen an einer Stelle erscheinen auch an der anderen.",
+                            "Verrà copiato nei calendari selezionati e le modifiche fatte in un posto compariranno anche nell’altro.",
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -926,7 +1079,13 @@ private fun CalendarPickCard(pick: CalendarPickState, onToggle: (Long) -> Unit, 
                                 Text(cal.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                                 if (cal.account.isNotBlank()) Text(cal.account, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 if (!cal.syncEnabled) Text(
-                                    tr("Sin sincronizar en el móvil: no llegará a la nube hasta que lo actives en los ajustes de la cuenta", "Not synced on the phone: it won't reach the cloud until you turn it on in the account settings"),
+                                    tr(
+                                        "Sin sincronizar en el móvil: no llegará a la nube hasta que lo actives en los ajustes de la cuenta",
+                                        "Not synced on the phone: it won't reach the cloud until you turn it on in the account settings",
+                                        "Non synchronisé sur le téléphone\u00A0: il n’atteindra le cloud que lorsque tu l’activeras dans les réglages du compte",
+                                        "Nicht auf dem Handy synchronisiert: Er gelangt erst in die Cloud, wenn du es in den Kontoeinstellungen aktivierst",
+                                        "Non sincronizzato sul telefono: non arriverà nel cloud finché non lo attivi nelle impostazioni dell’account",
+                                    ),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.error,
                                 )

@@ -65,7 +65,13 @@ object TvChannelsParser {
                     // Si no, no hay nada que reproducir y el canal no se muestra.
                 }
             }
-            if (list.isNotEmpty()) result += TvAmbit(ambit.optString("name").trim().ifEmpty { tr("Canales", "Channels") }, list)
+            if (list.isNotEmpty()) result += TvAmbit(ambit.optString("name").trim().ifEmpty { tr(
+                "Canales",
+                "Channels",
+                "Chaînes",
+                "Sender",
+                "Canali",
+            ) }, list)
         }
         return result
     }

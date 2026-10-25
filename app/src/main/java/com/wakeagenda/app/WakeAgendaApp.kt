@@ -47,7 +47,7 @@ class WakeAgendaApp : Application() {
         manager.createNotificationChannel(
             NotificationChannel(
                 AlarmConstants.CHANNEL_ALARMS,
-                tr("Alarmas", "Alarms"),
+                tr("Alarmas", "Alarms", "Alarmes", "Wecker", "Sveglie"),
                 NotificationManager.IMPORTANCE_HIGH,
             ).apply {
                 // El sonido lo reproduce AlarmService con USAGE_ALARM, no la notificación.
@@ -59,7 +59,7 @@ class WakeAgendaApp : Application() {
         manager.createNotificationChannel(
             NotificationChannel(
                 AlarmConstants.CHANNEL_ALARMS_QUIET,
-                tr("Alarmas", "Alarms") + tr(" (discreto)", " (discreet)"),
+                tr("Alarmas", "Alarms", "Alarmes", "Wecker", "Sveglie") + tr(" (discreto)", " (discreet)", " (discret)", " (dezent)", " (discreto)"),
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
                 setSound(null, null)
@@ -70,7 +70,7 @@ class WakeAgendaApp : Application() {
         manager.createNotificationChannel(
             NotificationChannel(
                 AlarmConstants.CHANNEL_EVENTS,
-                tr("Recordatorios de agenda", "Agenda reminders"),
+                tr("Recordatorios de agenda", "Agenda reminders", "Rappels de l’agenda", "Agenda-Erinnerungen", "Promemoria dell’agenda"),
                 NotificationManager.IMPORTANCE_HIGH,
             ).apply {
                 enableVibration(true)

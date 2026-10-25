@@ -151,21 +151,12 @@ fun MoreScreen(
     val isPremium by adsViewModel.isPremium.collectAsStateWithLifecycle()
     val privacyOptionsRequired by adsViewModel.privacyOptionsRequired.collectAsStateWithLifecycle()
     val name by viewModel.name.collectAsStateWithLifecycle()
-    val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
-    var pickingTheme by remember { mutableStateOf(false) }
     var showCredits by remember { mutableStateOf(false) }
     val avatar by viewModel.avatar.collectAsStateWithLifecycle()
-    val homePlace by viewModel.homePlace.collectAsStateWithLifecycle()
-    val morningVoice by viewModel.morningVoice.collectAsStateWithLifecycle()
     var pickingAvatar by remember { mutableStateOf(false) }
-    var pickingCity by remember { mutableStateOf(false) }
     var importing by remember { mutableStateOf(false) }
     val context = LocalContext.current
     var editing by remember { mutableStateOf(false) }
-    // Se vuelve a leer el permiso cada vez que la app regresa de los ajustes del sistema.
-    var overlayEnabled by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { overlayEnabled = Settings.canDrawOverlays(context) }
-
     Column(
         Modifier
             .fillMaxSize()
@@ -175,8 +166,14 @@ fun MoreScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         ScreenHeader(
-            tr("Más", "More"),
-            tr("Tu perfil y ajustes", "Your profile and settings"),
+            tr("Más", "More", "Plus", "Mehr", "Altro"),
+            tr(
+                "Tu perfil y ajustes",
+                "Your profile and settings",
+                "Ton profil et tes réglages",
+                "Dein Profil und deine Einstellungen",
+                "Il tuo profilo e le tue impostazioni",
+            ),
             trailing = { LanguageChip() },
         )
 
@@ -191,17 +188,29 @@ fun MoreScreen(
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        name.ifBlank { tr("Tu nombre", "Your name") },
+                        name.ifBlank { tr("Tu nombre", "Your name", "Ton prénom", "Dein Name", "Il tuo nome") },
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        tr("Toca el nombre para cambiarlo o la imagen para elegir otra", "Tap the name to change it, or the picture to choose another"),
+                        tr(
+                            "Toca el nombre para cambiarlo o la imagen para elegir otra",
+                            "Tap the name to change it, or the picture to choose another",
+                            "Touche le prénom pour le changer, ou l’image pour en choisir une autre",
+                            "Tippe auf den Namen, um ihn zu ändern, oder auf das Bild, um ein anderes zu wählen",
+                            "Tocca il nome per cambiarlo o l’immagine per sceglierne un’altra",
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Icon(Icons.Rounded.Edit, contentDescription = tr("Editar nombre", "Edit name"), tint = Orange)
+                Icon(Icons.Rounded.Edit, contentDescription = tr(
+                    "Editar nombre",
+                    "Edit name",
+                    "Modifier le nom",
+                    "Namen bearbeiten",
+                    "Modifica nome",
+                ), tint = Orange)
             }
         }
 
@@ -209,65 +218,49 @@ fun MoreScreen(
             Column {
                 MoreRow(
                     Icons.Rounded.WorkspacePremium, "WakeAgenda Premium",
-                    value = if (isPremium) tr("Activo", "Active") else tr("Sin anuncios", "No ads"),
+                    value = if (isPremium) tr("Activo", "Active", "Actif", "Aktiv", "Attivo") else tr("Sin anuncios", "No ads", "Sans pub", "Ohne Werbung", "Senza annunci"),
                     onClick = onOpenPremium,
                 )
                 if (privacyOptionsRequired) {
-                    MoreRow(Icons.Rounded.PrivacyTip, tr("Privacidad y anuncios", "Privacy and ads")) {
+                    MoreRow(Icons.Rounded.PrivacyTip, tr(
+                        "Privacidad y anuncios",
+                        "Privacy and ads",
+                        "Confidentialité et pub",
+                        "Datenschutz und Werbung",
+                        "Privacy e annunci",
+                    )) {
                         context.findActivity()?.let(adsViewModel::showPrivacyOptions)
                     }
                 }
-                MoreRow(Icons.Rounded.EmojiEvents, tr("Estadísticas y nivel", "Stats and level"), onClick = onOpenStats)
-                MoreRow(Icons.Rounded.SportsEsports, tr("Trivial", "Trivia"), onClick = onOpenTrivia)
-                MoreRow(Icons.Rounded.CalendarMonth, tr("Importar calendario del móvil", "Import phone calendar")) { importing = true }
-                MoreRow(
-                    Icons.Rounded.LocationCity, tr("Mi ciudad", "My city"),
-                    value = homePlace?.let { if (viewModel.homeIsManual) it.name else tr("${it.name} · automática", "${it.name} · automatic") } ?: tr("Sin elegir", "Not set"),
-                ) { pickingCity = true }
-                MoreRow(Icons.Rounded.Notifications, tr("Ajustes de notificaciones", "Notification settings")) {
-                    context.startActivity(
-                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                    )
-                }
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                    MoreRow(Icons.Rounded.Fullscreen, tr("Alarma a pantalla completa", "Full-screen alarm")) {
-                        context.startActivity(
-                            Intent(
-                                Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
-                                Uri.parse("package:${context.packageName}"),
-                            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                        )
-                    }
-                }
-                MoreRow(
-                    Icons.Rounded.Fullscreen, tr("Ventana emergente", "Pop-up window"),
-                    value = if (overlayEnabled) tr("Activada", "On") else tr("Desactivada", "Off"),
-                ) {
-                    context.startActivity(
-                        Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                    )
-                }
-                MoreRow(
-                    Icons.Rounded.RecordVoiceOver, tr("Voz del resumen y noticias", "Voice for summary and news"),
-                    value = if (morningVoice) tr("Activada", "On") else tr("Desactivada", "Off"),
-                ) { viewModel.setMorningVoice(!morningVoice) }
-                MoreRow(
-                    if (themeMode == ThemeMode.DARK || themeMode == ThemeMode.MIDNIGHT) Icons.Rounded.DarkMode else Icons.Rounded.LightMode,
-                    tr("Tema", "Theme"),
-                    value = themeMode.label.substringBefore(" ("),
-                ) { pickingTheme = true }
-                MoreRow(
-                    Icons.Rounded.Language, tr("Idioma", "Language"),
-                    value = if (com.wakeagenda.app.i18n.isSpanish()) "Español" else "English",
-                ) {
-                    val language = com.wakeagenda.app.i18n.LanguageManager.current(context)
-                    com.wakeagenda.app.i18n.LanguageManager.set(context, language.other())
-                    context.findActivity()?.restartInNewLanguage()
-                }
-                MoreRow(Icons.Rounded.Info, tr("Acerca de", "About"), value = tr("Versión ${BuildConfig.VERSION_NAME}", "Version ${BuildConfig.VERSION_NAME}")) { showCredits = true }
+                MoreRow(Icons.Rounded.EmojiEvents, tr(
+                    "Estadísticas y nivel",
+                    "Stats and level",
+                    "Statistiques et niveau",
+                    "Statistik und Level",
+                    "Statistiche e livello",
+                ), onClick = onOpenStats)
+                MoreRow(Icons.Rounded.SportsEsports, tr("Trivial", "Trivia", "Quiz", "Quiz", "Quiz"), onClick = onOpenTrivia)
+                MoreRow(Icons.Rounded.CalendarMonth, tr(
+                    "Importar calendario del móvil",
+                    "Import phone calendar",
+                    "Importer le calendrier du téléphone",
+                    "Handy-Kalender importieren",
+                    "Importa il calendario del telefono",
+                )) { importing = true }
+                SettingsRows(viewModel)
+                MoreRow(Icons.Rounded.Info, tr(
+                    "Acerca de",
+                    "About",
+                    "À propos",
+                    "Über",
+                    "Informazioni",
+                ), value = tr(
+                    "Versión ${BuildConfig.VERSION_NAME}",
+                    "Version ${BuildConfig.VERSION_NAME}",
+                    "Version ${BuildConfig.VERSION_NAME}",
+                    "Version ${BuildConfig.VERSION_NAME}",
+                    "Versione ${BuildConfig.VERSION_NAME}",
+                )) { showCredits = true }
             }
         }
         Spacer(Modifier.heightIn(min = 16.dp))
@@ -284,38 +277,12 @@ fun MoreScreen(
 
     if (importing) ImportCalendarDialog(onDismiss = { importing = false })
 
-    if (pickingCity) {
-        CityDialog(
-            current = homePlace?.name,
-            viewModel = viewModel,
-            onDismiss = { pickingCity = false },
-        )
-    }
-
     if (showCredits) CreditsDialog(onDismiss = { showCredits = false })
-    if (pickingTheme) {
-        AlertDialog(
-            onDismissRequest = { pickingTheme = false },
-            title = { Text(tr("Tema de la app", "App theme")) },
-            text = {
-                BigChoiceRow(
-                    modifier = Modifier.scrollWithBar(),
-                    options = ThemeMode.entries.map { it to it.label },
-                    selected = themeMode,
-                    onSelect = { viewModel.setThemeMode(it); pickingTheme = false },
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { pickingTheme = false }) { Text(tr("Cerrar", "Close"), style = MaterialTheme.typography.titleMedium) }
-            },
-        )
-    }
-
     if (editing) {
         var text by remember { mutableStateOf(name) }
         AlertDialog(
             onDismissRequest = { editing = false },
-            title = { Text(tr("¿Cómo te llamas?", "What's your name?")) },
+            title = { Text(tr("¿Cómo te llamas?", "What's your name?", "Comment t’appelles-tu\u00A0?", "Wie heißt du?", "Come ti chiami?")) },
             text = {
                 OutlinedTextField(
                     value = text,
@@ -327,18 +294,24 @@ fun MoreScreen(
             },
             confirmButton = {
                 TextButton(onClick = { viewModel.setName(text); editing = false }) {
-                    Text(tr("Guardar", "Save"), style = MaterialTheme.typography.titleMedium)
+                    Text(tr("Guardar", "Save", "Enregistrer", "Speichern", "Salva"), style = MaterialTheme.typography.titleMedium)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { editing = false }) { Text(tr("Cancelar", "Cancel"), style = MaterialTheme.typography.titleMedium) }
+                TextButton(onClick = { editing = false }) { Text(tr(
+                    "Cancelar",
+                    "Cancel",
+                    "Annuler",
+                    "Abbrechen",
+                    "Annulla",
+                ), style = MaterialTheme.typography.titleMedium) }
             },
         )
     }
 }
 
 @Composable
-private fun MoreRow(icon: ImageVector, title: String, value: String? = null, onClick: () -> Unit) {
+internal fun MoreRow(icon: ImageVector, title: String, value: String? = null, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -379,7 +352,7 @@ private fun AvatarPickerDialog(
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(tr("Elige tu imagen", "Choose your picture")) },
+        title = { Text(tr("Elige tu imagen", "Choose your picture", "Choisis ton image", "Wähle dein Bild", "Scegli la tua immagine")) },
         text = {
             Column(
                 Modifier.scrollWithBar(),
@@ -419,7 +392,13 @@ private fun AvatarPickerDialog(
                     }
                 }
                 BigButton(
-                    text = tr("Elegir foto de la galería", "Choose a photo from the gallery"),
+                    text = tr(
+                        "Elegir foto de la galería",
+                        "Choose a photo from the gallery",
+                        "Choisir une photo dans la galerie",
+                        "Foto aus der Galerie wählen",
+                        "Scegli una foto dalla galleria",
+                    ),
                     onClick = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                     icon = Icons.Rounded.PhotoLibrary,
                     style = ButtonStyle.Soft,
@@ -427,13 +406,25 @@ private fun AvatarPickerDialog(
                 )
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(tr("Cerrar", "Close"), style = MaterialTheme.typography.titleMedium) } },
-        dismissButton = { TextButton(onClick = onClear) { Text(tr("Quitar imagen", "Remove picture"), style = MaterialTheme.typography.titleMedium) } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(tr(
+            "Cerrar",
+            "Close",
+            "Fermer",
+            "Schließen",
+            "Chiudi",
+        ), style = MaterialTheme.typography.titleMedium) } },
+        dismissButton = { TextButton(onClick = onClear) { Text(tr(
+            "Quitar imagen",
+            "Remove picture",
+            "Retirer l’image",
+            "Bild entfernen",
+            "Rimuovi l’immagine",
+        ), style = MaterialTheme.typography.titleMedium) } },
     )
 }
 
 @Composable
-private fun CityDialog(current: String?, viewModel: MoreViewModel, onDismiss: () -> Unit) {
+internal fun CityDialog(current: String?, viewModel: MoreViewModel, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var text by remember { mutableStateOf("") }
@@ -460,33 +451,57 @@ private fun CityDialog(current: String?, viewModel: MoreViewModel, onDismiss: ()
                 viewModel.setHomePlace(place)
                 onDismiss()
             } else {
-                message = tr("No se pudo obtener tu ubicación. Activa la ubicación del móvil o escribe la ciudad.", "Could not get your location. Turn on your phone's location or type the city.")
+                message = tr(
+                    "No se pudo obtener tu ubicación. Activa la ubicación del móvil o escribe la ciudad.",
+                    "Could not get your location. Turn on your phone's location or type the city.",
+                    "Impossible d’obtenir ta position. Active la localisation du téléphone ou saisis la ville.",
+                    "Dein Standort konnte nicht ermittelt werden. Schalte die Standortfreigabe ein oder gib die Stadt ein.",
+                    "Impossibile ottenere la tua posizione. Attiva la posizione del telefono o scrivi la città.",
+                )
             }
         }
     }
 
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
-        if (granted.values.any { it }) locate() else message = tr("Sin permiso de ubicación. Escribe la ciudad a mano.", "No location permission. Type the city by hand.")
+        if (granted.values.any { it }) locate() else message = tr(
+            "Sin permiso de ubicación. Escribe la ciudad a mano.",
+            "No location permission. Type the city by hand.",
+            "Pas d’autorisation de localisation. Saisis la ville à la main.",
+            "Keine Standortberechtigung. Gib die Stadt manuell ein.",
+            "Nessun permesso di posizione. Scrivi la città a mano.",
+        )
     }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(tr("Mi ciudad", "My city")) },
+        title = { Text(tr("Mi ciudad", "My city", "Ma ville", "Meine Stadt", "La mia città")) },
         text = {
             Column(
                 Modifier.scrollWithBar(),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
-                    tr("Se usa para el tiempo del inicio, la sugerencia del día, las noticias y la radio de tu zona. Si no eliges ninguna, se detecta sola con el GPS.", "Used for the weather on the home screen, the idea of the day, and local news and radio. If you don't pick one, it is detected automatically with GPS.") +
-                        (current?.let { tr(" Ahora: $it.", " Currently: $it.") } ?: ""),
+                    tr(
+                        "Se usa para el tiempo del inicio, la sugerencia del día, las noticias y la radio de tu zona. Si no eliges ninguna, se detecta sola con el GPS.",
+                        "Used for the weather on the home screen, the idea of the day, and local news and radio. If you don't pick one, it is detected automatically with GPS.",
+                        "Sert à la météo de l’accueil, à l’idée du jour, ainsi qu’aux actualités et à la radio de ta région. Si tu n’en choisis aucune, elle est détectée automatiquement par GPS.",
+                        "Wird für das Wetter auf dem Startbildschirm, die Idee des Tages sowie lokale Nachrichten und Radio verwendet. Wenn du keine auswählst, wird sie automatisch per GPS erkannt.",
+                        "Serve per il meteo della schermata iniziale, l’idea del giorno e le notizie e la radio della tua zona. Se non ne scegli nessuna, viene rilevata automaticamente con il GPS.",
+                    ) +
+                        (current?.let { tr(
+                            " Ahora: $it.",
+                            " Currently: $it.",
+                            " Actuellement\u00A0: $it.",
+                            " Aktuell: $it.",
+                            " Attualmente: $it.",
+                        ) } ?: ""),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it.take(60) },
-                    label = { Text(tr("Ciudad o población", "City or town")) },
+                    label = { Text(tr("Ciudad o población", "City or town", "Ville ou village", "Stadt oder Ort", "Città o paese")) },
                     singleLine = true,
                     shape = MaterialTheme.shapes.medium,
                     textStyle = MaterialTheme.typography.bodyLarge,
@@ -513,7 +528,19 @@ private fun CityDialog(current: String?, viewModel: MoreViewModel, onDismiss: ()
                     }
                 }
                 BigButton(
-                    text = if (locating) tr("Buscando tu ubicación…", "Finding your location…") else tr("Usar mi ubicación (GPS)", "Use my location (GPS)"),
+                    text = if (locating) tr(
+                        "Buscando tu ubicación…",
+                        "Finding your location…",
+                        "Recherche de ta position…",
+                        "Standort wird ermittelt …",
+                        "Ricerca della tua posizione…",
+                    ) else tr(
+                        "Usar mi ubicación (GPS)",
+                        "Use my location (GPS)",
+                        "Utiliser ma position (GPS)",
+                        "Meinen Standort verwenden (GPS)",
+                        "Usa la mia posizione (GPS)",
+                    ),
                     onClick = {
                         val fine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
                         val coarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
@@ -528,11 +555,23 @@ private fun CityDialog(current: String?, viewModel: MoreViewModel, onDismiss: ()
                 message?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(tr("Cerrar", "Close"), style = MaterialTheme.typography.titleMedium) } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(tr(
+            "Cerrar",
+            "Close",
+            "Fermer",
+            "Schließen",
+            "Chiudi",
+        ), style = MaterialTheme.typography.titleMedium) } },
         dismissButton = {
             if (current != null && viewModel.homeIsManual) {
                 TextButton(onClick = { viewModel.clearHomePlace(); onDismiss() }) {
-                    Text(tr("Detectar sola", "Detect automatically"), style = MaterialTheme.typography.titleMedium)
+                    Text(tr(
+                        "Detectar sola",
+                        "Detect automatically",
+                        "Détecter automatiquement",
+                        "Automatisch erkennen",
+                        "Rileva automaticamente",
+                    ), style = MaterialTheme.typography.titleMedium)
                 }
             }
         },

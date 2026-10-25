@@ -19,7 +19,19 @@ fun FavoriteStar(isFavorite: Boolean, name: String, onToggle: () -> Unit, modifi
     IconButton(onClick = onToggle, modifier = modifier.size(52.dp)) {
         Icon(
             imageVector = if (isFavorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-            contentDescription = if (isFavorite) tr("Quitar $name de favoritos", "Remove $name from favorites") else tr("Añadir $name a favoritos", "Add $name to favorites"),
+            contentDescription = if (isFavorite) tr(
+                "Quitar $name de favoritos",
+                "Remove $name from favorites",
+                "Retirer $name des favoris",
+                "$name aus den Favoriten entfernen",
+                "Rimuovi $name dai preferiti",
+            ) else tr(
+                "Añadir $name a favoritos",
+                "Add $name to favorites",
+                "Ajouter $name aux favoris",
+                "$name zu den Favoriten hinzufügen",
+                "Aggiungi $name ai preferiti",
+            ),
             tint = if (isFavorite) Amber else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(32.dp),
         )

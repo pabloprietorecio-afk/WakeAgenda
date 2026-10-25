@@ -70,7 +70,13 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
                     // Si hay otra emisión alternativa de la misma emisora, se prueba antes de dar error.
                     if (tryNext()) return
                     p.stop()
-                    _state.value = RadioState(name, RadioStatus.Error, tr("No he podido reproducir esta emisora ahora mismo. (${error.errorCodeName})", "I couldn't play this station right now. (${error.errorCodeName})"))
+                    _state.value = RadioState(name, RadioStatus.Error, tr(
+                        "No he podido reproducir esta emisora ahora mismo. (${error.errorCodeName})",
+                        "I couldn't play this station right now. (${error.errorCodeName})",
+                        "Je n’ai pas pu lire cette station pour le moment. (${error.errorCodeName})",
+                        "Ich konnte diesen Sender gerade nicht abspielen. (${error.errorCodeName})",
+                        "Al momento non è stato possibile riprodurre questa emittente. (${error.errorCodeName})",
+                    ))
                 }
             })
             player = p
@@ -88,13 +94,25 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
         job = scope.launch {
             val urls = cache[station.search] ?: withContext(Dispatchers.IO) { findStreams(station.search) }
             if (urls.isEmpty()) {
-                _state.value = RadioState(station.name, RadioStatus.Error, tr("No he encontrado la emisión de esta emisora.", "I couldn't find this station's stream."))
+                _state.value = RadioState(station.name, RadioStatus.Error, tr(
+                    "No he encontrado la emisión de esta emisora.",
+                    "I couldn't find this station's stream.",
+                    "Je n’ai pas trouvé le flux de cette station.",
+                    "Ich konnte den Stream dieses Senders nicht finden.",
+                    "Non ho trovato lo stream di questa emittente.",
+                ))
                 return@launch
             }
             cache[station.search] = urls
             queue = ArrayDeque(urls)
             if (!tryNext()) {
-                _state.value = RadioState(station.name, RadioStatus.Error, tr("No he podido reproducir esta emisora ahora mismo.", "I couldn't play this station right now."))
+                _state.value = RadioState(station.name, RadioStatus.Error, tr(
+                    "No he podido reproducir esta emisora ahora mismo.",
+                    "I couldn't play this station right now.",
+                    "Je n’ai pas pu lire cette station pour le moment.",
+                    "Ich konnte diesen Sender gerade nicht abspielen.",
+                    "Al momento non è stato possibile riprodurre questa emittente.",
+                ))
             }
         }
     }

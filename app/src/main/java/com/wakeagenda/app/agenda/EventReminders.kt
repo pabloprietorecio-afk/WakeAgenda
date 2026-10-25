@@ -106,7 +106,7 @@ class EventReminderReceiver : BroadcastReceiver() {
                 val time = Instant.ofEpochMilli(shown.startMillis).atZone(ZoneId.systemDefault())
                     .format(DateTimeFormatter.ofPattern("HH:mm"))
                 val details = buildString {
-                    append(tr("A las $time", "At $time"))
+                    append(tr("A las $time", "At $time", "À $time", "Um $time", "Alle $time"))
                     if (event.location.isNotBlank()) append(" · ${event.location}")
                     shown.weatherAdvice?.let { append("\n$it") }
                 }

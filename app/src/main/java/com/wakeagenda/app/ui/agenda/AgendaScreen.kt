@@ -78,10 +78,10 @@ import java.time.ZoneId
 import java.time.format.TextStyle
 import javax.inject.Inject
 
-enum class AgendaMode(private val es: String, private val en: String) {
-    DAY("Día", "Day"), WEEK("Semana", "Week"), MONTH("Mes", "Month"), YEAR("Año", "Year");
+enum class AgendaMode(private val es: String, private val en: String, private val fr: String, private val de: String, private val ita: String) {
+    DAY("Día", "Day", "Jour", "Tag", "Giorno"), WEEK("Semana", "Week", "Semaine", "Woche", "Settimana"), MONTH("Mes", "Month", "Mois", "Monat", "Mese"), YEAR("Año", "Year", "Année", "Jahr", "Anno");
 
-    val label: String get() = tr(es, en)
+    val label: String get() = tr(es, en, fr, de, ita)
 }
 
 data class AgendaUiState(
@@ -175,7 +175,7 @@ fun AgendaScreen(
             .padding(horizontal = 20.dp),
     ) {
         Box(Modifier.fillMaxWidth()) {
-            ScreenHeader(tr("Agenda", "Agenda"), state.headerSubtitle())
+            ScreenHeader(tr("Agenda", "Agenda", "Agenda", "Agenda", "Agenda"), state.headerSubtitle())
             if (state.selected != LocalDate.now()) {
                 Surface(
                     onClick = viewModel::goToday,
@@ -188,7 +188,7 @@ fun AgendaScreen(
                     Row(Modifier.padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.Today, contentDescription = null, modifier = Modifier.size(22.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text(tr("Hoy", "Today"), style = MaterialTheme.typography.titleMedium)
+                        Text(tr("Hoy", "Today", "Aujourd’hui", "Heute", "Oggi"), style = MaterialTheme.typography.titleMedium)
                     }
                 }
             }
@@ -252,7 +252,7 @@ fun AgendaScreen(
         }
 
         BigButton(
-            text = tr("Nuevo evento", "New event"),
+            text = tr("Nuevo evento", "New event", "Nouvel événement", "Neuer Termin", "Nuovo evento"),
             onClick = { onNew(state.selected) },
             icon = Icons.Rounded.Add,
             style = ButtonStyle.Blue,
@@ -275,7 +275,13 @@ private fun WeekStrip(
     SoftCard(contentPadding = 10.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onPrev, modifier = Modifier.size(32.dp)) {
-                Icon(Icons.Rounded.ChevronLeft, contentDescription = tr("Semana anterior", "Previous week"), tint = MaterialTheme.colorScheme.onSurface)
+                Icon(Icons.Rounded.ChevronLeft, contentDescription = tr(
+                    "Semana anterior",
+                    "Previous week",
+                    "Semaine précédente",
+                    "Vorherige Woche",
+                    "Settimana precedente",
+                ), tint = MaterialTheme.colorScheme.onSurface)
             }
             Row(Modifier.weight(1f)) {
                 (0L..6L).map { state.weekStart.plusDays(it) }.forEach { date ->
@@ -324,7 +330,13 @@ private fun WeekStrip(
                 }
             }
             IconButton(onClick = onNext, modifier = Modifier.size(32.dp)) {
-                Icon(Icons.Rounded.ChevronRight, contentDescription = tr("Semana siguiente", "Next week"), tint = MaterialTheme.colorScheme.onSurface)
+                Icon(Icons.Rounded.ChevronRight, contentDescription = tr(
+                    "Semana siguiente",
+                    "Next week",
+                    "Semaine suivante",
+                    "Nächste Woche",
+                    "Settimana successiva",
+                ), tint = MaterialTheme.colorScheme.onSurface)
             }
         }
     }
@@ -338,9 +350,21 @@ private fun EmptyDay(modifier: Modifier = Modifier) {
     ) {
         IconBadge(Icons.Rounded.CalendarMonth, tint = Blue, background = BlueSoft, size = 96.dp)
         Spacer(Modifier.height(12.dp))
-        Text(tr("Día libre", "Day off"), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
+        Text(tr(
+            "Día libre",
+            "Day off",
+            "Jour de repos",
+            "Freier Tag",
+            "Giorno libero",
+        ), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
         Text(
-            tr("No hay eventos. Añade uno y verás la previsión del tiempo.", "No events. Add one and you will see the weather forecast."),
+            tr(
+                "No hay eventos. Añade uno y verás la previsión del tiempo.",
+                "No events. Add one and you will see the weather forecast.",
+                "Aucun événement. Ajoutes-en un et tu verras la météo.",
+                "Keine Termine. Füge einen hinzu und du siehst die Wettervorhersage.",
+                "Nessun evento. Aggiungine uno e vedrai le previsioni del tempo.",
+            ),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

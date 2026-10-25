@@ -138,7 +138,19 @@ internal fun WeekView(
 ) {
     val today = LocalDate.now()
     Column(modifier) {
-        NavRow(state.headerSubtitle(), onPrev, onNext, tr("Semana anterior", "Previous week"), tr("Semana siguiente", "Next week"))
+        NavRow(state.headerSubtitle(), onPrev, onNext, tr(
+            "Semana anterior",
+            "Previous week",
+            "Semaine précédente",
+            "Vorherige Woche",
+            "Settimana precedente",
+        ), tr(
+            "Semana siguiente",
+            "Next week",
+            "Semaine suivante",
+            "Nächste Woche",
+            "Settimana successiva",
+        ))
         Column(
             Modifier
                 .weight(1f)
@@ -178,7 +190,25 @@ internal fun WeekView(
                         modifier = Modifier.weight(1f),
                     )
                     Text(
-                        if (events.isEmpty()) tr("Libre", "Free") else if (events.size == 1) tr("1 evento", "1 event") else tr("${events.size} eventos", "${events.size} events"),
+                        if (events.isEmpty()) tr(
+                            "Libre",
+                            "Free",
+                            "Libre",
+                            "Frei",
+                            "Libero",
+                        ) else if (events.size == 1) tr(
+                            "1 evento",
+                            "1 event",
+                            "1 événement",
+                            "1 Termin",
+                            "1 evento",
+                        ) else tr(
+                            "${events.size} eventos",
+                            "${events.size} events",
+                            "${events.size} événements",
+                            "${events.size} Termine",
+                            "${events.size} eventi",
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -242,7 +272,19 @@ internal fun MonthView(
         }
     }
     Column(modifier) {
-        NavRow("${monthName(month)} ${month.year}", onPrev, onNext, tr("Mes anterior", "Previous month"), tr("Mes siguiente", "Next month"))
+        NavRow("${monthName(month)} ${month.year}", onPrev, onNext, tr(
+            "Mes anterior",
+            "Previous month",
+            "Mois précédent",
+            "Vorheriger Monat",
+            "Mese precedente",
+        ), tr(
+            "Mes siguiente",
+            "Next month",
+            "Mois suivant",
+            "Nächster Monat",
+            "Mese successivo",
+        ))
         Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.End) {
             Surface(
                 onClick = { detail = true },
@@ -254,7 +296,7 @@ internal fun MonthView(
                 Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.ViewAgenda, contentDescription = null, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text(tr("Detalle", "Details"), style = MaterialTheme.typography.titleMedium)
+                    Text(tr("Detalle", "Details", "Détail", "Details", "Dettaglio"), style = MaterialTheme.typography.titleMedium)
                 }
             }
         }
@@ -313,7 +355,13 @@ internal fun MonthView(
             )
             if (state.selectedEvents.isEmpty()) {
                 Text(
-                    tr("Sin eventos este día.", "No events this day."),
+                    tr(
+                        "Sin eventos este día.",
+                        "No events this day.",
+                        "Aucun événement ce jour-là.",
+                        "An diesem Tag gibt es keine Termine.",
+                        "Nessun evento in questo giorno.",
+                    ),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -357,7 +405,13 @@ private fun DetailMonthDialog(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onPrev, modifier = Modifier.size(44.dp)) {
-                    Icon(Icons.Rounded.ChevronLeft, contentDescription = tr("Mes anterior", "Previous month"), tint = MaterialTheme.colorScheme.onSurface)
+                    Icon(Icons.Rounded.ChevronLeft, contentDescription = tr(
+                        "Mes anterior",
+                        "Previous month",
+                        "Mois précédent",
+                        "Vorheriger Monat",
+                        "Mese precedente",
+                    ), tint = MaterialTheme.colorScheme.onSurface)
                 }
                 Text(
                     "${monthName(month)} ${month.year}",
@@ -367,10 +421,22 @@ private fun DetailMonthDialog(
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = onNext, modifier = Modifier.size(44.dp)) {
-                    Icon(Icons.Rounded.ChevronRight, contentDescription = tr("Mes siguiente", "Next month"), tint = MaterialTheme.colorScheme.onSurface)
+                    Icon(Icons.Rounded.ChevronRight, contentDescription = tr(
+                        "Mes siguiente",
+                        "Next month",
+                        "Mois suivant",
+                        "Nächster Monat",
+                        "Mese successivo",
+                    ), tint = MaterialTheme.colorScheme.onSurface)
                 }
                 IconButton(onClick = onDismiss, modifier = Modifier.size(44.dp)) {
-                    Icon(Icons.Rounded.Close, contentDescription = tr("Cerrar", "Close"), tint = MaterialTheme.colorScheme.onSurface)
+                    Icon(Icons.Rounded.Close, contentDescription = tr(
+                        "Cerrar",
+                        "Close",
+                        "Fermer",
+                        "Schließen",
+                        "Chiudi",
+                    ), tint = MaterialTheme.colorScheme.onSurface)
                 }
             }
             Row(Modifier.fillMaxWidth()) {
@@ -479,7 +545,13 @@ private fun DetailCell(
         }
         val hidden = events.size - shown.size
         if (hidden > 0) {
-            Text(tr("+$hidden más", "+$hidden more"), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
+            Text(tr(
+                "+$hidden más",
+                "+$hidden more",
+                "+$hidden de plus",
+                "+$hidden weitere",
+                "+$hidden altri",
+            ), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
         }
     }
 }
@@ -542,7 +614,19 @@ internal fun YearView(
     val year = state.selected.year
     val today = LocalDate.now()
     Column(modifier) {
-        NavRow(year.toString(), onPrev, onNext, tr("Año anterior", "Previous year"), tr("Año siguiente", "Next year"))
+        NavRow(year.toString(), onPrev, onNext, tr(
+            "Año anterior",
+            "Previous year",
+            "Année précédente",
+            "Vorheriges Jahr",
+            "Anno precedente",
+        ), tr(
+            "Año siguiente",
+            "Next year",
+            "Année suivante",
+            "Nächstes Jahr",
+            "Anno successivo",
+        ))
         Column(
             Modifier
                 .weight(1f)

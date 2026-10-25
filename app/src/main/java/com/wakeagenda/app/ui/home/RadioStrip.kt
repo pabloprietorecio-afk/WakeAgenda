@@ -74,7 +74,19 @@ fun RadioStrip(state: RadioState, onStop: () -> Unit, onRestart: () -> Unit) {
             IconButton(onClick = if (live) onStop else onRestart, modifier = Modifier.size(32.dp)) {
                 Icon(
                     if (live) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
-                    contentDescription = if (live) tr("Parar la radio", "Stop the radio") else tr("Reiniciar la radio", "Restart the radio"),
+                    contentDescription = if (live) tr(
+                        "Parar la radio",
+                        "Stop the radio",
+                        "Arrêter la radio",
+                        "Radio stoppen",
+                        "Ferma la radio",
+                    ) else tr(
+                        "Reiniciar la radio",
+                        "Restart the radio",
+                        "Redémarrer la radio",
+                        "Radio neu starten",
+                        "Riavvia la radio",
+                    ),
                     tint = color,
                     modifier = Modifier.size(22.dp),
                 )

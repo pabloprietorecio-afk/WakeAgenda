@@ -116,7 +116,13 @@ class ImportCalendarViewModel @Inject constructor(
                 _state.update {
                     it.copy(
                         loading = false,
-                        resultMessage = tr("No he podido leer los calendarios del móvil. Inténtalo de nuevo.", "I couldn't read the phone's calendars. Try again."),
+                        resultMessage = tr(
+                            "No he podido leer los calendarios del móvil. Inténtalo de nuevo.",
+                            "I couldn't read the phone's calendars. Try again.",
+                            "Je n’ai pas pu lire les calendriers du téléphone. Réessaie.",
+                            "Ich konnte die Kalender des Handys nicht lesen. Versuche es erneut.",
+                            "Non è stato possibile leggere i calendari del telefono. Riprova.",
+                        ),
                         resultIsError = true,
                     )
                 }
@@ -174,21 +180,63 @@ class ImportCalendarViewModel @Inject constructor(
     private val tasksNotice: String get() = tr(
         "Ojo: las tareas de Google Tasks no se importan, solo los eventos del calendario.",
         "Note: Google Tasks are not imported, only calendar events.",
+        "Remarque\u00A0: les Google Tasks ne sont pas importées, seulement les événements du calendrier.",
+        "Hinweis: Google Aufgaben werden nicht importiert, nur Kalendertermine.",
+        "Nota: le attività di Google Tasks non vengono importate, solo gli eventi del calendario.",
     )
 
     private fun message(result: SyncResult): String = when (result) {
-        is SyncResult.NoPermission -> tr("Falta el permiso para leer el calendario.", "The permission to read the calendar is missing.")
-        is SyncResult.Failed -> tr("No he podido leer el calendario del móvil. Inténtalo de nuevo.", "I couldn't read the phone's calendar. Try again.")
+        is SyncResult.NoPermission -> tr(
+            "Falta el permiso para leer el calendario.",
+            "The permission to read the calendar is missing.",
+            "L’autorisation de lire le calendrier est manquante.",
+            "Die Berechtigung zum Lesen des Kalenders fehlt.",
+            "Manca il permesso di leggere il calendario.",
+        )
+        is SyncResult.Failed -> tr(
+            "No he podido leer el calendario del móvil. Inténtalo de nuevo.",
+            "I couldn't read the phone's calendar. Try again.",
+            "Je n’ai pas pu lire le calendrier du téléphone. Réessaie.",
+            "Ich konnte den Kalender des Handys nicht lesen. Versuche es erneut.",
+            "Non è stato possibile leggere il calendario del telefono. Riprova.",
+        )
         is SyncResult.Done -> when {
             result.total == 0 && result.removed == 0 -> tr(
                 "No hay eventos próximos en los calendarios elegidos. Si esperabas verlos, comprueba que la sincronización de calendario está activada en los ajustes de la cuenta del móvil.",
                 "There are no upcoming events in the chosen calendars. If you expected some, check that calendar sync is turned on in the account settings on your phone.",
+                "Il n’y a aucun événement à venir dans les calendriers choisis. Si tu en attendais, vérifie que la synchronisation de l’agenda est activée dans les réglages du compte sur ton téléphone.",
+                "In den gewählten Kalendern gibt es keine anstehenden Termine. Falls du welche erwartet hast, prüfe, ob die Kalendersynchronisierung in den Kontoeinstellungen deines Handys aktiviert ist.",
+                "Non ci sono eventi in arrivo nei calendari scelti. Se te ne aspettavi, controlla che la sincronizzazione del calendario sia attiva nelle impostazioni dell’account del telefono.",
             ) + "\n" + tasksNotice
             else -> buildString {
-                append(tr("Listo: ${result.total} eventos al día en tu agenda", "Done: ${result.total} events up to date in your agenda"))
-                if (result.created > 0) append(tr(" (${result.created} nuevos)", " (${result.created} new)"))
-                if (result.removed > 0) append(tr(" · ${result.removed} quitados porque ya no están en tu calendario", " · ${result.removed} removed because they are no longer in your calendar"))
-                if (result.failed > 0) append(tr(" · ${result.failed} no se pudieron guardar", " · ${result.failed} could not be saved"))
+                append(tr(
+                    "Listo: ${result.total} eventos al día en tu agenda",
+                    "Done: ${result.total} events up to date in your agenda",
+                    "Terminé\u00A0: ${result.total} événements à jour dans ton agenda",
+                    "Fertig: ${result.total} Termine in deiner Agenda aktualisiert",
+                    "Fatto: ${result.total} eventi aggiornati nella tua agenda",
+                ))
+                if (result.created > 0) append(tr(
+                    " (${result.created} nuevos)",
+                    " (${result.created} new)",
+                    " (${result.created} nouveaux)",
+                    " (${result.created} neu)",
+                    " (${result.created} nuovi)",
+                ))
+                if (result.removed > 0) append(tr(
+                    " · ${result.removed} quitados porque ya no están en tu calendario",
+                    " · ${result.removed} removed because they are no longer in your calendar",
+                    " · ${result.removed} supprimés car ils ne sont plus dans ton calendrier",
+                    " · ${result.removed} entfernt, weil sie nicht mehr in deinem Kalender sind",
+                    " · ${result.removed} rimossi perché non sono più nel tuo calendario",
+                ))
+                if (result.failed > 0) append(tr(
+                    " · ${result.failed} no se pudieron guardar",
+                    " · ${result.failed} could not be saved",
+                    " · ${result.failed} n’ont pas pu être enregistrés",
+                    " · ${result.failed} konnten nicht gespeichert werden",
+                    " · ${result.failed} non è stato possibile salvarli",
+                ))
                 append('.')
                 append('\n').append(tasksNotice)
             }
@@ -212,7 +260,13 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text(tr("Importar calendario del móvil", "Import phone calendar"), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
+                Text(tr(
+                    "Importar calendario del móvil",
+                    "Import phone calendar",
+                    "Importer le calendrier du téléphone",
+                    "Handy-Kalender importieren",
+                    "Importa il calendario del telefono",
+                ), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
                 if (state.hasPermission) state.resultMessage?.let { message ->
                     Text(
                         message,
@@ -224,18 +278,36 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
                 when {
                     !state.hasPermission -> {
                         Text(
-                            tr("Necesito leer los calendarios de tu teléfono (Google, Outlook/Hotmail… los que tengas añadidos en sus ajustes). Solo los leo; no cambio nada en ellos.", "I need to read the calendars on your phone (Google, Outlook/Hotmail… whichever you have added in its settings). I only read them; I don't change anything in them."),
+                            tr(
+                                "Necesito leer los calendarios de tu teléfono (Google, Outlook/Hotmail… los que tengas añadidos en sus ajustes). Solo los leo; no cambio nada en ellos.",
+                                "I need to read the calendars on your phone (Google, Outlook/Hotmail… whichever you have added in its settings). I only read them; I don't change anything in them.",
+                                "J’ai besoin de lire les calendriers de ton téléphone (Google, Outlook/Hotmail… ceux que tu as ajoutés dans ses réglages). Je ne fais que les lire\u00A0; je n’y modifie rien.",
+                                "Ich muss die Kalender auf deinem Handy lesen (Google, Outlook/Hotmail … je nachdem, was du in den Einstellungen hinzugefügt hast). Ich lese sie nur; ich ändere nichts daran.",
+                                "Ho bisogno di leggere i calendari del tuo telefono (Google, Outlook/Hotmail… quelli che hai aggiunto nelle sue impostazioni). Li leggo soltanto; non modifico nulla.",
+                            ),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         if (state.permissionDenied) {
                             Text(
-                                tr("Android ya no me deja volver a preguntar. Abre los ajustes de la app, entra en Permisos → Calendario y elige «Permitir».", "Android won't let me ask again. Open the app settings, go to Permissions → Calendar and choose “Allow”."),
+                                tr(
+                                    "Android ya no me deja volver a preguntar. Abre los ajustes de la app, entra en Permisos → Calendario y elige «Permitir».",
+                                    "Android won't let me ask again. Open the app settings, go to Permissions → Calendar and choose “Allow”.",
+                                    "Android ne me permet plus de redemander. Ouvre les réglages de l’appli, va dans Autorisations → Agenda et choisis «\u00A0Autoriser\u00A0».",
+                                    "Android lässt mich nicht erneut fragen. Öffne die App-Einstellungen, gehe zu Berechtigungen → Kalender und wähle „Zulassen“.",
+                                    "Android non mi permette di chiedere di nuovo. Apri le impostazioni dell’app, vai su Autorizzazioni → Calendario e scegli «Consenti».",
+                                ),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.error,
                             )
                             BigButton(
-                                tr("Abrir ajustes de la app", "Open app settings"),
+                                tr(
+                                    "Abrir ajustes de la app",
+                                    "Open app settings",
+                                    "Ouvrir les réglages de l’appli",
+                                    "App-Einstellungen öffnen",
+                                    "Apri le impostazioni dell’app",
+                                ),
                                 {
                                     settingsLauncher.launch(
                                         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
@@ -246,19 +318,37 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
                                 Icons.Rounded.CalendarMonth,
                             )
                         } else {
-                            BigButton(tr("Dar permiso", "Grant permission"), { permissionLauncher.launch(Manifest.permission.READ_CALENDAR) }, Modifier.fillMaxWidth(), ButtonStyle.Blue, Icons.Rounded.CalendarMonth)
+                            BigButton(tr(
+                                "Dar permiso",
+                                "Grant permission",
+                                "Accorder l’autorisation",
+                                "Berechtigung erteilen",
+                                "Concedi il permesso",
+                            ), { permissionLauncher.launch(Manifest.permission.READ_CALENDAR) }, Modifier.fillMaxWidth(), ButtonStyle.Blue, Icons.Rounded.CalendarMonth)
                         }
                     }
                     state.completed -> Unit // solo se ve el resultado de arriba
                     state.loading -> CircularProgressIndicator()
                     state.calendars.isEmpty() -> Text(
-                        tr("No encuentro calendarios en el teléfono. Añade tu cuenta de Google u Outlook en Ajustes del móvil y vuelve a intentarlo.", "I can't find any calendars on the phone. Add your Google or Outlook account in your phone's Settings and try again."),
+                        tr(
+                            "No encuentro calendarios en el teléfono. Añade tu cuenta de Google u Outlook en Ajustes del móvil y vuelve a intentarlo.",
+                            "I can't find any calendars on the phone. Add your Google or Outlook account in your phone's Settings and try again.",
+                            "Je ne trouve aucun calendrier sur le téléphone. Ajoute ton compte Google ou Outlook dans les réglages du téléphone et réessaie.",
+                            "Ich finde keine Kalender auf dem Handy. Füge dein Google- oder Outlook-Konto in den Handy-Einstellungen hinzu und versuche es erneut.",
+                            "Non trovo calendari sul telefono. Aggiungi il tuo account Google o Outlook nelle impostazioni del telefono e riprova.",
+                        ),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     else -> {
                         Text(
-                            tr("Elige qué calendarios traer (los próximos 12 meses). Se puede repetir sin duplicar.", "Choose which calendars to bring in (the next 12 months). You can repeat it without creating duplicates."),
+                            tr(
+                                "Elige qué calendarios traer (los próximos 12 meses). Se puede repetir sin duplicar.",
+                                "Choose which calendars to bring in (the next 12 months). You can repeat it without creating duplicates.",
+                                "Choisis les calendriers à importer (les 12 prochains mois). Tu peux recommencer sans créer de doublons.",
+                                "Wähle, welche Kalender importiert werden sollen (die nächsten 12 Monate). Du kannst das wiederholen, ohne Duplikate zu erzeugen.",
+                                "Scegli quali calendari importare (i prossimi 12 mesi). Puoi ripetere l’operazione senza creare duplicati.",
+                            ),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -274,12 +364,24 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
                                         Text(cal.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                                         if (cal.account.isNotBlank()) Text(cal.account, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         Text(
-                                            (state.counts[cal.id] ?: 0).let { n -> tr("$n eventos próximos en el móvil", "$n upcoming events on the phone") },
+                                            (state.counts[cal.id] ?: 0).let { n -> tr(
+                                                "$n eventos próximos en el móvil",
+                                                "$n upcoming events on the phone",
+                                                "$n événements à venir sur le téléphone",
+                                                "$n anstehende Termine auf dem Handy",
+                                                "$n eventi in arrivo sul telefono",
+                                            ) },
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                         if (!cal.syncEnabled) Text(
-                                            tr("Sin sincronizar en el móvil: actívalo en los ajustes de la cuenta o saldrá vacío", "Not synced on the phone: turn it on in the account settings or it will come out empty"),
+                                            tr(
+                                                "Sin sincronizar en el móvil: actívalo en los ajustes de la cuenta o saldrá vacío",
+                                                "Not synced on the phone: turn it on in the account settings or it will come out empty",
+                                                "Non synchronisé sur le téléphone\u00A0: active-le dans les réglages du compte ou il sera vide",
+                                                "Nicht auf dem Handy synchronisiert: Aktiviere es in den Kontoeinstellungen, sonst bleibt er leer",
+                                                "Non sincronizzato sul telefono: attivalo nelle impostazioni dell’account o risulterà vuoto",
+                                            ),
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.error,
                                         )
@@ -292,22 +394,40 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                                Text(tr("Mantener sincronizado", "Keep in sync"), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                                Text(tr(
+                                    "Mantener sincronizado",
+                                    "Keep in sync",
+                                    "Garder synchronisé",
+                                    "Synchron halten",
+                                    "Mantieni sincronizzato",
+                                ), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                                 Text(
-                                    tr("Se actualiza al abrir la app y mientras la usas", "Updates when you open the app and while you use it"),
+                                    tr(
+                                        "Se actualiza al abrir la app y mientras la usas",
+                                        "Updates when you open the app and while you use it",
+                                        "Se met à jour à l’ouverture de l’appli et pendant son utilisation",
+                                        "Aktualisiert sich beim Öffnen der App und während der Nutzung",
+                                        "Si aggiorna all’apertura dell’app e mentre la usi",
+                                    ),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                             Switch(checked = state.keepSynced, onCheckedChange = viewModel::setKeepSynced, colors = appSwitchColors())
                         }
-                        BigButton(tr("Sincronizar", "Sync"), viewModel::import, Modifier.fillMaxWidth(), ButtonStyle.Orange, enabled = state.selected.isNotEmpty())
+                        BigButton(tr(
+                            "Sincronizar",
+                            "Sync",
+                            "Synchroniser",
+                            "Synchronisieren",
+                            "Sincronizza",
+                        ), viewModel::import, Modifier.fillMaxWidth(), ButtonStyle.Orange, enabled = state.selected.isNotEmpty())
                     }
                 }
                 if (state.completed) {
-                    BigButton(tr("Aceptar", "OK"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Blue)
+                    BigButton(tr("Aceptar", "OK", "OK", "OK", "OK"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Blue)
                 } else {
-                    BigButton(tr("Cerrar", "Close"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Soft)
+                    BigButton(tr("Cerrar", "Close", "Fermer", "Schließen", "Chiudi"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Soft)
                 }
             }
         }

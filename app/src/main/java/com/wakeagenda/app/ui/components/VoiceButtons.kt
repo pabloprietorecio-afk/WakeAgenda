@@ -45,7 +45,19 @@ fun SilenceAlarmButton(muted: Boolean, onClick: () -> Unit, modifier: Modifier =
         Box(contentAlignment = Alignment.Center) {
             Icon(
                 if (muted) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp,
-                contentDescription = if (muted) tr("Alarma silenciada", "Alarm muted") else tr("Silenciar la alarma", "Mute the alarm"),
+                contentDescription = if (muted) tr(
+                    "Alarma silenciada",
+                    "Alarm muted",
+                    "Alarme coupée",
+                    "Wecker stummgeschaltet",
+                    "Sveglia silenziata",
+                ) else tr(
+                    "Silenciar la alarma",
+                    "Mute the alarm",
+                    "Couper l’alarme",
+                    "Wecker stummschalten",
+                    "Silenzia la sveglia",
+                ),
                 tint = if (muted) MaterialTheme.colorScheme.onSurfaceVariant else Color.White,
                 modifier = Modifier.size(26.dp),
             )
@@ -64,7 +76,13 @@ fun TalkingLipsButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
         animationSpec = infiniteRepeatable(tween(260, easing = LinearEasing), RepeatMode.Reverse),
         label = "lipsOpen",
     )
-    val description = tr("La voz está leyendo: pulsa para callarla", "The voice is reading: tap to stop it")
+    val description = tr(
+        "La voz está leyendo: pulsa para callarla",
+        "The voice is reading: tap to stop it",
+        "La voix lit\u00A0: touche pour l’arrêter",
+        "Die Stimme liest vor: Tippe, um sie zu stoppen",
+        "La voce sta leggendo: tocca per fermarla",
+    )
     Surface(
         onClick = onClick,
         shape = CircleShape,

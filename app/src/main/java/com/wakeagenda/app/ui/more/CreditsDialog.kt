@@ -31,37 +31,97 @@ private data class Credit(val title: String, val text: String, val links: List<P
 private val CREDITS: List<Credit> get() = listOf(
     Credit(
         "TDTChannels",
-        tr("Lista de canales de TV y guía de programación.\n© 2023-2026 TDTChannels. Licencia Apache 2.0.", "TV channel list and programme guide.\n© 2023-2026 TDTChannels. Apache 2.0 licence."),
+        tr(
+            "Lista de canales de TV y guía de programación.\n© 2023-2026 TDTChannels. Licencia Apache 2.0.",
+            "TV channel list and programme guide.\n© 2023-2026 TDTChannels. Apache 2.0 licence.",
+            "Liste des chaînes et guide des programmes.\n© 2023-2026 TDTChannels. Licence Apache 2.0.",
+            "TV-Senderliste und Programmführer.\n© 2023-2026 TDTChannels. Apache-2.0-Lizenz.",
+            "Elenco dei canali TV e guida ai programmi.\n© 2023-2026 TDTChannels. Licenza Apache 2.0.",
+        ),
         listOf(
             "tdtchannels.com" to "https://www.tdtchannels.com/",
-            tr("Código y licencia Apache 2.0", "Code and Apache 2.0 licence") to "https://github.com/LaQuay/TDTChannels",
-            tr("Texto de la licencia", "Licence text") to "https://www.apache.org/licenses/LICENSE-2.0",
+            tr(
+                "Código y licencia Apache 2.0",
+                "Code and Apache 2.0 licence",
+                "Code et licence Apache 2.0",
+                "Code und Apache-2.0-Lizenz",
+                "Codice e licenza Apache 2.0",
+            ) to "https://github.com/LaQuay/TDTChannels",
+            tr(
+                "Texto de la licencia",
+                "Licence text",
+                "Texte de la licence",
+                "Lizenztext",
+                "Testo della licenza",
+            ) to "https://www.apache.org/licenses/LICENSE-2.0",
         ),
     ),
     Credit(
         "OpenStreetMap",
-        tr("Datos de lugares © colaboradores de OpenStreetMap, disponibles bajo la licencia ODbL.", "Place data © OpenStreetMap contributors, available under the ODbL licence."),
+        tr(
+            "Datos de lugares © colaboradores de OpenStreetMap, disponibles bajo la licencia ODbL.",
+            "Place data © OpenStreetMap contributors, available under the ODbL licence.",
+            "Données des lieux © contributeurs d’OpenStreetMap, disponibles sous licence ODbL.",
+            "Ortsdaten © OpenStreetMap-Mitwirkende, verfügbar unter der ODbL-Lizenz.",
+            "Dati dei luoghi © collaboratori di OpenStreetMap, disponibili con licenza ODbL.",
+        ),
         listOf("openstreetmap.org/copyright" to "https://www.openstreetmap.org/copyright"),
     ),
     Credit(
         "MET Norway",
-        tr("Datos meteorológicos del Instituto Meteorológico de Noruega (MET Norway), bajo licencia CC BY 4.0.", "Weather data from the Norwegian Meteorological Institute (MET Norway), under the CC BY 4.0 licence."),
+        tr(
+            "Datos meteorológicos del Instituto Meteorológico de Noruega (MET Norway), bajo licencia CC BY 4.0.",
+            "Weather data from the Norwegian Meteorological Institute (MET Norway), under the CC BY 4.0 licence.",
+            "Données météo de l’Institut météorologique norvégien (MET Norway), sous licence CC BY 4.0.",
+            "Wetterdaten des Norwegischen Meteorologischen Instituts (MET Norway) unter der Lizenz CC BY 4.0.",
+            "Dati meteo dell’Istituto meteorologico norvegese (MET Norway), con licenza CC BY 4.0.",
+        ),
         listOf(
             "met.no" to "https://www.met.no/en",
-            tr("Licencia CC BY 4.0", "CC BY 4.0 licence") to "https://creativecommons.org/licenses/by/4.0/",
+            tr(
+                "Licencia CC BY 4.0",
+                "CC BY 4.0 licence",
+                "Licence CC BY 4.0",
+                "Lizenz CC BY 4.0",
+                "Licenza CC BY 4.0",
+            ) to "https://creativecommons.org/licenses/by/4.0/",
         ),
     ),
     Credit(
         "WeatherAPI.com",
-        tr("Datos meteorológicos de respaldo de WeatherAPI.com. La previsión es orientativa y no debe usarse como única base para decisiones de seguridad, navegación o emergencias.", "Backup weather data from WeatherAPI.com. The forecast is approximate and must not be the only basis for safety, navigation or emergency decisions."),
+        tr(
+            "Datos meteorológicos de respaldo de WeatherAPI.com. La previsión es orientativa y no debe usarse como única base para decisiones de seguridad, navegación o emergencias.",
+            "Backup weather data from WeatherAPI.com. The forecast is approximate and must not be the only basis for safety, navigation or emergency decisions.",
+            "Données météo de secours de WeatherAPI.com. Les prévisions sont approximatives et ne doivent pas être la seule base de décisions de sécurité, de navigation ou d’urgence.",
+            "Ersatz-Wetterdaten von WeatherAPI.com. Die Vorhersage ist ungefähr und darf nicht die alleinige Grundlage für Sicherheits-, Navigations- oder Notfallentscheidungen sein.",
+            "Dati meteo di riserva da WeatherAPI.com. Le previsioni sono approssimative e non devono essere l’unica base per decisioni di sicurezza, navigazione o emergenza.",
+        ),
         listOf("weatherapi.com" to "https://www.weatherapi.com/"),
     ),
     Credit(
         "Wikipedia",
-        tr("Los textos descriptivos de algunos lugares proceden de Wikipedia, disponibles bajo licencia CC BY-SA.", "Descriptive texts for some places come from Wikipedia, available under the CC BY-SA licence."),
+        tr(
+            "Los textos descriptivos de algunos lugares proceden de Wikipedia, disponibles bajo licencia CC BY-SA.",
+            "Descriptive texts for some places come from Wikipedia, available under the CC BY-SA licence.",
+            "Les textes descriptifs de certains lieux proviennent de Wikipédia, disponibles sous licence CC BY-SA.",
+            "Beschreibende Texte zu manchen Orten stammen von Wikipedia und stehen unter der Lizenz CC BY-SA.",
+            "I testi descrittivi di alcuni luoghi provengono da Wikipedia, disponibili con licenza CC BY-SA.",
+        ),
         listOf(
-            tr("Licencia CC BY-SA", "CC BY-SA licence") to "https://creativecommons.org/licenses/by-sa/4.0/",
-            tr("Términos de uso de Wikimedia", "Wikimedia Terms of Use") to "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use",
+            tr(
+                "Licencia CC BY-SA",
+                "CC BY-SA licence",
+                "Licence CC BY-SA",
+                "Lizenz CC BY-SA",
+                "Licenza CC BY-SA",
+            ) to "https://creativecommons.org/licenses/by-sa/4.0/",
+            tr(
+                "Términos de uso de Wikimedia",
+                "Wikimedia Terms of Use",
+                "Conditions d’utilisation de Wikimedia",
+                "Wikimedia-Nutzungsbedingungen",
+                "Condizioni d’uso di Wikimedia",
+            ) to "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use",
         ),
     ),
 )
@@ -72,13 +132,31 @@ fun CreditsDialog(onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
         SoftCard {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(tr("Acerca de WakeAgenda", "About WakeAgenda"), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
-                Text(tr("Versión ${BuildConfig.VERSION_NAME}", "Version ${BuildConfig.VERSION_NAME}"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(tr(
+                    "Acerca de WakeAgenda",
+                    "About WakeAgenda",
+                    "À propos de WakeAgenda",
+                    "Über WakeAgenda",
+                    "Informazioni su WakeAgenda",
+                ), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                Text(tr(
+                    "Versión ${BuildConfig.VERSION_NAME}",
+                    "Version ${BuildConfig.VERSION_NAME}",
+                    "Version ${BuildConfig.VERSION_NAME}",
+                    "Version ${BuildConfig.VERSION_NAME}",
+                    "Versione ${BuildConfig.VERSION_NAME}",
+                ), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Column(
                     Modifier.heightIn(max = 420.dp).scrollWithBar(),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    Text(tr("Créditos y licencias", "Credits and licences"), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                    Text(tr(
+                        "Créditos y licencias",
+                        "Credits and licences",
+                        "Crédits et licences",
+                        "Danksagungen und Lizenzen",
+                        "Crediti e licenze",
+                    ), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                     CREDITS.forEach { credit ->
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(credit.title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
@@ -101,7 +179,13 @@ fun CreditsDialog(onDismiss: () -> Unit) {
                         }
                     }
                 }
-                BigButton(tr("Cerrar", "Close"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
+                BigButton(tr(
+                    "Cerrar",
+                    "Close",
+                    "Fermer",
+                    "Schließen",
+                    "Chiudi",
+                ), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
             }
         }
     }

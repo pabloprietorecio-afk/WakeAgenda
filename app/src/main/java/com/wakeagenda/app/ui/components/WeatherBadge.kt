@@ -33,14 +33,14 @@ import com.wakeagenda.app.ui.theme.Violet
 data class WeatherVisual(val icon: ImageVector, val tint: Color, val label: String)
 
 fun weatherVisual(code: Int): WeatherVisual = when (code) {
-    0 -> WeatherVisual(Icons.Rounded.WbSunny, Amber, tr("Despejado", "Clear"))
-    1, 2 -> WeatherVisual(Icons.Rounded.WbCloudy, Amber, tr("Poco nuboso", "Partly cloudy"))
-    3 -> WeatherVisual(Icons.Rounded.Cloud, InkSoft, tr("Nublado", "Cloudy"))
-    45, 48 -> WeatherVisual(Icons.Rounded.Cloud, InkSoft, tr("Niebla", "Fog"))
-    in 51..67, in 80..82 -> WeatherVisual(Icons.Rounded.Opacity, Blue, tr("Lluvia", "Rain"))
-    in 71..77, 85, 86 -> WeatherVisual(Icons.Rounded.AcUnit, Cyan, tr("Nieve", "Snow"))
-    95, 96, 99 -> WeatherVisual(Icons.Rounded.FlashOn, Violet, tr("Tormenta", "Thunderstorm"))
-    else -> WeatherVisual(Icons.Rounded.WbCloudy, InkSoft, tr("Variable", "Changeable"))
+    0 -> WeatherVisual(Icons.Rounded.WbSunny, Amber, tr("Despejado", "Clear", "Dégagé", "Klar", "Sereno"))
+    1, 2 -> WeatherVisual(Icons.Rounded.WbCloudy, Amber, tr("Poco nuboso", "Partly cloudy", "Peu nuageux", "Teils bewölkt", "Poco nuvoloso"))
+    3 -> WeatherVisual(Icons.Rounded.Cloud, InkSoft, tr("Nublado", "Cloudy", "Nuageux", "Bewölkt", "Nuvoloso"))
+    45, 48 -> WeatherVisual(Icons.Rounded.Cloud, InkSoft, tr("Niebla", "Fog", "Brouillard", "Nebel", "Nebbia"))
+    in 51..67, in 80..82 -> WeatherVisual(Icons.Rounded.Opacity, Blue, tr("Lluvia", "Rain", "Pluie", "Regen", "Pioggia"))
+    in 71..77, 85, 86 -> WeatherVisual(Icons.Rounded.AcUnit, Cyan, tr("Nieve", "Snow", "Neige", "Schnee", "Neve"))
+    95, 96, 99 -> WeatherVisual(Icons.Rounded.FlashOn, Violet, tr("Tormenta", "Thunderstorm", "Orage", "Gewitter", "Temporale"))
+    else -> WeatherVisual(Icons.Rounded.WbCloudy, InkSoft, tr("Variable", "Changeable", "Variable", "Wechselhaft", "Variabile"))
 }
 
 /**

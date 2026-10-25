@@ -19,6 +19,7 @@ import com.wakeagenda.app.ui.navigation.AppNav
 import com.wakeagenda.app.ui.theme.SyncSystemBars
 import com.wakeagenda.app.ui.theme.isDark
 import com.wakeagenda.app.ui.theme.WakeAgendaTheme
+import com.wakeagenda.app.ui.welcome.WelcomeScreen
 import com.wakeagenda.app.i18n.LanguageManager
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -51,15 +52,35 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        requestNotificationPermissionIfNeeded()
-        // Consentimiento de privacidad + inicio del SDK de anuncios + conexión con Google Play (Premium).
-        adsManager.start(this)
+        // En el primer arranque, lo primero que ve el usuario es la bienvenida (idioma y ajustes): el permiso de
+        // notificaciones y el consentimiento de anuncios esperan a que la termine.
+        if (userPrefs.onboardingDone.value) startServices()
         setContent {
             val mode by userPrefs.themeMode.collectAsStateWithLifecycle()
+            val onboardingDone by userPrefs.onboardingDone.collectAsStateWithLifecycle()
             val dark = mode.isDark()
             SyncSystemBars(dark)
-            WakeAgendaTheme(darkTheme = dark, themeMode = mode) { AppNav() }
+            WakeAgendaTheme(darkTheme = dark, themeMode = mode) {
+                if (onboardingDone) {
+                    AppNav()
+                } else {
+                    WelcomeScreen(onFinish = {
+                        userPrefs.setOnboardingDone()
+                        startServices()
+                    })
+                }
+            }
         }
+    }
+
+    private var servicesStarted = false
+
+    /** Pide el permiso de notificaciones y arranca el consentimiento + anuncios + conexión con Google Play (Premium). */
+    private fun startServices() {
+        if (servicesStarted) return
+        servicesStarted = true
+        requestNotificationPermissionIfNeeded()
+        adsManager.start(this)
     }
 
     private fun requestNotificationPermissionIfNeeded() {

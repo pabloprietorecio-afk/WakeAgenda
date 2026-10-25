@@ -149,8 +149,14 @@ class AlarmService : Service() {
         val overlay = android.provider.Settings.canDrawOverlays(this)
         return NotificationCompat.Builder(this, if (overlay) AlarmConstants.CHANNEL_ALARMS_QUIET else AlarmConstants.CHANNEL_ALARMS)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle(label.ifBlank { tr("Alarma", "Alarm") })
-            .setContentText(tr("Toca para responder y apagarla", "Tap to answer and turn it off"))
+            .setContentTitle(label.ifBlank { tr("Alarma", "Alarm", "Alarme", "Wecker", "Sveglia") })
+            .setContentText(tr(
+                "Toca para responder y apagarla",
+                "Tap to answer and turn it off",
+                "Touche pour répondre et l’éteindre",
+                "Tippe, um zu antworten und ihn auszuschalten",
+                "Tocca per rispondere e spegnerla",
+            ))
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(if (overlay) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_MAX)
             .setOngoing(true)

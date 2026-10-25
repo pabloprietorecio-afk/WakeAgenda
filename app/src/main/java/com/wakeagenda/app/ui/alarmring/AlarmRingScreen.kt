@@ -135,7 +135,7 @@ fun AlarmRingScreen(
                 SilenceAlarmButton(muted, onSilence, Modifier.align(Alignment.CenterEnd))
             }
             Text(
-                state.label.ifBlank { tr("Despierta", "Wake up") },
+                state.label.ifBlank { tr("Despierta", "Wake up", "Réveille-toi", "Wach auf", "Svegliati") },
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -178,7 +178,13 @@ fun AlarmRingScreen(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     BigButton(
-                        text = tr("SUSPENDER\n$snoozeMinutes MIN", "SNOOZE\n$snoozeMinutes MIN"),
+                        text = tr(
+                            "SUSPENDER\n$snoozeMinutes MIN",
+                            "SNOOZE\n$snoozeMinutes MIN",
+                            "REPORTER\n$snoozeMinutes MIN",
+                            "SCHLUMMERN\n$snoozeMinutes MIN",
+                            "POSTICIPA\n$snoozeMinutes MIN",
+                        ),
                         onClick = onSnooze,
                         icon = Icons.Rounded.Snooze,
                         style = ButtonStyle.Blue,
@@ -187,10 +193,22 @@ fun AlarmRingScreen(
                         trailing = {
                             // Flechas para subir o bajar los minutos de suspensión (se recuerdan para la próxima vez).
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                MinuteArrow(Icons.Rounded.KeyboardArrowUp, tr("Más minutos", "More minutes")) {
+                                MinuteArrow(Icons.Rounded.KeyboardArrowUp, tr(
+                                    "Más minutos",
+                                    "More minutes",
+                                    "Plus de minutes",
+                                    "Mehr Minuten",
+                                    "Più minuti",
+                                )) {
                                     onSnoozeMinutesChange(snoozeMinutes + 1)
                                 }
-                                MinuteArrow(Icons.Rounded.KeyboardArrowDown, tr("Menos minutos", "Fewer minutes")) {
+                                MinuteArrow(Icons.Rounded.KeyboardArrowDown, tr(
+                                    "Menos minutos",
+                                    "Fewer minutes",
+                                    "Moins de minutes",
+                                    "Weniger Minuten",
+                                    "Meno minuti",
+                                )) {
                                     onSnoozeMinutesChange(snoozeMinutes - 1)
                                 }
                             }
@@ -376,14 +394,20 @@ private fun SuccessOverlay(correct: Int, total: Int, onDone: () -> Unit) {
             Spacer(Modifier.height(16.dp))
             Text(com.wakeagenda.app.morning.MorningText.greeting(""), style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
             Text(
-                tr("Alarma desactivada", "Alarm turned off"),
+                tr("Alarma desactivada", "Alarm turned off", "Alarme désactivée", "Wecker ausgeschaltet", "Sveglia spenta"),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
             )
             if (correct > 0) {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    tr("+${correct * com.wakeagenda.app.quiz.Scoring.ALARM_CORRECT} XP · $correct de $total aciertos", "+${correct * com.wakeagenda.app.quiz.Scoring.ALARM_CORRECT} XP · $correct of $total correct"),
+                    tr(
+                        "+${correct * com.wakeagenda.app.quiz.Scoring.ALARM_CORRECT} XP · $correct de $total aciertos",
+                        "+${correct * com.wakeagenda.app.quiz.Scoring.ALARM_CORRECT} XP · $correct of $total correct",
+                        "+${correct * com.wakeagenda.app.quiz.Scoring.ALARM_CORRECT} XP · $correct bonnes réponses sur $total",
+                        "+${correct * com.wakeagenda.app.quiz.Scoring.ALARM_CORRECT} XP · $correct von $total richtig",
+                        "+${correct * com.wakeagenda.app.quiz.Scoring.ALARM_CORRECT} XP · $correct corrette su $total",
+                    ),
                     style = MaterialTheme.typography.titleMedium,
                     color = com.wakeagenda.app.ui.theme.Amber,
                 )

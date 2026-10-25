@@ -79,7 +79,16 @@ val BigControlHeight = 60.dp
 private val CompactControlHeight = 46.dp
 
 private val ShadowTint = Color(0x332F5BA8)
-private val dayLetters = listOf("L", "M", "X", "J", "V", "S", "D")
+/** Inicial de cada día, de lunes a domingo, en el idioma activo (L M X J V S D · M T W T F S S · L M M J V S D · M D M D F S S · L M M G V S D). */
+private fun dayLetters(): List<String> = listOf(
+    tr("L", "M", "L", "M", "L"),
+    tr("M", "T", "M", "D", "M"),
+    tr("X", "W", "M", "M", "M"),
+    tr("J", "T", "J", "D", "G"),
+    tr("V", "F", "V", "F", "V"),
+    tr("S", "S", "S", "S", "S"),
+    tr("D", "S", "D", "S", "D"),
+)
 
 enum class ButtonStyle { Orange, Blue, Green, Danger, Soft }
 
@@ -297,7 +306,13 @@ fun WakeLogo(modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.headlineMedium,
             )
             Text(
-                tr("Despierta · Organiza · Vive mejor", "Wake up · Organize · Live better"),
+                tr(
+                    "Despierta · Organiza · Vive mejor",
+                    "Wake up · Organize · Live better",
+                    "Réveille-toi · Organise-toi · Vis mieux",
+                    "Aufwachen · Organisieren · Besser leben",
+                    "Svegliati · Organizzati · Vivi meglio",
+                ),
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -488,7 +503,7 @@ fun SunriseHeader(
     }
 }
 
-/** Círculos de los días de la semana (L M X J V S D). Si [onToggle] es null, son solo informativos. */
+/** Círculos de los días de la semana (con la inicial de cada día en el idioma activo). Si [onToggle] es null, son solo informativos. */
 @Composable
 fun DayCircles(
     mask: Int,
@@ -513,7 +528,7 @@ fun DayCircles(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    dayLetters[day.value - 1],
+                    dayLetters()[day.value - 1],
                     fontSize = textSize.sp,
                     style = MaterialTheme.typography.titleMedium,
                     color = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,

@@ -80,9 +80,21 @@ class RadioService : Service() {
         return NotificationCompat.Builder(this, CHANNEL_RADIO)
             .setSmallIcon(android.R.drawable.ic_media_play)
             .setContentTitle(state.station ?: "Radio")
-            .setContentText(if (state.status == RadioStatus.Loading) tr("Conectando…", "Connecting…") else tr("Sonando", "Playing"))
+            .setContentText(if (state.status == RadioStatus.Loading) tr(
+                "Conectando…",
+                "Connecting…",
+                "Connexion…",
+                "Verbinde …",
+                "Connessione…",
+            ) else tr(
+                "Sonando",
+                "Playing",
+                "En lecture",
+                "Läuft",
+                "In riproduzione",
+            ))
             .setContentIntent(open)
-            .addAction(android.R.drawable.ic_media_pause, tr("Parar", "Stop"), stop)
+            .addAction(android.R.drawable.ic_media_pause, tr("Parar", "Stop", "Arrêter", "Stopp", "Ferma"), stop)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)

@@ -128,83 +128,563 @@ private enum class IdeaCategory(
     private val ideasFn: () -> List<IdeaItem>,
 ) {
     RESTAURANTS(
-        { tr("Restaurantes", "Restaurants") }, Icons.Rounded.Restaurant, PlaceKind.RESTAURANT, { tr("restaurante", "restaurant") },
+        { tr(
+            "Restaurantes",
+            "Restaurants",
+            "Restaurants",
+            "Restaurants",
+            "Ristoranti",
+        ) }, Icons.Rounded.Restaurant, PlaceKind.RESTAURANT, { tr(
+            "restaurante",
+            "restaurant",
+            "restaurant",
+            "Restaurant",
+            "ristorante",
+        ) },
         { listOf(
-            IdeaItem(tr("Cena sorpresa", "Surprise dinner"), tr("Reserva en su restaurante favorito y no se lo cuentes hasta llegar.", "Book their favorite restaurant and don't tell them until you arrive.")),
-            IdeaItem(tr("Una cocina nueva", "A new cuisine"), tr("Prueba un país que nunca hayáis probado: japonés, etíope, peruano…", "Try a country's food you've never tried: Japanese, Ethiopian, Peruvian…")),
-            IdeaItem(tr("Brunch de domingo", "Sunday brunch"), tr("Un plan tranquilo, con tiempo para charlar y sin prisas.", "A relaxed plan, with time to chat and no rush.")),
+            IdeaItem(tr(
+                "Cena sorpresa",
+                "Surprise dinner",
+                "Dîner surprise",
+                "Überraschungsessen",
+                "Cena a sorpresa",
+            ), tr(
+                "Reserva en su restaurante favorito y no se lo cuentes hasta llegar.",
+                "Book their favorite restaurant and don't tell them until you arrive.",
+                "Réserve son restaurant préféré et ne lui dis rien avant d’arriver.",
+                "Reserviere sein Lieblingsrestaurant und sag erst vor Ort Bescheid.",
+                "Prenota il suo ristorante preferito e non dirglielo finché non arrivate.",
+            )),
+            IdeaItem(tr(
+                "Una cocina nueva",
+                "A new cuisine",
+                "Une nouvelle cuisine",
+                "Eine neue Küche",
+                "Una cucina nuova",
+            ), tr(
+                "Prueba un país que nunca hayáis probado: japonés, etíope, peruano…",
+                "Try a country's food you've never tried: Japanese, Ethiopian, Peruvian…",
+                "Goûte la cuisine d’un pays que tu n’as jamais essayée\u00A0: japonaise, éthiopienne, péruvienne…",
+                "Probiere die Küche eines Landes, die du noch nie ausprobiert hast: japanisch, äthiopisch, peruanisch …",
+                "Prova la cucina di un paese che non hai mai provato: giapponese, etiope, peruviana…",
+            )),
+            IdeaItem(tr(
+                "Brunch de domingo",
+                "Sunday brunch",
+                "Brunch du dimanche",
+                "Sonntagsbrunch",
+                "Brunch della domenica",
+            ), tr(
+                "Un plan tranquilo, con tiempo para charlar y sin prisas.",
+                "A relaxed plan, with time to chat and no rush.",
+                "Un plan tranquille, avec le temps de discuter sans se presser.",
+                "Ein entspannter Plan, mit Zeit zum Plaudern und ohne Eile.",
+                "Un piano rilassato, con tempo per chiacchierare e senza fretta.",
+            )),
         ) },
     ),
     CAFES(
-        { tr("Cafés y postres", "Cafés and desserts") }, Icons.Rounded.LocalCafe, PlaceKind.CAFE, { tr("café o pastelería", "café or bakery") },
+        { tr(
+            "Cafés y postres",
+            "Cafés and desserts",
+            "Cafés et desserts",
+            "Cafés und Desserts",
+            "Caffè e dolci",
+        ) }, Icons.Rounded.LocalCafe, PlaceKind.CAFE, { tr(
+            "café o pastelería",
+            "café or bakery",
+            "café ou boulangerie",
+            "Café oder Bäckerei",
+            "caffè o panetteria",
+        ) },
         { listOf(
-            IdeaItem(tr("Merienda tranquila", "Quiet afternoon snack"), tr("Un café, un buen trozo de tarta y esa charla pendiente.", "A coffee, a good slice of cake and that conversation you owe each other.")),
-            IdeaItem(tr("Tarta de cumpleaños", "Birthday cake"), tr("Encárgala con su sabor preferido y añade una vela.", "Order it in their favorite flavor and add a candle.")),
-            IdeaItem(tr("Ruta de chocolate", "Chocolate trail"), tr("Visita una chocolatería con encanto y comparte una taza espesa.", "Visit a charming chocolate shop and share a thick cup.")),
+            IdeaItem(tr(
+                "Merienda tranquila",
+                "Quiet afternoon snack",
+                "Goûter tranquille",
+                "Ruhiger Nachmittagssnack",
+                "Merenda tranquilla",
+            ), tr(
+                "Un café, un buen trozo de tarta y esa charla pendiente.",
+                "A coffee, a good slice of cake and that conversation you owe each other.",
+                "Un café, une belle part de gâteau et cette conversation que vous vous devez.",
+                "Ein Kaffee, ein gutes Stück Kuchen und das Gespräch, das ihr euch schuldet.",
+                "Un caffè, una bella fetta di torta e quella conversazione che vi dovete.",
+            )),
+            IdeaItem(tr(
+                "Tarta de cumpleaños",
+                "Birthday cake",
+                "Gâteau d’anniversaire",
+                "Geburtstagstorte",
+                "Torta di compleanno",
+            ), tr(
+                "Encárgala con su sabor preferido y añade una vela.",
+                "Order it in their favorite flavor and add a candle.",
+                "Commande-la à son parfum préféré et ajoute une bougie.",
+                "Bestelle sie in seiner Lieblingssorte und stecke eine Kerze darauf.",
+                "Ordinala al suo gusto preferito e aggiungi una candelina.",
+            )),
+            IdeaItem(tr(
+                "Ruta de chocolate",
+                "Chocolate trail",
+                "Parcours chocolat",
+                "Schokoladenroute",
+                "Percorso al cioccolato",
+            ), tr(
+                "Visita una chocolatería con encanto y comparte una taza espesa.",
+                "Visit a charming chocolate shop and share a thick cup.",
+                "Passe dans une jolie chocolaterie et partagez un chocolat chaud bien épais.",
+                "Besuche eine charmante Chocolaterie und teilt euch eine dicke Tasse.",
+                "Visita una graziosa cioccolateria e dividete una tazza densa.",
+            )),
         ) },
     ),
     LEISURE(
-        { tr("Planes de ocio", "Leisure plans") }, Icons.Rounded.Movie, PlaceKind.LEISURE, { tr("plan de ocio", "leisure plan") },
+        { tr(
+            "Planes de ocio",
+            "Leisure plans",
+            "Plans loisirs",
+            "Freizeitpläne",
+            "Piani per il tempo libero",
+        ) }, Icons.Rounded.Movie, PlaceKind.LEISURE, { tr(
+            "plan de ocio",
+            "leisure plan",
+            "plan loisirs",
+            "Freizeitplan",
+            "piano per il tempo libero",
+        ) },
         { listOf(
-            IdeaItem(tr("Noche de cine", "Movie night"), tr("Elige un estreno o una película de culto y no olvides las palomitas.", "Pick a new release or a cult classic and don't forget the popcorn.")),
-            IdeaItem(tr("Bolos o juegos", "Bowling or games"), tr("Un plan divertido para grupos, con partida y picoteo.", "A fun plan for groups, with a game and snacks.")),
-            IdeaItem(tr("Escape room", "Escape room"), tr("Un reto en equipo; perfecto para cumpleaños de amigos.", "A team challenge; perfect for friends' birthdays.")),
+            IdeaItem(tr(
+                "Noche de cine",
+                "Movie night",
+                "Soirée cinéma",
+                "Filmabend",
+                "Serata al cinema",
+            ), tr(
+                "Elige un estreno o una película de culto y no olvides las palomitas.",
+                "Pick a new release or a cult classic and don't forget the popcorn.",
+                "Choisis une nouveauté ou un classique culte, et n’oublie pas le pop-corn.",
+                "Wähle eine Neuerscheinung oder einen Kultklassiker und vergiss das Popcorn nicht.",
+                "Scegli un’uscita recente o un cult e non dimenticare i popcorn.",
+            )),
+            IdeaItem(tr(
+                "Bolos o juegos",
+                "Bowling or games",
+                "Bowling ou jeux",
+                "Bowling oder Spiele",
+                "Bowling o giochi",
+            ), tr(
+                "Un plan divertido para grupos, con partida y picoteo.",
+                "A fun plan for groups, with a game and snacks.",
+                "Un plan sympa en groupe, avec un jeu et des snacks.",
+                "Ein lustiger Plan für Gruppen, mit Spiel und Snacks.",
+                "Un piano divertente per gruppi, con un gioco e qualcosa da sgranocchiare.",
+            )),
+            IdeaItem(tr(
+                "Escape room",
+                "Escape room",
+                "Escape game",
+                "Escape Room",
+                "Escape room",
+            ), tr(
+                "Un reto en equipo; perfecto para cumpleaños de amigos.",
+                "A team challenge; perfect for friends' birthdays.",
+                "Un défi en équipe, parfait pour l’anniversaire d’un ami.",
+                "Eine Teamherausforderung – perfekt für Geburtstage unter Freunden.",
+                "Una sfida di squadra, perfetta per i compleanni tra amici.",
+            )),
         ) },
     ),
     CULTURE(
-        { tr("Cultura", "Culture") }, Icons.Rounded.Museum, PlaceKind.CULTURE, { tr("museo o galería", "museum or gallery") },
+        { tr(
+            "Cultura",
+            "Culture",
+            "Culture",
+            "Kultur",
+            "Cultura",
+        ) }, Icons.Rounded.Museum, PlaceKind.CULTURE, { tr(
+            "museo o galería",
+            "museum or gallery",
+            "musée ou galerie",
+            "Museum oder Galerie",
+            "museo o galleria",
+        ) },
         { listOf(
-            IdeaItem(tr("Exposición del mes", "Exhibition of the month"), tr("Mira qué exposición hay en tu ciudad y reserva entrada.", "See what exhibition is on in your city and book a ticket.")),
-            IdeaItem(tr("Visita guiada", "Guided tour"), tr("Descubre tu propia ciudad con ojos de turista.", "Discover your own city through a tourist's eyes.")),
-            IdeaItem(tr("Concierto o teatro", "Concert or theater"), tr("Un plan para hacer en pareja o con amigos que se recuerda.", "A memorable plan for a couple or friends.")),
+            IdeaItem(tr(
+                "Exposición del mes",
+                "Exhibition of the month",
+                "Exposition du mois",
+                "Ausstellung des Monats",
+                "Mostra del mese",
+            ), tr(
+                "Mira qué exposición hay en tu ciudad y reserva entrada.",
+                "See what exhibition is on in your city and book a ticket.",
+                "Regarde quelle exposition est à l’affiche dans ta ville et réserve un billet.",
+                "Sieh nach, welche Ausstellung in deiner Stadt läuft, und buche ein Ticket.",
+                "Scopri quale mostra c’è nella tua città e prenota un biglietto.",
+            )),
+            IdeaItem(tr(
+                "Visita guiada",
+                "Guided tour",
+                "Visite guidée",
+                "Führung",
+                "Visita guidata",
+            ), tr(
+                "Descubre tu propia ciudad con ojos de turista.",
+                "Discover your own city through a tourist's eyes.",
+                "Découvre ta propre ville avec des yeux de touriste.",
+                "Entdecke deine eigene Stadt mit den Augen eines Touristen.",
+                "Scopri la tua città con gli occhi di un turista.",
+            )),
+            IdeaItem(tr(
+                "Concierto o teatro",
+                "Concert or theater",
+                "Concert ou théâtre",
+                "Konzert oder Theater",
+                "Concerto o teatro",
+            ), tr(
+                "Un plan para hacer en pareja o con amigos que se recuerda.",
+                "A memorable plan for a couple or friends.",
+                "Un plan mémorable à deux ou entre amis.",
+                "Ein unvergesslicher Plan für Paare oder Freunde.",
+                "Un piano memorabile per una coppia o per amici.",
+            )),
         ) },
     ),
     NATURE(
-        { tr("Naturaleza", "Nature") }, Icons.Rounded.Park, PlaceKind.NATURE, { tr("parque o zona verde", "park or green space") },
+        { tr(
+            "Naturaleza",
+            "Nature",
+            "Nature",
+            "Natur",
+            "Natura",
+        ) }, Icons.Rounded.Park, PlaceKind.NATURE, { tr(
+            "parque o zona verde",
+            "park or green space",
+            "parc ou espace vert",
+            "Park oder Grünfläche",
+            "parco o area verde",
+        ) },
         { listOf(
-            IdeaItem(tr("Picnic en el parque", "Picnic in the park"), tr("Una manta, algo rico y el móvil guardado en la mochila.", "A blanket, something tasty and your phone tucked away in the backpack.")),
-            IdeaItem(tr("Paseo al atardecer", "Sunset walk"), tr("Treinta minutos andando bajan el ritmo del día.", "Thirty minutes of walking slows down the day.")),
-            IdeaItem(tr("Ruta fácil", "Easy hike"), tr("Elige un sendero corto y apto para todos.", "Pick a short trail suitable for everyone.")),
+            IdeaItem(tr(
+                "Picnic en el parque",
+                "Picnic in the park",
+                "Pique-nique au parc",
+                "Picknick im Park",
+                "Picnic al parco",
+            ), tr(
+                "Una manta, algo rico y el móvil guardado en la mochila.",
+                "A blanket, something tasty and your phone tucked away in the backpack.",
+                "Une couverture, quelque chose de bon et ton téléphone rangé au fond du sac à dos.",
+                "Eine Decke, etwas Leckeres und das Handy im Rucksack verstaut.",
+                "Una coperta, qualcosa di buono e il telefono nascosto nello zaino.",
+            )),
+            IdeaItem(tr(
+                "Paseo al atardecer",
+                "Sunset walk",
+                "Promenade au coucher du soleil",
+                "Spaziergang bei Sonnenuntergang",
+                "Passeggiata al tramonto",
+            ), tr(
+                "Treinta minutos andando bajan el ritmo del día.",
+                "Thirty minutes of walking slows down the day.",
+                "Trente minutes de marche ralentissent la journée.",
+                "Dreißig Minuten Gehen entschleunigen den Tag.",
+                "Trenta minuti di cammino rallentano la giornata.",
+            )),
+            IdeaItem(tr(
+                "Ruta fácil",
+                "Easy hike",
+                "Randonnée facile",
+                "Leichte Wanderung",
+                "Escursione facile",
+            ), tr(
+                "Elige un sendero corto y apto para todos.",
+                "Pick a short trail suitable for everyone.",
+                "Choisis un petit sentier adapté à tous.",
+                "Wähle einen kurzen Weg, der für alle geeignet ist.",
+                "Scegli un breve sentiero adatto a tutti.",
+            )),
         ) },
     ),
     WELLNESS(
-        { tr("Bienestar", "Wellness") }, Icons.Rounded.Spa, PlaceKind.WELLNESS, { tr("spa o centro de bienestar", "spa or wellness center") },
+        { tr(
+            "Bienestar",
+            "Wellness",
+            "Bien-être",
+            "Wellness",
+            "Benessere",
+        ) }, Icons.Rounded.Spa, PlaceKind.WELLNESS, { tr(
+            "spa o centro de bienestar",
+            "spa or wellness center",
+            "spa ou centre de bien-être",
+            "Spa oder Wellnesscenter",
+            "spa o centro benessere",
+        ) },
         { listOf(
-            IdeaItem(tr("Tarde de spa", "Spa afternoon"), tr("Circuito de agua y relax: un regalo que siempre acierta.", "A water circuit and relaxation: a gift that always hits the mark.")),
-            IdeaItem(tr("Masaje en pareja", "Couples massage"), tr("Desconectar juntos también es celebrar.", "Switching off together is also a celebration.")),
-            IdeaItem(tr("Clase de yoga", "Yoga class"), tr("Una sesión suave para empezar la semana con calma.", "A gentle session to start the week calmly.")),
+            IdeaItem(tr(
+                "Tarde de spa",
+                "Spa afternoon",
+                "Après-midi spa",
+                "Spa-Nachmittag",
+                "Pomeriggio alla spa",
+            ), tr(
+                "Circuito de agua y relax: un regalo que siempre acierta.",
+                "A water circuit and relaxation: a gift that always hits the mark.",
+                "Un parcours aquatique et de la détente\u00A0: un cadeau qui fait toujours mouche.",
+                "Wasserkreislauf und Entspannung: ein Geschenk, das immer ankommt.",
+                "Un percorso d’acqua e relax: un regalo che fa sempre centro.",
+            )),
+            IdeaItem(tr(
+                "Masaje en pareja",
+                "Couples massage",
+                "Massage en duo",
+                "Paarmassage",
+                "Massaggio di coppia",
+            ), tr(
+                "Desconectar juntos también es celebrar.",
+                "Switching off together is also a celebration.",
+                "Se déconnecter ensemble, c’est aussi une façon de fêter.",
+                "Gemeinsam abzuschalten ist auch ein Fest.",
+                "Staccare insieme è anche una celebrazione.",
+            )),
+            IdeaItem(tr(
+                "Clase de yoga",
+                "Yoga class",
+                "Cours de yoga",
+                "Yoga-Kurs",
+                "Lezione di yoga",
+            ), tr(
+                "Una sesión suave para empezar la semana con calma.",
+                "A gentle session to start the week calmly.",
+                "Une séance en douceur pour commencer la semaine sereinement.",
+                "Eine sanfte Einheit für einen ruhigen Wochenstart.",
+                "Una sessione dolce per iniziare la settimana con calma.",
+            )),
         ) },
     ),
     GIFTS(
-        { tr("Regalos y flores", "Gifts and flowers") }, Icons.Rounded.CardGiftcard, PlaceKind.GIFTS, { tr("tienda de regalos o floristería", "gift shop or florist") },
+        { tr(
+            "Regalos y flores",
+            "Gifts and flowers",
+            "Cadeaux et fleurs",
+            "Geschenke und Blumen",
+            "Regali e fiori",
+        ) }, Icons.Rounded.CardGiftcard, PlaceKind.GIFTS, { tr(
+            "tienda de regalos o floristería",
+            "gift shop or florist",
+            "boutique de cadeaux ou fleuriste",
+            "Geschenkeladen oder Blumengeschäft",
+            "negozio di regali o fioraio",
+        ) },
         { listOf(
-            IdeaItem(tr("Ramo de flores", "Bouquet of flowers"), tr("Con su color preferido y una nota escrita a mano.", "In their favorite color with a handwritten note.")),
-            IdeaItem(tr("Libro dedicado", "Inscribed book"), tr("Elige un título que le encaje y escribe unas líneas en la primera página.", "Pick a title that suits them and write a few lines on the first page.")),
-            IdeaItem(tr("Álbum de recuerdos", "Memory album"), tr("Reúne fotos del año y prepara una pequeña presentación.", "Gather photos from the year and prepare a small presentation.")),
+            IdeaItem(tr(
+                "Ramo de flores",
+                "Bouquet of flowers",
+                "Bouquet de fleurs",
+                "Blumenstrauß",
+                "Mazzo di fiori",
+            ), tr(
+                "Con su color preferido y una nota escrita a mano.",
+                "In their favorite color with a handwritten note.",
+                "Dans sa couleur préférée, avec un mot écrit à la main.",
+                "In seiner Lieblingsfarbe, mit handgeschriebener Karte.",
+                "Nel suo colore preferito con un biglietto scritto a mano.",
+            )),
+            IdeaItem(tr(
+                "Libro dedicado",
+                "Inscribed book",
+                "Livre dédicacé",
+                "Buch mit Widmung",
+                "Libro con dedica",
+            ), tr(
+                "Elige un título que le encaje y escribe unas líneas en la primera página.",
+                "Pick a title that suits them and write a few lines on the first page.",
+                "Choisis un titre qui lui correspond et écris quelques lignes sur la première page.",
+                "Wähle einen Titel, der zu ihm passt, und schreibe ein paar Zeilen auf die erste Seite.",
+                "Scegli un titolo adatto a lui e scrivi qualche riga sulla prima pagina.",
+            )),
+            IdeaItem(tr(
+                "Álbum de recuerdos",
+                "Memory album",
+                "Album souvenirs",
+                "Erinnerungsalbum",
+                "Album dei ricordi",
+            ), tr(
+                "Reúne fotos del año y prepara una pequeña presentación.",
+                "Gather photos from the year and prepare a small presentation.",
+                "Rassemble les photos de l’année et prépare une petite présentation.",
+                "Sammle Fotos aus dem Jahr und bereite eine kleine Präsentation vor.",
+                "Raccogli le foto dell’anno e prepara una piccola presentazione.",
+            )),
         ) },
     ),
     NIGHTLIFE(
-        { tr("Fiesta y copas", "Party and drinks") }, Icons.Rounded.Nightlife, PlaceKind.NIGHTLIFE, { tr("bar o local de ocio nocturno", "bar or nightlife venue") },
+        { tr(
+            "Fiesta y copas",
+            "Party and drinks",
+            "Fête et boissons",
+            "Party und Drinks",
+            "Festa e drink",
+        ) }, Icons.Rounded.Nightlife, PlaceKind.NIGHTLIFE, { tr(
+            "bar o local de ocio nocturno",
+            "bar or nightlife venue",
+            "bar ou lieu de sortie nocturne",
+            "Bar oder Nachtlokal",
+            "bar o locale notturno",
+        ) },
         { listOf(
-            IdeaItem(tr("Brindis con amigos", "Toast with friends"), tr("Reúne a los de siempre en un sitio con buena música.", "Gather the usual crowd somewhere with good music.")),
-            IdeaItem(tr("Fiesta temática", "Theme party"), tr("Disfraces, música de una época y una tarta para soplar.", "Costumes, music from an era and a cake to blow candles on.")),
-            IdeaItem(tr("Karaoke", "Karaoke"), tr("Cantar mal juntos es de los mejores planes.", "Singing badly together is one of the best plans.")),
+            IdeaItem(tr(
+                "Brindis con amigos",
+                "Toast with friends",
+                "Un toast entre amis",
+                "Anstoßen mit Freunden",
+                "Brindisi con gli amici",
+            ), tr(
+                "Reúne a los de siempre en un sitio con buena música.",
+                "Gather the usual crowd somewhere with good music.",
+                "Réunis la bande habituelle dans un endroit avec de la bonne musique.",
+                "Versammle die übliche Runde an einem Ort mit guter Musik.",
+                "Riunisci la solita compagnia in un posto con della buona musica.",
+            )),
+            IdeaItem(tr(
+                "Fiesta temática",
+                "Theme party",
+                "Fête à thème",
+                "Mottoparty",
+                "Festa a tema",
+            ), tr(
+                "Disfraces, música de una época y una tarta para soplar.",
+                "Costumes, music from an era and a cake to blow candles on.",
+                "Des déguisements, la musique d’une époque et un gâteau avec des bougies à souffler.",
+                "Kostüme, Musik aus einer Epoche und eine Torte zum Kerzenausblasen.",
+                "Costumi, musica di un’epoca e una torta con le candeline da spegnere.",
+            )),
+            IdeaItem(tr(
+                "Karaoke",
+                "Karaoke",
+                "Karaoké",
+                "Karaoke",
+                "Karaoke",
+            ), tr(
+                "Cantar mal juntos es de los mejores planes.",
+                "Singing badly together is one of the best plans.",
+                "Chanter faux ensemble, c’est l’un des meilleurs plans.",
+                "Gemeinsam schlecht zu singen ist einer der besten Pläne.",
+                "Cantare male insieme è uno dei piani migliori.",
+            )),
         ) },
     ),
     GETAWAYS(
-        { tr("Escapadas", "Getaways") }, Icons.Rounded.Hotel, PlaceKind.GETAWAY, { tr("alojamiento", "accommodation") },
+        { tr(
+            "Escapadas",
+            "Getaways",
+            "Escapades",
+            "Kurztrips",
+            "Gite fuori porta",
+        ) }, Icons.Rounded.Hotel, PlaceKind.GETAWAY, { tr(
+            "alojamiento",
+            "accommodation",
+            "hébergement",
+            "Unterkunft",
+            "alloggio",
+        ) },
         { listOf(
-            IdeaItem(tr("Fin de semana fuera", "Weekend away"), tr("Una escapada corta sin grandes planes cambia el ánimo.", "A short getaway with no big plans lifts your mood.")),
-            IdeaItem(tr("Hotel con encanto", "Charming hotel"), tr("Un detalle diferente para un aniversario.", "A different touch for an anniversary.")),
-            IdeaItem(tr("Casa rural", "Country house"), tr("Naturaleza, chimenea y tiempo sin pantallas.", "Nature, a fireplace and time without screens.")),
+            IdeaItem(tr(
+                "Fin de semana fuera",
+                "Weekend away",
+                "Week-end à l’extérieur",
+                "Wochenendtrip",
+                "Weekend fuori porta",
+            ), tr(
+                "Una escapada corta sin grandes planes cambia el ánimo.",
+                "A short getaway with no big plans lifts your mood.",
+                "Une petite escapade sans grands projets remonte le moral.",
+                "Ein kurzer Ausflug ohne große Pläne hebt die Stimmung.",
+                "Una breve fuga senza grandi programmi tira su il morale.",
+            )),
+            IdeaItem(tr(
+                "Hotel con encanto",
+                "Charming hotel",
+                "Hôtel de charme",
+                "Charmantes Hotel",
+                "Hotel di charme",
+            ), tr(
+                "Un detalle diferente para un aniversario.",
+                "A different touch for an anniversary.",
+                "Une touche originale pour un anniversaire de couple.",
+                "Mal etwas anderes zum Jahrestag.",
+                "Un tocco diverso per un anniversario.",
+            )),
+            IdeaItem(tr(
+                "Casa rural",
+                "Country house",
+                "Maison de campagne",
+                "Landhaus",
+                "Casa di campagna",
+            ), tr(
+                "Naturaleza, chimenea y tiempo sin pantallas.",
+                "Nature, a fireplace and time without screens.",
+                "La nature, une cheminée et du temps sans écrans.",
+                "Natur, ein Kamin und Zeit ohne Bildschirme.",
+                "Natura, un camino e tempo senza schermi.",
+            )),
         ) },
     ),
     TV(
-        { tr("Televisión", "Television") }, Icons.Rounded.Tv, null, { tr("para ver hoy en la tele", "to watch on TV today") },
+        { tr(
+            "Televisión",
+            "Television",
+            "Télévision",
+            "Fernsehen",
+            "Televisione",
+        ) }, Icons.Rounded.Tv, null, { tr(
+            "para ver hoy en la tele",
+            "to watch on TV today",
+            "à regarder à la télé aujourd’hui",
+            "im Fernsehen heute zu sehen",
+            "da guardare in TV oggi",
+        ) },
         { listOf(
-            IdeaItem(tr("Noche de peli", "Movie night in"), tr("Manta, palomitas y una película elegida entre todos.", "Blanket, popcorn and a movie everyone picked.")),
-            IdeaItem(tr("Serie para dos", "Series for two"), tr("Un capítulo cada noche: un plan sencillo que se espera con ganas.", "One episode a night: a simple plan you look forward to.")),
-            IdeaItem(tr("Documental", "Documentary"), tr("Aprender algo nuevo sin salir del sofá.", "Learn something new without leaving the sofa.")),
+            IdeaItem(tr(
+                "Noche de peli",
+                "Movie night in",
+                "Soirée film à la maison",
+                "Filmabend zu Hause",
+                "Serata film a casa",
+            ), tr(
+                "Manta, palomitas y una película elegida entre todos.",
+                "Blanket, popcorn and a movie everyone picked.",
+                "Plaid, pop-corn et un film choisi par tout le monde.",
+                "Decke, Popcorn und ein Film, den alle ausgesucht haben.",
+                "Coperta, popcorn e un film scelto da tutti.",
+            )),
+            IdeaItem(tr(
+                "Serie para dos",
+                "Series for two",
+                "Série à deux",
+                "Serie für zwei",
+                "Serie per due",
+            ), tr(
+                "Un capítulo cada noche: un plan sencillo que se espera con ganas.",
+                "One episode a night: a simple plan you look forward to.",
+                "Un épisode par soir\u00A0: un plan simple dont tu te réjouis d’avance.",
+                "Eine Folge pro Abend: ein einfacher Plan, auf den man sich freut.",
+                "Un episodio a sera: un piano semplice da aspettare con piacere.",
+            )),
+            IdeaItem(tr(
+                "Documental",
+                "Documentary",
+                "Documentaire",
+                "Dokumentarfilm",
+                "Documentario",
+            ), tr(
+                "Aprender algo nuevo sin salir del sofá.",
+                "Learn something new without leaving the sofa.",
+                "Apprends quelque chose de nouveau sans quitter le canapé.",
+                "Lerne etwas Neues, ohne das Sofa zu verlassen.",
+                "Impara qualcosa di nuovo senza alzarti dal divano.",
+            )),
         ) },
     );
     val label: String get() = labelFn()
@@ -276,16 +756,34 @@ class IdeasViewModel @Inject constructor(
         viewModelScope.launch {
             val fix = places.currentLocation()
             if (fix == null) {
-                set(category, SuggestState.Message(tr("No se pudo obtener tu ubicación. Activa la ubicación del móvil e inténtalo de nuevo.", "Could not get your location. Turn on your phone's location and try again.")))
+                set(category, SuggestState.Message(tr(
+                    "No se pudo obtener tu ubicación. Activa la ubicación del móvil e inténtalo de nuevo.",
+                    "Could not get your location. Turn on your phone's location and try again.",
+                    "Impossible d’obtenir ta position. Active la localisation du téléphone et réessaie.",
+                    "Dein Standort konnte nicht ermittelt werden. Schalte die Standortfreigabe deines Handys ein und versuche es erneut.",
+                    "Impossibile ottenere la tua posizione. Attiva la posizione del telefono e riprova.",
+                )))
                 return@launch
             }
             when (val result = nearby.search(kind, fix.latitude, fix.longitude)) {
                 is NearbyResult.Success -> set(category, SuggestState.Result(result.places, 0, result.source, result.googleFailed))
-                NearbyResult.Empty -> set(category, SuggestState.Message(tr("No he encontrado sitios de este tipo cerca de ti.", "I couldn't find places of this type near you.")))
+                NearbyResult.Empty -> set(category, SuggestState.Message(tr(
+                    "No he encontrado sitios de este tipo cerca de ti.",
+                    "I couldn't find places of this type near you.",
+                    "Je n’ai pas trouvé de lieux de ce type près de chez toi.",
+                    "Ich habe keine Orte dieser Art in deiner Nähe gefunden.",
+                    "Non ho trovato luoghi di questo tipo vicino a te.",
+                )))
                 is NearbyResult.NetworkError -> set(
                     category,
                     SuggestState.Message(
-                        tr("No se pudo consultar. Comprueba tu conexión e inténtalo de nuevo.", "Could not search. Check your connection and try again.") +
+                        tr(
+                            "No se pudo consultar. Comprueba tu conexión e inténtalo de nuevo.",
+                            "Could not search. Check your connection and try again.",
+                            "Impossible de lancer la recherche. Vérifie ta connexion et réessaie.",
+                            "Die Suche war nicht möglich. Prüfe deine Verbindung und versuche es erneut.",
+                            "Impossibile cercare. Controlla la connessione e riprova.",
+                        ) +
                             if (result.detail.isBlank()) "" else "\n(${result.detail})",
                     ),
                 )
@@ -309,11 +807,23 @@ class IdeasViewModel @Inject constructor(
         viewModel_launch {
             when (val result = tvGuide.suggestions()) {
                 is TvResult.Success -> set(category, SuggestState.Tv(result.picks, 0))
-                TvResult.Empty -> set(category, SuggestState.Message(tr("Hoy no encuentro nada interesante en la tele. Prueba mañana.", "I can't find anything interesting on TV today. Try tomorrow.")))
+                TvResult.Empty -> set(category, SuggestState.Message(tr(
+                    "Hoy no encuentro nada interesante en la tele. Prueba mañana.",
+                    "I can't find anything interesting on TV today. Try tomorrow.",
+                    "Je ne trouve rien d’intéressant à la télé aujourd’hui. Réessaie demain.",
+                    "Heute finde ich nichts Interessantes im Fernsehen. Versuche es morgen.",
+                    "Oggi non trovo niente di interessante in TV. Riprova domani.",
+                )))
                 is TvResult.NetworkError -> set(
                     category,
                     SuggestState.Message(
-                        tr("No he podido cargar la programación de TV. Comprueba tu conexión e inténtalo de nuevo.", "Could not load the TV schedule. Check your connection and try again.") +
+                        tr(
+                            "No he podido cargar la programación de TV. Comprueba tu conexión e inténtalo de nuevo.",
+                            "Could not load the TV schedule. Check your connection and try again.",
+                            "Impossible de charger le programme TV. Vérifie ta connexion et réessaie.",
+                            "Das TV-Programm konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+                            "Impossibile caricare la programmazione TV. Controlla la connessione e riprova.",
+                        ) +
                             if (result.detail.isBlank()) "" else "\n(${result.detail})",
                     ),
                 )
@@ -385,13 +895,25 @@ fun IdeasScreen(onOpenPremium: () -> Unit = {}, viewModel: IdeasViewModel = hilt
             .statusBarsPadding()
             .padding(horizontal = 20.dp),
     ) {
-        ScreenHeader(tr("Ideas", "Ideas"), tr("Regalos, celebraciones y planes cerca de ti", "Gifts, celebrations and plans near you"))
+        ScreenHeader(tr(
+            "Ideas",
+            "Ideas",
+            "Idées",
+            "Ideen",
+            "Idee",
+        ), tr(
+            "Regalos, celebraciones y planes cerca de ti",
+            "Gifts, celebrations and plans near you",
+            "Cadeaux, fêtes et plans près de chez toi",
+            "Geschenke, Feiern und Pläne in deiner Nähe",
+            "Regali, feste e idee vicino a te",
+        ))
 
         Row(
             Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            FilterChip(tr("Todas", "All"), Icons.Rounded.Explore, filter == null) { filter = null }
+            FilterChip(tr("Todas", "All", "Toutes", "Alle", "Tutte"), Icons.Rounded.Explore, filter == null) { filter = null }
             IdeaCategory.entries.forEach { c ->
                 FilterChip(c.label, c.icon, filter == c.name) { filter = c.name }
             }
@@ -468,7 +990,19 @@ private fun CategorySection(
 
         when (state) {
             null -> Unit
-            SuggestState.Loading -> Text(if (category == IdeaCategory.TV) tr("Consultando la programación…", "Checking the schedule…") else tr("Buscando cerca de ti…", "Searching near you…"), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            SuggestState.Loading -> Text(if (category == IdeaCategory.TV) tr(
+                "Consultando la programación…",
+                "Checking the schedule…",
+                "Consultation du programme…",
+                "Programm wird geprüft …",
+                "Controllo del programma…",
+            ) else tr(
+                "Buscando cerca de ti…",
+                "Searching near you…",
+                "Recherche près de chez toi…",
+                "Suche in deiner Nähe …",
+                "Ricerca vicino a te…",
+            ), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             // El resultado, el aviso o el error salen en una ventana emergente (ver IdeasScreen).
             is SuggestState.Message, is SuggestState.Result, is SuggestState.Tv -> Unit
         }
@@ -495,7 +1029,7 @@ private fun SuggestionPopup(
                 }
                 SuggestState.Loading -> Unit
             }
-            BigButton(tr("Cerrar", "Close"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
+            BigButton(tr("Cerrar", "Close", "Fermer", "Schließen", "Chiudi"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
         }
     }
 }
@@ -513,7 +1047,19 @@ private fun SuggestButton(accent: Color, loading: Boolean, onClick: () -> Unit) 
     ) {
         Icon(Icons.Rounded.Explore, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(8.dp))
-        Text(if (loading) tr("Buscando…", "Searching…") else tr("Sugerir", "Suggest"), style = MaterialTheme.typography.titleMedium, color = Color.White)
+        Text(if (loading) tr(
+            "Buscando…",
+            "Searching…",
+            "Recherche…",
+            "Suche …",
+            "Ricerca…",
+        ) else tr(
+            "Sugerir",
+            "Suggest",
+            "Suggérer",
+            "Vorschlagen",
+            "Suggerisci",
+        ), style = MaterialTheme.typography.titleMedium, color = Color.White)
     }
 }
 
@@ -536,7 +1082,13 @@ private fun ResultCard(category: IdeaCategory, state: SuggestState.Result, hasGo
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    tr("Sugerencia cerca de ti · ${category.suggestion}", "Suggestion near you · ${category.suggestion}"),
+                    tr(
+                        "Sugerencia cerca de ti · ${category.suggestion}",
+                        "Suggestion near you · ${category.suggestion}",
+                        "Suggestion près de chez toi · ${category.suggestion}",
+                        "Vorschlag in deiner Nähe · ${category.suggestion}",
+                        "Suggerimento vicino a te · ${category.suggestion}",
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = accent,
                     modifier = Modifier.weight(1f),
@@ -545,7 +1097,13 @@ private fun ResultCard(category: IdeaCategory, state: SuggestState.Result, hasGo
                     active = showInfo,
                     accent = accent,
                     onClick = { showInfo = !showInfo },
-                    description = tr("¿Qué es este sitio?", "What is this place?"),
+                    description = tr(
+                        "¿Qué es este sitio?",
+                        "What is this place?",
+                        "Qu’est-ce que cet endroit\u00A0?",
+                        "Was ist das für ein Ort?",
+                        "Che posto è questo?",
+                    ),
                 )
             }
             Text(place.name, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
@@ -556,7 +1114,13 @@ private fun ResultCard(category: IdeaCategory, state: SuggestState.Result, hasGo
                 } else {
                     Text(loaded.text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
                     if (loaded.source.isNotBlank()) {
-                        Text(tr("Fuente: ${loaded.source}", "Source: ${loaded.source}"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(tr(
+                            "Fuente: ${loaded.source}",
+                            "Source: ${loaded.source}",
+                            "Source\u00A0: ${loaded.source}",
+                            "Quelle: ${loaded.source}",
+                            "Fonte: ${loaded.source}",
+                        ), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -568,7 +1132,13 @@ private fun ResultCard(category: IdeaCategory, state: SuggestState.Result, hasGo
                     Icon(Icons.Rounded.Star, contentDescription = null, tint = Amber, modifier = Modifier.size(20.dp))
                     Text(
                         " ${String.format(com.wakeagenda.app.i18n.appLocale(), "%.1f", place.rating)}" +
-                            (place.ratingCount?.let { tr(" ($it opiniones)", " ($it reviews)") } ?: "") + " · ",
+                            (place.ratingCount?.let { tr(
+                                " ($it opiniones)",
+                                " ($it reviews)",
+                                " ($it avis)",
+                                " ($it Bewertungen)",
+                                " ($it recensioni)",
+                            ) } ?: "") + " · ",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -577,17 +1147,47 @@ private fun ResultCard(category: IdeaCategory, state: SuggestState.Result, hasGo
             }
             Text(
                 when {
-                    state.source == NearbySource.GOOGLE -> tr("Mejor valorados cerca de ti. Datos de Google.", "Top rated near you. Data from Google.")
-                    state.googleFailed -> tr("Google no respondió; se muestran sitios cercanos de OpenStreetMap, sin valoraciones.", "Google did not respond; showing nearby places from OpenStreetMap, without ratings.")
-                    hasGoogleKey -> tr("Sitios cercanos de OpenStreetMap, sin valoraciones.", "Nearby places from OpenStreetMap, without ratings.")
-                    else -> tr("Ordenados por cercanía (datos de OpenStreetMap). Las valoraciones requieren activar Google Places.", "Sorted by distance (OpenStreetMap data). Ratings require enabling Google Places.")
+                    state.source == NearbySource.GOOGLE -> tr(
+                        "Mejor valorados cerca de ti. Datos de Google.",
+                        "Top rated near you. Data from Google.",
+                        "Les mieux notés près de chez toi. Données de Google.",
+                        "Am besten bewertet in deiner Nähe. Daten von Google.",
+                        "I meglio valutati vicino a te. Dati di Google.",
+                    )
+                    state.googleFailed -> tr(
+                        "Google no respondió; se muestran sitios cercanos de OpenStreetMap, sin valoraciones.",
+                        "Google did not respond; showing nearby places from OpenStreetMap, without ratings.",
+                        "Google n’a pas répondu\u00A0; voici des lieux proches d’OpenStreetMap, sans notes.",
+                        "Google hat nicht geantwortet; ich zeige Orte in der Nähe von OpenStreetMap, ohne Bewertungen.",
+                        "Google non ha risposto; mostro luoghi vicini da OpenStreetMap, senza valutazioni.",
+                    )
+                    hasGoogleKey -> tr(
+                        "Sitios cercanos de OpenStreetMap, sin valoraciones.",
+                        "Nearby places from OpenStreetMap, without ratings.",
+                        "Lieux à proximité d’OpenStreetMap, sans notes.",
+                        "Orte in der Nähe von OpenStreetMap, ohne Bewertungen.",
+                        "Luoghi vicini da OpenStreetMap, senza valutazioni.",
+                    )
+                    else -> tr(
+                        "Ordenados por cercanía (datos de OpenStreetMap). Las valoraciones requieren activar Google Places.",
+                        "Sorted by distance (OpenStreetMap data). Ratings require enabling Google Places.",
+                        "Triés par distance (données OpenStreetMap). Les notes nécessitent d’activer Google Places.",
+                        "Nach Entfernung sortiert (OpenStreetMap-Daten). Bewertungen setzen die Aktivierung von Google Places voraus.",
+                        "Ordinati per distanza (dati OpenStreetMap). Le valutazioni richiedono l’attivazione di Google Places.",
+                    )
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(4.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                ActionPill(tr("Cómo llegar", "Directions"), Icons.Rounded.Directions, accent, Modifier.weight(1f)) {
+                ActionPill(tr(
+                    "Cómo llegar",
+                    "Directions",
+                    "Itinéraire",
+                    "Route",
+                    "Indicazioni",
+                ), Icons.Rounded.Directions, accent, Modifier.weight(1f)) {
                     val uri = Uri.parse("geo:${place.latitude},${place.longitude}?q=${place.latitude},${place.longitude}(${Uri.encode(place.name)})")
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                 }
@@ -596,7 +1196,13 @@ private fun ResultCard(category: IdeaCategory, state: SuggestState.Result, hasGo
                 }
             }
             if (state.places.size > 1) {
-                ActionPill(tr("Otra sugerencia", "Another suggestion"), Icons.Rounded.Refresh, accent, Modifier.fillMaxWidth(), onClick = onNext)
+                ActionPill(tr(
+                    "Otra sugerencia",
+                    "Another suggestion",
+                    "Une autre suggestion",
+                    "Noch ein Vorschlag",
+                    "Un altro suggerimento",
+                ), Icons.Rounded.Refresh, accent, Modifier.fillMaxWidth(), onClick = onNext)
             }
         }
     }
@@ -612,7 +1218,13 @@ private fun TvResultCard(category: IdeaCategory, state: SuggestState.Tv, onNext:
     SoftCard(container = MaterialTheme.colorScheme.surface) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-                tr("Hoy en la tele · ${TvSelection.genreLabel(p.genre)}", "On TV today · ${TvSelection.genreLabel(p.genre)}"),
+                tr(
+                    "Hoy en la tele · ${TvSelection.genreLabel(p.genre)}",
+                    "On TV today · ${TvSelection.genreLabel(p.genre)}",
+                    "À la télé aujourd’hui · ${TvSelection.genreLabel(p.genre)}",
+                    "Heute im Fernsehen · ${TvSelection.genreLabel(p.genre)}",
+                    "In TV oggi · ${TvSelection.genreLabel(p.genre)}",
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = accent,
             )
@@ -632,13 +1244,25 @@ private fun TvResultCard(category: IdeaCategory, state: SuggestState.Tv, onNext:
                 )
             }
             Text(
-                tr("Programación de TDTChannels; puede cambiar. Antena 3 y laSexta no están en esta guía.", "Schedule from TDTChannels; it may change. Antena 3 and laSexta are not in this guide."),
+                tr(
+                    "Programación de TDTChannels; puede cambiar. Antena 3 y laSexta no están en esta guía.",
+                    "Schedule from TDTChannels; it may change. Antena 3 and laSexta are not in this guide.",
+                    "Programme issu de TDTChannels\u00A0; il peut changer. Antena 3 et laSexta ne figurent pas dans ce guide.",
+                    "Programm von TDTChannels; es kann sich ändern. Antena 3 und laSexta sind in diesem Programm nicht enthalten.",
+                    "Programmazione di TDTChannels; può cambiare. Antena 3 e laSexta non sono presenti in questa guida.",
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(4.dp))
             if (state.picks.size > 1) {
-                ActionPill(tr("Otra sugerencia", "Another suggestion"), Icons.Rounded.Refresh, accent, Modifier.fillMaxWidth(), onClick = onNext)
+                ActionPill(tr(
+                    "Otra sugerencia",
+                    "Another suggestion",
+                    "Une autre suggestion",
+                    "Noch ein Vorschlag",
+                    "Un altro suggerimento",
+                ), Icons.Rounded.Refresh, accent, Modifier.fillMaxWidth(), onClick = onNext)
             }
         }
     }
@@ -665,4 +1289,16 @@ private fun ActionPill(text: String, icon: ImageVector, accent: Color, modifier:
 }
 
 private fun distanceText(meters: Int): String =
-    if (meters < 1000) tr("a $meters m", "$meters m away") else { val km = String.format(com.wakeagenda.app.i18n.appLocale(), "%.1f", meters / 1000.0); tr("a $km km", "$km km away") }
+    if (meters < 1000) tr(
+        "a $meters m",
+        "$meters m away",
+        "à $meters m",
+        "$meters m entfernt",
+        "a $meters m",
+    ) else { val km = String.format(com.wakeagenda.app.i18n.appLocale(), "%.1f", meters / 1000.0); tr(
+        "a $km km",
+        "$km km away",
+        "à $km km",
+        "$km km entfernt",
+        "a $km km",
+    ) }

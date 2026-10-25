@@ -75,19 +75,37 @@ fun StatsScreen(onBack: () -> Unit, onPlay: () -> Unit, viewModel: StatsViewMode
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack, modifier = Modifier.size(52.dp)) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tr("Volver", "Back"), modifier = Modifier.size(30.dp))
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tr(
+                    "Volver",
+                    "Back",
+                    "Retour",
+                    "Zurück",
+                    "Indietro",
+                ), modifier = Modifier.size(30.dp))
             }
-            Text(tr("Estadísticas", "Statistics"), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground)
+            Text(tr(
+                "Estadísticas",
+                "Statistics",
+                "Statistiques",
+                "Statistik",
+                "Statistiche",
+            ), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground)
         }
         LevelCard(s)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StatTile(tr("Respondidas", "Answered"), s.answered.toString(), Modifier.weight(1f))
-            StatTile(tr("Aciertos", "Correct"), "${(s.accuracy * 100).toInt()}%", Modifier.weight(1f))
+            StatTile(tr("Respondidas", "Answered", "Réponses", "Beantwortet", "Risposte"), s.answered.toString(), Modifier.weight(1f))
+            StatTile(tr("Aciertos", "Correct", "Bonnes réponses", "Richtig", "Corrette"), "${(s.accuracy * 100).toInt()}%", Modifier.weight(1f))
         }
-        Text(tr("Por categoría", "By category"), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
+        Text(tr(
+            "Por categoría",
+            "By category",
+            "Par catégorie",
+            "Nach Kategorie",
+            "Per categoria",
+        ), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
         s.byCategory.forEach { CategoryRow(it) }
         BigButton(
-            text = tr("Jugar al Trivial", "Play Trivia"),
+            text = tr("Jugar al Trivial", "Play Trivia", "Jouer au quiz", "Quiz spielen", "Gioca al quiz"),
             onClick = onPlay,
             icon = Icons.Rounded.SportsEsports,
             style = ButtonStyle.Blue,
@@ -110,7 +128,13 @@ private fun LevelCard(s: StatsSummary) {
             }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
-                Text(tr("Nivel ${s.level.number} · ${s.level.title}", "Level ${s.level.number} · ${s.level.title}"), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                Text(tr(
+                    "Nivel ${s.level.number} · ${s.level.title}",
+                    "Level ${s.level.number} · ${s.level.title}",
+                    "Niveau ${s.level.number} · ${s.level.title}",
+                    "Level ${s.level.number} · ${s.level.title}",
+                    "Livello ${s.level.number} · ${s.level.title}",
+                ), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                 Text("${s.xp} XP", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -119,7 +143,13 @@ private fun LevelCard(s: StatsSummary) {
         val fraction = ((s.xp - s.level.xpForThis).toFloat() / span).coerceIn(0f, 1f)
         Bar(fraction, Amber)
         Text(
-            tr("Te faltan ${s.level.xpForNext - s.xp} XP para el nivel ${s.level.number + 1}", "${s.level.xpForNext - s.xp} XP to go for level ${s.level.number + 1}"),
+            tr(
+                "Te faltan ${s.level.xpForNext - s.xp} XP para el nivel ${s.level.number + 1}",
+                "${s.level.xpForNext - s.xp} XP to go for level ${s.level.number + 1}",
+                "Encore ${s.level.xpForNext - s.xp} XP pour le niveau ${s.level.number + 1}",
+                "Noch ${s.level.xpForNext - s.xp} XP bis Level ${s.level.number + 1}",
+                "Ancora ${s.level.xpForNext - s.xp} XP per il livello ${s.level.number + 1}",
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 6.dp),
@@ -165,12 +195,30 @@ private fun CategoryRow(stat: CategoryStat) {
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f),
                     )
-                    Text(tr("${stat.score} pts", "${stat.score} pts"), style = MaterialTheme.typography.titleMedium, color = stat.category.accent())
+                    Text(tr(
+                        "${stat.score} pts",
+                        "${stat.score} pts",
+                        "${stat.score} pts",
+                        "${stat.score} Pkt.",
+                        "${stat.score} pt",
+                    ), style = MaterialTheme.typography.titleMedium, color = stat.category.accent())
                 }
                 Spacer(Modifier.height(6.dp))
                 Bar(stat.accuracy, stat.category.accent())
                 Text(
-                    if (stat.answered == 0) tr("Aún sin respuestas", "No answers yet") else tr("${stat.correct} de ${stat.answered} aciertos", "${stat.correct} of ${stat.answered} correct"),
+                    if (stat.answered == 0) tr(
+                        "Aún sin respuestas",
+                        "No answers yet",
+                        "Aucune réponse pour l’instant",
+                        "Noch keine Antworten",
+                        "Ancora nessuna risposta",
+                    ) else tr(
+                        "${stat.correct} de ${stat.answered} aciertos",
+                        "${stat.correct} of ${stat.answered} correct",
+                        "${stat.correct} bonnes réponses sur ${stat.answered}",
+                        "${stat.correct} von ${stat.answered} richtig",
+                        "${stat.correct} corrette su ${stat.answered}",
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp),

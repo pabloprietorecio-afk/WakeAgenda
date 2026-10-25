@@ -108,7 +108,7 @@ object CalendarImport {
     }
 
     fun toEvent(raw: RawInstance, zone: ZoneId): Event = Event(
-        title = raw.title?.trim().orEmpty().ifBlank { tr("(Sin título)", "(No title)") },
+        title = raw.title?.trim().orEmpty().ifBlank { tr("(Sin título)", "(No title)", "(Sans titre)", "(Ohne Titel)", "(Senza titolo)") },
         category = categoryFor(raw.title.orEmpty()),
         startMillis = startMillis(raw, zone),
         location = raw.location?.trim().orEmpty(),

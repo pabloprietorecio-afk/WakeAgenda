@@ -11,8 +11,8 @@ import java.util.UUID
 import kotlin.coroutines.resume
 
 /**
- * Lee textos en voz alta con el motor de voz del sistema, en español y por el canal de alarma
- * (suena aunque el volumen multimedia esté bajo). Si el móvil no tiene voz en español, [speak] devuelve false
+ * Lee textos en voz alta con el motor de voz del sistema, en el idioma de la app y por el canal de alarma
+ * (suena aunque el volumen multimedia esté bajo). Si el móvil no tiene voz en ese idioma, [speak] devuelve false
  * y la pantalla sigue mostrando el texto.
  */
 class MorningSpeaker(context: Context, private val usage: Int = AudioAttributes.USAGE_ALARM) {
@@ -42,10 +42,15 @@ class MorningSpeaker(context: Context, private val usage: Int = AudioAttributes.
         }
     }
 
-    /** Habla y espera a terminar. Devuelve false si no hay voz disponible o falla. */
-    suspend fun speak(text: String): Boolean {
+    /**
+     * Habla y espera a terminar. Devuelve false si no hay voz disponible o falla.
+     * [locale] fija el idioma de la voz para este texto (por ejemplo, titulares en inglés con la interfaz
+     * en francés); sin él se usa el idioma de la app.
+     */
+    suspend fun speak(text: String, locale: Locale? = null): Boolean {
         if (!ready.await()) return false
         val engine = tts ?: return false
+        engine.setLanguage(locale ?: com.wakeagenda.app.i18n.appLocale())
         val id = UUID.randomUUID().toString()
         return suspendCancellableCoroutine { cont ->
             engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {

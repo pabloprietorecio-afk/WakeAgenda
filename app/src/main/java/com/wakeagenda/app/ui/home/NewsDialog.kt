@@ -79,7 +79,13 @@ fun NewsDialog(
         SoftCard {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(tr("Noticias", "News"), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                    Text(tr(
+                        "Noticias",
+                        "News",
+                        "Actualités",
+                        "Nachrichten",
+                        "Notizie",
+                    ), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
                     if (result is NewsResult.Headlines) {
                         val reading = readingIndex >= 0
                         Surface(
@@ -95,7 +101,19 @@ fun NewsDialog(
                             ) {
                                 Icon(
                                     if (reading) Icons.Rounded.Stop else Icons.Rounded.RecordVoiceOver,
-                                    contentDescription = if (reading) tr("Parar la lectura", "Stop reading") else tr("Leer las noticias en voz alta", "Read the news aloud"),
+                                    contentDescription = if (reading) tr(
+                                        "Parar la lectura",
+                                        "Stop reading",
+                                        "Arrêter la lecture",
+                                        "Vorlesen beenden",
+                                        "Interrompi la lettura",
+                                    ) else tr(
+                                        "Leer las noticias en voz alta",
+                                        "Read the news aloud",
+                                        "Lire les actualités à voix haute",
+                                        "Nachrichten vorlesen",
+                                        "Leggi le notizie ad alta voce",
+                                    ),
                                     tint = Color.White,
                                     modifier = Modifier.size(26.dp),
                                 )
@@ -112,7 +130,13 @@ fun NewsDialog(
                     ) {
                         result.items.forEachIndexed { index, item -> NewsItemRow(item, highlighted = index == readingIndex) }
                         Text(
-                            tr("Toca una noticia para abrirla en el navegador.", "Tap a story to open it in your browser."),
+                            tr(
+                                "Toca una noticia para abrirla en el navegador.",
+                                "Tap a story to open it in your browser.",
+                                "Touche un article pour l’ouvrir dans ton navigateur.",
+                                "Tippe auf eine Meldung, um sie im Browser zu öffnen.",
+                                "Tocca una notizia per aprirla nel browser.",
+                            ),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 6.dp),
@@ -126,7 +150,13 @@ fun NewsDialog(
                         showTv = true
                     }, Modifier.weight(1f), ButtonStyle.Green, compact = true)
                 }
-                BigButton(tr("Cerrar", "Close"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
+                BigButton(tr(
+                    "Cerrar",
+                    "Close",
+                    "Fermer",
+                    "Schließen",
+                    "Chiudi",
+                ), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
             }
         }
     }

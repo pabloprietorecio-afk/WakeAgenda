@@ -3,17 +3,17 @@ package com.wakeagenda.app.domain.model
 import com.wakeagenda.app.i18n.tr
 import java.time.DayOfWeek
 
-enum class RepeatMode(private val es: String, private val en: String) {
-    ONCE("Una vez", "Once"),
-    DAILY("Diaria", "Daily"),
-    WEEKDAYS("Lun a vie", "Mon to Fri"),
-    WEEKENDS("Fines de semana", "Weekends"),
-    CUSTOM("Personalizada", "Custom"),
+enum class RepeatMode(private val es: String, private val en: String, private val fr: String, private val de: String, private val ita: String) {
+    ONCE("Una vez", "Once", "Une fois", "Einmalig", "Una volta"),
+    DAILY("Diaria", "Daily", "Quotidienne", "Täglich", "Giornaliera"),
+    WEEKDAYS("Lun a vie", "Mon to Fri", "Lun à ven", "Mo bis Fr", "Lun a ven"),
+    WEEKENDS("Fines de semana", "Weekends", "Week-ends", "Wochenenden", "Weekend"),
+    CUSTOM("Personalizada", "Custom", "Personnalisée", "Benutzerdefiniert", "Personalizzata"),
     /** Periódica: cada N días/semanas/meses/años desde una fecha (ver [Alarm.repeatUnit]). */
-    EVERY("Periódica", "Recurring"),
+    EVERY("Periódica", "Recurring", "Périodique", "Regelmäßig", "Periodica"),
     ;
 
-    val label: String get() = tr(es, en)
+    val label: String get() = tr(es, en, fr, de, ita)
 }
 
 /** Bit 0 = lunes ... bit 6 = domingo. */
@@ -58,30 +58,30 @@ data class Alarm(
         }
 }
 
-enum class EventCategory(private val es: String, private val en: String) {
-    PERSONAL("Personal", "Personal"),
-    WORK("Trabajo", "Work"),
-    HEALTH("Salud", "Health"),
-    TRAVEL("Viajes", "Travel"),
-    STUDIES("Estudios", "Studies"),
-    FAMILY("Familia", "Family"),
-    BIRTHDAY("Cumpleaños", "Birthday"),
-    ANNIVERSARY("Aniversarios", "Anniversaries"),
+enum class EventCategory(private val es: String, private val en: String, private val fr: String, private val de: String, private val ita: String) {
+    PERSONAL("Personal", "Personal", "Personnel", "Persönlich", "Personale"),
+    WORK("Trabajo", "Work", "Travail", "Arbeit", "Lavoro"),
+    HEALTH("Salud", "Health", "Santé", "Gesundheit", "Salute"),
+    TRAVEL("Viajes", "Travel", "Voyages", "Reisen", "Viaggi"),
+    STUDIES("Estudios", "Studies", "Études", "Studium", "Studi"),
+    FAMILY("Familia", "Family", "Famille", "Familie", "Famiglia"),
+    BIRTHDAY("Cumpleaños", "Birthday", "Anniversaire", "Geburtstag", "Compleanno"),
+    ANNIVERSARY("Aniversarios", "Anniversaries", "Anniversaires de couple", "Jahrestage", "Anniversari"),
     ;
 
-    val label: String get() = tr(es, en)
+    val label: String get() = tr(es, en, fr, de, ita)
 }
 
 /** Cada cuánto se repite un evento. */
-enum class EventRepeat(private val es: String, private val en: String) {
-    NONE("No se repite", "Does not repeat"),
-    DAILY("Cada N días", "Every N days"),
-    WEEKLY("Cada N semanas", "Every N weeks"),
-    MONTHLY("Cada N meses", "Every N months"),
-    YEARLY("Cada N años", "Every N years"),
+enum class EventRepeat(private val es: String, private val en: String, private val fr: String, private val de: String, private val ita: String) {
+    NONE("No se repite", "Does not repeat", "Ne se répète pas", "Wiederholt sich nicht", "Non si ripete"),
+    DAILY("Cada N días", "Every N days", "Tous les N jours", "Alle N Tage", "Ogni N giorni"),
+    WEEKLY("Cada N semanas", "Every N weeks", "Toutes les N semaines", "Alle N Wochen", "Ogni N settimane"),
+    MONTHLY("Cada N meses", "Every N months", "Tous les N mois", "Alle N Monate", "Ogni N mesi"),
+    YEARLY("Cada N años", "Every N years", "Tous les N ans", "Alle N Jahre", "Ogni N anni"),
     ;
 
-    val label: String get() = tr(es, en)
+    val label: String get() = tr(es, en, fr, de, ita)
 }
 
 data class Event(
@@ -117,10 +117,10 @@ data class Event(
 object ReminderOptions {
     val presets: List<Pair<Int, String>>
         get() = listOf(
-            5 to tr("5 minutos antes", "5 minutes before"),
-            15 to tr("15 minutos antes", "15 minutes before"),
-            30 to tr("30 minutos antes", "30 minutes before"),
-            60 to tr("1 hora antes", "1 hour before"),
-            1440 to tr("1 día antes", "1 day before"),
+            5 to tr("5 minutos antes", "5 minutes before", "5 minutes avant", "5 Minuten vorher", "5 minuti prima"),
+            15 to tr("15 minutos antes", "15 minutes before", "15 minutes avant", "15 Minuten vorher", "15 minuti prima"),
+            30 to tr("30 minutos antes", "30 minutes before", "30 minutes avant", "30 Minuten vorher", "30 minuti prima"),
+            60 to tr("1 hora antes", "1 hour before", "1 heure avant", "1 Stunde vorher", "1 ora prima"),
+            1440 to tr("1 día antes", "1 day before", "1 jour avant", "1 Tag vorher", "1 giorno prima"),
         )
 }

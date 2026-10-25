@@ -90,12 +90,30 @@ fun WeatherForecastDialog(state: ForecastState, onDismiss: () -> Unit) {
                     ForecastState.Loading -> Box(Modifier.fillMaxWidth().height(220.dp), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator()
                     }
-                    ForecastState.NoCity -> Message(tr("Permite la ubicación o elige tu ciudad en «Más → Mi ciudad» y te mostraré la previsión del tiempo.", "Allow location or choose your city in “More → My city” and I will show you the weather forecast."))
-                    ForecastState.Failed -> Message(tr("No he podido consultar el tiempo. Comprueba tu conexión e inténtalo de nuevo.", "Could not check the weather. Check your connection and try again."))
+                    ForecastState.NoCity -> Message(tr(
+                        "Permite la ubicación o elige tu ciudad en «Más → Mi ciudad» y te mostraré la previsión del tiempo.",
+                        "Allow location or choose your city in “More → My city” and I will show you the weather forecast.",
+                        "Autorise la localisation ou choisis ta ville dans «\u00A0Plus → Ma ville\u00A0» et je te montrerai la météo.",
+                        "Erlaube den Standortzugriff oder wähle deine Stadt unter „Mehr → Meine Stadt“, dann zeige ich dir die Wettervorhersage.",
+                        "Consenti la posizione o scegli la tua città in «Altro → La mia città» e ti mostrerò le previsioni del tempo.",
+                    ))
+                    ForecastState.Failed -> Message(tr(
+                        "No he podido consultar el tiempo. Comprueba tu conexión e inténtalo de nuevo.",
+                        "Could not check the weather. Check your connection and try again.",
+                        "Impossible de consulter la météo. Vérifie ta connexion et réessaie.",
+                        "Das Wetter konnte nicht abgerufen werden. Prüfe deine Verbindung und versuche es erneut.",
+                        "Impossibile controllare il meteo. Controlla la connessione e riprova.",
+                    ))
                     is ForecastState.Ready -> ForecastContent(state)
                 }
                 Box(Modifier.padding(16.dp)) {
-                    BigButton(tr("Cerrar", "Close"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
+                    BigButton(tr(
+                        "Cerrar",
+                        "Close",
+                        "Fermer",
+                        "Schließen",
+                        "Chiudi",
+                    ), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
                 }
             }
         }
@@ -126,7 +144,7 @@ private fun ForecastContent(state: ForecastState.Ready) {
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             today?.let { WeatherForecastParserAdvice(it, data) }
 
-            SectionTitle(tr("Próximas horas", "Next hours"))
+            SectionTitle(tr("Próximas horas", "Next hours", "Prochaines heures", "Nächste Stunden", "Prossime ore"))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(data.hours) { h ->
                     Column(
@@ -150,11 +168,11 @@ private fun ForecastContent(state: ForecastState.Ready) {
             }
 
             if (today != null) {
-                SectionTitle(tr("Hoy en detalle", "Today in detail"))
+                SectionTitle(tr("Hoy en detalle", "Today in detail", "Aujourd’hui en détail", "Heute im Detail", "Oggi nel dettaglio"))
                 Details(today, data)
             }
 
-            SectionTitle(tr("Próximos días", "Next days"))
+            SectionTitle(tr("Próximos días", "Next days", "Jours suivants", "Nächste Tage", "Prossimi giorni"))
             val weekMin = data.days.minOf { it.minC }
             val weekMax = data.days.maxOf { it.maxC }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -163,7 +181,19 @@ private fun ForecastContent(state: ForecastState.Ready) {
                 }
             }
             Text(
-                (if (data.source.isBlank()) "" else tr("Datos: ${data.source}. ", "Data: ${data.source}. ")) + tr("Previsión orientativa.", "Approximate forecast."),
+                (if (data.source.isBlank()) "" else tr(
+                    "Datos: ${data.source}. ",
+                    "Data: ${data.source}. ",
+                    "Données\u00A0: ${data.source}. ",
+                    "Daten: ${data.source}. ",
+                    "Dati: ${data.source}. ",
+                )) + tr(
+                    "Previsión orientativa.",
+                    "Approximate forecast.",
+                    "Prévisions approximatives.",
+                    "Ungefähre Vorhersage.",
+                    "Previsioni approssimative.",
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -206,7 +236,13 @@ private fun Hero(city: String, data: WeekForecast, located: Boolean) {
         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(Modifier.align(Alignment.End), verticalAlignment = Alignment.CenterVertically) {
                 if (located) {
-                    Icon(Icons.Rounded.MyLocation, contentDescription = tr("Tu ubicación", "Your location"), tint = ink.copy(alpha = 0.85f), modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.MyLocation, contentDescription = tr(
+                        "Tu ubicación",
+                        "Your location",
+                        "Ta position",
+                        "Dein Standort",
+                        "La tua posizione",
+                    ), tint = ink.copy(alpha = 0.85f), modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
                 }
                 Text(city, style = MaterialTheme.typography.titleMedium, color = ink.copy(alpha = 0.85f))
@@ -216,7 +252,13 @@ private fun Hero(city: String, data: WeekForecast, located: Boolean) {
                     Text("${cur.tempC}°", style = MaterialTheme.typography.displayLarge, fontSize = 72.sp, lineHeight = 76.sp, fontWeight = FontWeight.Bold, color = ink)
                     Text(weatherVisual(cur.code).label, style = MaterialTheme.typography.titleLarge, color = ink)
                     today?.let {
-                        Text(tr("Máx ${it.maxC}° · Mín ${it.minC}°", "Max ${it.maxC}° · Min ${it.minC}°"), style = MaterialTheme.typography.titleMedium, color = ink.copy(alpha = 0.85f))
+                        Text(tr(
+                            "Máx ${it.maxC}° · Mín ${it.minC}°",
+                            "Max ${it.maxC}° · Min ${it.minC}°",
+                            "Max ${it.maxC}° · Min ${it.minC}°",
+                            "Max ${it.maxC}° · Min ${it.minC}°",
+                            "Max ${it.maxC}° · Min ${it.minC}°",
+                        ), style = MaterialTheme.typography.titleMedium, color = ink.copy(alpha = 0.85f))
                     }
                 }
                 Icon(
@@ -234,12 +276,24 @@ private fun Hero(city: String, data: WeekForecast, located: Boolean) {
 private fun Details(today: DayForecast, data: WeekForecast) {
     val cur = data.current
     val items = listOf(
-        Triple(Icons.Rounded.Thermostat, tr("Sensación", "Feels like"), "${cur.feelsC}°"),
-        Triple(Icons.Rounded.WaterDrop, tr("Humedad", "Humidity"), "${cur.humidity}%"),
-        Triple(Icons.Rounded.Air, tr("Viento", "Wind"), "${cur.windKmh} km/h"),
-        Triple(Icons.Rounded.WbSunny, tr("Índice UV", "UV index"), "${today.uv}"),
-        Triple(Icons.Rounded.WbTwilight, tr("Amanece", "Sunrise"), today.sunrise?.let { "%02d:%02d".format(it.hour, it.minute) } ?: "—"),
-        Triple(Icons.Rounded.NightsStay, tr("Anochece", "Sunset"), today.sunset?.let { "%02d:%02d".format(it.hour, it.minute) } ?: "—"),
+        Triple(Icons.Rounded.Thermostat, tr("Sensación", "Feels like", "Ressenti", "Gefühlt", "Percepita"), "${cur.feelsC}°"),
+        Triple(Icons.Rounded.WaterDrop, tr("Humedad", "Humidity", "Humidité", "Luftfeuchtigkeit", "Umidità"), "${cur.humidity}%"),
+        Triple(Icons.Rounded.Air, tr("Viento", "Wind", "Vent", "Wind", "Vento"), "${cur.windKmh} km/h"),
+        Triple(Icons.Rounded.WbSunny, tr("Índice UV", "UV index", "Indice UV", "UV-Index", "Indice UV"), "${today.uv}"),
+        Triple(Icons.Rounded.WbTwilight, tr(
+            "Amanece",
+            "Sunrise",
+            "Lever du soleil",
+            "Sonnenaufgang",
+            "Alba",
+        ), today.sunrise?.let { "%02d:%02d".format(it.hour, it.minute) } ?: "—"),
+        Triple(Icons.Rounded.NightsStay, tr(
+            "Anochece",
+            "Sunset",
+            "Coucher du soleil",
+            "Sonnenuntergang",
+            "Tramonto",
+        ), today.sunset?.let { "%02d:%02d".format(it.hour, it.minute) } ?: "—"),
     )
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         items.chunked(3).forEach { row ->
@@ -262,7 +316,13 @@ private fun Details(today: DayForecast, data: WeekForecast) {
         }
         if (today.rainMm >= 0.1) {
             Text(
-                tr("Precipitación prevista hoy: ${"%.1f".format(es, today.rainMm)} mm", "Expected rainfall today: ${"%.1f".format(es, today.rainMm)} mm"),
+                tr(
+                    "Precipitación prevista hoy: ${"%.1f".format(es, today.rainMm)} mm",
+                    "Expected rainfall today: ${"%.1f".format(es, today.rainMm)} mm",
+                    "Précipitations prévues aujourd’hui\u00A0: ${"%.1f".format(es, today.rainMm)} mm",
+                    "Erwarteter Niederschlag heute: ${"%.1f".format(es, today.rainMm)} mm",
+                    "Precipitazioni previste oggi: ${"%.1f".format(es, today.rainMm)} mm",
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -273,8 +333,8 @@ private fun Details(today: DayForecast, data: WeekForecast) {
 @Composable
 private fun DayRow(day: DayForecast, index: Int, weekMin: Int, weekMax: Int) {
     val name = when (index) {
-        0 -> tr("Hoy", "Today")
-        1 -> tr("Mañana", "Tomorrow")
+        0 -> tr("Hoy", "Today", "Aujourd’hui", "Heute", "Oggi")
+        1 -> tr("Mañana", "Tomorrow", "Demain", "Morgen", "Domani")
         else -> day.date.dayOfWeek.getDisplayName(TextStyle.FULL, es).replaceFirstChar { it.titlecase(es) }
     }
     Row(

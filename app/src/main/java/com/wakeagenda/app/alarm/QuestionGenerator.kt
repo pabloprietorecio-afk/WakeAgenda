@@ -7,23 +7,23 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import kotlin.random.Random
 
-enum class QuestionCategory(private val es: String, private val en: String) {
-    GENERAL("Cultura general", "General knowledge"),
-    GEOGRAPHY("Geografía", "Geography"),
-    HISTORY("Historia", "History"),
-    POLITICS("Política", "Politics"),
-    GEOPOLITICS("Geopolítica", "Geopolitics"),
-    CURRENT("Actualidad", "Current affairs"),
-    SCIENCE("Ciencia", "Science"),
-    ARTS("Arte y literatura", "Art and literature"),
-    LANGUAGE("Lengua", "Language"),
-    SPORTS("Deportes", "Sports"),
-    TRIVIA("Curiosidades", "Fun facts"),
-    MATH("Cálculo", "Math"),
-    LOGIC("Lógica", "Logic"),
+enum class QuestionCategory(private val es: String, private val en: String, private val fr: String, private val de: String, private val ita: String) {
+    GENERAL("Cultura general", "General knowledge", "Culture générale", "Allgemeinwissen", "Cultura generale"),
+    GEOGRAPHY("Geografía", "Geography", "Géographie", "Geografie", "Geografia"),
+    HISTORY("Historia", "History", "Histoire", "Geschichte", "Storia"),
+    POLITICS("Política", "Politics", "Politique", "Politik", "Politica"),
+    GEOPOLITICS("Geopolítica", "Geopolitics", "Géopolitique", "Geopolitik", "Geopolitica"),
+    CURRENT("Actualidad", "Current affairs", "Actualité", "Aktuelles", "Attualità"),
+    SCIENCE("Ciencia", "Science", "Sciences", "Wissenschaft", "Scienza"),
+    ARTS("Arte y literatura", "Art and literature", "Art et littérature", "Kunst und Literatur", "Arte e letteratura"),
+    LANGUAGE("Lengua", "Language", "Langue", "Sprache", "Lingua"),
+    SPORTS("Deportes", "Sports", "Sport", "Sport", "Sport"),
+    TRIVIA("Curiosidades", "Fun facts", "Anecdotes", "Wissenswertes", "Curiosità"),
+    MATH("Cálculo", "Math", "Calcul", "Rechnen", "Calcolo"),
+    LOGIC("Lógica", "Logic", "Logique", "Logik", "Logica"),
     ;
 
-    val label: String get() = tr(es, en)
+    val label: String get() = tr(es, en, fr, de, ita)
 }
 
 /**
@@ -161,7 +161,13 @@ object QuestionGenerator {
                 20 -> rnd.nextInt(1, 21) * 5
                 else -> rnd.nextInt(1, 21) * 10
             }
-            tr("$percent% de $base =", "$percent% of $base =") to base * percent / 100
+            tr(
+                "$percent% de $base =",
+                "$percent% of $base =",
+                "$percent\u00A0% de $base =",
+                "$percent\u00A0% von $base =",
+                "$percent% di $base =",
+            ) to base * percent / 100
         }
         5 -> { val n = rnd.nextInt(2, 16); "${n}² =" to n * n }
         6 -> { val a = rnd.nextInt(2, 20); val b = rnd.nextInt(2, 10); val c = rnd.nextInt(2, 10); "$a + $b × $c =" to a + b * c }
@@ -185,6 +191,9 @@ object QuestionGenerator {
         get() = tr(
             "lunes|martes|miércoles|jueves|viernes|sábado|domingo",
             "Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday",
+            "lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche",
+            "Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag",
+            "lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica",
         ).split('|')
 
     private fun logicQuestion(day: Long, slot: Int, rnd: Random): Question = when (rnd.nextInt(6)) {
@@ -196,7 +205,13 @@ object QuestionGenerator {
     }
 
     private fun letterSequenceQuestion(rnd: Random): Question {
-        val alphabet = tr("ABCDEFGHIJKLMNÑOPQRSTUVWXYZ", "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+        val alphabet = tr(
+            "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ",
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+        )
         val step = rnd.nextInt(1, 4)
         val start = rnd.nextInt(0, alphabet.length - step * 5)
         val letters = List(5) { alphabet[start + step * it].toString() }
@@ -211,7 +226,13 @@ object QuestionGenerator {
             .take(3)
         return buildQuestion(
             QuestionCategory.LOGIC,
-            tr("¿Qué letra sigue?", "Which letter comes next?") + "\n${letters.take(4).joinToString(", ")}, …",
+            tr(
+                "¿Qué letra sigue?",
+                "Which letter comes next?",
+                "Quelle lettre vient ensuite\u00A0?",
+                "Welcher Buchstabe kommt als Nächstes?",
+                "Quale lettera viene dopo?",
+            ) + "\n${letters.take(4).joinToString(", ")}, …",
             answer, distractors, rnd,
         )
     }
@@ -221,8 +242,20 @@ object QuestionGenerator {
         val n = rnd.nextInt(2, 13).let { if (it == 7) 9 else it }
         val future = rnd.nextBoolean()
         val answerIndex = Math.floorMod(if (future) today + n else today - n, 7)
-        val text = if (future) tr("Si hoy es ${weekDays[today]}, ¿qué día será dentro de $n días?", "If today is ${weekDays[today]}, what day will it be in $n days?")
-        else tr("Si hoy es ${weekDays[today]}, ¿qué día fue hace $n días?", "If today is ${weekDays[today]}, what day was it $n days ago?")
+        val text = if (future) tr(
+            "Si hoy es ${weekDays[today]}, ¿qué día será dentro de $n días?",
+            "If today is ${weekDays[today]}, what day will it be in $n days?",
+            "Si aujourd’hui c’est ${weekDays[today]}, quel jour sera-t-on dans $n jours\u00A0?",
+            "Wenn heute ${weekDays[today]} ist, welcher Tag ist in $n Tagen?",
+            "Se oggi è ${weekDays[today]}, che giorno sarà tra $n giorni?",
+        )
+        else tr(
+            "Si hoy es ${weekDays[today]}, ¿qué día fue hace $n días?",
+            "If today is ${weekDays[today]}, what day was it $n days ago?",
+            "Si aujourd’hui c’est ${weekDays[today]}, quel jour était-ce il y a $n jours\u00A0?",
+            "Wenn heute ${weekDays[today]} ist, welcher Tag war vor $n Tagen?",
+            "Se oggi è ${weekDays[today]}, che giorno era $n giorni fa?",
+        )
         val others = weekDays.indices.filter { it != answerIndex }.shuffled(rnd).take(3).map { weekDays[it].replaceFirstChar(Char::titlecase) }
         return buildQuestion(QuestionCategory.LOGIC, text, weekDays[answerIndex].replaceFirstChar(Char::titlecase), others, rnd)
     }
@@ -240,7 +273,13 @@ object QuestionGenerator {
             .take(3)
         return buildQuestion(
             QuestionCategory.LOGIC,
-            tr("Son las ${fmt(startMinutes)}. ¿Qué hora será dentro de $delta minutos?", "It is ${fmt(startMinutes)}. What time will it be in $delta minutes?"),
+            tr(
+                "Son las ${fmt(startMinutes)}. ¿Qué hora será dentro de $delta minutos?",
+                "It is ${fmt(startMinutes)}. What time will it be in $delta minutes?",
+                "Il est ${fmt(startMinutes)}. Quelle heure sera-t-il dans $delta minutes\u00A0?",
+                "Es ist ${fmt(startMinutes)}. Wie spät ist es in $delta Minuten?",
+                "Sono le ${fmt(startMinutes)}. Che ore saranno tra $delta minuti?",
+            ),
             answer, distractors, rnd,
         )
     }
@@ -268,7 +307,13 @@ object QuestionGenerator {
             .take(3)
         return buildQuestion(
             QuestionCategory.LOGIC,
-            tr("¿Cuál continúa la secuencia?", "Which number continues the sequence?") + "\n$shown, …",
+            tr(
+                "¿Cuál continúa la secuencia?",
+                "Which number continues the sequence?",
+                "Quel nombre continue la suite\u00A0?",
+                "Welche Zahl setzt die Folge fort?",
+                "Quale numero continua la sequenza?",
+            ) + "\n$shown, …",
             answer.toString(),
             distractors.map { it.toString() },
             rnd,

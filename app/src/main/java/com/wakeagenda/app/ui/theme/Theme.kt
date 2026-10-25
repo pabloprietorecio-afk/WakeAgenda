@@ -19,18 +19,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 /** Preferencia de tema del usuario. */
-enum class ThemeMode(private val es: String, private val en: String) {
-    SYSTEM("Automático (del sistema)", "Automatic (system)"),
-    LIGHT("Claro", "Light"),
-    DARK("Oscuro", "Dark"),
-    OCEAN("Océano", "Ocean"),
-    FOREST("Bosque", "Forest"),
-    SUNSET("Atardecer", "Sunset"),
-    MIDNIGHT("Medianoche", "Midnight"),
+enum class ThemeMode(private val es: String, private val en: String, private val fr: String, private val de: String, private val ita: String) {
+    SYSTEM("Automático (del sistema)", "Automatic (system)", "Automatique (système)", "Automatisch (System)", "Automatico (sistema)"),
+    LIGHT("Claro", "Light", "Clair", "Hell", "Chiaro"),
+    DARK("Oscuro", "Dark", "Sombre", "Dunkel", "Scuro"),
+    OCEAN("Océano", "Ocean", "Océan", "Ozean", "Oceano"),
+    FOREST("Bosque", "Forest", "Forêt", "Wald", "Foresta"),
+    SUNSET("Atardecer", "Sunset", "Coucher de soleil", "Sonnenuntergang", "Tramonto"),
+    MIDNIGHT("Medianoche", "Midnight", "Minuit", "Mitternacht", "Mezzanotte"),
     ;
 
     /** Nombre en el idioma activo (se calcula al pedirlo, no al cargar la clase). */
-    val label: String get() = tr(es, en)
+    val label: String get() = tr(es, en, fr, de, ita)
 }
 
 /** Paleta de acento del tema elegido. */

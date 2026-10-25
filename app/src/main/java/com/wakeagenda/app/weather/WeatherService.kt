@@ -102,29 +102,65 @@ class WeatherService @Inject constructor(
     internal fun buildForecast(code: Int, tMax: Double, tMin: Double, rainProbability: Int): WeatherForecast {
         val max = tMax.roundToInt()
         val min = tMin.roundToInt()
-        val summary = tr("${skyDescription(code)} · máx $max° / mín $min° · lluvia $rainProbability%", "${skyDescription(code)} · max $max° / min $min° · rain $rainProbability%")
+        val summary = tr(
+            "${skyDescription(code)} · máx $max° / mín $min° · lluvia $rainProbability%",
+            "${skyDescription(code)} · max $max° / min $min° · rain $rainProbability%",
+            "${skyDescription(code)} · max $max° / min $min° · pluie $rainProbability\u00A0%",
+            "${skyDescription(code)} · max. $max° / min. $min° · Regen $rainProbability\u00A0%",
+            "${skyDescription(code)} · max $max° / min $min° · pioggia $rainProbability%",
+        )
         val advice = when {
-            code in THUNDER_CODES -> tr("Se prevén tormentas. Considera cambiar de plan o buscar un lugar cubierto.", "Thunderstorms are expected. Consider changing plans or finding a covered place.")
-            code in SNOW_CODES -> tr("Se prevé nieve. Abrígate y revisa el estado de los desplazamientos.", "Snow is expected. Dress warmly and check travel conditions.")
-            rainProbability >= 60 -> tr("Posibilidad de lluvia del $rainProbability%. Considera una ubicación cubierta.", "$rainProbability% chance of rain. Consider a covered location.")
-            max >= 32 -> tr("Se esperan $max°C. Recuerda llevar agua y protección solar.", "Expect $max°C. Remember to bring water and sun protection.")
-            min <= 2 -> tr("Se esperan mínimas de $min°C. Abrígate bien.", "Lows of $min°C expected. Dress warmly.")
+            code in THUNDER_CODES -> tr(
+                "Se prevén tormentas. Considera cambiar de plan o buscar un lugar cubierto.",
+                "Thunderstorms are expected. Consider changing plans or finding a covered place.",
+                "Des orages sont prévus. Pense à changer tes plans ou à trouver un endroit couvert.",
+                "Gewitter sind angesagt. Überlege, deine Pläne zu ändern oder einen überdachten Ort zu finden.",
+                "Sono previsti temporali. Valuta di cambiare programmi o di cercare un luogo coperto.",
+            )
+            code in SNOW_CODES -> tr(
+                "Se prevé nieve. Abrígate y revisa el estado de los desplazamientos.",
+                "Snow is expected. Dress warmly and check travel conditions.",
+                "De la neige est prévue. Habille-toi chaudement et vérifie les conditions de circulation.",
+                "Es ist Schnee angesagt. Zieh dich warm an und prüfe die Straßenverhältnisse.",
+                "È prevista neve. Vestiti bene e controlla le condizioni di viaggio.",
+            )
+            rainProbability >= 60 -> tr(
+                "Posibilidad de lluvia del $rainProbability%. Considera una ubicación cubierta.",
+                "$rainProbability% chance of rain. Consider a covered location.",
+                "$rainProbability\u00A0% de risque de pluie. Pense à un lieu couvert.",
+                "$rainProbability\u00A0% Regenwahrscheinlichkeit. Denk an einen überdachten Ort.",
+                "$rainProbability% di probabilità di pioggia. Valuta un luogo coperto.",
+            )
+            max >= 32 -> tr(
+                "Se esperan $max°C. Recuerda llevar agua y protección solar.",
+                "Expect $max°C. Remember to bring water and sun protection.",
+                "Attends-toi à $max°C. Pense à emporter de l’eau et une protection solaire.",
+                "Es wird bis zu $max°C warm. Denk an Wasser und Sonnenschutz.",
+                "Aspettati $max°C. Ricordati di portare acqua e protezione solare.",
+            )
+            min <= 2 -> tr(
+                "Se esperan mínimas de $min°C. Abrígate bien.",
+                "Lows of $min°C expected. Dress warmly.",
+                "Minimales de $min°C prévues. Habille-toi chaudement.",
+                "Tiefstwerte von $min°C erwartet. Zieh dich warm an.",
+                "Minime di $min°C previste. Vestiti bene.",
+            )
             else -> null
         }
         return WeatherForecast(summary, advice, code = code)
     }
 
     private fun skyDescription(code: Int): String = when (code) {
-        0 -> tr("Despejado", "Clear")
-        1, 2 -> tr("Poco nuboso", "Partly cloudy")
-        3 -> tr("Nublado", "Cloudy")
-        45, 48 -> tr("Niebla", "Fog")
-        in 51..57 -> tr("Llovizna", "Drizzle")
-        in 61..67 -> tr("Lluvia", "Rain")
-        in SNOW_CODES -> tr("Nieve", "Snow")
-        in 80..82 -> tr("Chubascos", "Showers")
-        in THUNDER_CODES -> tr("Tormenta", "Thunderstorm")
-        else -> tr("Variable", "Changeable")
+        0 -> tr("Despejado", "Clear", "Dégagé", "Klar", "Sereno")
+        1, 2 -> tr("Poco nuboso", "Partly cloudy", "Peu nuageux", "Teils bewölkt", "Poco nuvoloso")
+        3 -> tr("Nublado", "Cloudy", "Nuageux", "Bewölkt", "Nuvoloso")
+        45, 48 -> tr("Niebla", "Fog", "Brouillard", "Nebel", "Nebbia")
+        in 51..57 -> tr("Llovizna", "Drizzle", "Bruine", "Nieselregen", "Pioggerella")
+        in 61..67 -> tr("Lluvia", "Rain", "Pluie", "Regen", "Pioggia")
+        in SNOW_CODES -> tr("Nieve", "Snow", "Neige", "Schnee", "Neve")
+        in 80..82 -> tr("Chubascos", "Showers", "Averses", "Schauer", "Rovesci")
+        in THUNDER_CODES -> tr("Tormenta", "Thunderstorm", "Orage", "Gewitter", "Temporale")
+        else -> tr("Variable", "Changeable", "Variable", "Wechselhaft", "Variabile")
     }
 
     private companion object {

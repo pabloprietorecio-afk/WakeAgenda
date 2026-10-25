@@ -100,11 +100,23 @@ fun TvDialog(
     Dialog(onDismissRequest = onDismiss) {
         SoftCard {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(tr("Televisión", "Television"), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                Text(tr(
+                    "Televisión",
+                    "Television",
+                    "Télévision",
+                    "Fernsehen",
+                    "Televisione",
+                ), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                 when (result) {
                     null -> Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                     is TvChannelsResult.Error -> Text(
-                        tr("No he podido cargar los canales. Comprueba tu conexión e inténtalo de nuevo.", "Could not load the channels. Check your connection and try again.") +
+                        tr(
+                            "No he podido cargar los canales. Comprueba tu conexión e inténtalo de nuevo.",
+                            "Could not load the channels. Check your connection and try again.",
+                            "Impossible de charger les chaînes. Vérifie ta connexion et réessaie.",
+                            "Die Sender konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+                            "Impossibile caricare i canali. Controlla la connessione e riprova.",
+                        ) +
                             if (result.detail.isBlank()) "" else "\n(${result.detail})",
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -122,7 +134,13 @@ fun TvDialog(
                             openChosen = true
                             openName = if (open == key) null else key
                         }
-                        SearchField(query, { query = it }, tr("Buscar una cadena", "Search for a channel"))
+                        SearchField(query, { query = it }, tr(
+                            "Buscar una cadena",
+                            "Search for a channel",
+                            "Rechercher une chaîne",
+                            "Sender suchen",
+                            "Cerca un canale",
+                        ))
                         val startWatching = { channel: TvChannel ->
                             onWatching()
                             // Sin emisión directa (Mediaset): se abre su web fuera de la app; el visor integrado no pinta el vídeo.
@@ -136,7 +154,13 @@ fun TvDialog(
                                 val found = allChannels.filter { matchesSearch(it.name, query) }
                                 if (found.isEmpty()) {
                                     Text(
-                                        tr("Ninguna cadena coincide con «${query.trim()}».", "No channel matches “${query.trim()}”."),
+                                        tr(
+                                            "Ninguna cadena coincide con «${query.trim()}».",
+                                            "No channel matches “${query.trim()}”.",
+                                            "Aucune chaîne ne correspond à «\u00A0${query.trim()}\u00A0».",
+                                            "Kein Sender passt zu „${query.trim()}“.",
+                                            "Nessun canale corrisponde a «${query.trim()}».",
+                                        ),
                                         style = MaterialTheme.typography.bodyLarge,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.padding(vertical = 10.dp),
@@ -148,7 +172,13 @@ fun TvDialog(
                             } else {
                                 if (favoriteChannels.isNotEmpty()) {
                                     val expanded = open == FAVORITES_KEY
-                                    SectionHeader(tr("Favoritos (${favoriteChannels.size})", "Favorites (${favoriteChannels.size})"), expanded, favorite = true) { toggleSection(FAVORITES_KEY) }
+                                    SectionHeader(tr(
+                                        "Favoritos (${favoriteChannels.size})",
+                                        "Favorites (${favoriteChannels.size})",
+                                        "Favoris (${favoriteChannels.size})",
+                                        "Favoriten (${favoriteChannels.size})",
+                                        "Preferiti (${favoriteChannels.size})",
+                                    ), expanded, favorite = true) { toggleSection(FAVORITES_KEY) }
                                     if (expanded) {
                                         favoriteChannels.forEach { channel ->
                                             ChannelRow(channel, true, { onToggleFavorite(channel.name) }) { startWatching(channel) }
@@ -167,13 +197,25 @@ fun TvDialog(
                             }
                         }
                         Text(
-                            tr("Toca la estrella para guardar un canal en Favoritos.", "Tap the star to save a channel to Favorites."),
+                            tr(
+                                "Toca la estrella para guardar un canal en Favoritos.",
+                                "Tap the star to save a channel to Favorites.",
+                                "Touche l’étoile pour ajouter une chaîne aux favoris.",
+                                "Tippe auf den Stern, um einen Sender zu den Favoriten hinzuzufügen.",
+                                "Tocca la stella per salvare un canale tra i preferiti.",
+                            ),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
-                BigButton(tr("Cerrar", "Close"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
+                BigButton(tr(
+                    "Cerrar",
+                    "Close",
+                    "Fermer",
+                    "Schließen",
+                    "Chiudi",
+                ), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
             }
         }
     }
@@ -194,7 +236,7 @@ private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: 
             .setHandleAudioBecomingNoisy(true)
             .build()
     }
-    var message by remember(channel.name) { mutableStateOf<String?>(tr("Conectando…", "Connecting…")) }
+    var message by remember(channel.name) { mutableStateOf<String?>(tr("Conectando…", "Connecting…", "Connexion…", "Verbinde …", "Connessione…")) }
     var failed by remember(channel.name) { mutableStateOf(false) }
     DisposableEffect(player) {
         val queue = ArrayDeque(channel.urls)
@@ -208,7 +250,7 @@ private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: 
         val listener = object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
                 when (playbackState) {
-                    Player.STATE_BUFFERING -> if (!failed) message = tr("Conectando…", "Connecting…")
+                    Player.STATE_BUFFERING -> if (!failed) message = tr("Conectando…", "Connecting…", "Connexion…", "Verbinde …", "Connessione…")
                     Player.STATE_READY -> message = null
                     else -> Unit
                 }
@@ -217,13 +259,25 @@ private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: 
             override fun onPlayerError(error: PlaybackException) {
                 if (next()) return
                 failed = true
-                message = tr("No he podido reproducir este canal ahora mismo. (${error.errorCodeName})", "Could not play this channel right now. (${error.errorCodeName})")
+                message = tr(
+                    "No he podido reproducir este canal ahora mismo. (${error.errorCodeName})",
+                    "Could not play this channel right now. (${error.errorCodeName})",
+                    "Impossible de lire cette chaîne pour le moment. (${error.errorCodeName})",
+                    "Dieser Sender kann gerade nicht abgespielt werden. (${error.errorCodeName})",
+                    "Impossibile riprodurre questo canale al momento. (${error.errorCodeName})",
+                )
             }
         }
         player.addListener(listener)
         if (!next()) {
             failed = true
-            message = tr("Este canal no tiene emisión disponible.", "This channel has no stream available.")
+            message = tr(
+                "Este canal no tiene emisión disponible.",
+                "This channel has no stream available.",
+                "Aucun flux n’est disponible pour cette chaîne.",
+                "Für diesen Sender ist kein Stream verfügbar.",
+                "Questo canale non ha uno stream disponibile.",
+            )
         }
         onDispose {
             player.removeListener(listener)
@@ -261,25 +315,49 @@ private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: 
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Text(
-                            tr("Ver la tele en horizontal es Premium", "Watching TV in landscape is Premium"),
+                            tr(
+                                "Ver la tele en horizontal es Premium",
+                                "Watching TV in landscape is Premium",
+                                "Regarder la télé en mode paysage est réservé à Premium",
+                                "Fernsehen im Querformat ist Premium",
+                                "Guardare la TV in orizzontale è Premium",
+                            ),
                             color = Color.White,
                             style = MaterialTheme.typography.titleLarge,
                             textAlign = TextAlign.Center,
                         )
                         Text(
-                            tr("Gira el móvil a vertical para seguir viéndola gratis.", "Turn your phone upright to keep watching for free."),
+                            tr(
+                                "Gira el móvil a vertical para seguir viéndola gratis.",
+                                "Turn your phone upright to keep watching for free.",
+                                "Remets ton téléphone à la verticale pour continuer à regarder gratuitement.",
+                                "Halte dein Handy aufrecht, um weiterhin kostenlos zu schauen.",
+                                "Metti il telefono in verticale per continuare a guardare gratis.",
+                            ),
                             color = Color.White.copy(alpha = 0.85f),
                             style = MaterialTheme.typography.bodyMedium,
                             textAlign = TextAlign.Center,
                         )
-                        BigButton(tr("Pásate a Premium", "Go Premium"), onGoPremium, Modifier.widthIn(max = 360.dp).fillMaxWidth(), ButtonStyle.Orange, compact = true)
+                        BigButton(tr(
+                            "Pásate a Premium",
+                            "Go Premium",
+                            "Passe à Premium",
+                            "Hol dir Premium",
+                            "Passa a Premium",
+                        ), onGoPremium, Modifier.widthIn(max = 360.dp).fillMaxWidth(), ButtonStyle.Orange, compact = true)
                     }
                 }
             }
             Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(channel.name, color = Color.White, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).padding(start = 8.dp))
                 IconButton(onClick = onClose) {
-                    Icon(Icons.Rounded.Close, tr("Cerrar el canal", "Close the channel"), tint = Color.White, modifier = Modifier.size(30.dp))
+                    Icon(Icons.Rounded.Close, tr(
+                        "Cerrar el canal",
+                        "Close the channel",
+                        "Fermer la chaîne",
+                        "Sender schließen",
+                        "Chiudi il canale",
+                    ), tint = Color.White, modifier = Modifier.size(30.dp))
                 }
             }
         }

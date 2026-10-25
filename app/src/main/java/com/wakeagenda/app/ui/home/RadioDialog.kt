@@ -74,18 +74,36 @@ fun RadioDialog(
                 Text("Radio", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                 if (stations == null) {
                     Text(
-                        tr("Por ahora solo tengo emisoras de España.", "For now I only have stations from Spain."),
+                        tr(
+                            "Por ahora solo tengo emisoras de España.",
+                            "For now I only have stations from Spain.",
+                            "Pour l’instant, je n’ai que des stations d’Espagne.",
+                            "Im Moment habe ich nur Sender aus Spanien.",
+                            "Per ora ho solo emittenti dalla Spagna.",
+                        ),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 } else {
                     var query by rememberSaveable { mutableStateOf("") }
-                    com.wakeagenda.app.ui.components.SearchField(query, { query = it }, tr("Buscar una emisora", "Search for a station"))
+                    com.wakeagenda.app.ui.components.SearchField(query, { query = it }, tr(
+                        "Buscar una emisora",
+                        "Search for a station",
+                        "Rechercher une station",
+                        "Sender suchen",
+                        "Cerca un’emittente",
+                    ))
                     val shown = stations.filter { com.wakeagenda.app.ui.components.matchesSearch(it.name + " " + it.tagline, query) }
                     val favoriteStations = if (query.isBlank()) Favorites.pick(stations, favorites) { it.name } else emptyList()
                     if (shown.isEmpty()) {
                         Text(
-                            tr("Ninguna emisora coincide con «${query.trim()}».", "No station matches “${query.trim()}”."),
+                            tr(
+                                "Ninguna emisora coincide con «${query.trim()}».",
+                                "No station matches “${query.trim()}”.",
+                                "Aucune station ne correspond à «\u00A0${query.trim()}\u00A0».",
+                                "Kein Sender passt zu „${query.trim()}“.",
+                                "Nessuna emittente corrisponde a «${query.trim()}».",
+                            ),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -95,23 +113,41 @@ fun RadioDialog(
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         if (favoriteStations.isNotEmpty()) {
-                            RadioSectionTitle(tr("Favoritas", "Favorites"), favorite = true)
+                            RadioSectionTitle(tr("Favoritas", "Favorites", "Favorites", "Favoriten", "Preferite"), favorite = true)
                             favoriteStations.forEach { station ->
                                 StationRow(station, state, true, { onToggleFavorite(station.name) }, onPlay, onStop)
                             }
-                            RadioSectionTitle(tr("Todas las emisoras", "All stations"), favorite = false)
+                            RadioSectionTitle(tr(
+                                "Todas las emisoras",
+                                "All stations",
+                                "Toutes les stations",
+                                "Alle Sender",
+                                "Tutte le emittenti",
+                            ), favorite = false)
                         }
                         shown.forEach { station ->
                             StationRow(station, state, station.name in favorites, { onToggleFavorite(station.name) }, onPlay, onStop)
                         }
                     }
                     Text(
-                        tr("Toca una emisora para escucharla sin salir de la app. Toca la estrella para guardarla en Favoritas.", "Tap a station to listen without leaving the app. Tap the star to save it to Favorites."),
+                        tr(
+                            "Toca una emisora para escucharla sin salir de la app. Toca la estrella para guardarla en Favoritas.",
+                            "Tap a station to listen without leaving the app. Tap the star to save it to Favorites.",
+                            "Touche une station pour l’écouter sans quitter l’appli. Touche l’étoile pour l’ajouter aux favoris.",
+                            "Tippe auf einen Sender, um ihn zu hören, ohne die App zu verlassen. Tippe auf den Stern, um ihn zu den Favoriten hinzuzufügen.",
+                            "Tocca un’emittente per ascoltarla senza uscire dall’app. Tocca la stella per salvarla tra i preferiti.",
+                        ),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                BigButton(tr("Cerrar", "Close"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
+                BigButton(tr(
+                    "Cerrar",
+                    "Close",
+                    "Fermer",
+                    "Schließen",
+                    "Chiudi",
+                ), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
             }
         }
     }
@@ -151,16 +187,34 @@ private fun StationRow(
             Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
                 when (status) {
                     RadioStatus.Loading -> CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 3.dp)
-                    RadioStatus.Playing -> Icon(Icons.Rounded.Stop, tr("Parar ${station.name}", "Stop ${station.name}"), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(34.dp))
-                    else -> Icon(Icons.Rounded.PlayArrow, tr("Escuchar ${station.name}", "Listen to ${station.name}"), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(34.dp))
+                    RadioStatus.Playing -> Icon(Icons.Rounded.Stop, tr(
+                        "Parar ${station.name}",
+                        "Stop ${station.name}",
+                        "Arrêter ${station.name}",
+                        "${station.name} stoppen",
+                        "Ferma ${station.name}",
+                    ), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(34.dp))
+                    else -> Icon(Icons.Rounded.PlayArrow, tr(
+                        "Escuchar ${station.name}",
+                        "Listen to ${station.name}",
+                        "Écouter ${station.name}",
+                        "${station.name} hören",
+                        "Ascolta ${station.name}",
+                    ), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(34.dp))
                 }
             }
             Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
                 Text(station.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                 val sub = when (status) {
-                    RadioStatus.Playing -> tr("Sonando ahora", "Playing now")
-                    RadioStatus.Loading -> tr("Conectando…", "Connecting…")
-                    RadioStatus.Error -> state.message ?: tr("No se puede reproducir", "Cannot play")
+                    RadioStatus.Playing -> tr("Sonando ahora", "Playing now", "En lecture maintenant", "Läuft gerade", "In riproduzione ora")
+                    RadioStatus.Loading -> tr("Conectando…", "Connecting…", "Connexion…", "Verbinde …", "Connessione…")
+                    RadioStatus.Error -> state.message ?: tr(
+                        "No se puede reproducir",
+                        "Cannot play",
+                        "Lecture impossible",
+                        "Kann nicht abgespielt werden",
+                        "Impossibile riprodurre",
+                    )
                     else -> station.tagline
                 }
                 Text(

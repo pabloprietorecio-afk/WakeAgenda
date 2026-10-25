@@ -222,10 +222,22 @@ class HomeViewModel @Inject constructor(
             }
             _tip.value = TipState.Failed(
                 if (networkDetail != null) {
-                    tr("No he podido consultar los lugares. Comprueba tu conexión e inténtalo de nuevo.", "Could not look up places. Check your connection and try again.") +
+                    tr(
+                        "No he podido consultar los lugares. Comprueba tu conexión e inténtalo de nuevo.",
+                        "Could not look up places. Check your connection and try again.",
+                        "Impossible de rechercher des lieux. Vérifie ta connexion et réessaie.",
+                        "Orte konnten nicht gesucht werden. Prüfe deine Verbindung und versuche es erneut.",
+                        "Impossibile cercare i luoghi. Controlla la connessione e riprova.",
+                    ) +
                         if (networkDetail!!.isBlank()) "" else "\n($networkDetail)"
                 } else {
-                    tr("No he encontrado planes cerca de tu ciudad ahora mismo.", "I couldn't find plans near your city right now.")
+                    tr(
+                        "No he encontrado planes cerca de tu ciudad ahora mismo.",
+                        "I couldn't find plans near your city right now.",
+                        "Je n’ai pas trouvé de plans près de ta ville pour le moment.",
+                        "Ich habe gerade keine Pläne in der Nähe deiner Stadt gefunden.",
+                        "Al momento non ho trovato piani vicino alla tua città.",
+                    )
                 },
             )
         }
@@ -269,7 +281,7 @@ class HomeViewModel @Inject constructor(
             ).also { newsSpeaker = it }
             for ((index, item) in items.withIndex()) {
                 _reading.value = index
-                if (!voice.speak(item.text)) break
+                if (!voice.speak(item.text, com.wakeagenda.app.morning.NewsService.headlinesLocale())) break
             }
             _reading.value = -1
         }
@@ -310,7 +322,13 @@ class HomeViewModel @Inject constructor(
             val fix = placeService.currentLocation()
             if (fix != null) {
                 val name = if (withName) placeService.reverse(fix.latitude, fix.longitude)?.name else null
-                return Triple(fix.latitude to fix.longitude, name ?: if (withName) tr("Tu ubicación", "Your location") else null, true)
+                return Triple(fix.latitude to fix.longitude, name ?: if (withName) tr(
+                    "Tu ubicación",
+                    "Your location",
+                    "Ta position",
+                    "Dein Standort",
+                    "La tua posizione",
+                ) else null, true)
             }
         }
         val home = userPrefs.homePlace.value ?: return null
@@ -552,7 +570,7 @@ fun HomeScreen(
                     ) {
                         HeaderRoundButton(
                             icon = Icons.Rounded.Newspaper,
-                            description = tr("Noticias", "News"),
+                            description = tr("Noticias", "News", "Actualités", "Nachrichten", "Notizie"),
                             colors = listOf(Color(0xFF5B8DEF), Color(0xFF3A57D6)),
                             size = PanelButtonSize,
                             onClick = {
@@ -562,7 +580,13 @@ fun HomeScreen(
                         )
                         HeaderRoundButton(
                             icon = weatherIconFor(current?.code ?: 2, current?.isDay ?: (period != DayPeriod.NIGHT)),
-                            description = tr("Previsión del tiempo", "Weather forecast"),
+                            description = tr(
+                                "Previsión del tiempo",
+                                "Weather forecast",
+                                "Prévisions météo",
+                                "Wettervorhersage",
+                                "Previsioni del tempo",
+                            ),
                             colors = listOf(Color(0xFF38C6D9), Color(0xFF1F8FBF)),
                             size = PanelButtonSize,
                             onClick = {
@@ -580,7 +604,7 @@ fun HomeScreen(
                         )
                         HeaderRoundButton(
                             icon = Icons.Rounded.Lightbulb,
-                            description = tr("Sugerencia del día", "Idea of the day"),
+                            description = tr("Sugerencia del día", "Idea of the day", "Idée du jour", "Idee des Tages", "Idea del giorno"),
                             colors = listOf(Color(0xFFFFC53D), Color(0xFFF08A24)),
                             size = PanelButtonSize,
                             onClick = {
@@ -631,14 +655,14 @@ fun HomeScreen(
 
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth()) {
                 BigButton(
-                    text = tr("Nueva alarma", "New alarm"),
+                    text = tr("Nueva alarma", "New alarm", "Nouvelle alarme", "Neuer Wecker", "Nuova sveglia"),
                     onClick = onNewAlarm,
                     icon = Icons.Rounded.Add,
                     style = ButtonStyle.Orange,
                     modifier = Modifier.weight(1f),
                 )
                 BigButton(
-                    text = tr("Nuevo evento", "New event"),
+                    text = tr("Nuevo evento", "New event", "Nouvel événement", "Neuer Termin", "Nuovo evento"),
                     onClick = onNewEvent,
                     icon = Icons.Rounded.Add,
                     style = ButtonStyle.Blue,
@@ -647,7 +671,13 @@ fun HomeScreen(
             }
 
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(tr("Hoy", "Today"), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f))
+                Text(tr(
+                    "Hoy",
+                    "Today",
+                    "Aujourd’hui",
+                    "Heute",
+                    "Oggi",
+                ), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f))
                 Row(
                     Modifier
                         .clip(MaterialTheme.shapes.medium)
@@ -655,7 +685,13 @@ fun HomeScreen(
                         .padding(horizontal = 8.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(tr("Ver agenda completa", "See full agenda"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(tr(
+                        "Ver agenda completa",
+                        "See full agenda",
+                        "Voir tout l’agenda",
+                        "Ganze Agenda ansehen",
+                        "Vedi tutta l’agenda",
+                    ), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -686,7 +722,13 @@ fun HomeScreen(
                     slots <= 0 -> Unit
                     events.isEmpty() -> SoftCard {
                         Text(
-                            tr("Hoy no tienes eventos. Buen momento para planificar.", "No events today. A good moment to plan ahead."),
+                            tr(
+                                "Hoy no tienes eventos. Buen momento para planificar.",
+                                "No events today. A good moment to plan ahead.",
+                                "Aucun événement aujourd’hui. Bon moment pour planifier.",
+                                "Heute keine Termine. Ein guter Moment zum Vorausplanen.",
+                                "Nessun evento oggi. Un buon momento per pianificare.",
+                            ),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -697,7 +739,13 @@ fun HomeScreen(
                             EventTimeline(events.take(shown), onEventClick = { onEditEvent(it.id) })
                             if (events.size > shown) {
                                 Text(
-                                    tr("+${events.size - shown} más en la agenda", "+${events.size - shown} more in the agenda"),
+                                    tr(
+                                        "+${events.size - shown} más en la agenda",
+                                        "+${events.size - shown} more in the agenda",
+                                        "+${events.size - shown} de plus dans l’agenda",
+                                        "+${events.size - shown} weitere in der Agenda",
+                                        "+${events.size - shown} altri nell’agenda",
+                                    ),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.clickable(onClick = onOpenAgenda).padding(vertical = 6.dp),
@@ -738,7 +786,13 @@ private fun NextAlarmCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Alarm, contentDescription = null, tint = Orange, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(tr("Próxima alarma", "Next alarm"), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                Text(tr(
+                    "Próxima alarma",
+                    "Next alarm",
+                    "Prochaine alarme",
+                    "Nächster Wecker",
+                    "Prossima sveglia",
+                ), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
             }
             Spacer(Modifier.height(8.dp))
             if (next != null) {
@@ -768,9 +822,21 @@ private fun NextAlarmCard(
                     )
                 }
             } else {
-                Text(tr("Sin alarmas activas", "No active alarms"), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                Text(tr(
+                    "Sin alarmas activas",
+                    "No active alarms",
+                    "Aucune alarme active",
+                    "Keine aktiven Wecker",
+                    "Nessuna sveglia attiva",
+                ), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                 Text(
-                    tr("Crea una y despierta a tiempo", "Create one and wake up on time"),
+                    tr(
+                        "Crea una y despierta a tiempo",
+                        "Create one and wake up on time",
+                        "Crées-en une et réveille-toi à l’heure",
+                        "Erstelle einen und wach pünktlich auf",
+                        "Creane una e svegliati in orario",
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -786,7 +852,13 @@ private fun NextEventCard(event: Event?, onClick: () -> Unit, modifier: Modifier
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = Blue, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(tr("Próximo evento", "Next event"), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                Text(tr(
+                    "Próximo evento",
+                    "Next event",
+                    "Prochain événement",
+                    "Nächster Termin",
+                    "Prossimo evento",
+                ), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
             }
             Spacer(Modifier.height(8.dp))
             if (event != null) {
@@ -827,9 +899,21 @@ private fun NextEventCard(event: Event?, onClick: () -> Unit, modifier: Modifier
                     }
                 }
             } else {
-                Text(tr("Sin eventos próximos", "No upcoming events"), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                Text(tr(
+                    "Sin eventos próximos",
+                    "No upcoming events",
+                    "Aucun événement à venir",
+                    "Keine anstehenden Termine",
+                    "Nessun evento in arrivo",
+                ), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                 Text(
-                    tr("Añade uno y verás el tiempo previsto", "Add one and you will see the forecast"),
+                    tr(
+                        "Añade uno y verás el tiempo previsto",
+                        "Add one and you will see the forecast",
+                        "Ajoutes-en un et tu verras les prévisions",
+                        "Füge einen hinzu und du siehst die Vorhersage",
+                        "Aggiungine uno e vedrai le previsioni",
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

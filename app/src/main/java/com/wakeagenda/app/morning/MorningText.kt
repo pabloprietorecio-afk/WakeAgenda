@@ -92,23 +92,23 @@ object MorningText {
 
     /** «soleado», «lluvioso»... para completar «un día ...». */
     fun weatherAdjective(code: Int): String = when (code) {
-        0 -> tr("soleado", "sunny")
-        1, 2 -> tr("con algunas nubes", "partly cloudy")
-        3 -> tr("nublado", "cloudy")
-        45, 48 -> tr("con niebla", "foggy")
-        in 51..67, in 80..82 -> tr("lluvioso", "rainy")
-        in 71..77, 85, 86 -> tr("con nieve", "snowy")
-        95, 96, 99 -> tr("de tormenta", "stormy")
-        else -> tr("variable", "changeable")
+        0 -> tr("soleado", "sunny", "ensoleillé", "sonnig", "soleggiato")
+        1, 2 -> tr("con algunas nubes", "partly cloudy", "partiellement nuageux", "teils bewölkt", "parzialmente nuvoloso")
+        3 -> tr("nublado", "cloudy", "nuageux", "bewölkt", "nuvoloso")
+        45, 48 -> tr("con niebla", "foggy", "brumeux", "neblig", "nebbioso")
+        in 51..67, in 80..82 -> tr("lluvioso", "rainy", "pluvieux", "regnerisch", "piovoso")
+        in 71..77, 85, 86 -> tr("con nieve", "snowy", "neigeux", "verschneit", "nevoso")
+        95, 96, 99 -> tr("de tormenta", "stormy", "orageux", "gewittrig", "temporalesco")
+        else -> tr("variable", "changeable", "variable", "wechselhaft", "variabile")
     }
 
     private val hourFormat get() = DateTimeFormatter.ofPattern("HH:mm")
 
     /** Saludo según la hora: una alarma a las 5-12 h da los buenos días, por la tarde las buenas tardes y de noche las buenas noches. */
     fun salutation(hour: Int): String = when (hour) {
-        in 5..12 -> tr("Buenos días", "Good morning")
-        in 13..20 -> tr("Buenas tardes", "Good afternoon")
-        else -> tr("Buenas noches", "Good evening")
+        in 5..12 -> tr("Buenos días", "Good morning", "Bonjour", "Guten Morgen", "Buongiorno")
+        in 13..20 -> tr("Buenas tardes", "Good afternoon", "Bon après-midi", "Guten Tag", "Buon pomeriggio")
+        else -> tr("Buenas noches", "Good evening", "Bonsoir", "Guten Abend", "Buonasera")
     }
 
     fun greeting(name: String, hour: Int = LocalTime.now().hour): String {
@@ -119,15 +119,33 @@ object MorningText {
     /** «Hoy te espera un día lluvioso en Madrid (14°C).» Sin datos del tiempo devuelve null. */
     fun weatherLine(city: String?, code: Int?, tempC: Int?): String? {
         if (code == null) return null
-        val place = city?.takeIf { it.isNotBlank() }?.let { tr(" en $it", " in $it") }.orEmpty()
+        val place = city?.takeIf { it.isNotBlank() }?.let { tr(" en $it", " in $it", " à $it", " in $it", " a $it") }.orEmpty()
         val temp = tempC?.let { " ($it°C)" }.orEmpty()
-        return tr("Hoy te espera un día ${weatherAdjective(code)}$place$temp.", "Today looks ${weatherAdjective(code)}$place$temp.")
+        return tr(
+            "Hoy te espera un día ${weatherAdjective(code)}$place$temp.",
+            "Today looks ${weatherAdjective(code)}$place$temp.",
+            "Aujourd’hui, le temps sera ${weatherAdjective(code)}$place$temp.",
+            "Heute ist es ${weatherAdjective(code)}$place$temp.",
+            "Oggi il tempo sarà ${weatherAdjective(code)}$place$temp.",
+        )
     }
 
     /** «Tu primer evento es a las 09:00» o «Hoy no tienes eventos». */
     fun firstEventLine(title: String?, time: LocalTime?): String =
-        if (title == null || time == null) tr("Hoy no tienes más eventos en tu agenda.", "You have no more events in your agenda today.")
-        else tr("Tu primer evento es a las ${time.format(hourFormat)}: $title.", "Your first event is at ${time.format(hourFormat)}: $title.")
+        if (title == null || time == null) tr(
+            "Hoy no tienes más eventos en tu agenda.",
+            "You have no more events in your agenda today.",
+            "Tu n’as plus d’événements dans ton agenda aujourd’hui.",
+            "Du hast heute keine weiteren Termine in deiner Agenda.",
+            "Oggi non hai altri eventi nella tua agenda.",
+        )
+        else tr(
+            "Tu primer evento es a las ${time.format(hourFormat)}: $title.",
+            "Your first event is at ${time.format(hourFormat)}: $title.",
+            "Ton premier événement est à ${time.format(hourFormat)}\u00A0: $title.",
+            "Dein erster Termin ist um ${time.format(hourFormat)}: $title.",
+            "Il tuo primo evento è alle ${time.format(hourFormat)}: $title.",
+        )
 
     /** Texto completo que se muestra (sin saludo ni frase). */
     fun summary(city: String?, code: Int?, tempC: Int?, eventTitle: String?, eventTime: LocalTime?): String =

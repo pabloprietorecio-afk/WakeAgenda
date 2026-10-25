@@ -93,11 +93,11 @@ private data class Tab(val route: String, val label: String, val icon: ImageVect
 private fun tabIndexOf(route: String?): Int = tabs.indexOfFirst { it.route == route }
 
 private val tabs: List<Tab> get() = listOf(
-    Tab(Routes.HOME, tr("Inicio", "Home"), Icons.Rounded.Home) { Orange },
-    Tab(Routes.ALARMS, tr("Alarmas", "Alarms"), Icons.Rounded.Alarm) { Orange },
-    Tab(Routes.AGENDA, tr("Agenda", "Agenda"), Icons.Rounded.CalendarMonth) { Blue },
-    Tab(Routes.IDEAS, tr("Ideas", "Ideas"), Icons.Rounded.Lightbulb) { Amber },
-    Tab(Routes.MORE, tr("Más", "More"), Icons.Rounded.MoreHoriz) { Orange },
+    Tab(Routes.HOME, tr("Inicio", "Home", "Accueil", "Start", "Home"), Icons.Rounded.Home) { Orange },
+    Tab(Routes.ALARMS, tr("Alarmas", "Alarms", "Alarmes", "Wecker", "Sveglie"), Icons.Rounded.Alarm) { Orange },
+    Tab(Routes.AGENDA, tr("Agenda", "Agenda", "Agenda", "Agenda", "Agenda"), Icons.Rounded.CalendarMonth) { Blue },
+    Tab(Routes.IDEAS, tr("Ideas", "Ideas", "Idées", "Ideen", "Idee"), Icons.Rounded.Lightbulb) { Amber },
+    Tab(Routes.MORE, tr("Más", "More", "Plus", "Mehr", "Altro"), Icons.Rounded.MoreHoriz) { Orange },
 )
 
 @Composable

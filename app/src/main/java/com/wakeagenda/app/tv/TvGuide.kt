@@ -111,12 +111,12 @@ object TvSelection {
     }
 
     fun genreLabel(genre: String?): String = when (genre) {
-        "FILM" -> tr("Película", "Film")
-        "SERIES" -> tr("Serie", "Series")
-        "DOCUMENTARY" -> tr("Documental", "Documentary")
-        "MUSIC" -> tr("Música", "Music")
-        "CULTURE" -> tr("Cultura", "Culture")
-        else -> tr("Programa", "Show")
+        "FILM" -> tr("Película", "Film", "Film", "Film", "Film")
+        "SERIES" -> tr("Serie", "Series", "Série", "Serie", "Serie")
+        "DOCUMENTARY" -> tr("Documental", "Documentary", "Documentaire", "Dokumentarfilm", "Documentario")
+        "MUSIC" -> tr("Música", "Music", "Musique", "Musik", "Musica")
+        "CULTURE" -> tr("Cultura", "Culture", "Culture", "Kultur", "Cultura")
+        else -> tr("Programa", "Show", "Émission", "Sendung", "Programma")
     }
 }
 

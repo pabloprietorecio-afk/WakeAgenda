@@ -160,8 +160,20 @@ fun AlarmListScreen(
             )
         } else {
             ScreenHeader(
-                tr("Alarmas", "Alarms"),
-                if (alarms.size >= 2) tr("Mantén pulsada una alarma para seleccionar varias", "Press and hold an alarm to select several") else tr("Tus despertadores, siempre a tiempo", "Your alarms, always on time"),
+                tr("Alarmas", "Alarms", "Alarmes", "Wecker", "Sveglie"),
+                if (alarms.size >= 2) tr(
+                    "Mantén pulsada una alarma para seleccionar varias",
+                    "Press and hold an alarm to select several",
+                    "Appuie longuement sur une alarme pour en sélectionner plusieurs",
+                    "Halte einen Wecker gedrückt, um mehrere auszuwählen",
+                    "Tieni premuta una sveglia per selezionarne diverse",
+                ) else tr(
+                    "Tus despertadores, siempre a tiempo",
+                    "Your alarms, always on time",
+                    "Tes alarmes, toujours à l’heure",
+                    "Deine Wecker, immer pünktlich",
+                    "Le tue sveglie, sempre puntuali",
+                ),
             )
             FullScreenIntentBanner()
             OverlayBanner()
@@ -210,14 +222,20 @@ fun AlarmListScreen(
                     .padding(vertical = 12.dp),
             ) {
                 BigButton(
-                    text = tr("Cancelar", "Cancel"),
+                    text = tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla"),
                     onClick = viewModel::clearSelection,
                     icon = Icons.Rounded.Close,
                     style = ButtonStyle.Soft,
                     modifier = Modifier.weight(1f),
                 )
                 BigButton(
-                    text = tr("Eliminar (${selected.size})", "Delete (${selected.size})"),
+                    text = tr(
+                        "Eliminar (${selected.size})",
+                        "Delete (${selected.size})",
+                        "Supprimer (${selected.size})",
+                        "Löschen (${selected.size})",
+                        "Elimina (${selected.size})",
+                    ),
                     onClick = { confirmDelete = true },
                     icon = Icons.Rounded.Delete,
                     style = ButtonStyle.Danger,
@@ -226,7 +244,7 @@ fun AlarmListScreen(
             }
         } else {
             BigButton(
-                text = tr("Nueva alarma", "New alarm"),
+                text = tr("Nueva alarma", "New alarm", "Nouvelle alarme", "Neuer Wecker", "Nuova sveglia"),
                 onClick = { onEdit(-1L) },
                 icon = Icons.Rounded.Add,
                 style = ButtonStyle.Orange,
@@ -259,17 +277,41 @@ fun AlarmListScreen(
         val n = selected.size
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text(if (n == 1) tr("¿Eliminar 1 alarma?", "Delete 1 alarm?") else tr("¿Eliminar $n alarmas?", "Delete $n alarms?")) },
-            text = { Text(tr("Esta acción no se puede deshacer.", "This action cannot be undone.")) },
+            title = { Text(if (n == 1) tr(
+                "¿Eliminar 1 alarma?",
+                "Delete 1 alarm?",
+                "Supprimer 1 alarme\u00A0?",
+                "1 Wecker löschen?",
+                "Eliminare 1 sveglia?",
+            ) else tr(
+                "¿Eliminar $n alarmas?",
+                "Delete $n alarms?",
+                "Supprimer $n alarmes\u00A0?",
+                "$n Wecker löschen?",
+                "Eliminare $n sveglie?",
+            )) },
+            text = { Text(tr(
+                "Esta acción no se puede deshacer.",
+                "This action cannot be undone.",
+                "Cette action est irréversible.",
+                "Diese Aktion kann nicht rückgängig gemacht werden.",
+                "Questa azione non può essere annullata.",
+            )) },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.deleteSelected()
                     confirmDelete = false
-                }) { Text(tr("Eliminar", "Delete"), style = MaterialTheme.typography.titleMedium, color = ErrorRed) }
+                }) { Text(tr(
+                    "Eliminar",
+                    "Delete",
+                    "Supprimer",
+                    "Löschen",
+                    "Elimina",
+                ), style = MaterialTheme.typography.titleMedium, color = ErrorRed) }
             },
             dismissButton = {
                 TextButton(onClick = { confirmDelete = false }) {
-                    Text(tr("Cancelar", "Cancel"), style = MaterialTheme.typography.titleMedium)
+                    Text(tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla"), style = MaterialTheme.typography.titleMedium)
                 }
             },
         )
@@ -290,10 +332,28 @@ private fun SelectionHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onCancel, modifier = Modifier.size(52.dp)) {
-            Icon(Icons.Rounded.Close, contentDescription = tr("Salir de la selección", "Exit selection"), modifier = Modifier.size(30.dp))
+            Icon(Icons.Rounded.Close, contentDescription = tr(
+                "Salir de la selección",
+                "Exit selection",
+                "Quitter la sélection",
+                "Auswahl beenden",
+                "Esci dalla selezione",
+            ), modifier = Modifier.size(30.dp))
         }
         Text(
-            if (count == 1) tr("1 seleccionada", "1 selected") else tr("$count seleccionadas", "$count selected"),
+            if (count == 1) tr(
+                "1 seleccionada",
+                "1 selected",
+                "1 sélectionnée",
+                "1 ausgewählt",
+                "1 selezionata",
+            ) else tr(
+                "$count seleccionadas",
+                "$count selected",
+                "$count sélectionnées",
+                "$count ausgewählt",
+                "$count selezionate",
+            ),
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier
@@ -302,7 +362,7 @@ private fun SelectionHeader(
         )
         if (!allSelected) {
             TextButton(onClick = onSelectAll) {
-                Text(tr("Todas", "All"), style = MaterialTheme.typography.titleMedium, color = Orange)
+                Text(tr("Todas", "All", "Toutes", "Alle", "Tutte"), style = MaterialTheme.typography.titleMedium, color = Orange)
             }
         }
     }
@@ -340,7 +400,7 @@ private fun AlarmCard(
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha),
                 )
                 Text(
-                    "${alarm.label.ifBlank { tr("Alarma", "Alarm") }} · ${alarm.repeatSummary()}",
+                    "${alarm.label.ifBlank { tr("Alarma", "Alarm", "Alarme", "Wecker", "Sveglia") }} · ${alarm.repeatSummary()}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha),
                     maxLines = 1,
@@ -369,7 +429,13 @@ private fun SelectionMark(selected: Boolean) {
         contentAlignment = Alignment.Center,
     ) {
         if (selected) {
-            Icon(Icons.Rounded.Check, contentDescription = tr("Seleccionada", "Selected"), tint = Color.White, modifier = Modifier.size(28.dp))
+            Icon(Icons.Rounded.Check, contentDescription = tr(
+                "Seleccionada",
+                "Selected",
+                "Sélectionnée",
+                "Ausgewählt",
+                "Selezionata",
+            ), tint = Color.White, modifier = Modifier.size(28.dp))
         }
     }
 }
@@ -384,12 +450,24 @@ private fun EmptyAlarms(modifier: Modifier = Modifier) {
         IconBadge(Icons.Rounded.Alarm, tint = Orange, background = OrangeSoft, size = 120.dp)
         Spacer(Modifier.height(16.dp))
         Text(
-            tr("Aún no tienes alarmas", "You have no alarms yet"),
+            tr(
+                "Aún no tienes alarmas",
+                "You have no alarms yet",
+                "Tu n’as pas encore d’alarme",
+                "Du hast noch keine Wecker",
+                "Non hai ancora nessuna sveglia",
+            ),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onBackground,
         )
         Text(
-            tr("Crea la primera en un toque", "Create the first one in one tap"),
+            tr(
+                "Crea la primera en un toque",
+                "Create the first one in one tap",
+                "Crée la première d’un seul geste",
+                "Erstelle deinen ersten Wecker mit einem Tipp",
+                "Crea la prima con un tocco",
+            ),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -416,12 +494,18 @@ private fun FullScreenIntentBanner() {
     SoftCard(Modifier.padding(bottom = 14.dp), container = OrangeSoft) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                tr("Activa las notificaciones a pantalla completa para que la alarma pueda abrirse con el móvil bloqueado.", "Turn on full-screen notifications so the alarm can open while your phone is locked."),
+                tr(
+                    "Activa las notificaciones a pantalla completa para que la alarma pueda abrirse con el móvil bloqueado.",
+                    "Turn on full-screen notifications so the alarm can open while your phone is locked.",
+                    "Active les notifications en plein écran pour que l’alarme puisse s’ouvrir quand ton téléphone est verrouillé.",
+                    "Aktiviere Vollbild-Benachrichtigungen, damit der Wecker auch bei gesperrtem Handy aufgehen kann.",
+                    "Attiva le notifiche a schermo intero così la sveglia può aprirsi anche con il telefono bloccato.",
+                ),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             BigButton(
-                text = tr("Abrir ajustes", "Open settings"),
+                text = tr("Abrir ajustes", "Open settings", "Ouvrir les réglages", "Einstellungen öffnen", "Apri le impostazioni"),
                 onClick = {
                     context.startActivity(
                         Intent(
@@ -450,12 +534,24 @@ private fun OverlayBanner() {
     SoftCard(Modifier.padding(bottom = 14.dp), container = OrangeSoft) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                tr("Para que la alarma y los avisos aparezcan como ventana aunque uses otra app, activa «Mostrar sobre otras apps».", "So the alarm and alerts appear as a window even when you are using another app, turn on “Display over other apps”."),
+                tr(
+                    "Para que la alarma y los avisos aparezcan como ventana aunque uses otra app, activa «Mostrar sobre otras apps».",
+                    "So the alarm and alerts appear as a window even when you are using another app, turn on “Display over other apps”.",
+                    "Pour que l’alarme et les alertes s’affichent en fenêtre même quand tu utilises une autre appli, active «\u00A0Affichage par-dessus les autres applis\u00A0».",
+                    "Damit Wecker und Hinweise auch als Fenster erscheinen, wenn du eine andere App nutzt, aktiviere „Über anderen Apps einblenden“.",
+                    "Perché la sveglia e gli avvisi compaiano come finestra anche mentre usi un’altra app, attiva «Mostra sopra altre app».",
+                ),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             BigButton(
-                text = tr("Activar ventana emergente", "Turn on pop-up window"),
+                text = tr(
+                    "Activar ventana emergente",
+                    "Turn on pop-up window",
+                    "Activer la fenêtre flottante",
+                    "Pop-up-Fenster aktivieren",
+                    "Attiva la finestra popup",
+                ),
                 onClick = {
                     context.startActivity(
                         Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))

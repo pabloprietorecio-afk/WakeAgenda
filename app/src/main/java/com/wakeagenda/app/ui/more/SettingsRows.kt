@@ -1,0 +1,173 @@
+package com.wakeagenda.app.ui.more
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Fullscreen
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.LocationCity
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.RecordVoiceOver
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.wakeagenda.app.i18n.LanguageManager
+import com.wakeagenda.app.i18n.tr
+import com.wakeagenda.app.ui.components.BigChoiceRow
+import com.wakeagenda.app.ui.components.LanguagePickerDialog
+import com.wakeagenda.app.ui.components.scrollWithBar
+import com.wakeagenda.app.ui.theme.ThemeMode
+
+/**
+ * Los ajustes de la app (ciudad, notificaciones, alarma a pantalla completa, ventana emergente, voz, tema
+ * e idioma), tal como aparecen en «Más». Los usa también la pantalla de bienvenida del primer arranque,
+ * así que viven aquí y no dentro de [MoreScreen]. Importar un calendario, las estadísticas o Premium
+ * no son ajustes y quedan fuera.
+ *
+ * Con [includeLanguage] = false se omite la fila del idioma (la bienvenida lo muestra aparte, lo primero).
+ */
+@Composable
+fun SettingsRows(viewModel: MoreViewModel, includeLanguage: Boolean = true) {
+    val context = LocalContext.current
+    val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
+    val homePlace by viewModel.homePlace.collectAsStateWithLifecycle()
+    val morningVoice by viewModel.morningVoice.collectAsStateWithLifecycle()
+    var pickingTheme by remember { mutableStateOf(false) }
+    var pickingCity by remember { mutableStateOf(false) }
+    var pickingLanguage by remember { mutableStateOf(false) }
+    // Se vuelve a leer el permiso cada vez que la app regresa de los ajustes del sistema.
+    var overlayEnabled by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { overlayEnabled = Settings.canDrawOverlays(context) }
+
+    val on = tr("Activada", "On", "Activée", "An", "Attivata")
+    val off = tr("Desactivada", "Off", "Désactivée", "Aus", "Disattivata")
+
+    Column {
+        MoreRow(
+            Icons.Rounded.LocationCity, tr("Mi ciudad", "My city", "Ma ville", "Meine Stadt", "La mia città"),
+            value = homePlace?.let {
+                if (viewModel.homeIsManual) {
+                    it.name
+                } else {
+                    tr(
+                        "${it.name} · automática",
+                        "${it.name} · automatic",
+                        "${it.name} · automatique",
+                        "${it.name} · automatisch",
+                        "${it.name} · automatica",
+                    )
+                }
+            } ?: tr("Sin elegir", "Not set", "Non définie", "Nicht festgelegt", "Non impostata"),
+        ) { pickingCity = true }
+        MoreRow(
+            Icons.Rounded.Notifications,
+            tr(
+                "Ajustes de notificaciones",
+                "Notification settings",
+                "Réglages des notifications",
+                "Benachrichtigungseinstellungen",
+                "Impostazioni delle notifiche",
+            ),
+        ) {
+            context.startActivity(
+                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            MoreRow(
+                Icons.Rounded.Fullscreen,
+                tr(
+                    "Alarma a pantalla completa",
+                    "Full-screen alarm",
+                    "Alarme en plein écran",
+                    "Wecker im Vollbild",
+                    "Sveglia a schermo intero",
+                ),
+            ) {
+                context.startActivity(
+                    Intent(
+                        Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+                        Uri.parse("package:${context.packageName}"),
+                    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+            }
+        }
+        MoreRow(
+            Icons.Rounded.Fullscreen, tr("Ventana emergente", "Pop-up window", "Fenêtre flottante", "Pop-up-Fenster", "Finestra popup"),
+            value = if (overlayEnabled) on else off,
+        ) {
+            context.startActivity(
+                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        }
+        MoreRow(
+            Icons.Rounded.RecordVoiceOver,
+            tr(
+                "Voz del resumen y noticias",
+                "Voice for summary and news",
+                "Voix du résumé et des actualités",
+                "Stimme für Zusammenfassung und Nachrichten",
+                "Voce per il riepilogo e le notizie",
+            ),
+            value = if (morningVoice) on else off,
+        ) { viewModel.setMorningVoice(!morningVoice) }
+        MoreRow(
+            if (themeMode == ThemeMode.DARK || themeMode == ThemeMode.MIDNIGHT) Icons.Rounded.DarkMode else Icons.Rounded.LightMode,
+            tr("Tema", "Theme", "Thème", "Design", "Tema"),
+            value = themeMode.label.substringBefore(" ("),
+        ) { pickingTheme = true }
+        if (includeLanguage) {
+            MoreRow(
+                Icons.Rounded.Language, tr("Idioma", "Language", "Langue", "Sprache", "Lingua"),
+                value = LanguageManager.current(context).nativeName,
+            ) { pickingLanguage = true }
+        }
+    }
+
+    if (pickingCity) {
+        CityDialog(
+            current = homePlace?.name,
+            viewModel = viewModel,
+            onDismiss = { pickingCity = false },
+        )
+    }
+    if (pickingLanguage) LanguagePickerDialog(onDismiss = { pickingLanguage = false })
+    if (pickingTheme) {
+        AlertDialog(
+            onDismissRequest = { pickingTheme = false },
+            title = { Text(tr("Tema de la app", "App theme", "Thème de l’appli", "App-Design", "Tema dell’app")) },
+            text = {
+                BigChoiceRow(
+                    modifier = Modifier.scrollWithBar(),
+                    options = ThemeMode.entries.map { it to it.label },
+                    selected = themeMode,
+                    onSelect = { viewModel.setThemeMode(it); pickingTheme = false },
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { pickingTheme = false }) {
+                    Text(tr("Cerrar", "Close", "Fermer", "Schließen", "Chiudi"), style = MaterialTheme.typography.titleMedium)
+                }
+            },
+        )
+    }
+}

@@ -8,22 +8,30 @@ import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import java.util.Locale
 
-/** Idiomas que ofrece la app. */
-enum class AppLanguage(val tag: String, val locale: Locale) {
-    ES("es", Locale.forLanguageTag("es-ES")),
-    EN("en", Locale.forLanguageTag("en-GB")),
+/**
+ * Idiomas que ofrece la app. [nativeName] es cómo se escribe cada idioma en su propio idioma, para que
+ * quien no entienda el actual encuentre el suyo en cualquier selector.
+ */
+enum class AppLanguage(val tag: String, val locale: Locale, val nativeName: String) {
+    ES("es", Locale.forLanguageTag("es-ES"), "Español"),
+    EN("en", Locale.forLanguageTag("en-GB"), "English"),
+    FR("fr", Locale.forLanguageTag("fr-FR"), "Français"),
+    DE("de", Locale.forLanguageTag("de-DE"), "Deutsch"),
+    IT("it", Locale.forLanguageTag("it-IT"), "Italiano"),
     ;
 
-    /** El otro idioma: el botón de la cabecera alterna entre los dos. */
-    fun other(): AppLanguage = if (this == ES) EN else ES
+    companion object {
+        /** Idioma de la app que corresponde al código de un idioma del sistema («fr», «de»...), o null si no se ofrece. */
+        fun fromSystemCode(code: String?): AppLanguage? = entries.firstOrNull { it.tag == code }
+    }
 }
 
 /**
  * Idioma de la interfaz, elegido dentro de la app.
  *
  * - Se guarda en las mismas preferencias que el resto (`wakeagenda_prefs`, clave `language`).
- * - Si el usuario no ha elegido, se usa el idioma del móvil: español si es español y, en cualquier
- *   otro caso, inglés.
+ * - Si el usuario no ha elegido, se usa el idioma del móvil si la app lo ofrece (español, inglés, francés,
+ *   alemán o italiano) y, en cualquier otro caso, inglés.
  * - [wrap] se aplica en `attachBaseContext` de la aplicación y de cada actividad; para textos fuera de
  *   la interfaz (servicios, notificaciones, alarmas) se usa [string] o [Context.localized].
  */
@@ -76,7 +84,7 @@ object LanguageManager {
         // En pruebas unitarias (JVM sin Android) no hay recursos del sistema: se usa español, el idioma original.
         val device = runCatching { Resources.getSystem().configuration.locales.get(0) }.getOrNull()
             ?: return AppLanguage.ES
-        return if (device.language == "es") AppLanguage.ES else AppLanguage.EN
+        return AppLanguage.fromSystemCode(device.language) ?: AppLanguage.EN
     }
 
     /** Solo para pruebas: fuerza un idioma (o `null` para volver al del sistema). */
@@ -96,7 +104,14 @@ fun appLocale(): Locale = LanguageManager.currentOrDefault().locale
 fun isSpanish(): Boolean = LanguageManager.currentOrDefault() == AppLanguage.ES
 
 /**
- * Texto en el idioma de la app: `tr("Hola", "Hello")`. Cada frase lleva su español y su inglés juntos,
- * y admite plantillas de Kotlin («$nombre») en ambos idiomas.
+ * Texto en el idioma de la app: `tr("Hola", "Hello", "Bonjour", "Hallo", "Ciao")`. Cada frase lleva sus cinco
+ * idiomas juntos (español, inglés, francés, alemán, italiano), y admite plantillas de Kotlin («$nombre»)
+ * en todos ellos. Los cinco son obligatorios: así nunca queda un texto sin traducir.
  */
-fun tr(es: String, en: String): String = if (isSpanish()) es else en
+fun tr(es: String, en: String, fr: String, de: String, ita: String): String = when (LanguageManager.currentOrDefault()) {
+    AppLanguage.ES -> es
+    AppLanguage.EN -> en
+    AppLanguage.FR -> fr
+    AppLanguage.DE -> de
+    AppLanguage.IT -> ita
+}

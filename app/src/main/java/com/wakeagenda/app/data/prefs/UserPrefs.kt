@@ -33,6 +33,31 @@ class UserPrefs @Inject constructor(
         _name.value = clean
     }
 
+    /**
+     * Si ya se vio la pantalla de bienvenida del primer arranque (idioma y ajustes). Una instalación nueva la
+     * ve; quien ya usaba la app antes de que existiera (una actualización) no.
+     */
+    private val _onboardingDone = MutableStateFlow(readOnboardingDone(context))
+    val onboardingDone: StateFlow<Boolean> = _onboardingDone.asStateFlow()
+
+    fun setOnboardingDone() {
+        prefs.edit().putBoolean(KEY_ONBOARDING_DONE, true).apply()
+        _onboardingDone.value = true
+    }
+
+    private fun readOnboardingDone(context: Context): Boolean {
+        if (prefs.contains(KEY_ONBOARDING_DONE)) return prefs.getBoolean(KEY_ONBOARDING_DONE, true)
+        // Primera lectura con esta versión. Instalación nueva: primera instalación y última actualización
+        // coinciden. Si no coinciden, la app ya estaba en el móvil y no se muestra la bienvenida.
+        val freshInstall = runCatching {
+            @Suppress("DEPRECATION")
+            val info = context.packageManager.getPackageInfo(context.packageName, 0)
+            info.firstInstallTime == info.lastUpdateTime
+        }.getOrDefault(false)
+        prefs.edit().putBoolean(KEY_ONBOARDING_DONE, !freshInstall).apply()
+        return !freshInstall
+    }
+
     /** Voz del resumen de la mañana y lectura de noticias; se recuerda entre alarmas. */
     private val _morningVoice = MutableStateFlow(prefs.getBoolean(KEY_MORNING_VOICE, true))
     val morningVoice: StateFlow<Boolean> = _morningVoice.asStateFlow()
@@ -180,6 +205,7 @@ class UserPrefs @Inject constructor(
 
     private companion object {
         const val KEY_NAME = "user_name"
+        const val KEY_ONBOARDING_DONE = "onboarding_done"
         const val KEY_MORNING_VOICE = "morning_voice"
         const val KEY_THEME = "theme_mode"
         const val KEY_AVATAR = "avatar"

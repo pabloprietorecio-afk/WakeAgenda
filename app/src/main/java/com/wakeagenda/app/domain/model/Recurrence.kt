@@ -1,7 +1,8 @@
 package com.wakeagenda.app.domain.model
 
+import com.wakeagenda.app.i18n.AppLanguage
+import com.wakeagenda.app.i18n.LanguageManager
 import com.wakeagenda.app.i18n.appLocale
-import com.wakeagenda.app.i18n.isSpanish
 import com.wakeagenda.app.i18n.tr
 import java.time.Instant
 import java.time.LocalDate
@@ -115,10 +116,58 @@ object Recurrence {
     /** «Cada día», «Cada 2 semanas»… según la unidad y el número elegidos. */
     fun everyLabel(repeat: EventRepeat, n: Int): String = when (repeat) {
         EventRepeat.NONE -> repeat.label
-        EventRepeat.DAILY -> if (n == 1) tr("Cada día", "Every day") else tr("Cada $n días", "Every $n days")
-        EventRepeat.WEEKLY -> if (n == 1) tr("Cada semana", "Every week") else tr("Cada $n semanas", "Every $n weeks")
-        EventRepeat.MONTHLY -> if (n == 1) tr("Cada mes", "Every month") else tr("Cada $n meses", "Every $n months")
-        EventRepeat.YEARLY -> if (n == 1) tr("Cada año", "Every year") else tr("Cada $n años", "Every $n years")
+        EventRepeat.DAILY -> if (n == 1) tr(
+            "Cada día",
+            "Every day",
+            "Chaque jour",
+            "Jeden Tag",
+            "Ogni giorno",
+        ) else tr(
+            "Cada $n días",
+            "Every $n days",
+            "Tous les $n jours",
+            "Alle $n Tage",
+            "Ogni $n giorni",
+        )
+        EventRepeat.WEEKLY -> if (n == 1) tr(
+            "Cada semana",
+            "Every week",
+            "Chaque semaine",
+            "Jede Woche",
+            "Ogni settimana",
+        ) else tr(
+            "Cada $n semanas",
+            "Every $n weeks",
+            "Toutes les $n semaines",
+            "Alle $n Wochen",
+            "Ogni $n settimane",
+        )
+        EventRepeat.MONTHLY -> if (n == 1) tr(
+            "Cada mes",
+            "Every month",
+            "Chaque mois",
+            "Jeden Monat",
+            "Ogni mese",
+        ) else tr(
+            "Cada $n meses",
+            "Every $n months",
+            "Tous les $n mois",
+            "Alle $n Monate",
+            "Ogni $n mesi",
+        )
+        EventRepeat.YEARLY -> if (n == 1) tr(
+            "Cada año",
+            "Every year",
+            "Chaque année",
+            "Jedes Jahr",
+            "Ogni anno",
+        ) else tr(
+            "Cada $n años",
+            "Every $n years",
+            "Tous les $n ans",
+            "Alle $n Jahre",
+            "Ogni $n anni",
+        )
     }
 
     /**
@@ -151,27 +200,92 @@ object Recurrence {
         val locale = appLocale()
         val day = date.dayOfMonth
         val weekday = date.dayOfWeek.getDisplayName(TextStyle.FULL, locale)
-        // Plural del día: «los lunes» (invariable) pero «los sábados»; en inglés siempre «Mondays».
-        val weekdays = if (weekday.endsWith("s") && isSpanish()) weekday else weekday + "s"
+        // Plural del día según el idioma: «los lunes» (invariable) pero «los sábados»; «Mondays»; «les lundis»;
+        // «immer montags»; en italiano el día va en singular («ogni lunedì»).
+        val weekdays = when (LanguageManager.currentOrDefault()) {
+            AppLanguage.ES -> if (weekday.endsWith("s")) weekday else weekday + "s"
+            AppLanguage.EN -> weekday + "s"
+            AppLanguage.FR, AppLanguage.DE -> weekday.lowercase(locale) + "s"
+            AppLanguage.IT -> weekday.lowercase(locale)
+        }
         val month = date.month.getDisplayName(TextStyle.FULL, locale)
         val base = when (repeat) {
             EventRepeat.DAILY ->
-                if (n == 1) tr("Se repite todos los días", "Repeats every day")
-                else tr("Se repite cada $n días", "Repeats every $n days")
+                if (n == 1) tr(
+                    "Se repite todos los días",
+                    "Repeats every day",
+                    "Se répète tous les jours",
+                    "Wiederholt sich täglich",
+                    "Si ripete ogni giorno",
+                )
+                else tr(
+                    "Se repite cada $n días",
+                    "Repeats every $n days",
+                    "Se répète tous les $n jours",
+                    "Wiederholt sich alle $n Tage",
+                    "Si ripete ogni $n giorni",
+                )
             EventRepeat.WEEKLY ->
-                if (n == 1) tr("Se repite cada semana (los $weekdays)", "Repeats every week on $weekdays")
-                else tr("Se repite cada $n semanas (los $weekdays)", "Repeats every $n weeks on $weekdays")
+                if (n == 1) tr(
+                    "Se repite cada semana (los $weekdays)",
+                    "Repeats every week on $weekdays",
+                    "Se répète chaque semaine (les $weekdays)",
+                    "Wiederholt sich jede Woche (immer $weekdays)",
+                    "Si ripete ogni settimana (ogni $weekdays)",
+                )
+                else tr(
+                    "Se repite cada $n semanas (los $weekdays)",
+                    "Repeats every $n weeks on $weekdays",
+                    "Se répète toutes les $n semaines (les $weekdays)",
+                    "Wiederholt sich alle $n Wochen (immer $weekdays)",
+                    "Si ripete ogni $n settimane (ogni $weekdays)",
+                )
             EventRepeat.MONTHLY -> {
-                val short = if (day > 28) tr(" (en los meses más cortos, el último día)", " (on the last day of shorter months)") else ""
-                if (n == 1) tr("Se repite el día $day de cada mes$short", "Repeats on day $day of every month$short")
-                else tr("Se repite el día $day cada $n meses$short", "Repeats on day $day every $n months$short")
+                val short = if (day > 28) tr(
+                    " (en los meses más cortos, el último día)",
+                    " (on the last day of shorter months)",
+                    " (le dernier jour des mois plus courts)",
+                    " (in kürzeren Monaten am letzten Tag)",
+                    " (nell’ultimo giorno dei mesi più corti)",
+                ) else ""
+                if (n == 1) tr(
+                    "Se repite el día $day de cada mes$short",
+                    "Repeats on day $day of every month$short",
+                    "Se répète le $day de chaque mois$short",
+                    "Wiederholt sich am $day. jedes Monats$short",
+                    "Si ripete il giorno $day di ogni mese$short",
+                )
+                else tr(
+                    "Se repite el día $day cada $n meses$short",
+                    "Repeats on day $day every $n months$short",
+                    "Se répète le $day tous les $n mois$short",
+                    "Wiederholt sich am $day. alle $n Monate$short",
+                    "Si ripete il giorno $day ogni $n mesi$short",
+                )
             }
             else ->
-                if (n == 1) tr("Se repite cada año, el $day de $month", "Repeats every year on $month $day")
-                else tr("Se repite cada $n años, el $day de $month", "Repeats every $n years on $month $day")
+                if (n == 1) tr(
+                    "Se repite cada año, el $day de $month",
+                    "Repeats every year on $month $day",
+                    "Se répète chaque année, le $day $month",
+                    "Wiederholt sich jedes Jahr am $day. $month",
+                    "Si ripete ogni anno, il $day $month",
+                )
+                else tr(
+                    "Se repite cada $n años, el $day de $month",
+                    "Repeats every $n years on $month $day",
+                    "Se répète tous les $n ans, le $day $month",
+                    "Wiederholt sich alle $n Jahre am $day. $month",
+                    "Si ripete ogni $n anni, il $day $month",
+                )
         }
         val until = untilEpochDay?.let { LocalDate.ofEpochDay(it) }
-        return if (until == null) base else base + tr(" hasta el ${until.dayOfMonth} de ${until.month.getDisplayName(TextStyle.FULL, locale)} de ${until.year}",
-            " until ${until.month.getDisplayName(TextStyle.FULL, locale)} ${until.dayOfMonth}, ${until.year}")
+        return if (until == null) base else base + tr(
+            " hasta el ${until.dayOfMonth} de ${until.month.getDisplayName(TextStyle.FULL, locale)} de ${until.year}",
+            " until ${until.month.getDisplayName(TextStyle.FULL, locale)} ${until.dayOfMonth}, ${until.year}",
+            " jusqu’au ${until.dayOfMonth} ${until.month.getDisplayName(TextStyle.FULL, locale)} ${until.year}",
+            " bis ${until.dayOfMonth}. ${until.month.getDisplayName(TextStyle.FULL, locale)} ${until.year}",
+            " fino al ${until.dayOfMonth} ${until.month.getDisplayName(TextStyle.FULL, locale)} ${until.year}",
+        )
     }
 }

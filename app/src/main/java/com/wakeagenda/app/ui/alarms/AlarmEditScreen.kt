@@ -191,7 +191,7 @@ data class AlarmEditState(
             RepeatMode.EVERY -> 0
         }
 
-    /** Al elegir días repetidos se descarta la fecha concreta; tr("Una vez", "Once") la conserva. */
+    /** Al elegir días repetidos se descarta la fecha concreta; tr("Una vez", "Once", "Une fois", "Einmalig", "Una volta") la conserva. */
     fun withMask(m: Int): AlarmEditState = when (m) {
         0 -> copy(repeatMode = RepeatMode.ONCE, customDays = 0, repeatUnit = EventRepeat.NONE)
         DaysMask.ALL -> copy(repeatMode = RepeatMode.DAILY, customDays = m, date = null, repeatUnit = EventRepeat.NONE)
@@ -327,16 +327,40 @@ fun AlarmEditScreen(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onClose, modifier = Modifier.size(52.dp)) {
-                Icon(Icons.Rounded.ArrowBack, contentDescription = tr("Volver", "Back"), modifier = Modifier.size(30.dp))
+                Icon(Icons.Rounded.ArrowBack, contentDescription = tr(
+                    "Volver",
+                    "Back",
+                    "Retour",
+                    "Zurück",
+                    "Indietro",
+                ), modifier = Modifier.size(30.dp))
             }
             Text(
-                if (state.isNew) tr("Crear alarma", "Create alarm") else tr("Editar alarma", "Edit alarm"),
+                if (state.isNew) tr(
+                    "Crear alarma",
+                    "Create alarm",
+                    "Créer une alarme",
+                    "Wecker erstellen",
+                    "Crea sveglia",
+                ) else tr(
+                    "Editar alarma",
+                    "Edit alarm",
+                    "Modifier l’alarme",
+                    "Wecker bearbeiten",
+                    "Modifica sveglia",
+                ),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.weight(1f).padding(start = 4.dp),
             )
             IconButton(onClick = onClose, modifier = Modifier.size(52.dp)) {
-                Icon(Icons.Rounded.Close, contentDescription = tr("Cerrar", "Close"), modifier = Modifier.size(30.dp))
+                Icon(Icons.Rounded.Close, contentDescription = tr(
+                    "Cerrar",
+                    "Close",
+                    "Fermer",
+                    "Schließen",
+                    "Chiudi",
+                ), modifier = Modifier.size(30.dp))
             }
         }
 
@@ -355,20 +379,38 @@ fun AlarmEditScreen(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    TimeSpinner(value = state.hour, onStep = viewModel::stepHour, unit = tr("horas", "hours"), onTap = { showTimeInput = true }, swipeStepDp = 28.dp)
+                    TimeSpinner(value = state.hour, onStep = viewModel::stepHour, unit = tr(
+                        "horas",
+                        "hours",
+                        "heures",
+                        "Stunden",
+                        "ore",
+                    ), onTap = { showTimeInput = true }, swipeStepDp = 28.dp)
                     Text(
                         ":",
                         style = MaterialTheme.typography.displayMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(horizontal = 14.dp),
                     )
-                    TimeSpinner(value = state.minute, onStep = viewModel::stepMinute, unit = tr("minutos", "minutes"), onTap = { showTimeInput = true }, swipeStepDp = 12.dp)
+                    TimeSpinner(value = state.minute, onStep = viewModel::stepMinute, unit = tr(
+                        "minutos",
+                        "minutes",
+                        "minutes",
+                        "Minuten",
+                        "minuti",
+                    ), onTap = { showTimeInput = true }, swipeStepDp = 12.dp)
                 }
             }
         }
 
         Text(
-            tr("Desliza sobre los números para cambiar la hora, o tócalos para escribirla", "Swipe over the numbers to change the time, or tap them to type it"),
+            tr(
+                "Desliza sobre los números para cambiar la hora, o tócalos para escribirla",
+                "Swipe over the numbers to change the time, or tap them to type it",
+                "Fais glisser le doigt sur les chiffres pour changer l’heure, ou touche-les pour la saisir",
+                "Wische über die Zahlen, um die Zeit zu ändern, oder tippe darauf, um sie einzugeben",
+                "Scorri sui numeri per cambiare l’ora, oppure toccali per scriverla",
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -383,10 +425,16 @@ fun AlarmEditScreen(
             modifier = Modifier.fillMaxWidth(),
         )
 
-        SectionTitle(tr("Repetir", "Repeat"))
+        SectionTitle(tr("Repetir", "Repeat", "Répéter", "Wiederholen", "Ripeti"))
         Box(Modifier.fillMaxWidth()) {
             BigButton(
-                text = if (state.periodic) Recurrence.everyLabel(state.repeatUnit, state.repeatEvery) else tr("Días de la semana", "Days of the week"),
+                text = if (state.periodic) Recurrence.everyLabel(state.repeatUnit, state.repeatEvery) else tr(
+                    "Días de la semana",
+                    "Days of the week",
+                    "Jours de la semaine",
+                    "Wochentage",
+                    "Giorni della settimana",
+                ),
                 onClick = { showRepeatMenu = true },
                 icon = Icons.Rounded.Repeat,
                 style = ButtonStyle.Soft,
@@ -395,7 +443,13 @@ fun AlarmEditScreen(
             )
             DropdownMenu(expanded = showRepeatMenu, onDismissRequest = { showRepeatMenu = false }) {
                 DropdownMenuItem(
-                    text = { Text(tr("Días de la semana", "Days of the week"), style = MaterialTheme.typography.titleMedium) },
+                    text = { Text(tr(
+                        "Días de la semana",
+                        "Days of the week",
+                        "Jours de la semaine",
+                        "Wochentage",
+                        "Giorni della settimana",
+                    ), style = MaterialTheme.typography.titleMedium) },
                     onClick = { showRepeatMenu = false; viewModel.update { it.withUnit(EventRepeat.NONE) } },
                     modifier = Modifier.heightIn(min = 52.dp),
                 )
@@ -437,7 +491,19 @@ fun AlarmEditScreen(
                 Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             BigButton(
-                text = state.repeatUntil?.let { tr("Hasta el ", "Until ") + it.relativeLabel() } ?: tr("Sin fecha de fin", "No end date"),
+                text = state.repeatUntil?.let { tr(
+                    "Hasta el ",
+                    "Until ",
+                    "Jusqu’au ",
+                    "Bis ",
+                    "Fino al ",
+                ) + it.relativeLabel() } ?: tr(
+                    "Sin fecha de fin",
+                    "No end date",
+                    "Sans date de fin",
+                    "Kein Enddatum",
+                    "Senza data di fine",
+                ),
                 onClick = { showUntil = true },
                 icon = Icons.Rounded.Event,
                 style = ButtonStyle.Soft,
@@ -445,29 +511,59 @@ fun AlarmEditScreen(
             )
             if (state.repeatUntil != null) {
                 TextButton(onClick = { viewModel.update { it.copy(repeatUntil = null) } }) {
-                    Text(tr("Quitar fecha de fin", "Remove end date"))
+                    Text(tr("Quitar fecha de fin", "Remove end date", "Supprimer la date de fin", "Enddatum entfernen", "Rimuovi la data di fine"))
                 }
             }
         } else {
             Text(
-                tr("Selecciona los días", "Select the days"),
+                tr("Selecciona los días", "Select the days", "Sélectionne les jours", "Wähle die Tage", "Seleziona i giorni"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             DayCircles(mask = state.mask, onToggle = viewModel::toggleDay, textSize = 16)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                PresetChip(tr("Una vez", "Once"), state.mask == 0, Modifier.weight(1f)) { viewModel.setMask(0) }
-                PresetChip(tr("Diaria", "Daily"), state.mask == DaysMask.ALL, Modifier.weight(1f)) { viewModel.setMask(DaysMask.ALL) }
-                PresetChip(tr("Lun-Vie", "Mon-Fri"), state.mask == DaysMask.WEEKDAYS, Modifier.weight(1f)) { viewModel.setMask(DaysMask.WEEKDAYS) }
-                PresetChip(tr("Fin de sem.", "Weekends"), state.mask == DaysMask.WEEKENDS, Modifier.weight(1f)) { viewModel.setMask(DaysMask.WEEKENDS) }
+                PresetChip(tr("Una vez", "Once", "Une fois", "Einmalig", "Una volta"), state.mask == 0, Modifier.weight(1f)) { viewModel.setMask(0) }
+                PresetChip(tr(
+                    "Diaria",
+                    "Daily",
+                    "Quotidienne",
+                    "Täglich",
+                    "Giornaliera",
+                ), state.mask == DaysMask.ALL, Modifier.weight(1f)) { viewModel.setMask(DaysMask.ALL) }
+                PresetChip(tr(
+                    "Lun-Vie",
+                    "Mon-Fri",
+                    "Lun-Ven",
+                    "Mo–Fr",
+                    "Lun-Ven",
+                ), state.mask == DaysMask.WEEKDAYS, Modifier.weight(1f)) { viewModel.setMask(DaysMask.WEEKDAYS) }
+                PresetChip(tr(
+                    "Fin de sem.",
+                    "Weekends",
+                    "Week-ends",
+                    "Wochenende",
+                    "Weekend",
+                ), state.mask == DaysMask.WEEKENDS, Modifier.weight(1f)) { viewModel.setMask(DaysMask.WEEKENDS) }
             }
         }
 
         SoftCard(contentPadding = 6.dp) {
             SettingRow(
                 icon = Icons.Rounded.Event,
-                title = if (state.periodic) tr("Empieza el", "Starts on") else tr("Fecha", "Date"),
-                value = state.date?.relativeLabel() ?: if (state.periodic) tr("Hoy", "Today") else tr("Próxima vez", "Next time"),
+                title = if (state.periodic) tr("Empieza el", "Starts on", "Commence le", "Beginnt am", "Inizia il") else tr("Fecha", "Date", "Date", "Datum", "Data"),
+                value = state.date?.relativeLabel() ?: if (state.periodic) tr(
+                    "Hoy",
+                    "Today",
+                    "Aujourd’hui",
+                    "Heute",
+                    "Oggi",
+                ) else tr(
+                    "Próxima vez",
+                    "Next time",
+                    "Prochaine fois",
+                    "Nächstes Mal",
+                    "Prossima volta",
+                ),
                 onClick = { showDate = true },
             )
         }
@@ -476,21 +572,21 @@ fun AlarmEditScreen(
             Column {
                 SettingRow(
                     icon = Icons.Rounded.Label,
-                    title = tr("Etiqueta", "Label"),
-                    value = state.label.ifBlank { tr("Sin nombre", "No name") },
+                    title = tr("Etiqueta", "Label", "Étiquette", "Bezeichnung", "Etichetta"),
+                    value = state.label.ifBlank { tr("Sin nombre", "No name", "Sans nom", "Kein Name", "Senza nome") },
                     onClick = { showLabel = true },
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(horizontal = 14.dp))
                 SettingRow(
                     icon = Icons.Rounded.MusicNote,
-                    title = tr("Sonido", "Sound"),
+                    title = tr("Sonido", "Sound", "Son", "Ton", "Suono"),
                     value = ringtoneTitle(context, state.soundUri),
                     onClick = { ringtonePicker.launch(ringtonePickerIntent(state.soundUri)) },
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(horizontal = 14.dp))
                 SettingRow(
                     icon = Icons.Rounded.Vibration,
-                    title = tr("Vibración", "Vibration"),
+                    title = tr("Vibración", "Vibration", "Vibration", "Vibration", "Vibrazione"),
                     value = null,
                     onClick = { viewModel.update { it.copy(vibrate = !it.vibrate) } },
                     trailing = {
@@ -506,7 +602,13 @@ fun AlarmEditScreen(
 
         SoftCard {
             Column {
-                Text(tr("Volumen", "Volume"), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                Text(tr(
+                    "Volumen",
+                    "Volume",
+                    "Volume",
+                    "Lautstärke",
+                    "Volume",
+                ), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                 Slider(
                     value = state.volume,
                     onValueChange = { v ->
@@ -523,7 +625,13 @@ fun AlarmEditScreen(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(vertical = 4.dp))
                 SettingRow(
                     icon = Icons.Rounded.VolumeUp,
-                    title = tr("Subir volumen poco a poco", "Raise volume gradually"),
+                    title = tr(
+                        "Subir volumen poco a poco",
+                        "Raise volume gradually",
+                        "Augmenter le volume progressivement",
+                        "Lautstärke allmählich erhöhen",
+                        "Aumenta il volume gradualmente",
+                    ),
                     value = null,
                     onClick = { viewModel.update { it.copy(gradualVolume = !it.gradualVolume) } },
                     trailing = {
@@ -536,7 +644,19 @@ fun AlarmEditScreen(
                 )
                 Spacer(Modifier.height(8.dp))
                 BigButton(
-                    text = if (previewing) tr("Parar prueba", "Stop test") else tr("Prueba ahora", "Test now"),
+                    text = if (previewing) tr(
+                        "Parar prueba",
+                        "Stop test",
+                        "Arrêter le test",
+                        "Test beenden",
+                        "Interrompi la prova",
+                    ) else tr(
+                        "Prueba ahora",
+                        "Test now",
+                        "Tester maintenant",
+                        "Jetzt testen",
+                        "Prova ora",
+                    ),
                     onClick = {
                         if (previewing) {
                             previewPlayer.stop()
@@ -554,7 +674,13 @@ fun AlarmEditScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Text(
-                    tr("Suena unos segundos. Si no oyes nada, sube el volumen de alarmas del móvil. En la alarma real el volumen sube en 30 s.", "Plays for a few seconds. If you hear nothing, turn up your phone's alarm volume. In the real alarm, the volume rises over 30 s."),
+                    tr(
+                        "Suena unos segundos. Si no oyes nada, sube el volumen de alarmas del móvil. En la alarma real el volumen sube en 30 s.",
+                        "Plays for a few seconds. If you hear nothing, turn up your phone's alarm volume. In the real alarm, the volume rises over 30 s.",
+                        "Le son joue quelques secondes. Si tu n’entends rien, monte le volume des alarmes du téléphone. Pour la vraie alarme, le volume augmente en 30 s.",
+                        "Spielt einige Sekunden. Wenn du nichts hörst, stelle die Wecker-Lautstärke deines Handys höher. Beim echten Wecker steigt die Lautstärke über 30 s an.",
+                        "Suona per qualche secondo. Se non senti nulla, alza il volume delle sveglie del telefono. Nella sveglia vera il volume sale in 30 s.",
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp),
@@ -564,7 +690,7 @@ fun AlarmEditScreen(
 
         Spacer(Modifier.height(2.dp))
         BigButton(
-            text = tr("Guardar alarma", "Save alarm"),
+            text = tr("Guardar alarma", "Save alarm", "Enregistrer l’alarme", "Wecker speichern", "Salva sveglia"),
             onClick = { viewModel.save { onClose(); activity?.let(adsViewModel::onItemSaved) } },
             icon = Icons.Rounded.Done,
             style = ButtonStyle.Orange,
@@ -573,7 +699,7 @@ fun AlarmEditScreen(
         )
         if (!state.isNew) {
             BigButton(
-                text = tr("Eliminar alarma", "Delete alarm"),
+                text = tr("Eliminar alarma", "Delete alarm", "Supprimer l’alarme", "Wecker löschen", "Elimina sveglia"),
                 onClick = { viewModel.delete(onClose) },
                 icon = Icons.Rounded.Delete,
                 style = ButtonStyle.Danger,
@@ -600,15 +726,15 @@ fun AlarmEditScreen(
                         viewModel.setDate(Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate())
                     }
                     showDate = false
-                }) { Text(tr("Aceptar", "OK"), style = MaterialTheme.typography.titleMedium) }
+                }) { Text(tr("Aceptar", "OK", "OK", "OK", "OK"), style = MaterialTheme.typography.titleMedium) }
             },
             dismissButton = {
                 Row {
                     TextButton(onClick = { viewModel.setDate(null); showDate = false }) {
-                        Text(tr("Sin fecha", "No date"), style = MaterialTheme.typography.titleMedium)
+                        Text(tr("Sin fecha", "No date", "Sans date", "Kein Datum", "Senza data"), style = MaterialTheme.typography.titleMedium)
                     }
                     TextButton(onClick = { showDate = false }) {
-                        Text(tr("Cancelar", "Cancel"), style = MaterialTheme.typography.titleMedium)
+                        Text(tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla"), style = MaterialTheme.typography.titleMedium)
                     }
                 }
             },
@@ -633,10 +759,16 @@ fun AlarmEditScreen(
                         viewModel.update { it.copy(repeatUntil = picked) }
                     }
                     showUntil = false
-                }) { Text(tr("Aceptar", "OK"), style = MaterialTheme.typography.titleMedium) }
+                }) { Text(tr("Aceptar", "OK", "OK", "OK", "OK"), style = MaterialTheme.typography.titleMedium) }
             },
             dismissButton = {
-                TextButton(onClick = { showUntil = false }) { Text(tr("Cancelar", "Cancel"), style = MaterialTheme.typography.titleMedium) }
+                TextButton(onClick = { showUntil = false }) { Text(tr(
+                    "Cancelar",
+                    "Cancel",
+                    "Annuler",
+                    "Abbrechen",
+                    "Annulla",
+                ), style = MaterialTheme.typography.titleMedium) }
             },
         ) { DatePicker(state = pickerState) }
     }
@@ -657,7 +789,7 @@ fun AlarmEditScreen(
         var text by remember { mutableStateOf(state.label) }
         AlertDialog(
             onDismissRequest = { showLabel = false },
-            title = { Text(tr("Nombre de la alarma", "Alarm name")) },
+            title = { Text(tr("Nombre de la alarma", "Alarm name", "Nom de l’alarme", "Name des Weckers", "Nome della sveglia")) },
             text = {
                 OutlinedTextField(
                     value = text,
@@ -671,10 +803,16 @@ fun AlarmEditScreen(
                 TextButton(onClick = {
                     viewModel.update { it.copy(label = text.trim()) }
                     showLabel = false
-                }) { Text(tr("Aceptar", "OK"), style = MaterialTheme.typography.titleMedium) }
+                }) { Text(tr("Aceptar", "OK", "OK", "OK", "OK"), style = MaterialTheme.typography.titleMedium) }
             },
             dismissButton = {
-                TextButton(onClick = { showLabel = false }) { Text(tr("Cancelar", "Cancel"), style = MaterialTheme.typography.titleMedium) }
+                TextButton(onClick = { showLabel = false }) { Text(tr(
+                    "Cancelar",
+                    "Cancel",
+                    "Annuler",
+                    "Abbrechen",
+                    "Annulla",
+                ), style = MaterialTheme.typography.titleMedium) }
             },
         )
     }
@@ -707,7 +845,7 @@ private fun TimeInputDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(tr("Escribe la hora", "Type the time")) },
+        title = { Text(tr("Escribe la hora", "Type the time", "Saisis l’heure", "Gib die Uhrzeit ein", "Scrivi l’ora")) },
         text = {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
@@ -746,7 +884,13 @@ private fun TimeInputDialog(
                 }
                 if (parsed == null) {
                     Text(
-                        tr("La hora va de 00:00 a 23:59", "Time goes from 00:00 to 23:59"),
+                        tr(
+                            "La hora va de 00:00 a 23:59",
+                            "Time goes from 00:00 to 23:59",
+                            "L’heure va de 00:00 à 23:59",
+                            "Die Uhrzeit reicht von 00:00 bis 23:59",
+                            "L’ora va da 00:00 a 23:59",
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.padding(top = 8.dp),
@@ -756,11 +900,17 @@ private fun TimeInputDialog(
         },
         confirmButton = {
             TextButton(onClick = { parsed?.let { onConfirm(it.first, it.second) } }, enabled = parsed != null) {
-                Text(tr("Aceptar", "OK"), style = MaterialTheme.typography.titleMedium)
+                Text(tr("Aceptar", "OK", "OK", "OK", "OK"), style = MaterialTheme.typography.titleMedium)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(tr("Cancelar", "Cancel"), style = MaterialTheme.typography.titleMedium) }
+            TextButton(onClick = onDismiss) { Text(tr(
+                "Cancelar",
+                "Cancel",
+                "Annuler",
+                "Abbrechen",
+                "Annulla",
+            ), style = MaterialTheme.typography.titleMedium) }
         },
     )
 }
@@ -797,14 +947,14 @@ private fun TimeSpinner(value: Int, onStep: (Int) -> Unit, unit: String, onTap: 
         }
     }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        RepeatChevron(Icons.Rounded.KeyboardArrowUp, tr("Más $unit", "More $unit")) { onStep(1) }
+        RepeatChevron(Icons.Rounded.KeyboardArrowUp, tr("Más $unit", "More $unit", "Plus de $unit", "Mehr $unit", "Più $unit")) { onStep(1) }
         Box(
             Modifier
                 .size(width = 112.dp, height = 96.dp)
                 .shadow(4.dp, RoundedCornerShape(28.dp))
                 .clip(RoundedCornerShape(28.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant)
-                .clickable(onClickLabel = tr("Escribir $unit", "Type $unit"), onClick = onTap)
+                .clickable(onClickLabel = tr("Escribir $unit", "Type $unit", "Saisir $unit", "$unit eingeben", "Scrivi $unit"), onClick = onTap)
                 .draggable(
                     state = dragState,
                     orientation = Orientation.Vertical,
@@ -819,7 +969,13 @@ private fun TimeSpinner(value: Int, onStep: (Int) -> Unit, unit: String, onTap: 
                 color = MaterialTheme.colorScheme.onSurface,
             )
         }
-        RepeatChevron(Icons.Rounded.KeyboardArrowDown, tr("Menos $unit", "Fewer $unit")) { onStep(-1) }
+        RepeatChevron(Icons.Rounded.KeyboardArrowDown, tr(
+            "Menos $unit",
+            "Fewer $unit",
+            "Moins de $unit",
+            "Weniger $unit",
+            "Meno $unit",
+        )) { onStep(-1) }
     }
 }
 
@@ -923,5 +1079,5 @@ private fun ringtonePickerIntent(current: String?): Intent =
 private fun ringtoneTitle(context: Context, uri: String?): String {
     val target = uri?.let(Uri::parse) ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
     return runCatching { RingtoneManager.getRingtone(context, target)?.getTitle(context) }
-        .getOrNull() ?: tr("Tono por defecto", "Default tone")
+        .getOrNull() ?: tr("Tono por defecto", "Default tone", "Sonnerie par défaut", "Standardton", "Suoneria predefinita")
 }

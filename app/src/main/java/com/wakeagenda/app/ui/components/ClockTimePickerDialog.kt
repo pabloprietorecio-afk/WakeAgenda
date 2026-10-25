@@ -89,7 +89,19 @@ fun ClockTimePickerDialog(initial: LocalTime, onDismiss: () -> Unit, onConfirm: 
                     HeaderChip("%02d".format(minute), mode == ClockMode.MINUTE) { mode = ClockMode.MINUTE }
                 }
                 Text(
-                    if (mode == ClockMode.HOUR) tr("Toca la hora", "Tap the hour") else tr("Toca o arrastra para los minutos", "Tap or drag for the minutes"),
+                    if (mode == ClockMode.HOUR) tr(
+                        "Toca la hora",
+                        "Tap the hour",
+                        "Touche l’heure",
+                        "Tippe auf die Stunde",
+                        "Tocca l’ora",
+                    ) else tr(
+                        "Toca o arrastra para los minutos",
+                        "Tap or drag for the minutes",
+                        "Touche ou fais glisser pour les minutes",
+                        "Tippe oder ziehe für die Minuten",
+                        "Tocca o trascina per i minuti",
+                    ),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -102,8 +114,14 @@ fun ClockTimePickerDialog(initial: LocalTime, onDismiss: () -> Unit, onConfirm: 
                     onHourPicked = { mode = ClockMode.MINUTE },
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    BigButton(tr("Cancelar", "Cancel"), onDismiss, Modifier.weight(1f), ButtonStyle.Soft)
-                    BigButton(tr("Aceptar", "OK"), { onConfirm(LocalTime.of(hour, minute)) }, Modifier.weight(1f), ButtonStyle.Blue, Icons.Rounded.Done)
+                    BigButton(tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla"), onDismiss, Modifier.weight(1f), ButtonStyle.Soft)
+                    BigButton(tr(
+                        "Aceptar",
+                        "OK",
+                        "OK",
+                        "OK",
+                        "OK",
+                    ), { onConfirm(LocalTime.of(hour, minute)) }, Modifier.weight(1f), ButtonStyle.Blue, Icons.Rounded.Done)
                 }
             }
         }

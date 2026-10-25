@@ -111,7 +111,13 @@ class PremiumManager @Inject constructor(
     fun purchase(activity: Activity) {
         val product = details
         if (!client.isReady || product == null) {
-            _status.value = PurchaseStatus.Error(tr("Google Play no está disponible ahora. Inténtalo de nuevo en unos segundos.", "Google Play isn't available right now. Try again in a few seconds."))
+            _status.value = PurchaseStatus.Error(tr(
+                "Google Play no está disponible ahora. Inténtalo de nuevo en unos segundos.",
+                "Google Play isn't available right now. Try again in a few seconds.",
+                "Google Play n’est pas disponible pour le moment. Réessaie dans quelques secondes.",
+                "Google Play ist gerade nicht verfügbar. Versuche es in ein paar Sekunden erneut.",
+                "Google Play non è disponibile al momento. Riprova tra qualche secondo.",
+            ))
             connect()
             return
         }
@@ -123,7 +129,13 @@ class PremiumManager @Inject constructor(
         _status.value = PurchaseStatus.Working
         val result = client.launchBillingFlow(activity, params)
         if (result.responseCode != BillingClient.BillingResponseCode.OK) {
-            _status.value = PurchaseStatus.Error(tr("No se pudo abrir el pago (código ${result.responseCode}).", "Could not open the payment (code ${result.responseCode})."))
+            _status.value = PurchaseStatus.Error(tr(
+                "No se pudo abrir el pago (código ${result.responseCode}).",
+                "Could not open the payment (code ${result.responseCode}).",
+                "Impossible d’ouvrir le paiement (code ${result.responseCode}).",
+                "Die Zahlung konnte nicht geöffnet werden (Code ${result.responseCode}).",
+                "Impossibile aprire il pagamento (codice ${result.responseCode}).",
+            ))
         }
     }
 
@@ -138,7 +150,13 @@ class PremiumManager @Inject constructor(
                 _status.value = PurchaseStatus.Idle
                 refresh()
             }
-            else -> _status.value = PurchaseStatus.Error(tr("No se completó la compra (código ${result.responseCode}).", "The purchase was not completed (code ${result.responseCode})."))
+            else -> _status.value = PurchaseStatus.Error(tr(
+                "No se completó la compra (código ${result.responseCode}).",
+                "The purchase was not completed (code ${result.responseCode}).",
+                "L’achat n’a pas abouti (code ${result.responseCode}).",
+                "Der Kauf wurde nicht abgeschlossen (Code ${result.responseCode}).",
+                "L’acquisto non è stato completato (codice ${result.responseCode}).",
+            ))
         }
     }
 
