@@ -75,11 +75,11 @@ fun RadioDialog(
                 if (stations == null) {
                     Text(
                         tr(
-                            "Por ahora solo tengo emisoras de España.",
-                            "For now I only have stations from Spain.",
-                            "Pour l’instant, je n’ai que des stations d’Espagne.",
-                            "Im Moment habe ich nur Sender aus Spanien.",
-                            "Per ora ho solo emittenti dalla Spagna.",
+                            "Por ahora solo tengo emisoras de España, Francia, Alemania e Italia.",
+                            "For now I only have stations from Spain, France, Germany and Italy.",
+                            "Pour l’instant, je n’ai que des stations d’Espagne, de France, d’Allemagne et d’Italie.",
+                            "Im Moment habe ich nur Sender aus Spanien, Frankreich, Deutschland und Italien.",
+                            "Per ora ho solo emittenti da Spagna, Francia, Germania e Italia.",
                         ),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

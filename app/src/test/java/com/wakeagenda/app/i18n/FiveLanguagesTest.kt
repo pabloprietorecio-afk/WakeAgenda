@@ -153,10 +153,57 @@ class FiveLanguagesTest {
 
     @Test
     fun headlinesAreReadInTheLanguageTheyAreWrittenIn() {
-        inLanguage(AppLanguage.ES) { assertEquals("es", NewsService.headlinesLocale().language) }
-        // De momento los titulares de francés, alemán e italiano son los ingleses: la voz debe leerlos en inglés.
+        inLanguage(AppLanguage.EN) { assertEquals(Locale.UK, NewsService.headlinesLocale()) }
+        mapOf(AppLanguage.ES to "es", AppLanguage.FR to "fr", AppLanguage.DE to "de", AppLanguage.IT to "it")
+            .forEach { (language, code) ->
+                inLanguage(language) { assertEquals(code, NewsService.headlinesLocale().language) }
+            }
+    }
+
+    @Test
+    fun everyLanguageHasItsOwnNewsSources() {
+        // Sin depender del país: en francés, alemán e italiano hay una fuente en su idioma.
         listOf(AppLanguage.EN, AppLanguage.FR, AppLanguage.DE, AppLanguage.IT).forEach { language ->
-            inLanguage(language) { assertEquals(Locale.UK, NewsService.headlinesLocale()) }
+            inLanguage(language) { assertTrue("$language sin fuentes", NewsService.feedsFor("XX")!!.isNotEmpty()) }
         }
+        val urls = listOf(AppLanguage.FR, AppLanguage.DE, AppLanguage.IT).map { language ->
+            LanguageManager.overrideForTests(language)
+            NewsService.feedsFor("XX")!!.map { it.url }
+        }
+        assertEquals("las fuentes no se repiten entre idiomas", urls.flatten().size, urls.flatten().toSet().size)
+        assertTrue(urls.flatten().all { it.startsWith("https://") })
+    }
+
+    @Test
+    fun spanishNewsStillDependOnTheCountry() {
+        inLanguage(AppLanguage.ES) {
+            assertTrue(NewsService.feedsFor("ES")!!.isNotEmpty())
+            assertNull(NewsService.feedsFor("FR"))
+        }
+    }
+
+    @Test
+    fun quotesAndMorningPhrasesExistInEveryLanguage() {
+        AppLanguage.entries.forEach { language ->
+            inLanguage(language) {
+                assertEquals("$language: citas", 144, com.wakeagenda.app.ui.util.Quotes.all.size)
+                assertTrue("$language: frases", com.wakeagenda.app.morning.MorningText.phraseCount >= 30)
+                assertEquals("$language: citas repetidas", 144, com.wakeagenda.app.ui.util.Quotes.all.toSet().size)
+            }
+        }
+        // Lo que no se tradujo se vería en español en una interfaz en otro idioma.
+        listOf(AppLanguage.FR, AppLanguage.DE, AppLanguage.IT).forEach { language ->
+            inLanguage(language) {
+                val all = com.wakeagenda.app.ui.util.Quotes.all
+                assertTrue("$language: quedan citas en español", all.none { it.contains('¿') || it.contains('¡') || it.contains("Hoy ") })
+            }
+        }
+    }
+
+    @Test
+    fun frenchGreetingKeepsTheNarrowSpaceBeforeExclamation() {
+        inLanguage(AppLanguage.FR) { assertTrue(com.wakeagenda.app.morning.MorningText.greeting("", 9).endsWith("\u00A0!")) }
+        inLanguage(AppLanguage.ES) { assertTrue(com.wakeagenda.app.morning.MorningText.greeting("", 9).startsWith("¡")) }
+        inLanguage(AppLanguage.DE) { assertTrue(com.wakeagenda.app.morning.MorningText.greeting("", 9).endsWith("!")) }
     }
 }

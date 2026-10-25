@@ -1,7 +1,6 @@
 package com.wakeagenda.app.morning
 
 import kotlinx.coroutines.Dispatchers
-import com.wakeagenda.app.i18n.isSpanish
 import com.wakeagenda.app.i18n.tr
 import kotlinx.coroutines.withContext
 import org.w3c.dom.Element
@@ -95,18 +94,40 @@ class NewsService @Inject constructor() {
             NewsFeed("The Guardian", "https://www.theguardian.com/world/rss"),
         )
 
+        /** Titulares en francés: portada de franceinfo (dirección tomada de listados públicos de feeds). */
+        private val french = listOf(
+            NewsFeed("franceinfo", "https://www.franceinfo.fr/titres.rss"),
+        )
+
+        /** Titulares en alemán: portada de la Tagesschau (ARD). */
+        private val german = listOf(
+            NewsFeed("Tagesschau", "https://www.tagesschau.de/index~rss2.xml"),
+        )
+
+        /** Titulares en italiano: «Primo piano» de ANSA (comprobada al escribir esto). */
+        private val italian = listOf(
+            NewsFeed("ANSA", "https://www.ansa.it/sito/ansait_rss.xml"),
+        )
+
         /**
-         * Idioma en que están los titulares: español con la interfaz en español y, de momento, inglés en el resto
-         * de idiomas (los titulares en francés, alemán e italiano llegarán con sus propias fuentes). La voz que
-         * los lee debe usar este idioma y no el de la interfaz.
+         * Idioma en que están los titulares: el de la interfaz salvo en inglés, que se lee con voz británica.
+         * Con la interfaz en francés, alemán o italiano los titulares son de una fuente en ese idioma, así que la
+         * voz que los lee debe usar ese mismo idioma.
          */
         fun headlinesLocale(): java.util.Locale =
-            if (isSpanish()) com.wakeagenda.app.i18n.appLocale() else java.util.Locale.UK
+            if (com.wakeagenda.app.i18n.LanguageManager.currentOrDefault() == com.wakeagenda.app.i18n.AppLanguage.EN) {
+                java.util.Locale.UK
+            } else {
+                com.wakeagenda.app.i18n.appLocale()
+            }
 
-        fun feedsFor(countryCode: String): List<NewsFeed>? = when {
-            !isSpanish() -> english
-            countryCode.equals("ES", ignoreCase = true) -> spain
-            else -> null
+        /** Fuentes según el idioma. Solo en español dependen del país (únicamente hay lista de España). */
+        fun feedsFor(countryCode: String): List<NewsFeed>? = when (com.wakeagenda.app.i18n.LanguageManager.currentOrDefault()) {
+            com.wakeagenda.app.i18n.AppLanguage.EN -> english
+            com.wakeagenda.app.i18n.AppLanguage.FR -> french
+            com.wakeagenda.app.i18n.AppLanguage.DE -> german
+            com.wakeagenda.app.i18n.AppLanguage.IT -> italian
+            com.wakeagenda.app.i18n.AppLanguage.ES -> if (countryCode.equals("ES", ignoreCase = true)) spain else null
         }
 
         /** Extrae los títulos de los `<item>` de un RSS (ignora el título del canal). */

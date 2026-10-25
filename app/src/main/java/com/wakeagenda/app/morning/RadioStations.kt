@@ -12,9 +12,11 @@ data class RadioStation(
     val url: String,
     val search: String = name,
     val kind: RadioKind = RadioKind.Music,
+    /** País (ISO) en cuyo directorio se busca la emisión. */
+    val country: String = "ES",
 )
 
-/** Emisoras principales por país. Solo hay lista de España; para el resto devuelve null. */
+/** Emisoras principales por país: España, Francia, Alemania e Italia. Para el resto devuelve null. */
 object RadioStations {
     private val spain get() = listOf(
         RadioStation("Cadena SER", tr(
@@ -125,6 +127,244 @@ object RadioStations {
         ), "https://www.rtve.es/radio/radio-clasica/", "Radio Clásica", RadioKind.Classical),
     )
 
-    fun forCountry(countryCode: String?): List<RadioStation>? =
-        if (countryCode.equals("ES", ignoreCase = true)) spain else null
+    private val france get() = listOf(
+        RadioStation("franceinfo", tr(
+            "Información y actualidad",
+            "News and current affairs",
+            "Informations et actualité",
+            "Nachrichten und Aktuelles",
+            "Notizie e attualità",
+        ), "https://www.franceinfo.fr/", "franceinfo", RadioKind.News, "FR"),
+        RadioStation("France Inter", tr(
+            "Radio pública generalista",
+            "General public radio",
+            "Radio publique généraliste",
+            "Allgemeines öffentlich-rechtliches Radio",
+            "Radio pubblica generalista",
+        ), "https://www.radiofrance.fr/franceinter", "France Inter", RadioKind.Public, "FR"),
+        RadioStation("France Culture", tr(
+            "Cultura y música",
+            "Culture and music",
+            "Culture et musique",
+            "Kultur und Musik",
+            "Cultura e musica",
+        ), "https://www.radiofrance.fr/franceculture", "France Culture", RadioKind.Talk, "FR"),
+        RadioStation("France Musique", tr(
+            "Música clásica",
+            "Classical music",
+            "Musique classique",
+            "Klassische Musik",
+            "Musica classica",
+        ), "https://www.radiofrance.fr/francemusique", "France Musique", RadioKind.Classical, "FR"),
+        RadioStation("RTL", tr(
+            "Información y actualidad",
+            "News and current affairs",
+            "Informations et actualité",
+            "Nachrichten und Aktuelles",
+            "Notizie e attualità",
+        ), "https://www.rtl.fr/", "RTL", RadioKind.News, "FR"),
+        RadioStation("Europe 1", tr(
+            "Tertulias y debate",
+            "Talk and debate",
+            "Débats et société",
+            "Gespräche und Debatten",
+            "Dibattiti e approfondimenti",
+        ), "https://www.europe1.fr/", "Europe 1", RadioKind.Talk, "FR"),
+        RadioStation("RMC", tr(
+            "Información y deporte",
+            "News and sport",
+            "Infos et sport",
+            "Nachrichten und Sport",
+            "Notizie e sport",
+        ), "https://rmc.bfmtv.com/", "RMC", RadioKind.Sports, "FR"),
+        RadioStation("NRJ", tr(
+            "Pop y éxitos del momento",
+            "Pop and current hits",
+            "Pop et tubes du moment",
+            "Pop und aktuelle Hits",
+            "Pop e successi del momento",
+        ), "https://www.nrj.fr/", "NRJ", RadioKind.Music, "FR"),
+        RadioStation("Nostalgie", tr(
+            "Los grandes éxitos de ayer y de hoy",
+            "Hits from yesterday and today",
+            "Les tubes d’hier et d’aujourd’hui",
+            "Hits von gestern und heute",
+            "Successi di ieri e di oggi",
+        ), "https://www.nostalgie.fr/", "Nostalgie", RadioKind.Music, "FR"),
+        RadioStation("Radio Classique", tr(
+            "Música clásica",
+            "Classical music",
+            "Musique classique",
+            "Klassische Musik",
+            "Musica classica",
+        ), "https://www.radioclassique.fr/", "Radio Classique", RadioKind.Classical, "FR"),
+        RadioStation("FIP", tr(
+            "Música ecléctica",
+            "Eclectic music",
+            "Musique éclectique",
+            "Eklektische Musik",
+            "Musica eclettica",
+        ), "https://www.radiofrance.fr/fip", "FIP", RadioKind.Music, "FR"),
+    )
+
+    private val germany get() = listOf(
+        RadioStation("Deutschlandfunk", tr(
+            "Información y actualidad",
+            "News and current affairs",
+            "Informations et actualité",
+            "Nachrichten und Aktuelles",
+            "Notizie e attualità",
+        ), "https://www.deutschlandfunk.de/", "Deutschlandfunk", RadioKind.News, "DE"),
+        RadioStation("Deutschlandfunk Kultur", tr(
+            "Cultura y música",
+            "Culture and music",
+            "Culture et musique",
+            "Kultur und Musik",
+            "Cultura e musica",
+        ), "https://www.deutschlandfunkkultur.de/", "Deutschlandfunk Kultur", RadioKind.Talk, "DE"),
+        RadioStation("WDR 2", tr(
+            "Radio pública generalista",
+            "General public radio",
+            "Radio publique généraliste",
+            "Allgemeines öffentlich-rechtliches Radio",
+            "Radio pubblica generalista",
+        ), "https://www1.wdr.de/radio/wdr2/", "WDR 2", RadioKind.Public, "DE"),
+        RadioStation("SWR3", tr(
+            "Pop y éxitos del momento",
+            "Pop and current hits",
+            "Pop et tubes du moment",
+            "Pop und aktuelle Hits",
+            "Pop e successi del momento",
+        ), "https://www.swr3.de/", "SWR3", RadioKind.Music, "DE"),
+        RadioStation("Bayern 3", tr(
+            "Pop y éxitos del momento",
+            "Pop and current hits",
+            "Pop et tubes du moment",
+            "Pop und aktuelle Hits",
+            "Pop e successi del momento",
+        ), "https://www.br.de/radio/bayern3/", "Bayern 3", RadioKind.Music, "DE"),
+        RadioStation("NDR 2", tr(
+            "Radio pública generalista",
+            "General public radio",
+            "Radio publique généraliste",
+            "Allgemeines öffentlich-rechtliches Radio",
+            "Radio pubblica generalista",
+        ), "https://www.ndr.de/ndr2/", "NDR 2", RadioKind.Public, "DE"),
+        RadioStation("1LIVE", tr(
+            "Pop, Rock und Charts",
+            "Pop, rock and charts",
+            "Pop, rock et hit-parade",
+            "Pop, Rock und Charts",
+            "Pop, rock e classifiche",
+        ), "https://www1.wdr.de/radio/1live/", "1LIVE", RadioKind.Music, "DE"),
+        RadioStation("Antenne Bayern", tr(
+            "Rock y pop",
+            "Rock and pop",
+            "Rock et pop",
+            "Rock und Pop",
+            "Rock e pop",
+        ), "https://www.antenne.de/", "Antenne Bayern", RadioKind.Music, "DE"),
+        RadioStation("radioeins", tr(
+            "Musik und Wort aus Berlin",
+            "Music and talk from Berlin",
+            "Musique et paroles de Berlin",
+            "Musik und Wort aus Berlin",
+            "Musica e parole da Berlino",
+        ), "https://www.radioeins.de/", "radioeins", RadioKind.Music, "DE"),
+        RadioStation("Klassik Radio", tr(
+            "Música clásica",
+            "Classical music",
+            "Musique classique",
+            "Klassische Musik",
+            "Musica classica",
+        ), "https://www.klassikradio.de/", "Klassik Radio", RadioKind.Classical, "DE"),
+        RadioStation("BR-Klassik", tr(
+            "Música clásica",
+            "Classical music",
+            "Musique classique",
+            "Klassische Musik",
+            "Musica classica",
+        ), "https://www.br-klassik.de/", "BR-KLASSIK", RadioKind.Classical, "DE"),
+    )
+
+    private val italy get() = listOf(
+        RadioStation("Rai Radio 1", tr(
+            "Información y actualidad",
+            "News and current affairs",
+            "Informations et actualité",
+            "Nachrichten und Aktuelles",
+            "Notizie e attualità",
+        ), "https://www.raiplaysound.it/radio1", "Rai Radio 1", RadioKind.News, "IT"),
+        RadioStation("Rai Radio 2", tr(
+            "Radio pública generalista",
+            "General public radio",
+            "Radio publique généraliste",
+            "Allgemeines öffentlich-rechtliches Radio",
+            "Radio pubblica generalista",
+        ), "https://www.raiplaysound.it/radio2", "Rai Radio 2", RadioKind.Public, "IT"),
+        RadioStation("Rai Radio 3", tr(
+            "Música clásica",
+            "Classical music",
+            "Musique classique",
+            "Klassische Musik",
+            "Musica classica",
+        ), "https://www.raiplaysound.it/radio3", "Rai Radio 3", RadioKind.Classical, "IT"),
+        RadioStation("Radio 24", tr(
+            "Información y actualidad",
+            "News and current affairs",
+            "Informations et actualité",
+            "Nachrichten und Aktuelles",
+            "Notizie e attualità",
+        ), "https://www.radio24.ilsole24ore.com/", "Radio 24", RadioKind.News, "IT"),
+        RadioStation("RTL 102.5", tr(
+            "Pop y éxitos del momento",
+            "Pop and current hits",
+            "Pop et tubes du moment",
+            "Pop und aktuelle Hits",
+            "Pop e successi del momento",
+        ), "https://www.rtl.it/", "RTL 102.5", RadioKind.Music, "IT"),
+        RadioStation("Radio Deejay", tr(
+            "Pop y éxitos del momento",
+            "Pop and current hits",
+            "Pop et tubes du moment",
+            "Pop und aktuelle Hits",
+            "Pop e successi del momento",
+        ), "https://www.deejay.it/radio/", "Radio Deejay", RadioKind.Music, "IT"),
+        RadioStation("Radio Italia", tr(
+            "Solo musica italiana",
+            "Italian music only",
+            "Uniquement de la musique italienne",
+            "Nur italienische Musik",
+            "Solo musica italiana",
+        ), "https://www.radioitalia.it/", "Radio Italia", RadioKind.Music, "IT"),
+        RadioStation("Radio 105", tr(
+            "Los grandes éxitos de ayer y de hoy",
+            "Hits from yesterday and today",
+            "Les tubes d’hier et d’aujourd’hui",
+            "Hits von gestern und heute",
+            "Successi di ieri e di oggi",
+        ), "https://www.105.net/", "Radio 105", RadioKind.Music, "IT"),
+        RadioStation("Radio Capital", tr(
+            "Rock y pop",
+            "Rock and pop",
+            "Rock et pop",
+            "Rock und Pop",
+            "Rock e pop",
+        ), "https://www.capital.it/", "Radio Capital", RadioKind.Music, "IT"),
+        RadioStation("Virgin Radio", tr(
+            "Rock",
+            "Rock",
+            "Rock",
+            "Rock",
+            "Rock",
+        ), "https://www.virginradio.it/", "Virgin Radio", RadioKind.Music, "IT"),
+    )
+
+    fun forCountry(countryCode: String?): List<RadioStation>? = when (countryCode?.uppercase()) {
+        "ES" -> spain
+        "FR" -> france
+        "DE" -> germany
+        "IT" -> italy
+        else -> null
+    }
 }

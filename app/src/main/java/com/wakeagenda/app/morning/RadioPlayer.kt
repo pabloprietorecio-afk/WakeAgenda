@@ -92,7 +92,7 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
         // Servicio en primer plano: la radio sigue con el móvil bloqueado o en otra app.
         RadioService.start(context)
         job = scope.launch {
-            val urls = cache[station.search] ?: withContext(Dispatchers.IO) { findStreams(station.search) }
+            val urls = cache["${station.country}:${station.search}"] ?: withContext(Dispatchers.IO) { findStreams(station.search, station.country) }
             if (urls.isEmpty()) {
                 _state.value = RadioState(station.name, RadioStatus.Error, tr(
                     "No he encontrado la emisión de esta emisora.",
@@ -103,7 +103,7 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
                 ))
                 return@launch
             }
-            cache[station.search] = urls
+            cache["${station.country}:${station.search}"] = urls
             queue = ArrayDeque(urls)
             if (!tryNext()) {
                 _state.value = RadioState(station.name, RadioStatus.Error, tr(
@@ -150,21 +150,21 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
         player = null
     }
 
-    /** Emisiones https que funcionan para [query] en España, de más a menos populares (hasta 6). */
-    private fun findStreams(query: String): List<String> {
+    /** Emisiones https que funcionan para [query] en el país [country], de más a menos populares (hasta 6). */
+    private fun findStreams(query: String, country: String): List<String> {
         // Si no sale con tildes (p. ej. «Clásica»), se prueba también sin ellas.
         val plain = java.text.Normalizer.normalize(query, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}"), "")
         val found = LinkedHashSet<String>()
         for (candidate in listOf(query, plain).distinct()) {
-            found += findStreamsFor(candidate, query)
+            found += findStreamsFor(candidate, query, country)
             if (found.size >= 6) break
         }
         return found.take(6)
     }
 
-    private fun findStreamsFor(query: String, wanted: String): List<String> {
+    private fun findStreamsFor(query: String, wanted: String, country: String): List<String> {
         val q = URLEncoder.encode(query, "UTF-8")
-        val path = "/json/stations/search?countrycode=ES&name=$q&hidebroken=true&order=clickcount&reverse=true&limit=30"
+        val path = "/json/stations/search?countrycode=${URLEncoder.encode(country, "UTF-8")}&name=$q&hidebroken=true&order=clickcount&reverse=true&limit=30"
         for (server in SERVERS) {
             try {
                 val conn = URL(server + path).openConnection() as HttpURLConnection

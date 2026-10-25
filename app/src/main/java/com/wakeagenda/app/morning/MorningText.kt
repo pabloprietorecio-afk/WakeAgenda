@@ -1,6 +1,5 @@
 package com.wakeagenda.app.morning
 
-import com.wakeagenda.app.i18n.isSpanish
 import com.wakeagenda.app.i18n.tr
 import java.time.LocalDate
 import java.time.LocalTime
@@ -83,7 +82,115 @@ object MorningText {
         "Every day is a new chance to get it right.",
     )
 
-    private val phrases: List<String> get() = if (isSpanish()) phrasesEs else phrasesEn
+    private val phrasesFr: List<String> = listOf(
+        "Aujourd’hui est un bon jour pour commencer une petite chose dont tu seras fier.",
+        "Respire profondément\u00A0: le plus dur est déjà fait, tu t’es levé.",
+        "Chaque matin est une page blanche. Écris-en une belle.",
+        "Pas besoin de tout faire aujourd’hui, juste de faire le premier pas.",
+        "Tu peux affronter tout ce qui viendra. Tu as déjà fait face à plus.",
+        "Un sourire dès le matin change le reste de la journée.",
+        "Aujourd’hui t’offre une nouvelle occasion. Profites-en.",
+        "La constance l’emporte sur le talent quand le talent ne se lève pas tôt.",
+        "Commence calmement et avance avec envie.",
+        "Le meilleur de la journée n’est pas encore arrivé.",
+        "Un verre d’eau, un étirement, et c’est parti.",
+        "Fais aujourd’hui quelque chose dont le toi de demain te remerciera.",
+        "Les grands changements commencent par de petites habitudes. En voici une.",
+        "Choisis l’attitude avec laquelle tu veux vivre les prochaines heures.",
+        "Ne te compare à personne. Compare-toi à celui que tu étais hier.",
+        "Aujourd’hui, fais-le un peu mieux qu’hier.",
+        "L’effort d’aujourd’hui est le repos de demain.",
+        "Fais-toi confiance\u00A0: tu passes ta vie à résoudre des problèmes.",
+        "Tu mérites une belle journée. Va la chercher.",
+        "Celui qui se lève tôt ne gagne pas toujours, mais il profite de toute la journée.",
+        "Un pas après l’autre et tu iras loin.",
+        "Ne laisse rien t’enlever ton élan aujourd’hui.",
+        "Prends soin de toi\u00A0: mange bien, bouge et sois gentil avec toi-même.",
+        "Ris dès le matin, car la bonne humeur est contagieuse.",
+        "Fais une chose à la fois et fais-la bien.",
+        "Aujourd’hui est un jour de plus pour être la meilleure version de toi-même.",
+        "La chance sourit à ceux qui se mettent en mouvement.",
+        "Ce qui t’inquiète rétrécit dès que tu passes à l’action.",
+        "Commence la journée avec une bonne nouvelle\u00A0: tu es là.",
+        "La tête haute, le monde t’attend.",
+        "Chaque jour est une nouvelle chance de bien faire.",
+    )
+
+    private val phrasesDe: List<String> = listOf(
+        "Heute ist ein guter Tag, um etwas Kleines anzufangen, auf das du stolz sein wirst.",
+        "Atme tief durch: Das Schwerste hast du schon geschafft, nämlich aufzustehen.",
+        "Jeder Morgen ist ein leeres Blatt. Schreib ein gutes darauf.",
+        "Du musst nicht alles heute schaffen, nur den ersten Schritt tun.",
+        "Du schaffst, was auch immer kommt. Du hast schon mehr geschafft.",
+        "Ein frühes Lächeln verändert den Rest des Tages.",
+        "Heute bietet dir eine neue Chance. Nutze sie.",
+        "Beständigkeit schlägt Talent, wenn das Talent nicht früh aufsteht.",
+        "Fang in Ruhe an und geh mit Lust weiter.",
+        "Das Beste am Tag ist noch nicht passiert.",
+        "Ein Glas Wasser, einmal strecken, und los geht’s.",
+        "Tu heute etwas, wofür dein Ich von morgen dir danken wird.",
+        "Große Veränderungen beginnen mit kleinen Gewohnheiten. Das hier ist eine.",
+        "Such dir die Haltung aus, mit der du die nächsten Stunden erleben willst.",
+        "Vergleiche dich mit niemandem. Vergleiche dich mit dem Ich von gestern.",
+        "Mach es heute ein bisschen besser als gestern.",
+        "Die Mühe von heute ist die Erholung von morgen.",
+        "Vertrau dir: Du löst dein Leben lang schon Probleme.",
+        "Du verdienst einen großartigen Tag. Hol ihn dir.",
+        "Frühaufsteher gewinnen nicht immer, aber sie genießen den ganzen Tag.",
+        "Ein Schritt nach dem anderen, und du kommst weit.",
+        "Lass dir heute nicht die Lust nehmen.",
+        "Pass auf dich auf: Iss gut, beweg dich und sei nett zu dir.",
+        "Lach früh, denn gute Laune ist ansteckend.",
+        "Mach eins nach dem anderen und mach es gut.",
+        "Heute ist ein weiterer Tag, um die beste Version deiner selbst zu sein.",
+        "Das Glück begünstigt die, die in Bewegung kommen.",
+        "Was dich sorgt, wird kleiner, sobald du handelst.",
+        "Beginne den Tag mit einer guten Nachricht: Du bist da.",
+        "Kopf hoch, die Welt wartet auf dich.",
+        "Jeder Tag ist eine neue Chance, es richtig zu machen.",
+    )
+
+    private val phrasesIt: List<String> = listOf(
+        "Oggi è un buon giorno per iniziare una piccola cosa di cui andare fiero.",
+        "Respira a fondo: la parte più difficile l’hai già fatta, alzarti.",
+        "Ogni mattina è una pagina bianca. Scrivine una bella.",
+        "Non devi fare tutto oggi, solo il primo passo.",
+        "Puoi affrontare qualunque cosa arrivi. Hai già affrontato di più.",
+        "Un sorriso di buon mattino cambia il resto della giornata.",
+        "Oggi ti porta una nuova opportunità. Approfittane.",
+        "La costanza batte il talento quando il talento non si alza presto.",
+        "Inizia con calma e vai avanti con entusiasmo.",
+        "Il meglio della giornata deve ancora arrivare.",
+        "Un bicchiere d’acqua, un’allungata e via.",
+        "Fai oggi qualcosa di cui il te di domani ti ringrazierà.",
+        "I grandi cambiamenti iniziano con piccole abitudini. Questa è una di quelle.",
+        "Scegli l’atteggiamento con cui vuoi vivere le prossime ore.",
+        "Non paragonarti a nessuno. Paragonati al te di ieri.",
+        "Oggi, fallo un po’ meglio di ieri.",
+        "Lo sforzo di oggi è il riposo di domani.",
+        "Fidati di te: passi la vita a risolvere cose.",
+        "Meriti una grande giornata. Vai a prendertela.",
+        "Chi si alza presto non sempre vince, ma si gode tutta la giornata.",
+        "Un passo dopo l’altro e andrai lontano.",
+        "Non lasciare che nulla ti tolga la voglia di oggi.",
+        "Prenditi cura di te: mangia bene, muoviti e sii gentile con te stesso.",
+        "Ridi presto, perché il buonumore è contagioso.",
+        "Fai una cosa alla volta e falla bene.",
+        "Oggi è un giorno in più per essere la versione migliore di te.",
+        "La fortuna aiuta chi si mette in moto.",
+        "Ciò che ti preoccupa si riduce appena inizi ad agire.",
+        "Inizia la giornata con una buona notizia: ci sei.",
+        "A testa alta, il mondo ti aspetta.",
+        "Ogni giorno è una nuova occasione per fare bene.",
+    )
+
+    private val phrases: List<String> get() = when (com.wakeagenda.app.i18n.LanguageManager.currentOrDefault()) {
+        com.wakeagenda.app.i18n.AppLanguage.ES -> phrasesEs
+        com.wakeagenda.app.i18n.AppLanguage.EN -> phrasesEn
+        com.wakeagenda.app.i18n.AppLanguage.FR -> phrasesFr
+        com.wakeagenda.app.i18n.AppLanguage.DE -> phrasesDe
+        com.wakeagenda.app.i18n.AppLanguage.IT -> phrasesIt
+    }
 
     /** La frase cambia cada día y no se repite hasta pasadas [phraseCount] jornadas. */
     fun phraseFor(date: LocalDate): String = phrases[Math.floorMod(date.toEpochDay(), phrases.size.toLong()).toInt()]
@@ -113,7 +220,12 @@ object MorningText {
 
     fun greeting(name: String, hour: Int = LocalTime.now().hour): String {
         val text = if (name.isBlank()) salutation(hour) else "${salutation(hour)}, ${name.trim()}"
-        return if (isSpanish()) "¡$text!" else "$text!"
+        return when (com.wakeagenda.app.i18n.LanguageManager.currentOrDefault()) {
+            com.wakeagenda.app.i18n.AppLanguage.ES -> "¡$text!"
+            // En francés va un espacio fino antes del signo de exclamación.
+            com.wakeagenda.app.i18n.AppLanguage.FR -> "$text\u00A0!"
+            else -> "$text!"
+        }
     }
 
     /** «Hoy te espera un día lluvioso en Madrid (14°C).» Sin datos del tiempo devuelve null. */
