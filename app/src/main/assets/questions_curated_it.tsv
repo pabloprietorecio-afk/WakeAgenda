@@ -1,0 +1,309 @@
+# Curated general bank, Italian edition (hand-written/adapted: general, geography, history, science, arts, language, sports, trivia, logic). CI does not regenerate it.
+# Format: category<TAB>question<TAB>correct<TAB>wrong1<TAB>wrong2<TAB>wrong3. A literal \n inside a question is a line break.
+GENERAL	Qual è il pianeta più grande del Sistema solare?	Giove	Saturno	Nettuno	La Terra
+GENERAL	Qual è l’oceano più grande della Terra?	Il Pacifico	L’Atlantico	L’oceano Indiano	L’Artico
+GENERAL	Quale elemento chimico ha il simbolo O?	L’ossigeno	L’oro	L’osmio	L’idrogeno
+GENERAL	Quanti giocatori per squadra ci sono in campo in una partita di calcio?	11	9	10	12
+GENERAL	In quale anno l’uomo sbarcò per la prima volta sulla Luna?	1969	1959	1965	1972
+GENERAL	Quanti giorni ha un anno bisestile?	366	365	364	367
+GENERAL	Quale metallo è liquido a temperatura ambiente?	Il mercurio	Il piombo	Il ferro	Il rame
+GENERAL	Quanti colori si vedono tradizionalmente in un arcobaleno?	7	5	6	8
+GENERAL	Quanti mesi ci sono in un anno?	12	10	11	13
+GENERAL	Quante ore ci sono in un giorno?	24	12	36	48
+GENERAL	Quanti minuti ci sono in un’ora?	60	30	90	100
+GENERAL	Quante stagioni ci sono in un anno?	4	3	5	6
+GENERAL	Che colore si ottiene mescolando blu e giallo?	Verde	Viola	Arancione	Marrone
+GENERAL	Che colore si ottiene mescolando rosso e bianco?	Rosa	Verde	Grigio	Blu
+GENERAL	Da cosa si ottiene principalmente il formaggio?	Dal latte	Dalle uova	Dalla farina	Dall’olio
+GENERAL	Quale frutto produce l’ulivo?	L’oliva	La mandorla	L’uva	La noce
+GENERAL	Da quale paese ha origine la pizza?	L’Italia	La Grecia	La Spagna	La Francia
+GENERAL	Quanti lati ha un esagono?	6	5	7	8
+GENERAL	Quanti lati ha un triangolo?	3	2	4	5
+GENERAL	Quanti gradi misura un angolo retto?	90	45	100	180
+GENERAL	Quale strumento serve a misurare la temperatura?	Il termometro	Il barometro	L’igrometro	Il sismografo
+GENERAL	Quanti denti ha un adulto, compresi i denti del giudizio?	32	28	30	36
+GENERAL	Quante corde ha un violino?	4	3	5	6
+GENERAL	Quante corde ha una chitarra classica?	6	4	5	7
+GENERAL	Quanto è lunga una maratona?	42,195 km	21,097 km	36,5 km	50 km
+GENERAL	Quale giorno della settimana viene subito dopo il giovedì?	Venerdì	Mercoledì	Sabato	Lunedì
+GENERAL	Qual è il mese più corto dell’anno?	Febbraio	Aprile	Giugno	Settembre
+GENERAL	Quanti centimetri ci sono in un metro?	100	10	50	1.000
+GENERAL	Quanti grammi ci sono in un chilogrammo?	1.000	100	500	10.000
+GENERAL	Quale organo pompa il sangue in tutto il corpo?	Il cuore	Il polmone	Il fegato	Il rene
+GENERAL	Quale numero rappresenta la cifra romana X?	10	5	50	100
+GENERAL	Quanti giorni ci sono in una settimana?	7	5	6	8
+GENERAL	Quanti secondi ci sono in un minuto?	60	30	100	120
+GENERAL	Che cosa indica una bussola?	Il nord magnetico	L’ora	L’altitudine	Il tempo atmosferico
+GENERAL	Quanti gradi ha un angolo giro?	360	180	270	400
+GENERAL	Qual è la valuta del Giappone?	Lo yen	Il won	Lo yuan	La rupia
+GENERAL	Che cosa misura un barometro?	La pressione atmosferica	La temperatura	L’umidità	La velocità del vento
+GEOGRAPHY	Qual è la capitale della Francia?	Parigi	Berlino	Roma	Lisbona
+GEOGRAPHY	Qual è la capitale del Giappone?	Tokyo	Kyoto	Osaka	Seul
+GEOGRAPHY	Qual è la capitale dell’Italia?	Roma	Milano	Venezia	Napoli
+GEOGRAPHY	Qual è la capitale della Germania?	Berlino	Monaco di Baviera	Amburgo	Francoforte
+GEOGRAPHY	Qual è la capitale del Portogallo?	Lisbona	Porto	Coimbra	Faro
+GEOGRAPHY	Qual è la capitale dell’Australia?	Canberra	Sydney	Melbourne	Perth
+GEOGRAPHY	Qual è la capitale del Canada?	Ottawa	Toronto	Vancouver	Montréal
+GEOGRAPHY	Qual è la capitale del Brasile?	Brasilia	Rio de Janeiro	San Paolo	Salvador
+GEOGRAPHY	Qual è la capitale dell’Argentina?	Buenos Aires	Córdoba	Rosario	Mendoza
+GEOGRAPHY	Qual è la capitale dell’Egitto?	Il Cairo	Alessandria	Luxor	Giza
+GEOGRAPHY	Qual è la capitale della Grecia?	Atene	Salonicco	Sparta	Corinto
+GEOGRAPHY	Qual è la capitale del Marocco?	Rabat	Casablanca	Marrakech	Fès
+GEOGRAPHY	Qual è la capitale della Turchia?	Ankara	Istanbul	Smirne	Antalya
+GEOGRAPHY	Qual è la capitale della Svizzera?	Berna	Zurigo	Ginevra	Basilea
+GEOGRAPHY	Qual è la capitale di Cuba?	L’Avana	Santiago di Cuba	Varadero	Camagüey
+GEOGRAPHY	Qual è la capitale del Messico?	Città del Messico	Guadalajara	Monterrey	Cancún
+GEOGRAPHY	Qual è la capitale del Perù?	Lima	Cusco	Arequipa	Quito
+GEOGRAPHY	Qual è la capitale della Spagna?	Madrid	Barcellona	Siviglia	Valencia
+GEOGRAPHY	Qual è la capitale del Regno Unito?	Londra	Manchester	Edimburgo	Birmingham
+GEOGRAPHY	Qual è la capitale dell’Irlanda?	Dublino	Cork	Belfast	Galway
+GEOGRAPHY	Qual è la capitale del Kenya?	Nairobi	Mombasa	Kampala	Addis Abeba
+GEOGRAPHY	Qual è la capitale della Norvegia?	Oslo	Bergen	Stoccolma	Copenaghen
+GEOGRAPHY	Qual è la capitale della Svezia?	Stoccolma	Göteborg	Oslo	Helsinki
+GEOGRAPHY	Qual è la capitale dell’Austria?	Vienna	Salisburgo	Praga	Budapest
+GEOGRAPHY	Qual è la capitale della Polonia?	Varsavia	Cracovia	Danzica	Praga
+GEOGRAPHY	Qual è la capitale dei Paesi Bassi?	Amsterdam	Rotterdam	L’Aia	Utrecht
+GEOGRAPHY	Qual è la capitale del Belgio?	Bruxelles	Anversa	Bruges	Gand
+GEOGRAPHY	Qual è la capitale dell’India?	Nuova Delhi	Mumbai	Calcutta	Bangalore
+GEOGRAPHY	Qual è la capitale della Cina?	Pechino	Shanghai	Hong Kong	Canton
+GEOGRAPHY	Qual è la capitale della Nuova Zelanda?	Wellington	Auckland	Christchurch	Queenstown
+GEOGRAPHY	Qual è la montagna più alta sul livello del mare?	Il monte Everest	Il K2	Il Kilimangiaro	Il Monte Bianco
+GEOGRAPHY	Qual è il paese più grande del mondo per superficie?	La Russia	Il Canada	La Cina	Gli Stati Uniti
+GEOGRAPHY	Qual è il più grande deserto caldo del mondo?	Il Sahara	Il Gobi	Il Kalahari	Il deserto Arabico
+GEOGRAPHY	Quanti sono i continenti?	7	5	6	8
+GEOGRAPHY	Qual è il paese più piccolo del mondo?	La Città del Vaticano	Monaco	San Marino	Il Liechtenstein
+GEOGRAPHY	In quale continente si trova l’Egitto?	In Africa	In Asia	In Europa	In Sud America
+GEOGRAPHY	Quale mare si trova tra l’Europa meridionale e l’Africa settentrionale?	Il mar Mediterraneo	Il mar Nero	Il mar Rosso	Il mar Baltico
+GEOGRAPHY	Qual è il fiume più lungo d’Europa?	Il Volga	Il Danubio	Il Reno	Il Tamigi
+GEOGRAPHY	In quale paese si trova il Taj Mahal?	In India	In Pakistan	In Iran	In Nepal
+GEOGRAPHY	In quale paese si trovano le piramidi di Giza?	In Egitto	In Messico	In Sudan	In Giordania
+GEOGRAPHY	In quale città si trova il Colosseo?	Roma	Atene	Napoli	Firenze
+GEOGRAPHY	In quale città si trova la Torre Eiffel?	Parigi	Lione	Bruxelles	Marsiglia
+GEOGRAPHY	In quale paese si trova la Grande Barriera Corallina?	In Australia	In Brasile	In Indonesia	In Messico
+GEOGRAPHY	Qual è l’isola più grande del mondo?	La Groenlandia	Il Madagascar	Il Borneo	La Nuova Guinea
+GEOGRAPHY	Tra quali due paesi si trova il lago Titicaca?	Perù e Bolivia	Cile e Argentina	Brasile e Paraguay	Colombia ed Ecuador
+GEOGRAPHY	Quale montagna è un famoso simbolo del Giappone?	Il monte Fuji	Il monte Kenya	L’Etna	Il monte Rainier
+GEOGRAPHY	Quale paese ospita la maggior parte della foresta amazzonica?	Il Brasile	Il Perù	La Colombia	Il Venezuela
+GEOGRAPHY	Le cascate del Niagara si trovano al confine tra il Canada e quale paese?	Gli Stati Uniti	Il Messico	La Groenlandia	La Russia
+GEOGRAPHY	Quale oceano si trova tra l’Africa e l’Australia?	L’oceano Indiano	L’oceano Atlantico	L’oceano Pacifico	L’oceano Artico
+HISTORY	In quale anno iniziò la Rivoluzione francese?	1789	1769	1799	1815
+HISTORY	Chi fu il primo presidente degli Stati Uniti?	George Washington	Thomas Jefferson	Abraham Lincoln	John Adams
+HISTORY	In quale anno cadde il muro di Berlino?	1989	1979	1991	1961
+HISTORY	In quale anno finì la Seconda guerra mondiale?	1945	1939	1943	1950
+HISTORY	In quale anno iniziò la Prima guerra mondiale?	1914	1912	1916	1918
+HISTORY	In quale anno Colombo raggiunse per la prima volta le Americhe?	1492	1452	1512	1588
+HISTORY	Quale antica civiltà costruì le piramidi di Giza?	Gli antichi Egizi	I Romani	Gli Aztechi	I Greci
+HISTORY	Quale antica civiltà costruì il Colosseo?	I Romani	I Greci	Gli Egizi	I Persiani
+HISTORY	Chi fu il primo imperatore di Roma?	Augusto	Giulio Cesare	Nerone	Costantino
+HISTORY	In quale anno affondò il Titanic?	1912	1905	1915	1921
+HISTORY	In quale anno fu completato il primo viaggio intorno al mondo?	1522	1492	1550	1600
+HISTORY	Quale antica città-stato greca era famosa per i suoi guerrieri?	Sparta	Atene	Corinto	Tebe
+HISTORY	Chi fu il Primo ministro britannico durante gran parte della Seconda guerra mondiale?	Winston Churchill	Neville Chamberlain	Clement Attlee	Margaret Thatcher
+HISTORY	Su quale isola Napoleone trascorse il suo ultimo esilio?	Sant’Elena	L’Elba	La Corsica	Malta
+HISTORY	In quale battaglia Napoleone fu sconfitto definitivamente nel 1815?	Waterloo	Trafalgar	Austerlitz	Lipsia
+HISTORY	In quale anno fu sigillata la Magna Carta?	1215	1066	1315	1415
+HISTORY	In quale anno ebbe luogo la battaglia di Hastings?	1066	1166	1215	1415
+HISTORY	Quale nave portò i Padri Pellegrini in America nel 1620?	La Mayflower	La Santa Maria	L’Endeavour	Il Beagle
+HISTORY	In quale anno fu adottata la Dichiarazione d’indipendenza degli Stati Uniti?	1776	1763	1783	1812
+HISTORY	Chi era il presidente degli Stati Uniti durante la guerra di secessione americana?	Abraham Lincoln	Ulysses S. Grant	Andrew Jackson	Theodore Roosevelt
+HISTORY	Come si chiamava la scrittura degli antichi Egizi?	Geroglifici	Scrittura cuneiforme	Rune	Alfabeto latino
+HISTORY	Dove nacquero i Giochi olimpici?	Nell’antica Grecia	A Roma	In Egitto	In Persia
+HISTORY	Chi fu il primo essere umano a viaggiare nello spazio?	Jurij Gagarin	Neil Armstrong	Buzz Aldrin	Alan Shepard
+HISTORY	In quale paese iniziò la Rivoluzione industriale?	In Gran Bretagna	In Francia	In Germania	Negli Stati Uniti
+HISTORY	Chi inventò la stampa a caratteri mobili in Europa?	Johannes Gutenberg	Leonardo da Vinci	Galileo Galilei	Isaac Newton
+HISTORY	In quale anno le banconote e le monete in euro entrarono in circolazione?	2002	1992	1999	2008
+HISTORY	Chi fu la prima persona a camminare sulla Luna?	Neil Armstrong	Buzz Aldrin	Jurij Gagarin	Michael Collins
+HISTORY	Quale muro costruirono i Romani nel nord dell’Inghilterra?	Il vallo di Adriano	La Grande Muraglia	Il muro di Berlino	Il vallo di Offa
+HISTORY	Quale regina governò il Regno Unito per 63 anni, fino al 1901?	La regina Vittoria	La regina Elisabetta I	La regina Anna	La regina Maria
+HISTORY	Quale celebre sovrana d’Egitto si alleò con Giulio Cesare e Marco Antonio?	Cleopatra	Nefertiti	Hatshepsut	Iside
+HISTORY	Quale impero fu governato da Costantinopoli per circa mille anni?	L’Impero bizantino	L’Impero ottomano	L’Impero persiano	Il Sacro Romano Impero
+SCIENCE	Qual è la formula chimica dell’acqua?	H₂O	CO₂	O₂	NaCl
+SCIENCE	Quale gas assorbono le piante dall’aria per produrre il proprio nutrimento?	L’anidride carbonica	L’ossigeno	L’azoto	L’elio
+SCIENCE	Quale pianeta è il più vicino al Sole?	Mercurio	Venere	Marte	La Terra
+SCIENCE	Quale pianeta è noto come il Pianeta rosso?	Marte	Venere	Giove	Mercurio
+SCIENCE	Qual è la sostanza naturale più dura?	Il diamante	L’oro	Il quarzo	Il ferro
+SCIENCE	Quante ossa ha un essere umano adulto?	206	196	212	306
+SCIENCE	Quale forza ci tiene attaccati al suolo?	La gravità	Il magnetismo	L’attrito	L’inerzia
+SCIENCE	Quale parte della cellula è chiamata la sua centrale energetica?	I mitocondri	Il nucleo	Il ribosoma	Il cloroplasto
+SCIENCE	Qual è il simbolo chimico dell’oro?	Au	Ag	Go	Gd
+SCIENCE	Qual è il simbolo chimico dell’argento?	Ag	Au	Si	Sl
+SCIENCE	Qual è il simbolo chimico del ferro?	Fe	Ir	In	Fi
+SCIENCE	Come è comunemente noto il cloruro di sodio?	Sale da cucina	Zucchero	Bicarbonato	Aceto
+SCIENCE	Qual è l’organo più grande del corpo umano?	La pelle	Il fegato	I polmoni	Il cuore
+SCIENCE	Quali cellule del sangue trasportano l’ossigeno nel corpo?	I globuli rossi	I globuli bianchi	Le piastrine	Il plasma
+SCIENCE	Qual è la stella più vicina alla Terra?	Il Sole	Proxima Centauri	Sirio	La Stella Polare
+SCIENCE	A quale temperatura bolle l’acqua al livello del mare?	100 °C	90 °C	80 °C	120 °C
+SCIENCE	A quale temperatura gela l’acqua?	0 °C	−10 °C	10 °C	4 °C
+SCIENCE	Chi sviluppò la teoria della relatività generale?	Albert Einstein	Isaac Newton	Niels Bohr	Galileo Galilei
+SCIENCE	Quale scienziato è famoso per essere legato alla gravità e a una mela che cade?	Isaac Newton	Albert Einstein	Galileo Galilei	Charles Darwin
+SCIENCE	Come si chiama il satellite naturale della Terra?	La Luna	Phobos	Titano	Europa
+SCIENCE	Quale pianeta è noto soprattutto per i suoi anelli?	Saturno	Marte	Mercurio	Venere
+SCIENCE	Quale gas costituisce la maggior parte dell’atmosfera terrestre?	L’azoto	L’ossigeno	L’anidride carbonica	L’argon
+SCIENCE	Quanti pianeti ci sono nel Sistema solare?	8	7	9	10
+SCIENCE	Qual è l’unità di misura della corrente elettrica?	L’ampere	Il volt	Il watt	L’ohm
+SCIENCE	Qual è l’unità di misura della forza?	Il newton	Il joule	Il pascal	Il watt
+SCIENCE	Quale scienza studia gli esseri viventi?	La biologia	La geologia	La chimica	L’astronomia
+SCIENCE	Come si chiama il processo con cui le piante producono il proprio nutrimento usando la luce del sole?	Fotosintesi	Respirazione	Digestione	Evaporazione
+SCIENCE	Qual è il mammifero più grande del mondo?	La balenottera azzurra	L’elefante africano	La giraffa	Il grande squalo bianco
+SCIENCE	Quante camere ha il cuore umano?	4	2	3	5
+SCIENCE	Chi propose la teoria dell’evoluzione per selezione naturale?	Charles Darwin	Gregor Mendel	Louis Pasteur	Alexander Fleming
+SCIENCE	Chi scoprì la penicillina?	Alexander Fleming	Louis Pasteur	Marie Curie	Edward Jenner
+SCIENCE	Come si chiama lo scienziato che studia le rocce e la struttura della Terra?	Geologo	Biologo	Meteorologo	Astronomo
+SCIENCE	Quale strumento serve a osservare cose molto piccole?	Il microscopio	Il telescopio	Il periscopio	Il binocolo
+SCIENCE	Quale strumento serve a osservare le stelle?	Il telescopio	Il microscopio	Lo stetoscopio	Il barometro
+ARTS	Chi dipinse la Gioconda?	Leonardo da Vinci	Michelangelo	Raffaello	Botticelli
+ARTS	Chi dipinse La notte stellata?	Vincent van Gogh	Claude Monet	Pablo Picasso	Salvador Dalí
+ARTS	Chi dipinse Guernica?	Pablo Picasso	Salvador Dalí	Joan Miró	Francisco Goya
+ARTS	Chi scrisse Romeo e Giulietta?	William Shakespeare	Charles Dickens	Jane Austen	Oscar Wilde
+ARTS	Chi scrisse Don Chisciotte?	Miguel de Cervantes	Lope de Vega	Federico García Lorca	Gabriel García Márquez
+ARTS	Chi scrisse Orgoglio e pregiudizio?	Jane Austen	Charlotte Brontë	George Eliot	Virginia Woolf
+ARTS	Chi scrisse i libri di Harry Potter?	J. K. Rowling	J. R. R. Tolkien	Roald Dahl	C. S. Lewis
+ARTS	Chi scrisse Il Signore degli Anelli?	J. R. R. Tolkien	C. S. Lewis	George R. R. Martin	Philip Pullman
+ARTS	Chi scrisse il romanzo 1984?	George Orwell	Aldous Huxley	Ray Bradbury	H. G. Wells
+ARTS	Chi compose la Quinta Sinfonia, che inizia con il celebre motivo di quattro note?	Ludwig van Beethoven	Wolfgang Amadeus Mozart	Johann Sebastian Bach	Joseph Haydn
+ARTS	Chi compose Le quattro stagioni?	Antonio Vivaldi	Johann Sebastian Bach	Georg Friedrich Händel	Wolfgang Amadeus Mozart
+ARTS	Chi compose l’opera Il flauto magico?	Wolfgang Amadeus Mozart	Ludwig van Beethoven	Giuseppe Verdi	Richard Wagner
+ARTS	Chi scolpì la statua del David a Firenze?	Michelangelo	Donatello	Bernini	Rodin
+ARTS	Chi scolpì Il pensatore?	Auguste Rodin	Michelangelo	Donatello	Edgar Degas
+ARTS	Chi dipinse L’urlo?	Edvard Munch	Gustav Klimt	Egon Schiele	Paul Gauguin
+ARTS	Chi dipinse La persistenza della memoria, con gli orologi molli?	Salvador Dalí	Joan Miró	René Magritte	Max Ernst
+ARTS	Chi dipinse la serie delle Ninfee?	Claude Monet	Edgar Degas	Pierre-Auguste Renoir	Paul Cézanne
+ARTS	Chi scrisse Grandi speranze?	Charles Dickens	Thomas Hardy	Charlotte Brontë	Mark Twain
+ARTS	Chi scrisse Moby Dick?	Herman Melville	Mark Twain	Nathaniel Hawthorne	Jack London
+ARTS	Chi scrisse Il grande Gatsby?	F. Scott Fitzgerald	Ernest Hemingway	John Steinbeck	William Faulkner
+ARTS	Chi scrisse Il buio oltre la siepe?	Harper Lee	Truman Capote	Toni Morrison	Margaret Atwood
+ARTS	Chi scrisse Cent’anni di solitudine?	Gabriel García Márquez	Mario Vargas Llosa	Jorge Luis Borges	Pablo Neruda
+ARTS	Chi scrisse Il Piccolo Principe?	Antoine de Saint-Exupéry	Victor Hugo	Jules Verne	Albert Camus
+ARTS	Chi scrisse I miserabili?	Victor Hugo	Alexandre Dumas	Émile Zola	Gustave Flaubert
+ARTS	Chi scrisse Il giro del mondo in ottanta giorni?	Jules Verne	H. G. Wells	Mark Twain	Robert Louis Stevenson
+ARTS	Chi scrisse Frankenstein?	Mary Shelley	Bram Stoker	Jane Austen	Emily Brontë
+ARTS	Chi scrisse Dracula?	Bram Stoker	Mary Shelley	Edgar Allan Poe	Oscar Wilde
+ARTS	Chi dipinse La ragazza con l’orecchino di perla?	Johannes Vermeer	Rembrandt	Frans Hals	Jan van Eyck
+ARTS	Chi dipinse L’Ultima Cena?	Leonardo da Vinci	Raffaello	Tiziano	Caravaggio
+ARTS	Chi dipinse il soffitto della Cappella Sistina?	Michelangelo	Raffaello	Leonardo da Vinci	Caravaggio
+ARTS	Chi compose l’opera La traviata?	Giuseppe Verdi	Giacomo Puccini	Gioachino Rossini	Gaetano Donizetti
+ARTS	Quale gruppo veniva da Liverpool e cantava Yesterday e Hey Jude?	I Beatles	I Rolling Stones	I Queen	Gli Who
+ARTS	Qual è lo strumento più piccolo della famiglia degli archi in un’orchestra standard?	Il violino	Il violoncello	La viola	Il contrabbasso
+SPORTS	Quanti giocatori di una squadra di pallacanestro sono in campo contemporaneamente?	5	6	7	11
+SPORTS	Ogni quanto si svolgono i Giochi olimpici estivi?	Ogni 4 anni	Ogni 2 anni	Ogni 3 anni	Ogni 5 anni
+SPORTS	In quale sport si gioca il torneo di Wimbledon?	Tennis	Golf	Cricket	Badminton
+SPORTS	Quanti punti vale un touchdown nel football americano?	6	3	7	5
+SPORTS	Quale sport si gioca con un volano?	Il badminton	Lo squash	Il tennis	Il ping pong
+SPORTS	Quanti giocatori ci sono in campo per una squadra di rugby a 15?	15	11	13	14
+SPORTS	Quante buche ha un giro completo di golf?	18	9	12	16
+SPORTS	Quanti cerchi ci sono sulla bandiera olimpica?	5	4	6	7
+SPORTS	Quante miglia è lunga all’incirca una maratona?	26,2 miglia	20 miglia	24,5 miglia	30 miglia
+SPORTS	Quale città ospitò i Giochi olimpici estivi del 2016?	Rio de Janeiro	Londra	Tokyo	Pechino
+SPORTS	Quale città ospitò i Giochi olimpici estivi del 2012?	Londra	Pechino	Atene	Rio de Janeiro
+SPORTS	Quale città ospitò i Giochi olimpici estivi del 2008?	Pechino	Atene	Londra	Sydney
+SPORTS	Quale paese ha vinto più Mondiali di calcio maschili?	Il Brasile	La Germania	L’Italia	L’Argentina
+SPORTS	In quale città si tennero i primi Giochi olimpici moderni nel 1896?	Atene	Parigi	Londra	Roma
+SPORTS	In quale sport il punteggio “love” significa zero?	Tennis	Golf	Rugby	Baseball
+SPORTS	Quanti strike servono per un out nel baseball?	3	2	4	5
+SPORTS	Quanti giocatori ha in campo una squadra di baseball quando difende?	9	7	10	11
+SPORTS	Quanti giocatori ci sono in una squadra di cricket?	11	9	10	12
+SPORTS	In quale sport si corre il Tour de France?	Ciclismo	Corsa	Canottaggio	Automobilismo
+SPORTS	In quale sport i piloti gareggiano nei Gran Premi?	Formula 1	Canottaggio	Sci	Ciclismo
+SPORTS	Quale sport rese famoso Michael Jordan?	Pallacanestro	Baseball	Football americano	Golf
+SPORTS	In quale specialità dell’atletica è più famoso Usain Bolt?	Velocità	Salto in lungo	Maratona	Salto con l’asta
+SPORTS	Quanti giocatori di una squadra di pallavolo sono in campo contemporaneamente?	6	5	7	8
+SPORTS	Che cosa colpiscono i giocatori di hockey su ghiaccio?	Un disco	Una palla	Un volano	Un dardo
+SPORTS	In quale sport si fanno battuta, alzata, schiacciata e muro?	Pallavolo	Rugby	Golf	Tiro con l’arco
+SPORTS	Quale cartellino mostra l’arbitro per espellere un calciatore?	Rosso	Giallo	Blu	Verde
+SPORTS	Quale di questi NON è uno stile di nuoto?	Velocità	Farfalla	Dorso	Rana
+SPORTS	Quale paese ospitò e vinse il primo Mondiale di calcio nel 1930?	L’Uruguay	Il Brasile	L’Italia	L’Inghilterra
+SPORTS	Qual è la nazionalità del calciatore Lionel Messi?	Argentina	Spagnola	Brasiliana	Portoghese
+SPORTS	Che forma ha un ring da pugilato?	Quadrata	Circolare	Esagonale	Triangolare
+SPORTS	In quale sport si colpisce con una racchetta una piccola palla di gomma contro le pareti di un campo?	Squash	Badminton	Ping pong	Golf
+TRIVIA	Quale pezzo degli scacchi si muove a forma di L?	Il cavallo	L’alfiere	La torre	La regina
+TRIVIA	Quante caselle ha una scacchiera?	64	32	36	81
+TRIVIA	Quante zampe ha un ragno?	8	6	10	12
+TRIVIA	Quante zampe ha un insetto?	6	4	8	10
+TRIVIA	Qual è l’animale terrestre più veloce?	Il ghepardo	Il leone	Il cavallo	L’antilope
+TRIVIA	Qual è l’uccello vivente più grande?	Lo struzzo	L’aquila	Il condor	L’emù
+TRIVIA	Che cosa producono le api dal nettare?	Il miele	Il latte	La seta	Il cotone
+TRIVIA	Quale animale è un marsupiale?	Il canguro	Il coniglio	Il riccio	Lo scoiattolo
+TRIVIA	Qual è il primo colore dell’arcobaleno?	Rosso	Viola	Verde	Giallo
+TRIVIA	Secondo il proverbio, quale frutto al giorno toglie il medico di torno?	Una mela	Una banana	Un’arancia	Una pera
+TRIVIA	Quale animale è tradizionalmente chiamato “re della giungla”?	Il leone	La tigre	L’elefante	Il gorilla
+TRIVIA	Che cosa mangiano soprattutto i panda giganti?	Bambù	Pesce	Erba	Bacche
+TRIVIA	Qual è l’animale più alto del mondo?	La giraffa	L’elefante	Lo struzzo	Il cammello
+TRIVIA	Quale di questi uccelli non sa volare?	Il pinguino	La rondine	Il gufo	Il piccione
+TRIVIA	Quante braccia ha un polpo?	8	6	10	12
+TRIVIA	Che cosa indica il segnale SOS?	Pericolo o un’emergenza	Un saluto	Una batteria scarica	Una festa
+TRIVIA	Quanti tasti ha un pianoforte standard?	88	76	92	100
+TRIVIA	Quali sono i colori primari tradizionali della pittura?	Rosso, giallo e blu	Rosso, verde e giallo	Arancione, verde e viola	Nero, bianco e grigio
+TRIVIA	Quante facce ha un cubo?	6	4	8	12
+TRIVIA	Su un dado standard, quanto fa la somma dei numeri sulle facce opposte?	7	6	8	9
+TRIVIA	Quante carte ci sono in un mazzo standard, senza contare i jolly?	52	48	54	56
+TRIVIA	Quale di questi NON è un seme di un mazzo di carte francesi?	Stelle	Cuori	Picche	Quadri
+TRIVIA	Qual è l’unico mammifero che sa volare davvero?	Il pipistrello	Lo scoiattolo volante	Il pesce volante	Lo struzzo
+TRIVIA	Che cosa significa un semaforo rosso?	Fermarsi	Passare	Rallentare	Girare
+TRIVIA	Quale uccello è l’animale più veloce in picchiata?	Il falco pellegrino	L’aquila reale	Lo struzzo	Il colibrì
+TRIVIA	Di che colore è la pelle di un orso polare?	Nera	Bianca	Rosa	Grigia
+TRIVIA	Quanti cuori ha un polpo?	3	1	2	4
+TRIVIA	Di che cosa è fatto lo scheletro degli squali?	Di cartilagine	Di ossa	Di chitina	Di cheratina
+TRIVIA	Che cosa immagazzinano i cammelli nelle gobbe?	Grasso	Acqua	Latte	Aria
+TRIVIA	Quante corde ha di solito un basso elettrico standard?	4	3	5	8
+TRIVIA	Quale animale è noto per cambiare colore e mimetizzarsi con l’ambiente?	Il camaleonte	La rana	Il serpente	La lucertola
+LOGIC	Se 3 gatti prendono 3 topi in 3 minuti, quanti gatti servono per prendere 100 topi in 100 minuti?	3	100	33	1
+LOGIC	Se ieri era martedì, che giorno sarà domani?	Giovedì	Mercoledì	Venerdì	Sabato
+LOGIC	Tom è più alto di Sam e Sam è più alto di Anna. Chi è il più basso?	Anna	Tom	Sam	Tutti uguali
+LOGIC	Un contadino ha 17 pecore e tutte tranne 9 muoiono. Quante ne restano?	9	8	17	0
+LOGIC	Quale numero viene dopo?\n1, 1, 2, 3, 5, 8, …	13	11	12	15
+LOGIC	Che angolo formano le lancette di un orologio alle 3:00?	90°	45°	60°	180°
+LOGIC	Quale lettera viene dopo?\nA, C, E, G, …	I	H	L	M
+LOGIC	Che cosa pesa di più: un chilo di piume o un chilo di ferro?	Pesano uguale	Il ferro	Le piume	Dipende dal giorno
+LOGIC	Qual è l’intruso?\nRosso, Blu, Verde, Triangolo	Triangolo	Rosso	Blu	Verde
+LOGIC	Qual è l’intruso?\nLondra, Parigi, Roma, Nilo	Nilo	Londra	Parigi	Roma
+LOGIC	Qual è l’intruso?\nViolino, Chitarra, Pianoforte, Pennello	Pennello	Violino	Chitarra	Pianoforte
+LOGIC	Qual è l’intruso?\nGennaio, Martedì, Marzo, Aprile	Martedì	Gennaio	Marzo	Aprile
+LOGIC	Qual è l’intruso?\nQuadrato, Cerchio, Triangolo, Lunedì	Lunedì	Quadrato	Cerchio	Triangolo
+LOGIC	Qual è l’intruso?\nMano, Piede, Occhio, Scarpa	Scarpa	Mano	Piede	Occhio
+LOGIC	Ho città ma non case, montagne ma non alberi e acqua ma non pesci. Che cosa sono?	Una mappa	Un libro	Un sogno	Un orologio
+LOGIC	Più si asciuga, più diventa bagnato. Che cos’è?	Un asciugamano	Una spugna	La carta	La pioggia
+LOGIC	Se pronunci il mio nome, io scompaio. Che cosa sono?	Il silenzio	Il vetro	Una promessa	Il ghiaccio
+LOGIC	Che cosa ha le lancette ma non sa cucire?	Un orologio	Una statua	Un guanto	Un albero
+LOGIC	Che cosa ha un collo ma non ha la testa?	Una bottiglia	Una giraffa	Un albero	Un orologio
+LOGIC	Che cosa aumenta ogni anno ma non scende mai?	La tua età	Una palla	Un uccello	Il sole
+LOGIC	Ho 5 mele e ne mangio 2. Quante mele mi restano?	3	2	5	7
+LOGIC	Quante zampe hanno in tutto 3 cani?	12	8	9	10
+LOGIC	Quale numero viene dopo?\n2, 4, 8, 16, …	32	24	30	36
+LOGIC	Una mazza e una palla costano 1,10 € in tutto. La mazza costa 1 € in più della palla. Quanto costa la palla?	5 centesimi	10 centesimi	1 centesimo	15 centesimi
+LOGIC	Quanti mesi dell’anno hanno almeno 28 giorni?	Tutti e 12	Solo 1	Solo 2	Solo 6
+LOGIC	Che cosa compare una volta in un minuto, due volte in un momento, ma mai in mille anni?	La lettera M	La lettera O	La lettera T	La lettera E
+LOGIC	Il papà di Maria ha cinque figlie: Nana, Nene, Nini e Nono. Come si chiama la quinta?	Maria	Nunu	Nuno	Nina
+LOGIC	Se superi il secondo in una gara, in che posizione sei?	Secondo	Primo	Terzo	Ultimo
+LOGIC	Quante volte si può sottrarre 5 da 25?	Una volta	Cinque volte	Quattro volte	Mai
+LOGIC	Quale numero è l’intruso?\n3, 5, 7, 10, 11	10	3	7	11
+LOGIC	Quale numero viene dopo?\n2, 4, 6, 8, …	10	9	11	12
+LANGUAGE	Qual è il plurale di «uovo»?	uova	uovi	ovi	uove
+LANGUAGE	Qual è il plurale di «amico»?	amici	amichi	amico	amiche
+LANGUAGE	Qual è il plurale di «lago»?	laghi	lagi	laghe	lagii
+LANGUAGE	Quale scrittura è corretta?	acqua	aqua	acua	aqcua
+LANGUAGE	Quale grafia è corretta?	soprattutto	sopratutto	soprattuto	sopratuto
+LANGUAGE	Qual è il participio passato di «prendere»?	preso	prenduto	prensato	prese
+LANGUAGE	Qual è il passato remoto di «essere» alla prima persona singolare?	fui	fusi	fosse	sarò
+LANGUAGE	Quale frase è corretta?	Penso che lui abbia ragione.	Penso che lui ha ragione.	Penso che lui abbi ragione.	Penso che lui aveva ragione.
+LANGUAGE	Che cosa significa l’espressione «in bocca al lupo»?	Buona fortuna	Attenzione	Buon appetito	Stai zitto
+LANGUAGE	Che cosa significa l’espressione «avere le mani bucate»?	Spendere molto	Essere molto avaro	Lavorare molto	Essere stanchi
+LANGUAGE	Che cosa significa l’espressione «prendere due piccioni con una fava»?	Raggiungere due scopi con una sola azione	Andare a caccia	Cucinare due piatti	Sbagliare due volte
+LANGUAGE	Che cosa significa l’espressione «piove sul bagnato»?	Fortuna o sfortuna si accumulano su chi ne ha già	Sta piovendo molto	Ho dimenticato l’ombrello	Il tempo sta cambiando
+LANGUAGE	Che cosa significa l’espressione «costare un occhio della testa»?	Costare moltissimo	Fare molto male	Essere pericoloso	Valere poco
+LANGUAGE	Qual è l’articolo corretto: «___ studente»?	lo	il	la	i
+LANGUAGE	Qual è l’articolo corretto: «___ zaino»?	lo	il	l’	la
+LANGUAGE	Quale di queste parole è femminile?	la mano	il dito	il piede	il pollice
+LANGUAGE	Quante lettere ha l’alfabeto italiano?	21	26	22	24
+LANGUAGE	Qual è il contrario di «generoso»?	avaro	ricco	gentile	felice
+LANGUAGE	Qual è un sinonimo di «bello»?	grazioso	brutto	grasso	basso
+LANGUAGE	Quale ausiliare si usa con «andare» nei tempi composti?	essere	avere	dovere	potere
+LANGUAGE	Quale di queste frasi è scritta correttamente?	Ieri sono andato al cinema.	Ieri ho andato al cinema.	Ieri ero andare al cinema.	Ieri sarò andato al cinema.
+LANGUAGE	Quale di queste parole italiane deriva dall’arabo?	zucchero	tavolo	casa	libro
+LANGUAGE	Quale di queste parole italiane deriva dal francese?	garage	pizza	spaghetti	opera
+LANGUAGE	In quale di questi paesi l’italiano è lingua ufficiale?	Svizzera	Francia	Austria	Germania
+LANGUAGE	Come si chiama una parola che si legge uguale da sinistra a destra e da destra a sinistra?	Palindromo	Anagramma	Sinonimo	Acrostico
+LANGUAGE	Che cos’è un anagramma?	Una parola ottenuta cambiando l’ordine delle lettere di un’altra	Una parola con significato opposto	Una parola che si legge al contrario	Una parola straniera
+LANGUAGE	Qual è il plurale di «uomo»?	uomini	uomi	uomoni	omini
+LANGUAGE	Nella frase «Il libro che leggo», che cos’è «che»?	Un pronome relativo	Una congiunzione	Un articolo	Un avverbio
+LANGUAGE	Qual è il femminile di «dottore»?	dottoressa	dottorice	dottorina	dottoria
+LANGUAGE	Che cosa significa l’espressione «essere al verde»?	Non avere soldi	Essere ecologista	Essere geloso	Essere stanco

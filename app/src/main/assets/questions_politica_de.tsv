@@ -1,0 +1,279 @@
+# Curated politics and geopolitics bank, German edition (translated from the verified English file, same lines in the same order; CI does not regenerate it).
+# Format: category<TAB>question<TAB>correct<TAB>wrong1<TAB>wrong2<TAB>wrong3<TAB>valid_until (YYYY-MM-DD, optional)<TAB>topic (empty here)<TAB>as_of (YYYY-MM, optional).
+POLITICS	In welchem Jahr wurde die geltende spanische Verfassung per Volksabstimmung angenommen?	1978	1975	1981	1986
+POLITICS	An welchem Datum wird in Spanien der Tag der Verfassung gefeiert?	6. Dezember	12. Oktober	23. Februar	14. April
+POLITICS	Wie viele Abgeordnete hat der spanische Congreso de los Diputados?	350	300	325	400
+POLITICS	Wie viele Sitze braucht man im spanischen Abgeordnetenhaus für die absolute Mehrheit?	176	150	175	200
+POLITICS	Wie viele Senatoren wählt jede Festlandprovinz bei den spanischen Parlamentswahlen?	4	2	3	5
+POLITICS	Welche zwei Kammern bilden die Cortes Generales?	Abgeordnetenhaus und Senat	Abgeordnetenhaus und Staatsrat	Senat und Oberster Gerichtshof	Abgeordnetenhaus und Regionalparlamente
+POLITICS	Welche politische Staatsform hat Spanien laut Verfassung?	Parlamentarische Monarchie	Parlamentarische Republik	Absolute Monarchie	Präsidialrepublik
+POLITICS	Wie viele Jahre dauert eine Legislaturperiode in Spanien?	4	3	5	6
+POLITICS	Mit welchem Verfahren werden bei den spanischen Parlamentswahlen die Sitze verteilt?	Methode d’Hondt	Einfaches Mehrheitswahlrecht	Stichwahl in zwei Wahlgängen	Übertragbare Einzelstimmgebung
+POLITICS	Wie nennt man den Tag vor einer Wahl, an dem kein Wahlkampf mehr erlaubt ist?	Tag der Wahlruhe	Tag der Stille	Tag der Pause	Wahlvorabend
+POLITICS	Ab welchem Alter darf man bei spanischen Parlamentswahlen wählen?	18	16	17	21
+POLITICS	Wer schlägt dem Abgeordnetenhaus nach den Wahlen den Kandidaten für das Amt des Regierungschefs vor?	Der König	Das Verfassungsgericht	Der Senatspräsident	Der Staatsrat
+POLITICS	Wo hat das spanische Abgeordnetenhaus seinen Sitz?	Im Palacio de las Cortes	Im Palast La Zarzuela	Im Palacio de Cibeles	Im Palast La Moncloa
+POLITICS	Was ist der offizielle Amtssitz des spanischen Regierungschefs?	Palast La Moncloa	Palast La Zarzuela	Königspalast	Palacio de Santa Cruz
+POLITICS	Was ist die Residenz des spanischen Königs?	Palast La Zarzuela	Palast La Moncloa	Königspalast von Madrid	Palast El Pardo
+POLITICS	Welches Organ legt die Verfassung aus und entscheidet über Verfassungsbeschwerden (Recursos de amparo)?	Das Verfassungsgericht	Der Oberste Gerichtshof	Die Audiencia Nacional	Der Staatsrat
+POLITICS	Welche Institution verteidigt die Rechte der Bürger gegenüber der Verwaltung?	Der Bürgerbeauftragte (Defensor del Pueblo)	Der Rechnungshof	Der Staatsrat	Die Staatsanwaltschaft
+POLITICS	Welches Organ kontrolliert die Rechnungsführung und Wirtschaftlichkeit des spanischen öffentlichen Sektors?	Der Rechnungshof	Die Bank von Spanien	Der Bürgerbeauftragte	Der Staatsrat
+POLITICS	Wie heißt das Selbstverwaltungsorgan der Richter in Spanien?	Der Allgemeine Rat der Justiz	Der Oberste Gerichtshof	Die Audiencia Nacional	Die Staatsanwaltschaft
+POLITICS	Wer verabschiedet den Staatshaushalt endgültig?	Die Cortes Generales	Der Ministerrat	Der König	Der Rechnungshof
+POLITICS	Wie viele Autonome Gemeinschaften hat Spanien?	17	15	16	19
+POLITICS	Welche zwei spanischen Städte haben den Status einer Autonomen Stadt?	Ceuta und Melilla	Ceuta und Palma	Melilla und Las Palmas	Ceuta und Santa Cruz
+POLITICS	Welche Autonome Gemeinschaft hat das Statut von Gernika (Guernica)?	Baskenland	Navarra	Galicien	Katalonien
+POLITICS	Welche zwei spanischen Gebiete haben ein Foralsteuersystem (Concierto und Convenio económico)?	Baskenland und Navarra	Katalonien und Galicien	Kanaren und Balearen	Asturien und Kantabrien
+POLITICS	Wer gewann 1977 an der Spitze der UCD die ersten demokratischen Wahlen in Spanien?	Adolfo Suárez	Felipe González	Leopoldo Calvo-Sotelo	Manuel Fraga
+POLITICS	Wer war zwischen 1982 und 1996 spanischer Regierungschef?	Felipe González	José María Aznar	Adolfo Suárez	Leopoldo Calvo-Sotelo
+POLITICS	Welcher Regierungschef regierte Spanien von 1996 bis 2004?	José María Aznar	Mariano Rajoy	José Luis Rodríguez Zapatero	Felipe González
+POLITICS	Welcher Regierungschef wurde 2018 durch ein Misstrauensvotum gestürzt?	Mariano Rajoy	José Luis Rodríguez Zapatero	José María Aznar	Leopoldo Calvo-Sotelo
+POLITICS	Wie hieß die Partei, aus der vor 1989 die heutige Partido Popular hervorging?	Alianza Popular	Unión de Centro Democrático	Centro Democrático y Social	Falange Española
+POLITICS	Welche spanische Partei wurde 1879 von Pablo Iglesias Posse gegründet?	Die PSOE	Die PCE	Die PNV	Esquerra Republicana
+POLITICS	Welche von Adolfo Suárez gegründete Partei gewann die Wahlen 1977 und 1979?	Die UCD	Die AP	Die PSOE	Die CDS
+POLITICS	Welches Gesetz von 1976 baute den Franquismus von innen ab und ebnete den Weg zu demokratischen Wahlen?	Das Gesetz zur politischen Reform	Das Nachfolgegesetz	Das Amnestiegesetz	Das Organgesetz des Staates
+POLITICS	Wie hießen die wirtschaftlichen und politischen Abkommen von 1977 zwischen Regierung, Parteien und Gewerkschaften?	Moncloa-Pakte	Majestic-Pakt	Toledo-Pakt	Pakt von San Sebastián
+POLITICS	In welchem Jahr fanden in Spanien nach der Diktatur die ersten demokratischen Parlamentswahlen statt?	1977	1975	1978	1979
+POLITICS	In welchem Jahr starb Francisco Franco?	1975	1969	1973	1978
+POLITICS	In welchem Jahr fand der Putschversuch vom 23. Februar („23-F“) statt?	1981	1978	1979	1982
+POLITICS	Welcher Oberstleutnant stürmte am 23. Februar 1981 das Abgeordnetenhaus?	Antonio Tejero	Jaime Milans del Bosch	Alfonso Armada	Manuel Gutiérrez Mellado
+POLITICS	In welchem Jahr wurde in Spanien das Frauenwahlrecht anerkannt?	1931	1936	1945	1978
+POLITICS	Welche Abgeordnete verteidigte 1931 das Frauenwahlrecht gegen Victoria Kent?	Clara Campoamor	Dolores Ibárruri	Margarita Nelken	Federica Montseny
+POLITICS	In welchem Jahr wurde Felipe VI. zum König proklamiert?	2014	2011	2012	2016
+POLITICS	Wer ist die Thronfolgerin bzw. der Thronfolger der spanischen Krone?	Prinzessin Leonor	Infantin Sofía	Infantin Elena	Infantin Cristina
+POLITICS	In welchem Monat fanden die spanischen Parlamentswahlen 2023 statt?	Juli	April	November	Dezember
+POLITICS	In welchem Jahr fand das Referendum vom 1. Oktober in Katalonien statt?	2017	2014	2015	2019
+POLITICS	Welche Partei gründete Pablo Iglesias 2014?	Podemos	Ciudadanos	Vox	Más País
+POLITICS	Welche beiden Parteien stellten zwischen 1982 und 2018 die spanische Regierung?	PSOE und PP	PSOE und UCD	PP und Ciudadanos	PSOE und Podemos
+POLITICS	Welche Autonome Gemeinschaft ist in Spanien die bevölkerungsreichste?	Andalusien	Katalonien	Madrid	Valencianische Gemeinschaft
+POLITICS	Welche Autonome Gemeinschaft ist in Spanien die flächengrößte?	Kastilien-León	Andalusien	Kastilien-La Mancha	Aragonien
+POLITICS	Welcher Denker der Aufklärung formulierte die Theorie der Gewaltenteilung?	Montesquieu	Rousseau	Voltaire	Locke
+POLITICS	Welche sind die drei klassischen Staatsgewalten?	Legislative, Exekutive und Judikative	Politik, Wirtschaft und Militär	Monarchie, Religion und Militär	Bund, Länder und Gemeinden
+POLITICS	Wer schrieb „Der Gesellschaftsvertrag“ (1762)?	Jean-Jacques Rousseau	Thomas Hobbes	John Locke	Montesquieu
+POLITICS	Wer schrieb „Leviathan“ (1651)?	Thomas Hobbes	John Locke	Adam Smith	Machiavelli
+POLITICS	Wer schrieb „Der Fürst“?	Niccolò Machiavelli	Thomas Morus	Platon	Thomas Hobbes
+POLITICS	Wer veröffentlichte 1848 das „Manifest der Kommunistischen Partei“?	Karl Marx und Friedrich Engels	Lenin und Trotzki	Proudhon und Bakunin	Rosa Luxemburg und Kautsky
+POLITICS	Wer schrieb „Der Wohlstand der Nationen“ (1776), das Gründungswerk des Wirtschaftsliberalismus?	Adam Smith	John Maynard Keynes	David Ricardo	Karl Marx
+POLITICS	In welcher Stadt entstand im antiken Griechenland die Demokratie?	Athen	Sparta	Korinth	Theben
+POLITICS	Wie nennt man die Taktik, im US-Senat durch Dauerreden eine Abstimmung zu blockieren?	Filibuster	Gerrymandering	Impeachment	Lobbying
+POLITICS	Wie nennt man die Manipulation von Wahlkreisgrenzen zugunsten einer Partei?	Gerrymandering	Filibuster	Impeachment	Debattenabbruch
+POLITICS	Wie heißt das US-Verfahren zur Amtsenthebung hoher Amtsträger, etwa des Präsidenten?	Impeachment	Filibuster	Veto	Vorwahlen
+POLITICS	Welcher US-Präsident trat 1974 wegen der Watergate-Affäre zurück?	Richard Nixon	Gerald Ford	Lyndon B. Johnson	Jimmy Carter
+POLITICS	Wie viele Wahlmänner braucht man, um die US-Präsidentschaft zu gewinnen?	270	218	300	538
+POLITICS	Wie viele Mitglieder hat das US-Repräsentantenhaus?	435	100	270	538
+POLITICS	Wie viele Senatoren hat der US-Kongress?	100	50	435	538
+POLITICS	Wie viele Richter hat der Oberste Gerichtshof der USA?	9	7	11	12
+POLITICS	Wie oft in Jahren wird das US-Repräsentantenhaus komplett neu gewählt?	2	4	6	8
+POLITICS	Wie viele Jahre dauert die Amtszeit eines US-Senators?	6	2	4	8
+POLITICS	Welcher Zusatzartikel der US-Verfassung beschränkt Präsidenten auf zwei Amtszeiten?	Der 22.	Der 1.	Der 13.	Der 25.
+POLITICS	Wie nennt man die US-Kongresswahlen, die zur Halbzeit der Präsidentschaft stattfinden?	Zwischenwahlen (Midterms)	Super Tuesday	Vorwahlen	Wahlmännerkollegium
+POLITICS	An welcher Londoner Adresse wohnt und arbeitet der britische Premierminister?	10 Downing Street	Buckingham Palace	Windsor Castle	Kensington Palace
+POLITICS	Wie heißen die beiden Kammern des britischen Parlaments?	Unterhaus und Oberhaus	Kongress und Senat	Bundestag und Bundesrat	Dáil und Seanad
+POLITICS	Wer war die erste Premierministerin des Vereinigten Königreichs?	Margaret Thatcher	Theresa May	Liz Truss	Elisabeth II.
+POLITICS	Wer gründete 1958 die Fünfte Französische Republik?	Charles de Gaulle	François Mitterrand	Georges Pompidou	Jacques Chirac
+POLITICS	Wie viele Jahre dauert heute die Amtszeit des französischen Präsidenten?	5	4	6	7
+POLITICS	Wie heißt das deutsche Bundesparlament?	Bundestag	Duma	Storting	Folketing
+POLITICS	Wie viele Jahre war Angela Merkel Bundeskanzlerin?	16	8	12	20
+POLITICS	Wie heißt das Unterhaus des russischen Parlaments?	Staatsduma	Bundestag	Knesset	Reichstag
+POLITICS	Wie heißt das Parlament Japans?	Kokkai (Nationalparlament)	Knesset	Duma	Madschlis
+POLITICS	Wie viele Sitze hat die Knesset, das israelische Parlament?	120	100	99	150
+POLITICS	Welche Partei regiert China seit 1949?	Die Kommunistische Partei Chinas	Die Kuomintang	Die Volkspartei Chinas	Die Arbeiterpartei
+POLITICS	Welche ist die bevölkerungsreichste Demokratie der Welt?	Indien	USA	Indonesien	Brasilien
+POLITICS	Wie viele Mitglieder hat der Bundesrat, die Regierung der Schweiz?	7	5	9	12
+POLITICS	Wie heißt die Versammlung der Kardinäle, die den Papst wählt?	Konklave	Synode	Konzil	Konsistorium
+POLITICS	Wie viele Jahre dauert die Amtszeit des mexikanischen Präsidenten, ohne Möglichkeit der Wiederwahl?	6	4	5	8
+POLITICS	Wer war die erste Präsidentin Mexikos?	Claudia Sheinbaum	Xóchitl Gálvez	Margarita Zavala	Josefina Vázquez Mota
+POLITICS	In welchem englischsprachigen Land besteht Wahlpflicht, deren Verletzung mit Geldbuße geahndet wird?	Australien	Kanada	Vereinigtes Königreich	Neuseeland
+POLITICS	Welches Land führte 1893 als erstes das Frauenwahlrecht auf nationaler Ebene ein?	Neuseeland	Vereinigtes Königreich	USA	Finnland
+POLITICS	Welches europäische Land erkannte das Frauenwahlrecht auf Bundesebene erst 1971 an?	Schweiz	Spanien	Frankreich	Italien
+POLITICS	In welchem Land wurde 1960 die erste Premierministerin der Welt gewählt?	Sri Lanka	Indien	Israel	Vereinigtes Königreich
+POLITICS	Wer war von 1969 bis 1974 Ministerpräsidentin Israels?	Golda Meir	Tzipi Livni	Indira Gandhi	Benazir Bhutto
+POLITICS	Welches Wahlsystem wählt jeden britischen Abgeordneten mit einfacher Mehrheit in seinem Wahlkreis?	Einfaches Mehrheitswahlrecht	Verhältniswahlrecht	Übertragbare Einzelstimmgebung	Stichwahl in zwei Wahlgängen
+POLITICS	Wie nennt man das System, in dem der US-Präsident von Wahlmännern der einzelnen Bundesstaaten gewählt wird?	Wahlmännerkollegium (Electoral College)	Direktwahl	Stichwahl	Repräsentantenhaus
+POLITICS	Wie nennt man die parteiinternen Abstimmungen, mit denen US-Parteien ihre Kandidaten bestimmen?	Vorwahlen (Primaries)	Wahlmännerkollegium	Zwischenwahlen	Präsidentenveto
+POLITICS	Was bedeutet der Begriff „Souveränität“?	Die oberste Gewalt eines Staates über sein Gebiet und seine Bevölkerung	Die Fähigkeit eines Landes zu exportieren	Das Recht, einen Präsidenten zu wählen	Ein Abkommen zwischen zwei Staaten
+POLITICS	Was ist ein Staatsstreich?	Die gewaltsame, rechtswidrige Machtergreifung	Die vorgezogene Wahl eines Präsidenten	Die Änderung der Verfassung	Die Abstimmung über ein Misstrauensvotum
+POLITICS	Was ist ein Misstrauensvotum?	Ein Verfahren, einer Regierung das Vertrauen zu entziehen	Die Wahl eines neuen Parlamentspräsidenten	Eine Abstimmung zur Billigung des Haushalts	Die Änderung der Verfassung
+POLITICS	Was ist eine „Stichentscheidung“ (Stimme des Vorsitzenden)?	Die Stimme, die bei Stimmengleichheit den Ausschlag gibt	Die Stimme der dienstältesten Mitglieder	Eine Doppelstimme für den Sitzungsleiter	Die geheime Abstimmung im Parlament
+POLITICS	Was ist ein „Veto“ in der Politik?	Das Recht, eine Entscheidung abzulehnen oder zu blockieren	Eine Wahlart	Ein vom Parlament beschlossenes Gesetz	Ein Abkommen zwischen Ländern
+POLITICS	Wie nennt man das politische System, in dem eine Partei oder ein Führer ohne echten Wahlwettbewerb die Macht hält?	Autoritarismus	Föderalismus	Zweikammersystem	Parlamentarismus
+POLITICS	Wie nennt man das System, in dem das Staatsgebiet in Staaten mit gewisser Autonomie unterteilt ist, wie in den USA oder Deutschland?	Föderalismus	Zentralismus	Absolutismus	Theokratie
+POLITICS	Wie nennt man ein Parlament mit zwei Kammern?	Zweikammersystem (bikameral)	Einkammersystem (unikameral)	Föderal	Ständisch
+POLITICS	Welches Land hat ein Einkammerparlament?	Schweden	USA	Vereinigtes Königreich	Frankreich
+POLITICS	Wer ist in einer parlamentarischen Monarchie wie Spanien oder dem Vereinigten Königreich das Staatsoberhaupt?	Der Monarch	Der Premierminister	Der Parlamentspräsident	Der Oberste Gerichtshof
+POLITICS	Welches Land ist eine parlamentarische Monarchie, in der der Kaiser nur ein Symbol des Staates ist?	Japan	China	Thailand	Südkorea
+POLITICS	Welches Regierungssystem hat einen Präsidenten, der zugleich Staats- und Regierungschef ist, wie in den USA?	Präsidialsystem	Parlamentarismus	Parlamentarische Monarchie	Theokratie
+POLITICS	Welches Land ist eine Theokratie mit dem Papst als Staatsoberhaupt?	Vatikanstadt	Monaco	Andorra	San Marino
+GEOPOLITICS	In welchem Jahr wurden die Vereinten Nationen gegründet?	1945	1919	1948	1950
+GEOPOLITICS	In welcher Stadt befindet sich der Hauptsitz der UNO?	New York	Genf	Paris	Washington
+GEOPOLITICS	Wie viele Mitglieder hat der UN-Sicherheitsrat?	15	5	10	20
+GEOPOLITICS	Welches dieser Länder ist ständiges Mitglied des UN-Sicherheitsrats?	Frankreich	Deutschland	Japan	Indien
+GEOPOLITICS	Wie viele ständige Mitglieder mit Vetorecht hat der UN-Sicherheitsrat?	5	3	7	10
+GEOPOLITICS	Welches Dokument verabschiedete die UNO 1948 über die grundlegenden Rechte jedes Menschen?	Die Allgemeine Erklärung der Menschenrechte	Die Virginia Declaration of Rights	Die Genfer Konvention	Der Pakt von San José
+GEOPOLITICS	Wie nennt man die UN-Soldaten, die in Konfliktgebieten den Frieden sichern?	Blauhelme	Grüne Barette	Weißhelme	Rote Barette
+GEOPOLITICS	Welcher Staat hat neben Palästina den Status eines ständigen Beobachters bei der UNO?	Der Heilige Stuhl	Taiwan	Kosovo	Grönland
+GEOPOLITICS	In welcher Stadt befindet sich der Sitz der Weltgesundheitsorganisation?	Genf	New York	Brüssel	Wien
+GEOPOLITICS	Wo befinden sich die Hauptsitze von IWF und Weltbank?	Washington	New York	Genf	London
+GEOPOLITICS	Wo befindet sich der Sitz der UNESCO?	Paris	Rom	New York	Wien
+GEOPOLITICS	Wo befindet sich der Sitz der FAO, der Ernährungsorganisation der UNO?	Rom	Genf	Paris	Nairobi
+GEOPOLITICS	Wo befindet sich der Sitz der OPEC?	Wien	Riad	Genf	Dubai
+GEOPOLITICS	Wo befindet sich der Sitz der Afrikanischen Union?	Addis Abeba	Nairobi	Kairo	Johannesburg
+GEOPOLITICS	In welcher Stadt befindet sich der Sitz der ASEAN, des Verbands Südostasiatischer Nationen?	Jakarta	Singapur	Bangkok	Manila
+GEOPOLITICS	Wo befindet sich der Sitz der Arabischen Liga?	Kairo	Riad	Beirut	Amman
+GEOPOLITICS	Wo befindet sich der Sitz des Internationalen Strafgerichtshofs?	Den Haag	Genf	New York	Rom
+GEOPOLITICS	Wo befindet sich der Sitz des Europäischen Gerichtshofs für Menschenrechte?	Straßburg	Den Haag	Luxemburg	Genf
+GEOPOLITICS	In welcher Stadt befindet sich der Sitz des Gerichtshofs der Europäischen Union?	Luxemburg	Brüssel	Straßburg	Den Haag
+GEOPOLITICS	Wo befindet sich der Sitz der Europäischen Zentralbank?	Frankfurt am Main	Brüssel	Luxemburg	Paris
+GEOPOLITICS	In welcher französischen Stadt tagt das Europäische Parlament im Plenum?	Straßburg	Paris	Lyon	Lille
+GEOPOLITICS	Wo befindet sich der Sitz der NATO?	Brüssel	Washington	London	Den Haag
+GEOPOLITICS	In welchem Jahr wurde der Nordatlantikvertrag unterzeichnet, der die NATO schuf?	1949	1945	1955	1961
+GEOPOLITICS	Welcher Artikel des NATO-Vertrags besagt, dass ein Angriff auf einen Verbündeten ein Angriff auf alle ist?	Artikel 5	Artikel 1	Artikel 3	Artikel 10
+GEOPOLITICS	Nach welchem Ereignis rief die NATO 2001 erstmals Artikel 5 aus?	Den Anschlägen vom 11. September	Dem Kosovokrieg	Dem Golfkrieg	Dem Fall der Berliner Mauer
+GEOPOLITICS	Wie viele Länder gehören der NATO seit dem Beitritt Schwedens 2024 an?	32	30	31	33	2028-12-31		2026-10
+GEOPOLITICS	Welches nordische Land trat 2023 der NATO bei und gab damit seine historische Neutralität auf?	Finnland	Norwegen	Dänemark	Island
+GEOPOLITICS	In welchem Jahr trat Spanien der NATO bei?	1982	1975	1986	1992
+GEOPOLITICS	In welchem Jahr fand das Referendum über den Verbleib Spaniens in der NATO statt?	1986	1982	1978	1992
+GEOPOLITICS	In welchem Jahr trat Spanien der Europäischen Wirtschaftsgemeinschaft bei?	1986	1978	1982	1992
+GEOPOLITICS	Wie hieß das Militärbündnis des Ostblocks, der Gegenspieler der NATO?	Warschauer Pakt	Bagdad-Pakt	Komintern	Dreibund
+GEOPOLITICS	Welches US-Hilfsprogramm half nach dem Zweiten Weltkrieg beim Wiederaufbau Westeuropas?	Marshallplan	Truman-Doktrin	New Deal	Dawes-Plan
+GEOPOLITICS	Welcher britische Politiker prägte 1946 den Begriff „Eiserner Vorhang“?	Winston Churchill	Clement Attlee	Harold Macmillan	Neville Chamberlain
+GEOPOLITICS	In welchem Jahr fand die Kubakrise statt?	1962	1959	1961	1965
+GEOPOLITICS	In welchem Jahr fiel die Berliner Mauer?	1989	1961	1985	1991
+GEOPOLITICS	In welchem Jahr wurde die Sowjetunion aufgelöst?	1991	1989	1985	1993
+GEOPOLITICS	Welches Datum wird in Deutschland als Tag der Deutschen Einheit gefeiert?	3. Oktober	9. November	8. Mai	1. Januar
+GEOPOLITICS	Welcher Vertrag von 1992 schuf die Europäische Union?	Vertrag von Maastricht	Römische Verträge	Vertrag von Lissabon	Vertrag von Nizza
+GEOPOLITICS	In welchem Jahr wurden die Römischen Verträge unterzeichnet, die zur Europäischen Wirtschaftsgemeinschaft führten?	1957	1951	1945	1965
+GEOPOLITICS	Welches dieser Länder war 1957 Gründungsmitglied der Europäischen Wirtschaftsgemeinschaft?	Luxemburg	Spanien	Vereinigtes Königreich	Dänemark
+GEOPOLITICS	Welche zwei Rohstoffe einten 1951 die sechs Länder der Montanunion, der Vorläuferin der EU?	Kohle und Stahl	Öl und Gas	Weizen und Fleisch	Uran und Wasser
+GEOPOLITICS	In welchem Jahr stimmten die Briten per Referendum für den Austritt aus der Europäischen Union?	2016	2014	2018	2020
+GEOPOLITICS	Wie viele Mitgliedstaaten hat die Europäische Union nach dem Brexit?	27	25	28	30	2028-12-31		2026-10
+GEOPOLITICS	Wie viele Sterne hat die Flagge der Europäischen Union?	12	27	15	25
+GEOPOLITICS	Welches Werk Beethovens inspiriert die Hymne der Europäischen Union?	Die Neunte Sinfonie (Ode an die Freude)	Die Fünfte Sinfonie	Für Elise	Die Mondscheinsonate
+GEOPOLITICS	An welchem Tag wird der Europatag gefeiert?	9. Mai	1. Mai	8. Mai	25. März
+GEOPOLITICS	Welche europäische Institution hat das Initiativrecht für EU-Gesetze?	Die Europäische Kommission	Das Europäische Parlament	Der Europäische Rat	Die Europäische Zentralbank
+GEOPOLITICS	Wie viele Abgeordnete hat das Europäische Parlament seit der Wahl 2024?	720	705	751	700	2029-06-30		2026-10
+GEOPOLITICS	Alle wie viele Jahre werden die Europaabgeordneten gewählt?	5	4	6	3
+GEOPOLITICS	Welches Land führte am 1. Januar 2026 den Euro ein?	Bulgarien	Rumänien	Polen	Ungarn
+GEOPOLITICS	Welches Land führte am 1. Januar 2023 den Euro ein?	Kroatien	Bulgarien	Polen	Rumänien
+GEOPOLITICS	Welches EU-Land hat weiterhin eine Ausnahmeregelung beim Schengen-Raum?	Irland	Portugal	Griechenland	Österreich
+GEOPOLITICS	Wann kamen Euro-Banknoten und -Münzen physisch in Umlauf?	1. Januar 2002	1. Januar 1999	1. Januar 1993	1. Januar 2005
+GEOPOLITICS	Welche Meerenge verbindet den Persischen Golf mit dem Golf von Oman?	Straße von Hormus	Straße von Malakka	Bab al-Mandab	Bosporus
+GEOPOLITICS	Welche Meerenge trennt Spanien und Marokko?	Straße von Gibraltar	Straße von Messina	Dardanellen	Straße von Bonifacio
+GEOPOLITICS	Wie breit ist ungefähr, in Kilometern, die engste Stelle der Straße von Gibraltar?	14	5	30	60
+GEOPOLITICS	Welche Meerenge teilt Istanbul in einen europäischen und einen asiatischen Teil?	Bosporus	Dardanellen	Straße von Messina	Straße von Hormus
+GEOPOLITICS	Welche Meerenge zwischen Sumatra und der Malaiischen Halbinsel gehört zu den meistbefahrenen Seewegen der Welt?	Straße von Malakka	Straße von Hormus	Beringstraße	Magellanstraße
+GEOPOLITICS	Welche Meerenge verbindet das Rote Meer mit dem Golf von Aden?	Bab al-Mandab	Straße von Hormus	Straße von Malakka	Straße von Gibraltar
+GEOPOLITICS	Welche zwei Länder trennt die Beringstraße?	Russland und USA	Japan und Korea	Vereinigtes Königreich und Frankreich	Kanada und Grönland
+GEOPOLITICS	Welcher Kanal verbindet das Mittelmeer mit dem Roten Meer?	Suezkanal	Panamakanal	Kanal von Korinth	Nord-Ostsee-Kanal
+GEOPOLITICS	In welchem Jahr wurde der Suezkanal eröffnet?	1869	1914	1895	1922
+GEOPOLITICS	Welcher Kanal verbindet in Mittelamerika den Atlantik mit dem Pazifik?	Panamakanal	Suezkanal	Nicaragua-Kanal	Kanal von Korinth
+GEOPOLITICS	In welchem Jahr wurde der Panamakanal eröffnet?	1914	1869	1903	1925
+GEOPOLITICS	In welchem Jahr ging der Panamakanal vollständig in panamaische Hände über?	1999	1977	1989	2005
+GEOPOLITICS	Welche Konvention von 1936 regelt die Durchfahrt von Kriegsschiffen durch die türkischen Meerengen?	Meerengen-Abkommen von Montreux	Genfer Konvention	Vertrag von Lausanne	Wiener Konvention
+GEOPOLITICS	Welche Inselgruppe im Südchinesischen Meer beanspruchen China, Vietnam, die Philippinen, Malaysia, Brunei und Taiwan?	Spratly-Inseln	Senkaku-Inseln	Kurilen	Falklandinseln
+GEOPOLITICS	Welche Inseln im Ostchinesischen Meer sind zwischen Japan und China umstritten?	Senkaku (Diaoyu)	Spratly-Inseln	Kurilen	Okinawa
+GEOPOLITICS	Um welche Inselgruppe streiten Japan und Russland seit 1945?	Kurilen	Senkaku-Inseln	Sachalin	Ryūkyū-Inseln
+GEOPOLITICS	In welchem Jahr fand der Falklandkrieg zwischen Argentinien und dem Vereinigten Königreich statt?	1982	1978	1980	1985
+GEOPOLITICS	Welcher Vertrag trat 1713 Gibraltar an Großbritannien ab?	Frieden von Utrecht	Vertrag von Tordesillas	Westfälischer Frieden	Vertrag von Versailles
+GEOPOLITICS	Welches Felseneiland war 2002 Schauplatz einer Krise zwischen Spanien und Marokko?	Perejil	Alborán	Islas Chafarinas	Islas Columbretes
+GEOPOLITICS	Welches Gebiet war bis 1975 spanische Kolonie und ist heute zwischen Marokko und der Polisario-Front umstritten?	Westsahara	Ifni	Äquatorialguinea	Kap Juby
+GEOPOLITICS	Welches Ereignis von 1975 schickte Tausende Marokkaner in die Westsahara?	Der Grüne Marsch	Der Marsch auf Rom	Der Salzmarsch	Der Lange Marsch
+GEOPOLITICS	Von welchem Land erklärte sich das Kosovo 2008 unabhängig?	Serbien	Albanien	Nordmazedonien	Bosnien und Herzegowina
+GEOPOLITICS	Welches dieser EU-Länder erkennt die Unabhängigkeit des Kosovo nicht an?	Spanien	Deutschland	Frankreich	Italien	2028-12-31		2026-10
+GEOPOLITICS	In welchem Jahr annektierte Russland die Halbinsel Krim?	2014	2008	2018	2022
+GEOPOLITICS	An welchem Datum startete Russland seine großangelegte Invasion der Ukraine?	24. Februar 2022	24. Februar 2014	22. Juni 2022	1. September 2021
+GEOPOLITICS	Welches prorussische Separatistengebiet liegt innerhalb Moldaus?	Transnistrien	Abchasien	Südossetien	Bergkarabach
+GEOPOLITICS	In welchem Land liegen Abchasien und Südossetien?	Georgien	Armenien	Aserbaidschan	Moldau
+GEOPOLITICS	Welche zwei Länder stritten jahrzehntelang um das Gebiet Bergkarabach?	Armenien und Aserbaidschan	Georgien und Russland	Iran und Irak	Türkei und Griechenland
+GEOPOLITICS	Welche russische Exklave zwischen Polen und Litauen hat Zugang zur Ostsee?	Kaliningrad	Krim	Sewastopol	Transnistrien
+GEOPOLITICS	Welches dieser Länder hat KEINE Küste am Schwarzen Meer?	Moldau	Rumänien	Türkei	Georgien
+GEOPOLITICS	In welchem Jahr besetzte die Türkei den Norden Zyperns?	1974	1964	1983	1960
+GEOPOLITICS	Welche Stadt ist die geteilte Hauptstadt Zyperns?	Nikosia	Limassol	Paphos	Larnaka
+GEOPOLITICS	Welches Abkommen von 1995 beendete den Bosnienkrieg?	Das Abkommen von Dayton	Die Verträge von Camp David	Die Osloer Verträge	Die Schlussakte von Helsinki
+GEOPOLITICS	Welches Abkommen von 1998 beendete den bewaffneten Konflikt in Nordirland?	Karfreitagsabkommen	Sunningdale-Abkommen	Anglo-Irisches Abkommen	Vertrag von Dublin
+GEOPOLITICS	Welches Geheimabkommen von 1916 teilte den Nahen Osten zwischen Großbritannien und Frankreich auf?	Sykes-Picot-Abkommen	Balfour-Erklärung	Vertrag von Lausanne	Vertrag von Versailles
+GEOPOLITICS	In welchem Jahr wurde die Balfour-Erklärung veröffentlicht, die eine „nationale Heimstätte für das jüdische Volk“ in Palästina befürwortete?	1917	1905	1922	1948
+GEOPOLITICS	In welchem Jahr wurde der Staat Israel ausgerufen?	1948	1945	1956	1967
+GEOPOLITICS	In welchem Jahr fand der Sechstagekrieg statt?	1967	1956	1973	1982
+GEOPOLITICS	Welches arabische Land schloss 1979 als erstes Frieden mit Israel?	Ägypten	Jordanien	Syrien	Libanon
+GEOPOLITICS	In welchem Jahr wurden die Osloer Verträge zwischen Israel und der PLO unterzeichnet?	1993	1978	1987	2000
+GEOPOLITICS	Welche Organisation regiert den Gazastreifen seit 2007 de facto?	Hamas	Fatah	Hisbollah	Islamischer Dschihad
+GEOPOLITICS	An welchem Datum des Jahres 2023 startete die Hamas den Angriff auf Israel, der den Gazakrieg auslöste?	7. Oktober	11. September	24. Februar	1. Oktober
+GEOPOLITICS	Welcher Golfstaat unterzeichnete 2020 die Abraham-Abkommen mit Israel?	Vereinigte Arabische Emirate	Saudi-Arabien	Katar	Kuwait
+GEOPOLITICS	Welcher syrische Präsident wurde im Dezember 2024 gestürzt?	Baschar al-Assad	Hafiz al-Assad	Muammar al-Gaddafi	Saddam Hussein
+GEOPOLITICS	In welchem Land begann Ende 2010 der Arabische Frühling?	Tunesien	Ägypten	Libyen	Syrien
+GEOPOLITICS	In welchem Jahr siegte die Islamische Revolution im Iran?	1979	1953	1969	1989
+GEOPOLITICS	Welches Land überfiel der Irak 1990 und löste damit den Golfkrieg aus?	Kuwait	Iran	Saudi-Arabien	Syrien
+GEOPOLITICS	In welchem Jahr marschierten die USA und eine internationale Koalition im Irak ein?	2003	1991	1998	2006
+GEOPOLITICS	Auf welcher Inselgruppe fand 2003 der Gipfel von Bush, Blair und Aznar vor dem Irakkrieg statt?	Azoren	Kanaren	Balearen	Madeira
+GEOPOLITICS	In welchem Land wurde Osama bin Laden 2011 getötet?	Pakistan	Afghanistan	Jemen	Sudan
+GEOPOLITICS	In welchem Jahr stiegen die USA unter Trumps erster Amtszeit aus dem Atomabkommen mit dem Iran (JCPOA) aus?	2018	2015	2016	2020
+GEOPOLITICS	In welchem Jahr übernahmen die Taliban in Afghanistan wieder die Macht?	2021	2014	2019	2023
+GEOPOLITICS	Welche zwei Länder bekämpften sich im Koreakrieg (1950–1953)?	Nordkorea und Südkorea	Nordvietnam und Südvietnam	China und Taiwan	Japan und Südkorea
+GEOPOLITICS	Welcher Breitengrad teilte nach dem Zweiten Weltkrieg die Koreanische Halbinsel?	Der 38.	Der 17.	Der 49.	Der 30.
+GEOPOLITICS	Welcher Breitengrad teilte Vietnam zwischen 1954 und 1975?	Der 17.	Der 38.	Der 49.	Der 25.
+GEOPOLITICS	In welchem Jahr wurde der Waffenstillstand unterzeichnet, der den Koreakrieg beendete?	1953	1950	1945	1960
+GEOPOLITICS	In welchem Jahr fiel Saigon und beendete damit den Vietnamkrieg?	1975	1968	1973	1980
+GEOPOLITICS	Nach welchem Ereignis zog sich 1949 die Regierung der Republik China nach Taiwan zurück?	Dem Sieg der Kommunisten im chinesischen Bürgerkrieg	Der japanischen Invasion	Der sowjetischen Invasion der Mandschurei	Der Niederlage im Koreakrieg
+GEOPOLITICS	In welchem Jahr gab das Vereinigte Königreich Hongkong an China zurück?	1997	1984	1999	2008
+GEOPOLITICS	Zu welchem Land gehörte Macau vor der Rückgabe an China 1999?	Portugal	Spanien	Vereinigtes Königreich	Niederlande
+GEOPOLITICS	Wer entwarf die Formel „ein Land, zwei Systeme“ für Hongkong und Macau?	Deng Xiaoping	Mao Zedong	Chiang Kai-shek	Zhou Enlai
+GEOPOLITICS	Wie heißt die Linie, mit der China den Großteil des Südchinesischen Meeres beansprucht?	Neun-Striche-Linie	Durand-Linie	Maginot-Linie	Kontrolllinie
+GEOPOLITICS	Welchen ehrgeizigen globalen Infrastrukturplan startete China 2013?	Die Neue Seidenstraße („Belt and Road“)	Der Marshallplan	Die Agenda 2030	Der Grüne Deal
+GEOPOLITICS	Welche Himalaya-Region ist zwischen Indien, Pakistan und China umstritten?	Kaschmir	Tibet	Punjab	Sikkim
+GEOPOLITICS	In welchem Jahr wurden Indien und Pakistan vom Vereinigten Königreich unabhängig?	1947	1945	1950	1971
+GEOPOLITICS	In welchem Jahr wurde Bangladesch von Pakistan unabhängig?	1971	1947	1965	1984
+GEOPOLITICS	Welches Land besetzte zwischen 1975 und 1999 Osttimor?	Indonesien	Malaysia	Philippinen	Australien
+GEOPOLITICS	Welches Land wurde 2025 das elfte Mitglied der ASEAN?	Osttimor	Papua-Neuguinea	Sri Lanka	Bangladesch
+GEOPOLITICS	Welche vier Länder bilden den als Quad bekannten Sicherheitsdialog?	USA, Japan, Indien und Australien	USA, China, Russland und Indien	Japan, Südkorea, China und Taiwan	USA, Vereinigtes Königreich, Kanada und Frankreich
+GEOPOLITICS	Welcher Sicherheitspakt von 2021 zwischen Australien, dem Vereinigten Königreich und den USA umfasst atomgetriebene U-Boote?	AUKUS	Quad	ANZUS	Five Eyes
+GEOPOLITICS	Welches dieser Länder gehört zum Geheimdienstbündnis Five Eyes?	Neuseeland	Deutschland	Japan	Frankreich
+GEOPOLITICS	Welches dieser Länder ist Mitglied der G7?	Kanada	Spanien	Australien	Südkorea
+GEOPOLITICS	Welches Land wurde 2014 nach der Annexion der Krim aus der G8 ausgeschlossen?	Russland	Italien	Kanada	Japan
+GEOPOLITICS	Welche afrikanische Organisation wurde 2023 ständiges Mitglied der G20?	Die Afrikanische Union	Die Arabische Liga	Die ASEAN	Die ECOWAS
+GEOPOLITICS	Welches Land war 2025 Gastgeber des ersten G20-Gipfels auf afrikanischem Boden?	Südafrika	Nigeria	Ägypten	Kenia
+GEOPOLITICS	Welches Land schloss sich 2010 der Gruppe BRIC an und machte sie zu BRICS?	Südafrika	Indonesien	Mexiko	Türkei
+GEOPOLITICS	Welches dieser Länder ist Gründungsmitglied des Mercosur?	Uruguay	Chile	Peru	Kolumbien
+GEOPOLITICS	Welches Freihandelsabkommen zwischen den USA, Kanada und Mexiko trat 1994 in Kraft?	NAFTA	FTAA	Mercosur	CAFTA
+GEOPOLITICS	Wo befindet sich der Sitz der Welthandelsorganisation?	Genf	New York	Brüssel	London
+GEOPOLITICS	Wo befindet sich der Sitz der OECD?	Paris	Genf	Brüssel	Wien
+GEOPOLITICS	Wo befindet sich der Sitz der Organisation Amerikanischer Staaten?	Washington	Panama-Stadt	New York	Brasília
+GEOPOLITICS	In welcher Stadt befindet sich der Sitz von Interpol?	Lyon	Paris	Brüssel	Den Haag
+GEOPOLITICS	In welcher Stadt befindet sich der Sitz von Europol?	Den Haag	Brüssel	Luxemburg	Wien
+GEOPOLITICS	Wie heißt die europäische Grenz- und Küstenwache mit Sitz in Warschau?	Frontex	Europol	Eurojust	Interpol
+GEOPOLITICS	Welche Konferenz von 1884/85 regelte die koloniale Aufteilung Afrikas?	Berliner Kongokonferenz	Wiener Kongress	Konferenz von Jalta	Potsdamer Konferenz
+GEOPOLITICS	Welches Jahr gilt wegen der Unabhängigkeit von 17 Ländern als das „Afrikajahr“?	1960	1945	1975	1990
+GEOPOLITICS	In welchem Jahr wurde Nelson Mandela zum Präsidenten Südafrikas gewählt?	1994	1990	1991	1999
+GEOPOLITICS	In welchem Jahr fand der Völkermord in Ruanda statt?	1994	1984	1998	2003
+GEOPOLITICS	Welche drei Sahel-Länder bildeten die Allianz der Sahel-Staaten und verließen die ECOWAS?	Mali, Burkina Faso und Niger	Tschad, Mauretanien und Senegal	Nigeria, Ghana und Elfenbeinküste	Sudan, Äthiopien und Eritrea
+GEOPOLITICS	Welcher Fluss steht im Mittelpunkt des Streits um den Grand-Ethiopian-Renaissance-Damm zwischen Äthiopien und Ägypten?	Der Nil	Der Niger	Der Kongo	Der Sambesi
+GEOPOLITICS	Welches afrikanische Land produziert mehr als die Hälfte des weltweiten Kobalts?	Demokratische Republik Kongo	Sambia	Südafrika	Namibia
+GEOPOLITICS	Welche spanischen Städte liegen in Nordafrika?	Ceuta und Melilla	Ceuta und Tanger	Melilla und Tétouan	Ceuta und Oran
+GEOPOLITICS	Welche US-Doktrin von 1823 verkündete „Amerika den Amerikanern“?	Monroe-Doktrin	Truman-Doktrin	Reagan-Doktrin	Carter-Doktrin
+GEOPOLITICS	Welches südamerikanische Land verlor nach dem Salpeterkrieg (1879–1884) seinen Zugang zum Meer?	Bolivien	Paraguay	Peru	Ecuador
+GEOPOLITICS	In welchem Land besitzen die USA den Marinestützpunkt Guantánamo?	Kuba	Panama	Haiti	Puerto Rico
+GEOPOLITICS	Welche ölreiche Region beansprucht Venezuela von Guyana?	Essequibo (Guayana Esequiba)	La Guajira	Arauca	Chaco
+GEOPOLITICS	In welchem Jahr unterzeichnete die kolumbianische Regierung das Friedensabkommen mit den FARC?	2016	2002	2010	2022
+GEOPOLITICS	Welches mittelamerikanische Land schaffte 1948 sein Heer ab?	Costa Rica	Nicaragua	Honduras	El Salvador
+GEOPOLITICS	Wo wurde 1944 das Währungssystem vereinbart, das IWF und Weltbank schuf?	Bretton Woods	Jalta	Davos	Maastricht
+GEOPOLITICS	Welches Land ist der größte Rohölproduzent der Welt?	USA	Saudi-Arabien	Russland	Iran
+GEOPOLITICS	Welches Land hat laut OPEC-Statistik die größten nachgewiesenen Ölreserven der Welt?	Venezuela	Saudi-Arabien	Iran	Kanada
+GEOPOLITICS	Welcher große Produzent außerhalb der OPEC führt gemeinsam mit Saudi-Arabien die OPEC+?	Russland	USA	Norwegen	Kanada
+GEOPOLITICS	Welches südamerikanische Land war 1960 Gründungsmitglied der OPEC?	Venezuela	Brasilien	Argentinien	Kolumbien
+GEOPOLITICS	Welches Land ist der größte Uranproduzent der Welt?	Kasachstan	Kanada	Australien	Russland
+GEOPOLITICS	Welches Land konzentriert den Großteil der weltweiten Förderung und Verarbeitung Seltener Erden?	China	USA	Australien	Brasilien
+GEOPOLITICS	Welche drei Länder bilden das südamerikanische „Lithium-Dreieck“?	Argentinien, Bolivien und Chile	Peru, Brasilien und Kolumbien	Chile, Peru und Ecuador	Bolivien, Paraguay und Uruguay
+GEOPOLITICS	Welche asiatische Insel fertigt die meisten der modernsten Chips der Welt?	Taiwan	Japan	Singapur	Philippinen
+GEOPOLITICS	Welche Gaspipelines in der Ostsee wurden im September 2022 sabotiert?	Nord Stream	Jamal	TurkStream	Medgaz
+GEOPOLITICS	Welches Land liefert über die Medgaz-Pipeline Gas nach Spanien?	Algerien	Russland	Norwegen	Libyen
+GEOPOLITICS	Welche ist die längste Landgrenze der Welt?	Kanada–USA	Russland–Kasachstan	China–Mongolei	Argentinien–Chile
+GEOPOLITICS	Wie viele Zeitzonen hat Russland?	11	7	9	13
+GEOPOLITICS	Welches Land hat einschließlich der Überseegebiete die meisten Zeitzonen der Welt?	Frankreich	Russland	USA	Vereinigtes Königreich
+GEOPOLITICS	Welches Land überholte 2023 China und wurde das bevölkerungsreichste der Welt?	Indien	USA	Indonesien	Pakistan
+GEOPOLITICS	Welches ist das flächenmäßig kleinste Land der Welt?	Vatikanstadt	Monaco	San Marino	Liechtenstein
+GEOPOLITICS	Zu welchem Land gehört die Insel Grönland?	Dänemark	Norwegen	Island	Kanada
+GEOPOLITICS	Welcher Vertrag von 1959 widmet die Antarktis friedlichen Zwecken und der wissenschaftlichen Forschung?	Der Antarktisvertrag	Das Kyoto-Protokoll	Das Abkommen von Montreux	Der Arktisvertrag
+GEOPOLITICS	Welche brasilianische Stadt war 2025 Gastgeberin des Klimagipfels COP30?	Belém	Rio de Janeiro	Brasília	São Paulo
+GEOPOLITICS	Welche Konvention von 1951 legt fest, wer Anspruch auf Flüchtlingsstatus hat?	Genfer Flüchtlingskonvention	Wiener Konvention	Marrakesch-Pakt	Dubliner Übereinkommen
+GEOPOLITICS	Welcher Artikel der japanischen Verfassung von 1947 verzichtet auf den Krieg?	Artikel 9	Artikel 1	Artikel 5	Artikel 14
+GEOPOLITICS	Welches europäische Land ist für seine historische Neutralität bekannt und gehört weder der EU noch der NATO an?	Schweiz	Österreich	Schweden	Belgien

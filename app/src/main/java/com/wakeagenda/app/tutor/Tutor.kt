@@ -39,7 +39,7 @@ data class TopicCandidate(val title: String, val aboutAnswer: Boolean)
 
 object TutorTopics {
 
-    private val quoted = Regex("«([^»]{2,80})»|“([^”]{2,80})”")
+    private val quoted = Regex("«([^»]{2,80})»|“([^”]{2,80})”|„([^“”]{2,80})[“”]")
 
     /**
      * Temas posibles de una pregunta, del más fiable al menos:
@@ -55,7 +55,7 @@ object TutorTopics {
         val out = LinkedHashMap<String, TopicCandidate>()
         q.topic?.takeIf { it.isNotBlank() }?.let { out[it.lowercase()] = TopicCandidate(it.trim(), false) }
         quoted.findAll(q.text).forEach { m ->
-            val t = (m.groupValues[1].ifEmpty { m.groupValues[2] }).trim()
+            val t = (m.groupValues[1].ifEmpty { m.groupValues[2] }.ifEmpty { m.groupValues[3] }).trim()
             if (t.isNotEmpty()) out.putIfAbsent(t.lowercase(), TopicCandidate(t, false))
         }
         val answerKey = q.options.getOrNull(q.correctIndex).orEmpty().trim().lowercase()
@@ -65,7 +65,7 @@ object TutorTopics {
         return out.values.toList()
     }
 
-    private val connectors = setOf("de", "del", "la", "las", "los", "el", "y", "of", "the", "and", "von", "van", "da", "di")
+    private val connectors = setOf("de", "del", "la", "las", "los", "el", "y", "of", "the", "and", "von", "van", "da", "di", "du", "des", "le", "les", "della", "delle", "dei", "der", "die", "das")
 
     /**
      * Nombres propios del enunciado («Arabia Saudí», «Segunda Guerra Mundial»): secuencias de palabras con mayúscula que no
@@ -126,7 +126,7 @@ object TutorService {
     private val cache = HashMap<String, TutorInfo>()
 
     /** Servidor de Wikipedia de cada idioma de la app. */
-    fun host(language: AppLanguage): String = if (language == AppLanguage.ES) "es.wikipedia.org" else "en.wikipedia.org"
+    fun host(language: AppLanguage): String = "${language.tag}.wikipedia.org"
 
     suspend fun explain(q: Question, answered: Boolean): TutorResult {
         val host = host(LanguageManager.currentOrDefault())

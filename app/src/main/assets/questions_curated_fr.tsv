@@ -1,0 +1,309 @@
+# Curated general bank, French edition (hand-written/adapted: general, geography, history, science, arts, language, sports, trivia, logic). CI does not regenerate it.
+# Format: category<TAB>question<TAB>correct<TAB>wrong1<TAB>wrong2<TAB>wrong3. A literal \n inside a question is a line break.
+GENERAL	Quelle est la plus grande planète du Système solaire ?	Jupiter	Saturne	Neptune	La Terre
+GENERAL	Quel est le plus grand océan de la Terre ?	Le Pacifique	L’Atlantique	L’océan Indien	L’Arctique
+GENERAL	Quel élément chimique a pour symbole O ?	L’oxygène	L’or	L’osmium	L’hydrogène
+GENERAL	Combien de joueurs par équipe y a-t-il sur le terrain lors d’un match de football ?	11	9	10	12
+GENERAL	En quelle année l’être humain a-t-il posé le pied sur la Lune pour la première fois ?	1969	1959	1965	1972
+GENERAL	Combien de jours compte une année bissextile ?	366	365	364	367
+GENERAL	Quel métal est liquide à température ambiante ?	Le mercure	Le plomb	Le fer	Le cuivre
+GENERAL	Combien de couleurs voit-on traditionnellement dans un arc-en-ciel ?	7	5	6	8
+GENERAL	Combien de mois y a-t-il dans une année ?	12	10	11	13
+GENERAL	Combien d’heures y a-t-il dans une journée ?	24	12	36	48
+GENERAL	Combien de minutes y a-t-il dans une heure ?	60	30	90	100
+GENERAL	Combien de saisons y a-t-il dans une année ?	4	3	5	6
+GENERAL	Quelle couleur obtient-on en mélangeant du bleu et du jaune ?	Le vert	Le violet	L’orange	Le marron
+GENERAL	Quelle couleur obtient-on en mélangeant du rouge et du blanc ?	Le rose	Le vert	Le gris	Le bleu
+GENERAL	De quoi le fromage est-il principalement fait ?	De lait	D’œufs	De farine	D’huile
+GENERAL	Quel fruit donne l’olivier ?	L’olive	L’amande	Le raisin	La noix
+GENERAL	De quel pays la pizza est-elle originaire ?	L’Italie	La Grèce	L’Espagne	La France
+GENERAL	Combien de côtés a un hexagone ?	6	5	7	8
+GENERAL	Combien de côtés a un triangle ?	3	2	4	5
+GENERAL	Combien de degrés mesure un angle droit ?	90	45	100	180
+GENERAL	Quel instrument sert à mesurer la température ?	Le thermomètre	Le baromètre	L’hygromètre	Le sismographe
+GENERAL	Combien de dents a un adulte, dents de sagesse comprises ?	32	28	30	36
+GENERAL	Combien de cordes a un violon ?	4	3	5	6
+GENERAL	Combien de cordes a une guitare classique ?	6	4	5	7
+GENERAL	Quelle est la longueur d’un marathon ?	42,195 km	21,097 km	36,5 km	50 km
+GENERAL	Quel jour de la semaine vient juste après le jeudi ?	Vendredi	Mercredi	Samedi	Lundi
+GENERAL	Quel est le mois le plus court de l’année ?	Février	Avril	Juin	Septembre
+GENERAL	Combien de centimètres y a-t-il dans un mètre ?	100	10	50	1 000
+GENERAL	Combien de grammes y a-t-il dans un kilogramme ?	1 000	100	500	10 000
+GENERAL	Quel organe pompe le sang dans tout le corps ?	Le cœur	Le poumon	Le foie	Le rein
+GENERAL	Quel nombre représente le chiffre romain X ?	10	5	50	100
+GENERAL	Combien de jours y a-t-il dans une semaine ?	7	5	6	8
+GENERAL	Combien de secondes y a-t-il dans une minute ?	60	30	100	120
+GENERAL	Que montre une boussole ?	Le nord magnétique	L’heure	L’altitude	La météo
+GENERAL	Combien de degrés compte un cercle complet ?	360	180	270	400
+GENERAL	Quelle est la monnaie du Japon ?	Le yen	Le won	Le yuan	La roupie
+GENERAL	Que mesure un baromètre ?	La pression atmosphérique	La température	L’humidité	La vitesse du vent
+GEOGRAPHY	Quelle est la capitale de la France ?	Paris	Berlin	Rome	Lisbonne
+GEOGRAPHY	Quelle est la capitale du Japon ?	Tokyo	Kyoto	Osaka	Séoul
+GEOGRAPHY	Quelle est la capitale de l’Italie ?	Rome	Milan	Venise	Naples
+GEOGRAPHY	Quelle est la capitale de l’Allemagne ?	Berlin	Munich	Hambourg	Francfort
+GEOGRAPHY	Quelle est la capitale du Portugal ?	Lisbonne	Porto	Coimbra	Faro
+GEOGRAPHY	Quelle est la capitale de l’Australie ?	Canberra	Sydney	Melbourne	Perth
+GEOGRAPHY	Quelle est la capitale du Canada ?	Ottawa	Toronto	Vancouver	Montréal
+GEOGRAPHY	Quelle est la capitale du Brésil ?	Brasilia	Rio de Janeiro	São Paulo	Salvador
+GEOGRAPHY	Quelle est la capitale de l’Argentine ?	Buenos Aires	Córdoba	Rosario	Mendoza
+GEOGRAPHY	Quelle est la capitale de l’Égypte ?	Le Caire	Alexandrie	Louxor	Gizeh
+GEOGRAPHY	Quelle est la capitale de la Grèce ?	Athènes	Thessalonique	Sparte	Corinthe
+GEOGRAPHY	Quelle est la capitale du Maroc ?	Rabat	Casablanca	Marrakech	Fès
+GEOGRAPHY	Quelle est la capitale de la Turquie ?	Ankara	Istanbul	Izmir	Antalya
+GEOGRAPHY	Quelle est la capitale de la Suisse ?	Berne	Zurich	Genève	Bâle
+GEOGRAPHY	Quelle est la capitale de Cuba ?	La Havane	Santiago de Cuba	Varadero	Camagüey
+GEOGRAPHY	Quelle est la capitale du Mexique ?	Mexico	Guadalajara	Monterrey	Cancún
+GEOGRAPHY	Quelle est la capitale du Pérou ?	Lima	Cusco	Arequipa	Quito
+GEOGRAPHY	Quelle est la capitale de l’Espagne ?	Madrid	Barcelone	Séville	Valence
+GEOGRAPHY	Quelle est la capitale du Royaume-Uni ?	Londres	Manchester	Édimbourg	Birmingham
+GEOGRAPHY	Quelle est la capitale de l’Irlande ?	Dublin	Cork	Belfast	Galway
+GEOGRAPHY	Quelle est la capitale du Kenya ?	Nairobi	Mombasa	Kampala	Addis-Abeba
+GEOGRAPHY	Quelle est la capitale de la Norvège ?	Oslo	Bergen	Stockholm	Copenhague
+GEOGRAPHY	Quelle est la capitale de la Suède ?	Stockholm	Göteborg	Oslo	Helsinki
+GEOGRAPHY	Quelle est la capitale de l’Autriche ?	Vienne	Salzbourg	Prague	Budapest
+GEOGRAPHY	Quelle est la capitale de la Pologne ?	Varsovie	Cracovie	Gdańsk	Prague
+GEOGRAPHY	Quelle est la capitale des Pays-Bas ?	Amsterdam	Rotterdam	La Haye	Utrecht
+GEOGRAPHY	Quelle est la capitale de la Belgique ?	Bruxelles	Anvers	Bruges	Gand
+GEOGRAPHY	Quelle est la capitale de l’Inde ?	New Delhi	Bombay	Calcutta	Bangalore
+GEOGRAPHY	Quelle est la capitale de la Chine ?	Pékin	Shanghai	Hong Kong	Canton
+GEOGRAPHY	Quelle est la capitale de la Nouvelle-Zélande ?	Wellington	Auckland	Christchurch	Queenstown
+GEOGRAPHY	Quelle est la plus haute montagne au-dessus du niveau de la mer ?	Le mont Everest	Le K2	Le Kilimandjaro	Le mont Blanc
+GEOGRAPHY	Quel est le plus grand pays du monde par sa superficie ?	La Russie	Le Canada	La Chine	Les États-Unis
+GEOGRAPHY	Quel est le plus grand désert chaud du monde ?	Le Sahara	Le Gobi	Le Kalahari	Le désert d’Arabie
+GEOGRAPHY	Combien y a-t-il de continents ?	7	5	6	8
+GEOGRAPHY	Quel est le plus petit pays du monde ?	La Cité du Vatican	Monaco	Saint-Marin	Le Liechtenstein
+GEOGRAPHY	Sur quel continent se trouve l’Égypte ?	L’Afrique	L’Asie	L’Europe	L’Amérique du Sud
+GEOGRAPHY	Quelle mer se trouve entre le sud de l’Europe et le nord de l’Afrique ?	La mer Méditerranée	La mer Noire	La mer Rouge	La mer Baltique
+GEOGRAPHY	Quel est le plus long fleuve d’Europe ?	La Volga	Le Danube	Le Rhin	La Tamise
+GEOGRAPHY	Dans quel pays se trouve le Taj Mahal ?	L’Inde	Le Pakistan	L’Iran	Le Népal
+GEOGRAPHY	Dans quel pays se trouvent les pyramides de Gizeh ?	L’Égypte	Le Mexique	Le Soudan	La Jordanie
+GEOGRAPHY	Dans quelle ville se trouve le Colisée ?	Rome	Athènes	Naples	Florence
+GEOGRAPHY	Dans quelle ville se trouve la tour Eiffel ?	Paris	Lyon	Bruxelles	Marseille
+GEOGRAPHY	Dans quel pays se trouve la Grande Barrière de corail ?	L’Australie	Le Brésil	L’Indonésie	Le Mexique
+GEOGRAPHY	Quelle est la plus grande île du monde ?	Le Groenland	Madagascar	Bornéo	La Nouvelle-Guinée
+GEOGRAPHY	Entre quels deux pays se trouve le lac Titicaca ?	Le Pérou et la Bolivie	Le Chili et l’Argentine	Le Brésil et le Paraguay	La Colombie et l’Équateur
+GEOGRAPHY	Quelle montagne est un symbole célèbre du Japon ?	Le mont Fuji	Le mont Kenya	L’Etna	Le mont Rainier
+GEOGRAPHY	Quel pays contient la plus grande partie de la forêt amazonienne ?	Le Brésil	Le Pérou	La Colombie	Le Venezuela
+GEOGRAPHY	Les chutes du Niagara se trouvent à la frontière entre le Canada et quel pays ?	Les États-Unis	Le Mexique	Le Groenland	La Russie
+GEOGRAPHY	Quel océan se trouve entre l’Afrique et l’Australie ?	L’océan Indien	L’océan Atlantique	L’océan Pacifique	L’océan Arctique
+HISTORY	En quelle année la Révolution française a-t-elle commencé ?	1789	1769	1799	1815
+HISTORY	Qui fut le premier président des États-Unis ?	George Washington	Thomas Jefferson	Abraham Lincoln	John Adams
+HISTORY	En quelle année le mur de Berlin est-il tombé ?	1989	1979	1991	1961
+HISTORY	En quelle année la Seconde Guerre mondiale s’est-elle terminée ?	1945	1939	1943	1950
+HISTORY	En quelle année la Première Guerre mondiale a-t-elle commencé ?	1914	1912	1916	1918
+HISTORY	En quelle année Christophe Colomb a-t-il atteint l’Amérique pour la première fois ?	1492	1452	1512	1588
+HISTORY	Quelle civilisation antique a construit les pyramides de Gizeh ?	Les anciens Égyptiens	Les Romains	Les Aztèques	Les Grecs
+HISTORY	Quelle civilisation antique a construit le Colisée ?	Les Romains	Les Grecs	Les Égyptiens	Les Perses
+HISTORY	Qui fut le premier empereur de Rome ?	Auguste	Jules César	Néron	Constantin
+HISTORY	En quelle année le Titanic a-t-il coulé ?	1912	1905	1915	1921
+HISTORY	En quelle année le premier tour du monde a-t-il été achevé ?	1522	1492	1550	1600
+HISTORY	Quelle cité-État de la Grèce antique était célèbre pour ses guerriers ?	Sparte	Athènes	Corinthe	Thèbes
+HISTORY	Qui fut le Premier ministre britannique pendant la majeure partie de la Seconde Guerre mondiale ?	Winston Churchill	Neville Chamberlain	Clement Attlee	Margaret Thatcher
+HISTORY	Sur quelle île Napoléon a-t-il passé son dernier exil ?	Sainte-Hélène	L’île d’Elbe	La Corse	Malte
+HISTORY	Lors de quelle bataille Napoléon fut-il définitivement vaincu en 1815 ?	Waterloo	Trafalgar	Austerlitz	Leipzig
+HISTORY	En quelle année la Grande Charte (Magna Carta) a-t-elle été scellée ?	1215	1066	1315	1415
+HISTORY	En quelle année a eu lieu la bataille d’Hastings ?	1066	1166	1215	1415
+HISTORY	Quel navire a emmené les Pères pèlerins en Amérique en 1620 ?	Le Mayflower	La Santa Maria	L’Endeavour	Le Beagle
+HISTORY	En quelle année la Déclaration d’indépendance des États-Unis a-t-elle été adoptée ?	1776	1763	1783	1812
+HISTORY	Qui était le président des États-Unis pendant la guerre de Sécession ?	Abraham Lincoln	Ulysses S. Grant	Andrew Jackson	Theodore Roosevelt
+HISTORY	Comment s’appelait l’écriture des anciens Égyptiens ?	Les hiéroglyphes	L’écriture cunéiforme	Les runes	L’alphabet latin
+HISTORY	Où les Jeux olympiques sont-ils nés ?	En Grèce antique	À Rome	En Égypte	En Perse
+HISTORY	Qui fut le premier être humain à voyager dans l’espace ?	Youri Gagarine	Neil Armstrong	Buzz Aldrin	Alan Shepard
+HISTORY	Dans quel pays la révolution industrielle a-t-elle commencé ?	La Grande-Bretagne	La France	L’Allemagne	Les États-Unis
+HISTORY	Qui a inventé l’imprimerie à caractères mobiles en Europe ?	Johannes Gutenberg	Léonard de Vinci	Galilée	Isaac Newton
+HISTORY	En quelle année les billets et les pièces en euros sont-ils entrés en circulation ?	2002	1992	1999	2008
+HISTORY	Qui fut la première personne à marcher sur la Lune ?	Neil Armstrong	Buzz Aldrin	Youri Gagarine	Michael Collins
+HISTORY	Quel mur les Romains ont-ils construit dans le nord de l’Angleterre ?	Le mur d’Hadrien	La Grande Muraille	Le mur de Berlin	La digue d’Offa
+HISTORY	Quelle reine a régné sur le Royaume-Uni pendant 63 ans, jusqu’en 1901 ?	La reine Victoria	La reine Élisabeth Ire	La reine Anne	La reine Marie
+HISTORY	Quelle célèbre souveraine d’Égypte s’est alliée à Jules César et à Marc Antoine ?	Cléopâtre	Néfertiti	Hatchepsout	Isis
+HISTORY	Quel empire fut gouverné depuis Constantinople pendant environ mille ans ?	L’Empire byzantin	L’Empire ottoman	L’Empire perse	Le Saint-Empire romain germanique
+SCIENCE	Quelle est la formule chimique de l’eau ?	H₂O	CO₂	O₂	NaCl
+SCIENCE	Quel gaz les plantes absorbent-elles dans l’air pour fabriquer leur nourriture ?	Le dioxyde de carbone	L’oxygène	L’azote	L’hélium
+SCIENCE	Quelle planète est la plus proche du Soleil ?	Mercure	Vénus	Mars	La Terre
+SCIENCE	Quelle planète est connue comme la planète rouge ?	Mars	Vénus	Jupiter	Mercure
+SCIENCE	Quelle est la substance naturelle la plus dure ?	Le diamant	L’or	Le quartz	Le fer
+SCIENCE	Combien d’os un être humain adulte possède-t-il ?	206	196	212	306
+SCIENCE	Quelle force nous maintient au sol ?	La gravité	Le magnétisme	Le frottement	L’inertie
+SCIENCE	Quelle partie de la cellule est appelée sa centrale énergétique ?	La mitochondrie	Le noyau	Le ribosome	Le chloroplaste
+SCIENCE	Quel est le symbole chimique de l’or ?	Au	Ag	Go	Gd
+SCIENCE	Quel est le symbole chimique de l’argent ?	Ag	Au	Si	Sl
+SCIENCE	Quel est le symbole chimique du fer ?	Fe	Ir	In	Fi
+SCIENCE	Comment appelle-t-on couramment le chlorure de sodium ?	Le sel de table	Le sucre	Le bicarbonate	Le vinaigre
+SCIENCE	Quel est le plus grand organe du corps humain ?	La peau	Le foie	Les poumons	Le cœur
+SCIENCE	Quelles cellules du sang transportent l’oxygène dans le corps ?	Les globules rouges	Les globules blancs	Les plaquettes	Le plasma
+SCIENCE	Quelle est l’étoile la plus proche de la Terre ?	Le Soleil	Proxima du Centaure	Sirius	L’étoile Polaire
+SCIENCE	À quelle température l’eau bout-elle au niveau de la mer ?	100 °C	90 °C	80 °C	120 °C
+SCIENCE	À quelle température l’eau gèle-t-elle ?	0 °C	−10 °C	10 °C	4 °C
+SCIENCE	Qui a élaboré la théorie de la relativité générale ?	Albert Einstein	Isaac Newton	Niels Bohr	Galilée
+SCIENCE	Quel scientifique est célèbre pour avoir lié la gravité à la chute d’une pomme ?	Isaac Newton	Albert Einstein	Galilée	Charles Darwin
+SCIENCE	Comment s’appelle le satellite naturel de la Terre ?	La Lune	Phobos	Titan	Europe
+SCIENCE	Quelle planète est surtout connue pour ses anneaux ?	Saturne	Mars	Mercure	Vénus
+SCIENCE	Quel gaz constitue l’essentiel de l’atmosphère terrestre ?	L’azote	L’oxygène	Le dioxyde de carbone	L’argon
+SCIENCE	Combien de planètes compte le Système solaire ?	8	7	9	10
+SCIENCE	Quelle est l’unité du courant électrique ?	L’ampère	Le volt	Le watt	L’ohm
+SCIENCE	Quelle est l’unité de force ?	Le newton	Le joule	Le pascal	Le watt
+SCIENCE	Quelle science étudie les êtres vivants ?	La biologie	La géologie	La chimie	L’astronomie
+SCIENCE	Comment s’appelle le processus par lequel les plantes fabriquent leur nourriture grâce à la lumière du soleil ?	La photosynthèse	La respiration	La digestion	L’évaporation
+SCIENCE	Quel est le plus grand mammifère du monde ?	La baleine bleue	L’éléphant d’Afrique	La girafe	Le grand requin blanc
+SCIENCE	Combien de cavités le cœur humain possède-t-il ?	4	2	3	5
+SCIENCE	Qui a proposé la théorie de l’évolution par la sélection naturelle ?	Charles Darwin	Gregor Mendel	Louis Pasteur	Alexander Fleming
+SCIENCE	Qui a découvert la pénicilline ?	Alexander Fleming	Louis Pasteur	Marie Curie	Edward Jenner
+SCIENCE	Comment appelle-t-on un scientifique qui étudie les roches et la structure de la Terre ?	Un géologue	Un biologiste	Un météorologue	Un astronome
+SCIENCE	Quel instrument sert à observer de très petites choses ?	Un microscope	Un télescope	Un périscope	Des jumelles
+SCIENCE	Quel instrument sert à observer les étoiles ?	Un télescope	Un microscope	Un stéthoscope	Un baromètre
+ARTS	Qui a peint la Joconde ?	Léonard de Vinci	Michel-Ange	Raphaël	Botticelli
+ARTS	Qui a peint La Nuit étoilée ?	Vincent van Gogh	Claude Monet	Pablo Picasso	Salvador Dalí
+ARTS	Qui a peint Guernica ?	Pablo Picasso	Salvador Dalí	Joan Miró	Francisco de Goya
+ARTS	Qui a écrit Roméo et Juliette ?	William Shakespeare	Charles Dickens	Jane Austen	Oscar Wilde
+ARTS	Qui a écrit Don Quichotte ?	Miguel de Cervantes	Lope de Vega	Federico García Lorca	Gabriel García Márquez
+ARTS	Qui a écrit Orgueil et Préjugés ?	Jane Austen	Charlotte Brontë	George Eliot	Virginia Woolf
+ARTS	Qui a écrit les livres de Harry Potter ?	J. K. Rowling	J. R. R. Tolkien	Roald Dahl	C. S. Lewis
+ARTS	Qui a écrit Le Seigneur des anneaux ?	J. R. R. Tolkien	C. S. Lewis	George R. R. Martin	Philip Pullman
+ARTS	Qui a écrit le roman 1984 ?	George Orwell	Aldous Huxley	Ray Bradbury	H. G. Wells
+ARTS	Qui a composé la Cinquième Symphonie, qui commence par le célèbre motif de quatre notes ?	Ludwig van Beethoven	Wolfgang Amadeus Mozart	Johann Sebastian Bach	Joseph Haydn
+ARTS	Qui a composé Les Quatre Saisons ?	Antonio Vivaldi	Johann Sebastian Bach	Georg Friedrich Haendel	Wolfgang Amadeus Mozart
+ARTS	Qui a composé l’opéra La Flûte enchantée ?	Wolfgang Amadeus Mozart	Ludwig van Beethoven	Giuseppe Verdi	Richard Wagner
+ARTS	Qui a sculpté la statue de David à Florence ?	Michel-Ange	Donatello	Le Bernin	Rodin
+ARTS	Qui a sculpté Le Penseur ?	Auguste Rodin	Michel-Ange	Donatello	Edgar Degas
+ARTS	Qui a peint Le Cri ?	Edvard Munch	Gustav Klimt	Egon Schiele	Paul Gauguin
+ARTS	Qui a peint La Persistance de la mémoire, avec ses montres molles ?	Salvador Dalí	Joan Miró	René Magritte	Max Ernst
+ARTS	Qui a peint la série des Nymphéas ?	Claude Monet	Edgar Degas	Pierre-Auguste Renoir	Paul Cézanne
+ARTS	Qui a écrit De grandes espérances ?	Charles Dickens	Thomas Hardy	Charlotte Brontë	Mark Twain
+ARTS	Qui a écrit Moby Dick ?	Herman Melville	Mark Twain	Nathaniel Hawthorne	Jack London
+ARTS	Qui a écrit Gatsby le Magnifique ?	F. Scott Fitzgerald	Ernest Hemingway	John Steinbeck	William Faulkner
+ARTS	Qui a écrit Ne tirez pas sur l’oiseau moqueur ?	Harper Lee	Truman Capote	Toni Morrison	Margaret Atwood
+ARTS	Qui a écrit Cent ans de solitude ?	Gabriel García Márquez	Mario Vargas Llosa	Jorge Luis Borges	Pablo Neruda
+ARTS	Qui a écrit Le Petit Prince ?	Antoine de Saint-Exupéry	Victor Hugo	Jules Verne	Albert Camus
+ARTS	Qui a écrit Les Misérables ?	Victor Hugo	Alexandre Dumas	Émile Zola	Gustave Flaubert
+ARTS	Qui a écrit Le Tour du monde en quatre-vingts jours ?	Jules Verne	H. G. Wells	Mark Twain	Robert Louis Stevenson
+ARTS	Qui a écrit Frankenstein ?	Mary Shelley	Bram Stoker	Jane Austen	Emily Brontë
+ARTS	Qui a écrit Dracula ?	Bram Stoker	Mary Shelley	Edgar Allan Poe	Oscar Wilde
+ARTS	Qui a peint La Jeune Fille à la perle ?	Johannes Vermeer	Rembrandt	Frans Hals	Jan van Eyck
+ARTS	Qui a peint La Cène ?	Léonard de Vinci	Raphaël	Le Titien	Le Caravage
+ARTS	Qui a peint le plafond de la chapelle Sixtine ?	Michel-Ange	Raphaël	Léonard de Vinci	Le Caravage
+ARTS	Qui a composé l’opéra La Traviata ?	Giuseppe Verdi	Giacomo Puccini	Gioachino Rossini	Gaetano Donizetti
+ARTS	Quel groupe venait de Liverpool et chantait Yesterday et Hey Jude ?	Les Beatles	Les Rolling Stones	Queen	The Who
+ARTS	Quel est le plus petit instrument de la famille des cordes frottées dans un orchestre standard ?	Le violon	Le violoncelle	L’alto	La contrebasse
+SPORTS	Combien de joueurs d’une même équipe de basket-ball sont sur le terrain en même temps ?	5	6	7	11
+SPORTS	Tous les combien de temps les Jeux olympiques d’été ont-ils lieu ?	Tous les 4 ans	Tous les 2 ans	Tous les 3 ans	Tous les 5 ans
+SPORTS	Dans quel sport se joue le tournoi de Wimbledon ?	Le tennis	Le golf	Le cricket	Le badminton
+SPORTS	Combien de points vaut un touchdown au football américain ?	6	3	7	5
+SPORTS	Quel sport se joue avec un volant ?	Le badminton	Le squash	Le tennis	Le tennis de table
+SPORTS	Combien de joueurs y a-t-il sur le terrain pour une équipe de rugby à XV ?	15	11	13	14
+SPORTS	Combien de trous compte un parcours complet de golf ?	18	9	12	16
+SPORTS	Combien d’anneaux y a-t-il sur le drapeau olympique ?	5	4	6	7
+SPORTS	Combien de miles mesure environ un marathon ?	26,2 miles	20 miles	24,5 miles	30 miles
+SPORTS	Quelle ville a accueilli les Jeux olympiques d’été de 2016 ?	Rio de Janeiro	Londres	Tokyo	Pékin
+SPORTS	Quelle ville a accueilli les Jeux olympiques d’été de 2012 ?	Londres	Pékin	Athènes	Rio de Janeiro
+SPORTS	Quelle ville a accueilli les Jeux olympiques d’été de 2008 ?	Pékin	Athènes	Londres	Sydney
+SPORTS	Quel pays a remporté le plus de Coupes du monde de football masculines ?	Le Brésil	L’Allemagne	L’Italie	L’Argentine
+SPORTS	Dans quelle ville se sont tenus les premiers Jeux olympiques modernes en 1896 ?	Athènes	Paris	Londres	Rome
+SPORTS	Dans quel sport le score « love » signifie-t-il zéro ?	Le tennis	Le golf	Le rugby	Le baseball
+SPORTS	Combien de prises faut-il pour un retrait au baseball ?	3	2	4	5
+SPORTS	Combien de joueurs une équipe de baseball a-t-elle sur le terrain en défense ?	9	7	10	11
+SPORTS	Combien de joueurs y a-t-il dans une équipe de cricket ?	11	9	10	12
+SPORTS	Dans quel sport le Tour de France se dispute-t-il ?	Le cyclisme	La course à pied	L’aviron	Le sport automobile
+SPORTS	Dans quel sport les pilotes participent-ils à des Grands Prix ?	La Formule 1	L’aviron	Le ski	Le cyclisme
+SPORTS	Quel sport a rendu Michael Jordan célèbre ?	Le basket-ball	Le baseball	Le football américain	Le golf
+SPORTS	Dans quelle discipline d’athlétisme Usain Bolt est-il le plus connu ?	Le sprint	Le saut en longueur	Le marathon	Le saut à la perche
+SPORTS	Combien de joueurs d’une même équipe de volley-ball sont sur le terrain en même temps ?	6	5	7	8
+SPORTS	Que frappent les joueurs de hockey sur glace ?	Un palet	Une balle	Un volant	Une fléchette
+SPORTS	Dans quel sport les joueurs servent, passent, smashent et contrent ?	Le volley-ball	Le rugby	Le golf	Le tir à l’arc
+SPORTS	Quel carton l’arbitre montre-t-il pour expulser un footballeur ?	Rouge	Jaune	Bleu	Vert
+SPORTS	Laquelle de ces nages n’existe PAS ?	Le sprint	Le papillon	Le dos crawlé	La brasse
+SPORTS	Quel pays a organisé et remporté la première Coupe du monde de football en 1930 ?	L’Uruguay	Le Brésil	L’Italie	L’Angleterre
+SPORTS	Quelle est la nationalité du footballeur Lionel Messi ?	Argentine	Espagnole	Brésilienne	Portugaise
+SPORTS	Quelle forme a un ring de boxe ?	Carrée	Ronde	Hexagonale	Triangulaire
+SPORTS	Dans quel sport frappe-t-on une petite balle en caoutchouc contre les murs d’un court avec une raquette ?	Le squash	Le badminton	Le tennis de table	Le golf
+TRIVIA	Quelle pièce d’échecs se déplace en forme de L ?	Le cavalier	Le fou	La tour	La dame
+TRIVIA	Combien de cases y a-t-il sur un échiquier ?	64	32	36	81
+TRIVIA	Combien de pattes a une araignée ?	8	6	10	12
+TRIVIA	Combien de pattes a un insecte ?	6	4	8	10
+TRIVIA	Quel est l’animal terrestre le plus rapide ?	Le guépard	Le lion	Le cheval	L’antilope
+TRIVIA	Quel est le plus grand oiseau vivant ?	L’autruche	L’aigle	Le condor	L’émeu
+TRIVIA	Que fabriquent les abeilles à partir du nectar ?	Du miel	Du lait	De la soie	Du coton
+TRIVIA	Quel animal est un marsupial ?	Le kangourou	Le lapin	Le hérisson	L’écureuil
+TRIVIA	Quelle est la première couleur de l’arc-en-ciel ?	Le rouge	Le violet	Le vert	Le jaune
+TRIVIA	Selon le proverbe, quel fruit par jour éloigne le médecin ?	Une pomme	Une banane	Une orange	Une poire
+TRIVIA	Quel animal est traditionnellement appelé le « roi de la jungle » ?	Le lion	Le tigre	L’éléphant	Le gorille
+TRIVIA	Que mangent surtout les pandas géants ?	Du bambou	Du poisson	De l’herbe	Des baies
+TRIVIA	Quel est l’animal le plus haut du monde ?	La girafe	L’éléphant	L’autruche	Le chameau
+TRIVIA	Lequel de ces oiseaux ne sait pas voler ?	Le manchot	L’hirondelle	Le hibou	Le pigeon
+TRIVIA	Combien de bras a une pieuvre ?	8	6	10	12
+TRIVIA	Que signifie le signal SOS ?	Une détresse ou une urgence	Un salut	Une batterie faible	Une fête
+TRIVIA	Combien de touches a un piano standard ?	88	76	92	100
+TRIVIA	Quelles sont les couleurs primaires traditionnelles de la peinture ?	Rouge, jaune et bleu	Rouge, vert et jaune	Orange, vert et violet	Noir, blanc et gris
+TRIVIA	Combien de faces a un cube ?	6	4	8	12
+TRIVIA	Sur un dé standard, combien font les nombres des faces opposées additionnés ?	7	6	8	9
+TRIVIA	Combien de cartes y a-t-il dans un jeu standard, sans compter les jokers ?	52	48	54	56
+TRIVIA	Laquelle de ces couleurs n’existe PAS dans un jeu de cartes standard ?	Étoiles	Cœurs	Piques	Carreaux
+TRIVIA	Quel est le seul mammifère capable de voler vraiment ?	La chauve-souris	L’écureuil volant	Le poisson volant	L’autruche
+TRIVIA	Que signifie un feu rouge ?	Stop	Passez	Ralentissez	Tournez
+TRIVIA	Quel oiseau est l’animal le plus rapide en piqué ?	Le faucon pèlerin	L’aigle royal	L’autruche	Le colibri
+TRIVIA	De quelle couleur est la peau d’un ours polaire ?	Noire	Blanche	Rose	Grise
+TRIVIA	Combien de cœurs a une pieuvre ?	3	1	2	4
+TRIVIA	De quoi est fait le squelette des requins ?	De cartilage	D’os	De chitine	De kératine
+TRIVIA	Que stockent les chameaux dans leurs bosses ?	De la graisse	De l’eau	Du lait	De l’air
+TRIVIA	Combien de cordes une guitare basse standard a-t-elle généralement ?	4	3	5	8
+TRIVIA	Quel animal est connu pour changer de couleur afin de se fondre dans son environnement ?	Le caméléon	La grenouille	Le serpent	Le lézard
+LOGIC	Si 3 chats attrapent 3 souris en 3 minutes, combien de chats faut-il pour attraper 100 souris en 100 minutes ?	3	100	33	1
+LOGIC	Si hier c’était mardi, quel jour sera demain ?	Jeudi	Mercredi	Vendredi	Samedi
+LOGIC	Tom est plus grand que Sam et Sam est plus grand qu’Anna. Qui est le plus petit ?	Anna	Tom	Sam	Ils sont tous pareils
+LOGIC	Un fermier a 17 moutons et tous sauf 9 meurent. Combien en reste-t-il ?	9	8	17	0
+LOGIC	Quel nombre vient ensuite ?\n1, 1, 2, 3, 5, 8, …	13	11	12	15
+LOGIC	Quel angle forment les aiguilles d’une horloge à 3 heures ?	90°	45°	60°	180°
+LOGIC	Quelle lettre vient ensuite ?\nA, C, E, G, …	I	H	J	K
+LOGIC	Qu’est-ce qui pèse le plus : un kilo de plumes ou un kilo de fer ?	Ils pèsent pareil	Le fer	Les plumes	Ça dépend du jour
+LOGIC	Lequel est l’intrus ?\nRouge, Bleu, Vert, Triangle	Triangle	Rouge	Bleu	Vert
+LOGIC	Lequel est l’intrus ?\nLondres, Paris, Rome, Nil	Nil	Londres	Paris	Rome
+LOGIC	Lequel est l’intrus ?\nViolon, Guitare, Piano, Pinceau	Pinceau	Violon	Guitare	Piano
+LOGIC	Lequel est l’intrus ?\nJanvier, Mardi, Mars, Avril	Mardi	Janvier	Mars	Avril
+LOGIC	Lequel est l’intrus ?\nCarré, Cercle, Triangle, Lundi	Lundi	Carré	Cercle	Triangle
+LOGIC	Lequel est l’intrus ?\nMain, Pied, Œil, Chaussure	Chaussure	Main	Pied	Œil
+LOGIC	J’ai des villes mais pas de maisons, des montagnes mais pas d’arbres et de l’eau mais pas de poissons. Que suis-je ?	Une carte	Un livre	Un rêve	Une horloge
+LOGIC	Plus il sèche, plus il devient mouillé. Qu’est-ce que c’est ?	Une serviette	Une éponge	Du papier	La pluie
+LOGIC	Si tu prononces mon nom, je disparais. Que suis-je ?	Le silence	Le verre	Une promesse	La glace
+LOGIC	Qu’est-ce qui a des aiguilles mais ne sait pas coudre ?	Une horloge	Une statue	Un gant	Un arbre
+LOGIC	Qu’est-ce qui a un col mais pas de tête ?	Une bouteille	Une girafe	Un arbre	Une horloge
+LOGIC	Qu’est-ce qui augmente chaque année mais ne redescend jamais ?	Ton âge	Un ballon	Un oiseau	Le soleil
+LOGIC	J’ai 5 pommes et j’en mange 2. Combien me reste-t-il de pommes ?	3	2	5	7
+LOGIC	Combien de pattes ont 3 chiens en tout ?	12	8	9	10
+LOGIC	Quel nombre vient ensuite ?\n2, 4, 8, 16, …	32	24	30	36
+LOGIC	Une batte et une balle coûtent 1,10 € en tout. La batte coûte 1 € de plus que la balle. Combien coûte la balle ?	5 centimes	10 centimes	1 centime	15 centimes
+LOGIC	Combien de mois de l’année ont au moins 28 jours ?	Les 12	Un seul	Seulement 2	Seulement 6
+LOGIC	Qu’est-ce qui arrive une fois dans une minute, deux fois dans un moment, mais jamais en mille ans ?	La lettre M	La lettre O	La lettre T	La lettre E
+LOGIC	Le père de Marie a cinq filles : Nana, Nene, Nini et Nono. Comment s’appelle la cinquième ?	Marie	Nunu	Nuno	Nina
+LOGIC	Si tu dépasses la personne qui est deuxième dans une course, à quelle place es-tu ?	Deuxième	Première	Troisième	Dernière
+LOGIC	Combien de fois peut-on soustraire 5 de 25 ?	Une fois	Cinq fois	Quatre fois	Jamais
+LOGIC	Quel nombre est l’intrus ?\n3, 5, 7, 10, 11	10	3	7	11
+LOGIC	Quel nombre vient ensuite ?\n2, 4, 6, 8, …	10	9	11	12
+LANGUAGE	Quel est le pluriel de « cheval » ?	chevaux	chevals	chevaus	chevalx
+LANGUAGE	Quel est le féminin de « acteur » ?	actrice	acteuse	acteure	actrise
+LANGUAGE	Laquelle de ces phrases est correcte ?	Il faut que tu viennes.	Il faut que tu viens.	Il faut que tu venais.	Il faut que tu viendras.
+LANGUAGE	Quel est le participe passé du verbe « résoudre » ?	résolu	résout	résolvé	résoulu
+LANGUAGE	Combien de lettres compte l’alphabet français ?	26	24	27	28
+LANGUAGE	Quel mot est un synonyme de « énorme » ?	gigantesque	minuscule	modeste	fragile
+LANGUAGE	Quel est le contraire de « courageux » ?	lâche	vaillant	brave	hardi
+LANGUAGE	Que signifie l’expression « avoir le cafard » ?	Être triste ou déprimé	Avoir peur des insectes	Être très en colère	Avoir très faim
+LANGUAGE	Que signifie l’expression « poser un lapin » ?	Ne pas venir à un rendez-vous	Offrir un cadeau	Faire une farce à un enfant	Aller à la chasse
+LANGUAGE	Que signifie l’expression « coûter les yeux de la tête » ?	Coûter très cher	Être dangereux	Faire très mal	Ne rien valoir
+LANGUAGE	Quel accent porte le « e » du mot « être » ?	L’accent circonflexe	L’accent aigu	L’accent grave	Le tréma
+LANGUAGE	Quelle orthographe est correcte ?	développer	dévelloper	devellopper	developper
+LANGUAGE	Quel est le pluriel de « un journal » ?	des journaux	des journals	des journales	des journeaux
+LANGUAGE	Quel est le féminin de « roi » ?	reine	roie	roiesse	rois
+LANGUAGE	Quel temps est utilisé dans « Nous avons mangé » ?	Le passé composé	L’imparfait	Le plus-que-parfait	Le passé simple
+LANGUAGE	Quelle est la nature du mot « rapidement » ?	Un adverbe	Un adjectif	Un nom	Un verbe
+LANGUAGE	Que signifie l’expression « tomber dans les pommes » ?	S’évanouir	Cueillir des fruits	Rater un examen	S’endormir tôt
+LANGUAGE	Que signifie l’expression « il pleut des cordes » ?	Il pleut très fort	Il pleut un peu	Il va neiger	Il y a beaucoup de vent
+LANGUAGE	Complète : « Elle ___ faim. »	a	à	as	ah
+LANGUAGE	Complète : « Mon frère et moi, nous ___ ensemble au marché. » (aller)	allons	allez	vont	vais
+LANGUAGE	Laquelle de ces graphies est correcte ?	occasion	ocasion	occassion	ocassion
+LANGUAGE	Lequel de ces noms est féminin ?	une oasis	un orteil	un orage	un incendie
+LANGUAGE	Que signifie le préfixe « anti- » ?	Contre	Avant	Avec	Sous
+LANGUAGE	Lequel de ces mots français vient de l’arabe ?	algèbre	table	maison	livre
+LANGUAGE	Combien de genres grammaticaux le français compte-t-il ?	Deux (masculin et féminin)	Trois	Un seul	Quatre
+LANGUAGE	Dans lequel de ces pays le français n’est-il pas langue officielle ?	L’Autriche	La Belgique	La Suisse	Le Canada
+LANGUAGE	Quel est le superlatif de « bon » ?	le meilleur	le plus bon	le bonnest	le mieux
+LANGUAGE	Quel est le pluriel de « un œil » ?	des yeux	des œils	des œuils	des yeuxs
+LANGUAGE	Que signifie l’expression « avoir un chat dans la gorge » ?	Avoir la voix enrouée	Aimer les animaux	Avoir mal au ventre	Parler trop
+LANGUAGE	Quel mot est un synonyme de « joyeux » ?	gai	triste	sombre	morne

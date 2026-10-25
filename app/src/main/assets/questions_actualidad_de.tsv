@@ -1,0 +1,68 @@
+# Curated current-affairs bank, German edition (translated from the verified English file, same lines in the same order; dated facts as of October 2026).
+# Format: category<TAB>question<TAB>correct<TAB>wrong1<TAB>wrong2<TAB>wrong3<TAB>valid_until (YYYY-MM-DD, optional)<TAB>topic (empty here)<TAB>as_of (YYYY-MM, optional).
+CURRENT	Welche Nationalmannschaft gewann die Fußball-Weltmeisterschaft 2026?	Spanien	Argentinien	Frankreich	Brasilien
+CURRENT	Welche Mannschaft schlug Spanien im Finale der WM 2026?	Argentinien	Frankreich	England	Brasilien
+CURRENT	Wer erzielte in der Verlängerung das einzige Tor im WM-Finale 2026?	Ferran Torres	Lamine Yamal	Álvaro Morata	Mikel Oyarzabal
+CURRENT	In welchem Stadion wurde das WM-Finale 2026 gespielt?	MetLife Stadium (New Jersey)	SoFi Stadium (Los Angeles)	Estadio Azteca (Mexiko-Stadt)	AT&T Stadium (Dallas)
+CURRENT	Welche drei Länder richteten gemeinsam die Fußball-WM 2026 aus?	USA, Mexiko und Kanada	USA, Brasilien und Argentinien	Mexiko, Kolumbien und Costa Rica	Kanada, USA und Kuba
+CURRENT	Welche drei Länder richten gemeinsam die Fußball-WM 2030 aus?	Spanien, Portugal und Marokko	Spanien, Frankreich und Portugal	Marokko, Algerien und Tunesien	Portugal, Italien und Marokko
+CURRENT	Welche beiden Städte richteten die Olympischen Winterspiele 2026 aus?	Mailand und Cortina d’Ampezzo	Turin und Aosta	Innsbruck und Salzburg	Lausanne und Zermatt
+CURRENT	Welche Stadt richtet die Olympischen Sommerspiele 2028 aus?	Los Angeles	Brisbane	Paris	Tokio
+CURRENT	Welche Nationalmannschaft gewann die EM 2024?	Spanien	England	Frankreich	Deutschland
+CURRENT	Für welches Datum setzte Pedro Sánchez die am 5. Oktober 2026 angekündigten vorgezogenen Parlamentswahlen an?	29. November 2026	22. November 2026	13. Dezember 2026	14. Februar 2027
+CURRENT	An welchem Tag im Jahr 2025 fiel der Strom auf fast der gesamten Iberischen Halbinsel aus?	28. April	29. Oktober	1. Januar	15. August
+CURRENT	Welches Wetterphänomen verursachte die Katastrophe von Valencia im Oktober 2024?	Eine DANA (abgeschnittenes Höhentief)	Ein Hurrikan	Ein Tornado	Eine Hitzewelle
+CURRENT	Wer erhielt 2026 den Friedensnobelpreis?	Navi Pillay	Narges Mohammadi	Wolodymyr Selenskyj	Julija Nawalnaja
+CURRENT	Aus welchem Land stammt Navi Pillay, Friedensnobelpreisträgerin 2026?	Südafrika	Indien	Vereinigtes Königreich	Kenia
+CURRENT	Welches UN-Amt hatte Navi Pillay, Friedensnobelpreisträgerin 2026, zwischen 2008 und 2014 inne?	Hohe Kommissarin für Menschenrechte	Stellvertretende Generalsekretärin	Präsidentin der Generalversammlung	Leiterin des UNHCR
+CURRENT	Wer erhielt 2025 den Friedensnobelpreis?	María Corina Machado	Narges Mohammadi	Maria Ressa	Alexei Nawalny
+CURRENT	Wann endet die zweite Amtszeit von António Guterres als UN-Generalsekretär?	31. Dezember 2026	30. Juni 2026	31. Januar 2027	31. März 2027	2026-12-31		2026-10
+CURRENT	Wie viele Frauen haben (Stand Oktober 2026) das Amt des UN-Generalsekretärs bekleidet?	Keine	Eine	Zwei	Drei
+CURRENT	Welches Land hat Rebeca Grynspan als Kandidatin für das Amt des UN-Generalsekretärs nominiert?	Costa Rica	Chile	Uruguay	Panama	2026-12-31		2026-10
+CURRENT	Welche Organisation leitet Rafael Grossi, der argentinische Kandidat für das Amt des UN-Generalsekretärs?	Die IAEO (Atomenergie)	Die WHO	Die WTO	Der IWF	2026-12-31		2026-10
+CURRENT	Welcher frühere senegalesische Präsident kandidiert 2026 für das Amt des UN-Generalsekretärs?	Macky Sall	Abdoulaye Wade	Léopold Senghor	Abdou Diouf	2026-12-31		2026-10
+CURRENT	In welcher Stadt fand der NATO-Gipfel im Juli 2026 statt?	Ankara	Den Haag	Vilnius	Madrid
+CURRENT	In welcher Stadt fand 2025 der NATO-Gipfel statt, auf dem die Verbündeten beschlossen, die Verteidigungsausgaben auf 5 % anzuheben?	Den Haag	Brüssel	Ankara	Warschau
+CURRENT	Wer ist seit Oktober 2024 NATO-Generalsekretär?	Mark Rutte	Jens Stoltenberg	Josep Borrell	Ursula von der Leyen	2028-09-30		2026-10
+CURRENT	Wer führt in der Amtszeit 2024–2029 den Vorsitz der Europäischen Kommission?	Ursula von der Leyen	Josep Borrell	Charles Michel	Jean-Claude Juncker	2029-10-31		2026-10
+CURRENT	Wer ist seit Dezember 2024 Hohe Vertreterin der EU für Außenpolitik?	Kaja Kallas	Josep Borrell	Federica Mogherini	Margrethe Vestager	2029-10-31		2026-10
+CURRENT	Wer ist seit Dezember 2024 Präsident des Europäischen Rates?	António Costa	Charles Michel	Donald Tusk	Mario Draghi	2027-05-31		2026-10
+CURRENT	Wer ist seit 2022 Präsidentin des Europäischen Parlaments?	Roberta Metsola	David Sassoli	Martin Schulz	Antonio Tajani	2027-01-15		2026-10
+CURRENT	Welcher Papst starb am 21. April 2025?	Franziskus	Benedikt XVI.	Johannes Paul II.	Paul VI.
+CURRENT	Welchen Namen wählte Kardinal Robert Prevost bei seiner Wahl zum Papst im Mai 2025?	Leo XIV.	Franziskus II.	Johannes Paul III.	Pius XIII.
+CURRENT	Aus welchem Land stammt Leo XIV., der erste Papst dieser Nationalität?	USA	Italien	Argentinien	Philippinen
+CURRENT	Der wievielte US-Präsident ist Donald Trump nach seiner Rückkehr ins Amt 2025?	Der 47.	Der 45.	Der 46.	Der 48.	2029-01-19		2026-10
+CURRENT	Wie nannte Trump den 2. April 2025, an dem er „reziproke“ Zölle gegen Dutzende Länder ankündigte?	„Liberation Day“ (Tag der Befreiung)	„Tag der wirtschaftlichen Unabhängigkeit“	„Zolltag“	„America-First-Tag“
+CURRENT	Was entschied der Oberste Gerichtshof der USA im Februar 2026 zu Trumps Zöllen auf Grundlage des IEEPA-Gesetzes?	Dass das Gesetz die Erhebung von Zöllen nicht erlaubt	Dass sie verfassungsgemäß waren	Dass sie nur für Mexiko und Kanada galten	Dass der Senat sie jedes Jahr genehmigen musste
+CURRENT	Wann finden 2026 die US-Zwischenwahlen statt?	3. November	8. November	1. Dezember	3. Oktober	2026-11-04		2026-10
+CURRENT	Welcher Staatschef wurde am 3. Januar 2026 von US-Truppen in Caracas gefangen genommen?	Nicolás Maduro	Diosdado Cabello	Vladimir Padrino López	Jorge Rodríguez
+CURRENT	Wer wurde am 5. Januar 2026 nach Maduros Festnahme als Präsidentin Venezuelas vereidigt?	Delcy Rodríguez	María Corina Machado	Edmundo González	Cilia Flores
+CURRENT	Wo kündigte Trump im Januar 2026 mit dem NATO-Chef einen „Rahmen für ein Abkommen“ zu Grönland an?	In Davos	In Brüssel	In Nuuk	In Kopenhagen
+CURRENT	Worauf einigten sich die USA, Dänemark und Grönland im September 2026?	Auf einen Sicherheitspakt mit größerer US-Militärpräsenz	Auf den Verkauf der Insel an die USA	Auf die sofortige Unabhängigkeit Grönlands	Auf den NATO-Beitritt Grönlands als eigenes Land
+CURRENT	Welcher Oberste Führer des Iran starb bei den US-amerikanischen und israelischen Angriffen Ende Februar 2026?	Ali Chamenei	Hassan Rohani	Ebrahim Raisi	Mahmud Ahmadinedschad
+CURRENT	Wer wurde im März 2026 zum neuen Obersten Führer des Iran gewählt?	Modschtaba Chamenei	Ali Laridschani	Massud Peseschkian	Hassan Rohani
+CURRENT	Welche Meerenge geriet im Krieg 2026 unter iranische Kontrolle, wobei der Tankerverkehr stark eingeschränkt wurde?	Straße von Hormus	Straße von Malakka	Bab al-Mandab	Straße von Gibraltar
+CURRENT	Wie viele Tage dauerte der Krieg zwischen Israel und dem Iran im Juni 2025?	12	6	21	40
+CURRENT	Wie hieß die Operation, mit der Indien im Mai 2025 Ziele in Pakistan angriff?	Operation Sindoor	Operation Vijay	Operation Donner	Operation Cactus
+CURRENT	An welchem Tag begann die Waffenruhe in Gaza auf Grundlage von Trumps 20-Punkte-Plan?	10. Oktober 2025	19. Januar 2025	7. Oktober 2025	1. Januar 2026
+CURRENT	Wie heißt das von Trump vorgeschlagene und 2025 vom Sicherheitsrat anerkannte Übergangsgremium für Gaza?	Friedensrat („Board of Peace“)	Rat für ein freies Gaza	Provisorische Behörde des Nahen Ostens	UN-Wiederaufbaukomitee
+CURRENT	Welcher Gesandte Trumps traf Putin am 21. Oktober 2026 in Sankt Petersburg?	Steve Witkoff	Marco Rubio	J. D. Vance	Pete Hegseth
+CURRENT	Wer gewann die ungarische Wahl im April 2026 und beendete damit 16 Jahre Orbán an der Macht?	Péter Magyar	Viktor Orbán	László Toroczkai	Gergely Gulyás
+CURRENT	Welche Mehrheit errang die Partei Tisza bei der ungarischen Wahl 2026?	Zwei Drittel des Parlaments	Eine einfache Mehrheit	Drei Viertel des Parlaments	Nur eine relative Mehrheit
+CURRENT	Wer gewann im Juni 2026 die Stichwahl der Präsidentschaftswahl in Kolumbien?	Abelardo de la Espriella	Iván Cepeda	Sergio Fajardo	Gustavo Petro
+CURRENT	Wer trat am 11. März 2026 das Amt des Präsidenten von Chile an?	José Antonio Kast	Gabriel Boric	Jeannette Jara	Evelyn Matthei
+CURRENT	Wer lag im ersten Wahlgang der brasilianischen Präsidentschaftswahl am 4. Oktober 2026 vorn?	Flávio Bolsonaro	Lula da Silva	Tarcísio de Freitas	Ciro Gomes	2026-10-26		2026-10
+CURRENT	An welchem Tag findet die Stichwahl der brasilianischen Präsidentschaftswahl 2026 statt?	25. Oktober	18. Oktober	1. November	11. Oktober	2026-10-26		2026-10
+CURRENT	An welchem Tag finden 2026 die Knesset-Wahlen in Israel statt?	27. Oktober	1. November	3. November	13. Oktober	2026-10-28		2026-10
+CURRENT	Wer trat im Juni 2026 als britischer Premierminister zurück?	Keir Starmer	Boris Johnson	Rishi Sunak	Theresa May
+CURRENT	Welcher Labour-Politiker wurde am 20. Juli 2026 britischer Premierminister?	Andy Burnham	Wes Streeting	Angela Rayner	Ed Miliband
+CURRENT	Welches Lager gewann die schwedische Parlamentswahl im September 2026 knapp?	Die Mitte-links-Opposition	Die Mitte-rechts-Regierung	Die Schwedendemokraten	Eine Regierung der nationalen Einheit
+CURRENT	Welcher schwedische Ministerpräsident kündigte nach der verlorenen Wahl im September 2026 seinen Rücktritt an?	Ulf Kristersson	Magdalena Andersson	Stefan Löfven	Fredrik Reinfeldt
+CURRENT	Wer ist seit Oktober 2025 die erste Premierministerin Japans?	Sanae Takaichi	Yuriko Koike	Tomomi Inada	Seiko Noda	2027-12-31		2026-10
+CURRENT	Wo unterzeichnete die EU am 17. Januar 2026 ihr Handelsabkommen mit dem Mercosur?	In Asunción (Paraguay)	In Brüssel	In Buenos Aires	In Montevideo
+CURRENT	Welches europäische Land führte den Widerstand gegen das EU-Mercosur-Abkommen an?	Frankreich	Deutschland	Spanien	Italien
+CURRENT	Wie viele EU-Länder nutzen den Euro, seit Bulgarien ihn 2026 eingeführt hat?	21	20	19	27	2027-12-31		2026-10
+CURRENT	Welches Land richtet im November 2026 den Klimagipfel COP31 aus?	Türkei	Australien	Ägypten	Chile	2026-11-30		2026-10
+CURRENT	Welches Land leitet die Verhandlungen der COP31, obwohl der Gipfel in der Türkei stattfindet?	Australien	Brasilien	Vereinigtes Königreich	Vereinigte Arabische Emirate	2026-11-30		2026-10
+CURRENT	Welches Land richtet 2026 den G20-Gipfel aus?	USA	Südafrika	Indien	Brasilien	2026-12-31		2026-10
+CURRENT	Welches Land richtete 2025 den Klimagipfel COP30 in Belém aus?	Brasilien	Aserbaidschan	Vereinigte Arabische Emirate	Ägypten

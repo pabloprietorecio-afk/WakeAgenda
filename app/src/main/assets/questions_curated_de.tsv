@@ -1,0 +1,309 @@
+# Curated general bank, German edition (hand-written/adapted: general, geography, history, science, arts, language, sports, trivia, logic). CI does not regenerate it.
+# Format: category<TAB>question<TAB>correct<TAB>wrong1<TAB>wrong2<TAB>wrong3. A literal \n inside a question is a line break.
+GENERAL	Welcher ist der größte Planet im Sonnensystem?	Jupiter	Saturn	Neptun	Erde
+GENERAL	Welcher ist der größte Ozean der Erde?	Pazifik	Atlantik	Indischer Ozean	Arktischer Ozean
+GENERAL	Welches chemische Element hat das Symbol O?	Sauerstoff	Gold	Osmium	Wasserstoff
+GENERAL	Wie viele Spieler pro Mannschaft stehen bei einem Fußballspiel auf dem Platz?	11	9	10	12
+GENERAL	In welchem Jahr landeten Menschen zum ersten Mal auf dem Mond?	1969	1959	1965	1972
+GENERAL	Wie viele Tage hat ein Schaltjahr?	366	365	364	367
+GENERAL	Welches Metall ist bei Raumtemperatur flüssig?	Quecksilber	Blei	Eisen	Kupfer
+GENERAL	Wie viele Farben sieht man traditionell in einem Regenbogen?	7	5	6	8
+GENERAL	Wie viele Monate hat ein Jahr?	12	10	11	13
+GENERAL	Wie viele Stunden hat ein Tag?	24	12	36	48
+GENERAL	Wie viele Minuten hat eine Stunde?	60	30	90	100
+GENERAL	Wie viele Jahreszeiten gibt es?	4	3	5	6
+GENERAL	Welche Farbe entsteht, wenn man Blau und Gelb mischt?	Grün	Violett	Orange	Braun
+GENERAL	Welche Farbe entsteht, wenn man Rot und Weiß mischt?	Rosa	Grün	Grau	Blau
+GENERAL	Woraus wird Käse hauptsächlich hergestellt?	Aus Milch	Aus Eiern	Aus Mehl	Aus Öl
+GENERAL	Welche Frucht trägt der Olivenbaum?	Die Olive	Die Mandel	Die Weintraube	Die Walnuss
+GENERAL	Aus welchem Land stammt die Pizza ursprünglich?	Italien	Griechenland	Spanien	Frankreich
+GENERAL	Wie viele Seiten hat ein Sechseck?	6	5	7	8
+GENERAL	Wie viele Seiten hat ein Dreieck?	3	2	4	5
+GENERAL	Wie viele Grad hat ein rechter Winkel?	90	45	100	180
+GENERAL	Mit welchem Instrument misst man die Temperatur?	Thermometer	Barometer	Hygrometer	Seismograf
+GENERAL	Wie viele Zähne hat ein Erwachsener einschließlich der Weisheitszähne?	32	28	30	36
+GENERAL	Wie viele Saiten hat eine Geige?	4	3	5	6
+GENERAL	Wie viele Saiten hat eine klassische Gitarre?	6	4	5	7
+GENERAL	Wie lang ist ein Marathon?	42,195 km	21,097 km	36,5 km	50 km
+GENERAL	Welcher Wochentag kommt direkt nach Donnerstag?	Freitag	Mittwoch	Samstag	Montag
+GENERAL	Welcher ist der kürzeste Monat des Jahres?	Februar	April	Juni	September
+GENERAL	Wie viele Zentimeter hat ein Meter?	100	10	50	1.000
+GENERAL	Wie viele Gramm hat ein Kilogramm?	1.000	100	500	10.000
+GENERAL	Welches Organ pumpt das Blut durch den Körper?	Das Herz	Die Lunge	Die Leber	Die Niere
+GENERAL	Welche Zahl steht für die römische Ziffer X?	10	5	50	100
+GENERAL	Wie viele Tage hat eine Woche?	7	5	6	8
+GENERAL	Wie viele Sekunden hat eine Minute?	60	30	100	120
+GENERAL	Worauf zeigt eine Kompassnadel?	Auf den magnetischen Norden	Auf die Uhrzeit	Auf die Höhe	Auf das Wetter
+GENERAL	Wie viele Grad hat ein Vollkreis?	360	180	270	400
+GENERAL	Wie heißt die Währung Japans?	Yen	Won	Yuan	Rupie
+GENERAL	Was misst ein Barometer?	Den Luftdruck	Die Temperatur	Die Luftfeuchtigkeit	Die Windgeschwindigkeit
+GEOGRAPHY	Was ist die Hauptstadt von Frankreich?	Paris	Berlin	Rom	Lissabon
+GEOGRAPHY	Was ist die Hauptstadt von Japan?	Tokio	Kyoto	Osaka	Seoul
+GEOGRAPHY	Was ist die Hauptstadt von Italien?	Rom	Mailand	Venedig	Neapel
+GEOGRAPHY	Was ist die Hauptstadt von Deutschland?	Berlin	München	Hamburg	Frankfurt
+GEOGRAPHY	Was ist die Hauptstadt von Portugal?	Lissabon	Porto	Coimbra	Faro
+GEOGRAPHY	Was ist die Hauptstadt von Australien?	Canberra	Sydney	Melbourne	Perth
+GEOGRAPHY	Was ist die Hauptstadt von Kanada?	Ottawa	Toronto	Vancouver	Montreal
+GEOGRAPHY	Was ist die Hauptstadt von Brasilien?	Brasília	Rio de Janeiro	São Paulo	Salvador
+GEOGRAPHY	Was ist die Hauptstadt von Argentinien?	Buenos Aires	Córdoba	Rosario	Mendoza
+GEOGRAPHY	Was ist die Hauptstadt von Ägypten?	Kairo	Alexandria	Luxor	Gizeh
+GEOGRAPHY	Was ist die Hauptstadt von Griechenland?	Athen	Thessaloniki	Sparta	Korinth
+GEOGRAPHY	Was ist die Hauptstadt von Marokko?	Rabat	Casablanca	Marrakesch	Fès
+GEOGRAPHY	Was ist die Hauptstadt der Türkei?	Ankara	Istanbul	Izmir	Antalya
+GEOGRAPHY	Was ist die Hauptstadt der Schweiz?	Bern	Zürich	Genf	Basel
+GEOGRAPHY	Was ist die Hauptstadt von Kuba?	Havanna	Santiago de Cuba	Varadero	Camagüey
+GEOGRAPHY	Was ist die Hauptstadt von Mexiko?	Mexiko-Stadt	Guadalajara	Monterrey	Cancún
+GEOGRAPHY	Was ist die Hauptstadt von Peru?	Lima	Cusco	Arequipa	Quito
+GEOGRAPHY	Was ist die Hauptstadt von Spanien?	Madrid	Barcelona	Sevilla	Valencia
+GEOGRAPHY	Was ist die Hauptstadt des Vereinigten Königreichs?	London	Manchester	Edinburgh	Birmingham
+GEOGRAPHY	Was ist die Hauptstadt von Irland?	Dublin	Cork	Belfast	Galway
+GEOGRAPHY	Was ist die Hauptstadt von Kenia?	Nairobi	Mombasa	Kampala	Addis Abeba
+GEOGRAPHY	Was ist die Hauptstadt von Norwegen?	Oslo	Bergen	Stockholm	Kopenhagen
+GEOGRAPHY	Was ist die Hauptstadt von Schweden?	Stockholm	Göteborg	Oslo	Helsinki
+GEOGRAPHY	Was ist die Hauptstadt von Österreich?	Wien	Salzburg	Prag	Budapest
+GEOGRAPHY	Was ist die Hauptstadt von Polen?	Warschau	Krakau	Danzig	Prag
+GEOGRAPHY	Was ist die Hauptstadt der Niederlande?	Amsterdam	Rotterdam	Den Haag	Utrecht
+GEOGRAPHY	Was ist die Hauptstadt von Belgien?	Brüssel	Antwerpen	Brügge	Gent
+GEOGRAPHY	Was ist die Hauptstadt von Indien?	Neu-Delhi	Mumbai	Kalkutta	Bangalore
+GEOGRAPHY	Was ist die Hauptstadt von China?	Peking	Shanghai	Hongkong	Guangzhou
+GEOGRAPHY	Was ist die Hauptstadt von Neuseeland?	Wellington	Auckland	Christchurch	Queenstown
+GEOGRAPHY	Welcher ist der höchste Berg über dem Meeresspiegel?	Mount Everest	K2	Kilimandscharo	Mont Blanc
+GEOGRAPHY	Welches ist das flächenmäßig größte Land der Welt?	Russland	Kanada	China	Die Vereinigten Staaten
+GEOGRAPHY	Welches ist die größte Heißwüste der Welt?	Die Sahara	Die Gobi	Die Kalahari	Die Arabische Wüste
+GEOGRAPHY	Wie viele Kontinente gibt es?	7	5	6	8
+GEOGRAPHY	Welches ist das kleinste Land der Welt?	Vatikanstadt	Monaco	San Marino	Liechtenstein
+GEOGRAPHY	Auf welchem Kontinent liegt Ägypten?	Afrika	Asien	Europa	Südamerika
+GEOGRAPHY	Welches Meer liegt zwischen Südeuropa und Nordafrika?	Das Mittelmeer	Das Schwarze Meer	Das Rote Meer	Die Ostsee
+GEOGRAPHY	Welcher ist der längste Fluss Europas?	Die Wolga	Die Donau	Der Rhein	Die Themse
+GEOGRAPHY	In welchem Land steht das Taj Mahal?	Indien	Pakistan	Iran	Nepal
+GEOGRAPHY	In welchem Land stehen die Pyramiden von Gizeh?	Ägypten	Mexiko	Sudan	Jordanien
+GEOGRAPHY	In welcher Stadt steht das Kolosseum?	Rom	Athen	Neapel	Florenz
+GEOGRAPHY	In welcher Stadt steht der Eiffelturm?	Paris	Lyon	Brüssel	Marseille
+GEOGRAPHY	In welchem Land liegt das Great Barrier Reef?	Australien	Brasilien	Indonesien	Mexiko
+GEOGRAPHY	Welches ist die größte Insel der Welt?	Grönland	Madagaskar	Borneo	Neuguinea
+GEOGRAPHY	Zwischen welchen beiden Ländern liegt der Titicacasee?	Peru und Bolivien	Chile und Argentinien	Brasilien und Paraguay	Kolumbien und Ecuador
+GEOGRAPHY	Welcher Berg ist ein berühmtes Wahrzeichen Japans?	Der Fuji	Der Mount Kenya	Der Ätna	Der Mount Rainier
+GEOGRAPHY	Welches Land hat den größten Teil des Amazonas-Regenwalds?	Brasilien	Peru	Kolumbien	Venezuela
+GEOGRAPHY	Die Niagarafälle liegen an der Grenze zwischen Kanada und welchem Land?	Den Vereinigten Staaten	Mexiko	Grönland	Russland
+GEOGRAPHY	Welcher Ozean liegt zwischen Afrika und Australien?	Der Indische Ozean	Der Atlantische Ozean	Der Pazifische Ozean	Der Arktische Ozean
+HISTORY	In welchem Jahr begann die Französische Revolution?	1789	1769	1799	1815
+HISTORY	Wer war der erste Präsident der Vereinigten Staaten?	George Washington	Thomas Jefferson	Abraham Lincoln	John Adams
+HISTORY	In welchem Jahr fiel die Berliner Mauer?	1989	1979	1991	1961
+HISTORY	In welchem Jahr endete der Zweite Weltkrieg?	1945	1939	1943	1950
+HISTORY	In welchem Jahr begann der Erste Weltkrieg?	1914	1912	1916	1918
+HISTORY	In welchem Jahr erreichte Kolumbus zum ersten Mal Amerika?	1492	1452	1512	1588
+HISTORY	Welche antike Zivilisation baute die Pyramiden von Gizeh?	Die alten Ägypter	Die Römer	Die Azteken	Die Griechen
+HISTORY	Welche antike Zivilisation baute das Kolosseum?	Die Römer	Die Griechen	Die Ägypter	Die Perser
+HISTORY	Wer war der erste Kaiser Roms?	Augustus	Julius Caesar	Nero	Konstantin
+HISTORY	In welchem Jahr sank die Titanic?	1912	1905	1915	1921
+HISTORY	In welchem Jahr wurde die erste Weltumsegelung abgeschlossen?	1522	1492	1550	1600
+HISTORY	Welcher antike griechische Stadtstaat war für seine Krieger berühmt?	Sparta	Athen	Korinth	Theben
+HISTORY	Wer war während des größten Teils des Zweiten Weltkriegs britischer Premierminister?	Winston Churchill	Neville Chamberlain	Clement Attlee	Margaret Thatcher
+HISTORY	Auf welcher Insel verbrachte Napoleon sein letztes Exil?	Sankt Helena	Elba	Korsika	Malta
+HISTORY	In welcher Schlacht wurde Napoleon 1815 endgültig besiegt?	Waterloo	Trafalgar	Austerlitz	Leipzig
+HISTORY	In welchem Jahr wurde die Magna Carta besiegelt?	1215	1066	1315	1415
+HISTORY	In welchem Jahr fand die Schlacht von Hastings statt?	1066	1166	1215	1415
+HISTORY	Welches Schiff brachte die Pilgerväter 1620 nach Amerika?	Die Mayflower	Die Santa Maria	Die Endeavour	Die Beagle
+HISTORY	In welchem Jahr wurde die Unabhängigkeitserklärung der Vereinigten Staaten angenommen?	1776	1763	1783	1812
+HISTORY	Wer war während des Amerikanischen Bürgerkriegs Präsident der Vereinigten Staaten?	Abraham Lincoln	Ulysses S. Grant	Andrew Jackson	Theodore Roosevelt
+HISTORY	Wie hieß die Schrift der alten Ägypter?	Hieroglyphen	Keilschrift	Runen	Lateinische Schrift
+HISTORY	Wo haben die Olympischen Spiele ihren Ursprung?	Im antiken Griechenland	In Rom	In Ägypten	In Persien
+HISTORY	Wer reiste als erster Mensch ins Weltall?	Juri Gagarin	Neil Armstrong	Buzz Aldrin	Alan Shepard
+HISTORY	In welchem Land begann die Industrielle Revolution?	Großbritannien	Frankreich	Deutschland	Die Vereinigten Staaten
+HISTORY	Wer erfand den Buchdruck mit beweglichen Lettern in Europa?	Johannes Gutenberg	Leonardo da Vinci	Galileo Galilei	Isaac Newton
+HISTORY	In welchem Jahr kamen Euro-Banknoten und -Münzen in Umlauf?	2002	1992	1999	2008
+HISTORY	Wer war der erste Mensch auf dem Mond?	Neil Armstrong	Buzz Aldrin	Juri Gagarin	Michael Collins
+HISTORY	Welche Mauer bauten die Römer im Norden Englands?	Der Hadrianswall	Die Große Mauer	Die Berliner Mauer	Offa’s Dyke
+HISTORY	Welche Königin regierte das Vereinigte Königreich 63 Jahre lang bis 1901?	Königin Victoria	Königin Elisabeth I.	Königin Anne	Königin Maria
+HISTORY	Welche berühmte Herrscherin Ägyptens verbündete sich mit Julius Caesar und Marcus Antonius?	Kleopatra	Nofretete	Hatschepsut	Isis
+HISTORY	Welches Reich wurde etwa tausend Jahre lang von Konstantinopel aus regiert?	Das Byzantinische Reich	Das Osmanische Reich	Das Perserreich	Das Heilige Römische Reich
+SCIENCE	Wie lautet die chemische Formel von Wasser?	H₂O	CO₂	O₂	NaCl
+SCIENCE	Welches Gas nehmen Pflanzen aus der Luft auf, um ihre Nahrung herzustellen?	Kohlendioxid	Sauerstoff	Stickstoff	Helium
+SCIENCE	Welcher Planet ist der Sonne am nächsten?	Merkur	Venus	Mars	Erde
+SCIENCE	Welcher Planet ist als der Rote Planet bekannt?	Mars	Venus	Jupiter	Merkur
+SCIENCE	Welcher ist der härteste natürliche Stoff?	Diamant	Gold	Quarz	Eisen
+SCIENCE	Wie viele Knochen hat ein erwachsener Mensch?	206	196	212	306
+SCIENCE	Welche Kraft hält uns am Boden?	Die Schwerkraft	Der Magnetismus	Die Reibung	Die Trägheit
+SCIENCE	Welcher Teil der Zelle wird als ihr Kraftwerk bezeichnet?	Die Mitochondrien	Der Zellkern	Das Ribosom	Der Chloroplast
+SCIENCE	Was ist das chemische Symbol für Gold?	Au	Ag	Go	Gd
+SCIENCE	Was ist das chemische Symbol für Silber?	Ag	Au	Si	Sl
+SCIENCE	Was ist das chemische Symbol für Eisen?	Fe	Ir	In	Fi
+SCIENCE	Wie nennt man Natriumchlorid im Alltag?	Speisesalz	Zucker	Natron	Essig
+SCIENCE	Welches ist das größte Organ des menschlichen Körpers?	Die Haut	Die Leber	Die Lunge	Das Herz
+SCIENCE	Welche Blutzellen transportieren den Sauerstoff durch den Körper?	Die roten Blutkörperchen	Die weißen Blutkörperchen	Die Blutplättchen	Das Plasma
+SCIENCE	Welcher Stern ist der Erde am nächsten?	Die Sonne	Proxima Centauri	Sirius	Polarstern
+SCIENCE	Bei welcher Temperatur kocht Wasser auf Meereshöhe?	100 °C	90 °C	80 °C	120 °C
+SCIENCE	Bei welcher Temperatur gefriert Wasser?	0 °C	−10 °C	10 °C	4 °C
+SCIENCE	Wer entwickelte die allgemeine Relativitätstheorie?	Albert Einstein	Isaac Newton	Niels Bohr	Galileo Galilei
+SCIENCE	Welcher Wissenschaftler wird berühmterweise mit der Schwerkraft und einem fallenden Apfel verbunden?	Isaac Newton	Albert Einstein	Galileo Galilei	Charles Darwin
+SCIENCE	Wie heißt der natürliche Satellit der Erde?	Der Mond	Phobos	Titan	Europa
+SCIENCE	Welcher Planet ist vor allem für seine Ringe bekannt?	Saturn	Mars	Merkur	Venus
+SCIENCE	Welches Gas macht den größten Teil der Erdatmosphäre aus?	Stickstoff	Sauerstoff	Kohlendioxid	Argon
+SCIENCE	Wie viele Planeten hat das Sonnensystem?	8	7	9	10
+SCIENCE	Was ist die Einheit der elektrischen Stromstärke?	Das Ampere	Das Volt	Das Watt	Das Ohm
+SCIENCE	Was ist die Einheit der Kraft?	Das Newton	Das Joule	Das Pascal	Das Watt
+SCIENCE	Welche Wissenschaft untersucht Lebewesen?	Die Biologie	Die Geologie	Die Chemie	Die Astronomie
+SCIENCE	Wie heißt der Vorgang, mit dem Pflanzen mithilfe von Sonnenlicht ihre Nahrung herstellen?	Photosynthese	Atmung	Verdauung	Verdunstung
+SCIENCE	Welches ist das größte Säugetier der Welt?	Der Blauwal	Der Afrikanische Elefant	Die Giraffe	Der Weiße Hai
+SCIENCE	Wie viele Kammern hat das menschliche Herz?	4	2	3	5
+SCIENCE	Wer stellte die Evolutionstheorie durch natürliche Selektion auf?	Charles Darwin	Gregor Mendel	Louis Pasteur	Alexander Fleming
+SCIENCE	Wer entdeckte das Penicillin?	Alexander Fleming	Louis Pasteur	Marie Curie	Edward Jenner
+SCIENCE	Wie nennt man einen Wissenschaftler, der Gesteine und den Aufbau der Erde erforscht?	Geologe	Biologe	Meteorologe	Astronom
+SCIENCE	Mit welchem Instrument betrachtet man sehr kleine Dinge?	Mit einem Mikroskop	Mit einem Teleskop	Mit einem Periskop	Mit einem Fernglas
+SCIENCE	Mit welchem Instrument beobachtet man die Sterne?	Mit einem Teleskop	Mit einem Mikroskop	Mit einem Stethoskop	Mit einem Barometer
+ARTS	Wer malte die Mona Lisa?	Leonardo da Vinci	Michelangelo	Raffael	Botticelli
+ARTS	Wer malte Die Sternennacht?	Vincent van Gogh	Claude Monet	Pablo Picasso	Salvador Dalí
+ARTS	Wer malte Guernica?	Pablo Picasso	Salvador Dalí	Joan Miró	Francisco de Goya
+ARTS	Wer schrieb Romeo und Julia?	William Shakespeare	Charles Dickens	Jane Austen	Oscar Wilde
+ARTS	Wer schrieb Don Quijote?	Miguel de Cervantes	Lope de Vega	Federico García Lorca	Gabriel García Márquez
+ARTS	Wer schrieb Stolz und Vorurteil?	Jane Austen	Charlotte Brontë	George Eliot	Virginia Woolf
+ARTS	Wer schrieb die Harry-Potter-Bücher?	J. K. Rowling	J. R. R. Tolkien	Roald Dahl	C. S. Lewis
+ARTS	Wer schrieb Der Herr der Ringe?	J. R. R. Tolkien	C. S. Lewis	George R. R. Martin	Philip Pullman
+ARTS	Wer schrieb den Roman 1984?	George Orwell	Aldous Huxley	Ray Bradbury	H. G. Wells
+ARTS	Wer komponierte die Fünfte Symphonie, die mit dem berühmten Viertonmotiv beginnt?	Ludwig van Beethoven	Wolfgang Amadeus Mozart	Johann Sebastian Bach	Joseph Haydn
+ARTS	Wer komponierte Die vier Jahreszeiten?	Antonio Vivaldi	Johann Sebastian Bach	Georg Friedrich Händel	Wolfgang Amadeus Mozart
+ARTS	Wer komponierte die Oper Die Zauberflöte?	Wolfgang Amadeus Mozart	Ludwig van Beethoven	Giuseppe Verdi	Richard Wagner
+ARTS	Wer schuf die Statue des David in Florenz?	Michelangelo	Donatello	Bernini	Rodin
+ARTS	Wer schuf Der Denker?	Auguste Rodin	Michelangelo	Donatello	Edgar Degas
+ARTS	Wer malte Der Schrei?	Edvard Munch	Gustav Klimt	Egon Schiele	Paul Gauguin
+ARTS	Wer malte Die Beständigkeit der Erinnerung mit den zerfließenden Uhren?	Salvador Dalí	Joan Miró	René Magritte	Max Ernst
+ARTS	Wer malte die Serie der Seerosen?	Claude Monet	Edgar Degas	Pierre-Auguste Renoir	Paul Cézanne
+ARTS	Wer schrieb Große Erwartungen?	Charles Dickens	Thomas Hardy	Charlotte Brontë	Mark Twain
+ARTS	Wer schrieb Moby Dick?	Herman Melville	Mark Twain	Nathaniel Hawthorne	Jack London
+ARTS	Wer schrieb Der große Gatsby?	F. Scott Fitzgerald	Ernest Hemingway	John Steinbeck	William Faulkner
+ARTS	Wer schrieb Wer die Nachtigall stört?	Harper Lee	Truman Capote	Toni Morrison	Margaret Atwood
+ARTS	Wer schrieb Hundert Jahre Einsamkeit?	Gabriel García Márquez	Mario Vargas Llosa	Jorge Luis Borges	Pablo Neruda
+ARTS	Wer schrieb Der kleine Prinz?	Antoine de Saint-Exupéry	Victor Hugo	Jules Verne	Albert Camus
+ARTS	Wer schrieb Die Elenden?	Victor Hugo	Alexandre Dumas	Émile Zola	Gustave Flaubert
+ARTS	Wer schrieb In 80 Tagen um die Welt?	Jules Verne	H. G. Wells	Mark Twain	Robert Louis Stevenson
+ARTS	Wer schrieb Frankenstein?	Mary Shelley	Bram Stoker	Jane Austen	Emily Brontë
+ARTS	Wer schrieb Dracula?	Bram Stoker	Mary Shelley	Edgar Allan Poe	Oscar Wilde
+ARTS	Wer malte Das Mädchen mit dem Perlenohrring?	Johannes Vermeer	Rembrandt	Frans Hals	Jan van Eyck
+ARTS	Wer malte Das letzte Abendmahl?	Leonardo da Vinci	Raffael	Tizian	Caravaggio
+ARTS	Wer malte die Decke der Sixtinischen Kapelle?	Michelangelo	Raffael	Leonardo da Vinci	Caravaggio
+ARTS	Wer komponierte die Oper La traviata?	Giuseppe Verdi	Giacomo Puccini	Gioachino Rossini	Gaetano Donizetti
+ARTS	Welche Band kam aus Liverpool und sang Yesterday und Hey Jude?	Die Beatles	Die Rolling Stones	Queen	The Who
+ARTS	Welches ist das kleinste Instrument der Streichinstrumentenfamilie in einem Standardorchester?	Die Geige	Das Cello	Die Bratsche	Der Kontrabass
+SPORTS	Wie viele Spieler einer Basketballmannschaft stehen gleichzeitig auf dem Feld?	5	6	7	11
+SPORTS	Wie oft finden die Olympischen Sommerspiele statt?	Alle 4 Jahre	Alle 2 Jahre	Alle 3 Jahre	Alle 5 Jahre
+SPORTS	In welcher Sportart wird das Turnier von Wimbledon ausgetragen?	Tennis	Golf	Cricket	Badminton
+SPORTS	Wie viele Punkte ist ein Touchdown im American Football wert?	6	3	7	5
+SPORTS	Welche Sportart wird mit einem Federball gespielt?	Badminton	Squash	Tennis	Tischtennis
+SPORTS	Wie viele Spieler stehen bei einer Rugby-Union-Mannschaft auf dem Feld?	15	11	13	14
+SPORTS	Wie viele Löcher hat eine volle Golfrunde?	18	9	12	16
+SPORTS	Wie viele Ringe hat die Olympiaflagge?	5	4	6	7
+SPORTS	Wie viele Meilen lang ist ein Marathon ungefähr?	26,2 Meilen	20 Meilen	24,5 Meilen	30 Meilen
+SPORTS	Welche Stadt war Gastgeber der Olympischen Sommerspiele 2016?	Rio de Janeiro	London	Tokio	Peking
+SPORTS	Welche Stadt war Gastgeber der Olympischen Sommerspiele 2012?	London	Peking	Athen	Rio de Janeiro
+SPORTS	Welche Stadt war Gastgeber der Olympischen Sommerspiele 2008?	Peking	Athen	London	Sydney
+SPORTS	Welches Land hat die meisten Fußball-Weltmeisterschaften der Männer gewonnen?	Brasilien	Deutschland	Italien	Argentinien
+SPORTS	In welcher Stadt fanden 1896 die ersten Olympischen Spiele der Neuzeit statt?	Athen	Paris	London	Rom
+SPORTS	In welcher Sportart bedeutet der Spielstand „Love“ null?	Tennis	Golf	Rugby	Baseball
+SPORTS	Wie viele Strikes ergeben beim Baseball ein Aus?	3	2	4	5
+SPORTS	Wie viele Spieler stehen bei einer Baseballmannschaft in der Verteidigung auf dem Feld?	9	7	10	11
+SPORTS	Wie viele Spieler hat eine Cricketmannschaft?	11	9	10	12
+SPORTS	In welcher Sportart wird die Tour de France ausgetragen?	Radsport	Laufen	Rudern	Motorsport
+SPORTS	In welcher Sportart fahren Fahrer Grand-Prix-Rennen?	Formel 1	Rudern	Skifahren	Radsport
+SPORTS	Welche Sportart machte Michael Jordan berühmt?	Basketball	Baseball	American Football	Golf
+SPORTS	In welcher Leichtathletikdisziplin ist Usain Bolt am bekanntesten?	Sprint	Weitsprung	Marathon	Stabhochsprung
+SPORTS	Wie viele Spieler einer Volleyballmannschaft stehen gleichzeitig auf dem Feld?	6	5	7	8
+SPORTS	Was schlagen Eishockeyspieler?	Einen Puck	Einen Ball	Einen Federball	Einen Dartpfeil
+SPORTS	In welcher Sportart gibt es Aufschlag, Zuspiel, Angriff und Block?	Volleyball	Rugby	Golf	Bogenschießen
+SPORTS	Welche Karte zeigt der Schiedsrichter, um einen Fußballspieler vom Platz zu stellen?	Rot	Gelb	Blau	Grün
+SPORTS	Welche dieser Schwimmarten gibt es NICHT?	Sprint	Schmetterling	Rücken	Brust
+SPORTS	Welches Land war Gastgeber und Sieger der ersten Fußball-Weltmeisterschaft 1930?	Uruguay	Brasilien	Italien	England
+SPORTS	Welche Nationalität hat der Fußballspieler Lionel Messi?	Argentinisch	Spanisch	Brasilianisch	Portugiesisch
+SPORTS	Welche Form hat ein Boxring?	Quadratisch	Kreisförmig	Sechseckig	Dreieckig
+SPORTS	In welcher Sportart schlägt man einen kleinen Gummiball mit einem Schläger gegen die Wände eines Courts?	Squash	Badminton	Tischtennis	Golf
+TRIVIA	Welche Schachfigur zieht in L-Form?	Der Springer	Der Läufer	Der Turm	Die Dame
+TRIVIA	Wie viele Felder hat ein Schachbrett?	64	32	36	81
+TRIVIA	Wie viele Beine hat eine Spinne?	8	6	10	12
+TRIVIA	Wie viele Beine hat ein Insekt?	6	4	8	10
+TRIVIA	Welches ist das schnellste Landtier?	Der Gepard	Der Löwe	Das Pferd	Die Antilope
+TRIVIA	Welcher ist der größte lebende Vogel?	Der Strauß	Der Adler	Der Kondor	Der Emu
+TRIVIA	Was stellen Bienen aus Nektar her?	Honig	Milch	Seide	Baumwolle
+TRIVIA	Welches Tier ist ein Beuteltier?	Das Känguru	Das Kaninchen	Der Igel	Das Eichhörnchen
+TRIVIA	Was ist die erste Farbe des Regenbogens?	Rot	Violett	Grün	Gelb
+TRIVIA	Welche Frucht am Tag hält laut Sprichwort den Arzt fern?	Ein Apfel	Eine Banane	Eine Orange	Eine Birne
+TRIVIA	Welches Tier wird traditionell „König des Dschungels“ genannt?	Der Löwe	Der Tiger	Der Elefant	Der Gorilla
+TRIVIA	Was fressen Große Pandas hauptsächlich?	Bambus	Fisch	Gras	Beeren
+TRIVIA	Welches ist das höchste Tier der Welt?	Die Giraffe	Der Elefant	Der Strauß	Das Kamel
+TRIVIA	Welcher dieser Vögel kann nicht fliegen?	Der Pinguin	Die Schwalbe	Die Eule	Die Taube
+TRIVIA	Wie viele Arme hat ein Oktopus?	8	6	10	12
+TRIVIA	Was bedeutet das Signal SOS?	Not oder ein Notfall	Eine Begrüßung	Ein schwacher Akku	Eine Feier
+TRIVIA	Wie viele Tasten hat ein normales Klavier?	88	76	92	100
+TRIVIA	Welche sind die traditionellen Grundfarben beim Malen?	Rot, Gelb und Blau	Rot, Grün und Gelb	Orange, Grün und Violett	Schwarz, Weiß und Grau
+TRIVIA	Wie viele Flächen hat ein Würfel?	6	4	8	12
+TRIVIA	Welche Summe ergeben bei einem normalen Spielwürfel die Zahlen auf gegenüberliegenden Seiten?	7	6	8	9
+TRIVIA	Wie viele Karten hat ein normales Kartenspiel ohne Joker?	52	48	54	56
+TRIVIA	Was ist KEINE Farbe in einem normalen Kartenspiel?	Sterne	Herz	Pik	Karo
+TRIVIA	Welches ist das einzige Säugetier, das wirklich fliegen kann?	Die Fledermaus	Das Flughörnchen	Der Fliegende Fisch	Der Strauß
+TRIVIA	Was bedeutet eine rote Ampel?	Halt	Fahren	Langsamer werden	Abbiegen
+TRIVIA	Welcher Vogel ist im Sturzflug das schnellste Tier?	Der Wanderfalke	Der Steinadler	Der Strauß	Der Kolibri
+TRIVIA	Welche Farbe hat die Haut eines Eisbären?	Schwarz	Weiß	Rosa	Grau
+TRIVIA	Wie viele Herzen hat ein Oktopus?	3	1	2	4
+TRIVIA	Woraus besteht das Skelett von Haien?	Aus Knorpel	Aus Knochen	Aus Chitin	Aus Keratin
+TRIVIA	Was speichern Kamele in ihren Höckern?	Fett	Wasser	Milch	Luft
+TRIVIA	Wie viele Saiten hat eine normale Bassgitarre meistens?	4	3	5	8
+TRIVIA	Welches Tier ist dafür bekannt, seine Farbe zu wechseln, um sich der Umgebung anzupassen?	Das Chamäleon	Der Frosch	Die Schlange	Die Eidechse
+LOGIC	Wenn 3 Katzen in 3 Minuten 3 Mäuse fangen, wie viele Katzen braucht man, um in 100 Minuten 100 Mäuse zu fangen?	3	100	33	1
+LOGIC	Wenn gestern Dienstag war, welcher Tag ist dann morgen?	Donnerstag	Mittwoch	Freitag	Samstag
+LOGIC	Tom ist größer als Sam und Sam ist größer als Anna. Wer ist am kleinsten?	Anna	Tom	Sam	Alle gleich
+LOGIC	Ein Bauer hat 17 Schafe und alle bis auf 9 sterben. Wie viele sind übrig?	9	8	17	0
+LOGIC	Welche Zahl kommt als Nächstes?\n1, 1, 2, 3, 5, 8, …	13	11	12	15
+LOGIC	Welchen Winkel bilden die Zeiger einer Uhr um 3:00 Uhr?	90°	45°	60°	180°
+LOGIC	Welcher Buchstabe kommt als Nächstes?\nA, C, E, G, …	I	H	J	K
+LOGIC	Was wiegt mehr: ein Kilo Federn oder ein Kilo Eisen?	Sie wiegen gleich viel	Das Eisen	Die Federn	Das hängt vom Tag ab
+LOGIC	Was passt nicht dazu?\nRot, Blau, Grün, Dreieck	Dreieck	Rot	Blau	Grün
+LOGIC	Was passt nicht dazu?\nLondon, Paris, Rom, Nil	Nil	London	Paris	Rom
+LOGIC	Was passt nicht dazu?\nGeige, Gitarre, Klavier, Pinsel	Pinsel	Geige	Gitarre	Klavier
+LOGIC	Was passt nicht dazu?\nJanuar, Dienstag, März, April	Dienstag	Januar	März	April
+LOGIC	Was passt nicht dazu?\nQuadrat, Kreis, Dreieck, Montag	Montag	Quadrat	Kreis	Dreieck
+LOGIC	Was passt nicht dazu?\nHand, Fuß, Auge, Schuh	Schuh	Hand	Fuß	Auge
+LOGIC	Ich habe Städte, aber keine Häuser, Berge, aber keine Bäume, und Wasser, aber keine Fische. Was bin ich?	Eine Landkarte	Ein Buch	Ein Traum	Eine Uhr
+LOGIC	Je mehr es trocknet, desto nasser wird es. Was ist es?	Ein Handtuch	Ein Schwamm	Papier	Regen
+LOGIC	Sag meinen Namen, und ich verschwinde. Was bin ich?	Die Stille	Das Glas	Ein Versprechen	Das Eis
+LOGIC	Was hat Zeiger, aber keine Hände?	Eine Uhr	Eine Statue	Ein Handschuh	Ein Baum
+LOGIC	Was hat einen Hals, aber keinen Kopf?	Eine Flasche	Eine Giraffe	Ein Baum	Eine Uhr
+LOGIC	Was wird jedes Jahr größer, geht aber nie zurück?	Dein Alter	Ein Ball	Ein Vogel	Die Sonne
+LOGIC	Ich habe 5 Äpfel und esse 2. Wie viele Äpfel habe ich noch?	3	2	5	7
+LOGIC	Wie viele Beine haben 3 Hunde zusammen?	12	8	9	10
+LOGIC	Welche Zahl kommt als Nächstes?\n2, 4, 8, 16, …	32	24	30	36
+LOGIC	Ein Schläger und ein Ball kosten zusammen 1,10 €. Der Schläger kostet 1 € mehr als der Ball. Wie viel kostet der Ball?	5 Cent	10 Cent	1 Cent	15 Cent
+LOGIC	Wie viele Monate des Jahres haben mindestens 28 Tage?	Alle 12	Nur 1	Nur 2	Nur 6
+LOGIC	Was kommt einmal in einer Minute, zweimal in einem Moment, aber nie in tausend Jahren vor?	Der Buchstabe M	Der Buchstabe O	Der Buchstabe T	Der Buchstabe E
+LOGIC	Marias Vater hat fünf Töchter: Nana, Nene, Nini und Nono. Wie heißt die fünfte?	Maria	Nunu	Nuno	Nina
+LOGIC	Wenn du in einem Rennen den Zweitplatzierten überholst, auf welchem Platz bist du dann?	Zweiter	Erster	Dritter	Letzter
+LOGIC	Wie oft kann man 5 von 25 abziehen?	Einmal	Fünfmal	Viermal	Nie
+LOGIC	Welche Zahl passt nicht dazu?\n3, 5, 7, 10, 11	10	3	7	11
+LOGIC	Welche Zahl kommt als Nächstes?\n2, 4, 6, 8, …	10	9	11	12
+LANGUAGE	Wie lautet der Plural von „das Kind“?	die Kinder	die Kinde	die Kinden	die Kindern
+LANGUAGE	Welcher Artikel passt zu „___ Mädchen“?	das	die	der	den
+LANGUAGE	Wie viele Fälle (Kasus) hat die deutsche Grammatik?	Vier	Drei	Fünf	Sechs
+LANGUAGE	Welcher Fall antwortet auf die Frage „Wem?“?	Dativ	Nominativ	Genitiv	Akkusativ
+LANGUAGE	Welche Schreibweise ist richtig?	Rhythmus	Rhytmus	Ritmus	Rythmus
+LANGUAGE	Wie lautet die Präteritum-Form von „gehen“ (ich ...)?	ging	gehte	gang	gegangen
+LANGUAGE	Wie lautet das Partizip II von „essen“?	gegessen	geessen	gessen	gegessten
+LANGUAGE	Was bedeutet die Redewendung „Tomaten auf den Augen haben“?	Etwas Offensichtliches nicht sehen	Sehr gut sehen	Gemüse verkaufen	Müde sein
+LANGUAGE	Was bedeutet die Redewendung „Da steppt der Bär“?	Dort ist richtig viel los	Dort ist es sehr ruhig	Dort leben Bären	Dort beginnt ein Zirkus
+LANGUAGE	Was bedeutet die Redewendung „jemandem einen Bären aufbinden“?	Jemandem etwas Unwahres erzählen	Jemanden fesseln	Jemandem ein Geschenk machen	Jemanden fotografieren
+LANGUAGE	Was bedeutet die Redewendung „Das ist nicht mein Bier“?	Das geht mich nichts an	Ich mag kein Bier	Das ist zu teuer	Das schmeckt mir nicht
+LANGUAGE	Welches Wort ist ein Nomen?	Freundlichkeit	freundlich	freundlicher	freundlicherweise
+LANGUAGE	Wie schreibt man dieses Wort richtig?	Bibliothek	Bibliotek	Biblyothek	Bibliothehk
+LANGUAGE	Wie lautet der Komparativ von „gut“?	besser	guter	gütiger	bester
+LANGUAGE	Wie lautet der Superlativ von „viel“?	am meisten	am vielsten	am mehrsten	am viel
+LANGUAGE	Welches Wort ist das Gegenteil von „hell“?	dunkel	leuchtend	klar	weiß
+LANGUAGE	Wie viele Buchstaben hat das deutsche Alphabet (ohne Umlaute und ß)?	26	24	30	29
+LANGUAGE	Wie nennt man die Buchstaben ä, ö und ü?	Umlaute	Akzente	Doppellaute	Ligaturen
+LANGUAGE	Welcher Satz ist richtig geschrieben?	Wir gehen morgen schwimmen.	Wir gehen morgen schwimen.	Wir gehen morgn schwimmen.	Wir gehen morgen schwiemmen.
+LANGUAGE	Welches Wort ist ein Verb?	laufen	Lauf	Läufer	läufig
+LANGUAGE	Welches Wort ist ein Synonym für „Auto“?	Wagen	Fahrrad	Zug	Flugzeug
+LANGUAGE	Welches dieser Wörter ist ein Lehnwort aus dem Französischen?	Portemonnaie	Rucksack	Kindergarten	Wanderlust
+LANGUAGE	Welches dieser Wörter stammt aus dem Arabischen?	Algebra	Tisch	Haus	Buch
+LANGUAGE	Was bedeutet die Redewendung „ins Gras beißen“?	Sterben	Hungern	Picknicken	Sich verstecken
+LANGUAGE	Was bedeutet die Redewendung „Schwein haben“?	Glück haben	Schmutzig sein	Hunger haben	Dick sein
+LANGUAGE	Wie lautet der Plural von „das Auto“?	die Autos	die Auten	die Auto	die Äuter
+LANGUAGE	Welche Wortart ist „schnell“ im Satz „Er läuft schnell“?	Adverb	Nomen	Verb	Artikel
+LANGUAGE	Welches dieser Wörter hat den Artikel „der“?	Löffel	Messer	Gabel	Tasse
+LANGUAGE	In welchem dieser Länder ist Deutsch keine Amtssprache?	Niederlande	Luxemburg	Liechtenstein	Österreich
+LANGUAGE	Was ist ein Palindrom?	Ein Wort, das vorwärts und rückwärts gleich gelesen wird	Ein Wort mit drei Silben	Ein Fremdwort	Ein Sprichwort

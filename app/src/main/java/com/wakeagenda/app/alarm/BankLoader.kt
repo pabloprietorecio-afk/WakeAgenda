@@ -1,5 +1,6 @@
 package com.wakeagenda.app.alarm
 
+import com.wakeagenda.app.i18n.AppLanguage
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeParseException
@@ -24,6 +25,21 @@ internal object BankLoader {
     /** Lo mismo para la versión en inglés. */
     val ASSET_FILES_EN = listOf("questions_en.tsv", "questions_politica_en.tsv", "questions_actualidad_en.tsv")
 
+    /**
+     * Archivos de francés, alemán e italiano: un banco curado (cultura general, geografía, historia, ciencia, arte,
+     * lengua, deportes, curiosidades y lógica), más política y geopolítica, y actualidad. Todos son traducciones o
+     * adaptaciones escritas a mano de los bancos en inglés (no hay banco generado de Wikidata en estos idiomas).
+     */
+    fun assetFilesFor(language: AppLanguage): List<String> = when (language) {
+        AppLanguage.ES -> ASSET_FILES
+        AppLanguage.EN -> ASSET_FILES_EN
+        else -> listOf(
+            "questions_curated_${language.tag}.tsv",
+            "questions_politica_${language.tag}.tsv",
+            "questions_actualidad_${language.tag}.tsv",
+        )
+    }
+
     fun parse(lines: Sequence<String>): Map<QuestionCategory, List<BankItem>> {
         val out = LinkedHashMap<QuestionCategory, MutableList<BankItem>>()
         for (line in lines) {
@@ -31,9 +47,9 @@ internal object BankLoader {
             val parts = line.split('\t')
             if (parts.size !in 6..9) continue
             val category = runCatching { QuestionCategory.valueOf(parts[0]) }.getOrNull() ?: continue
-            val text = parts[1].trim()
-            val correct = parts[2].trim()
-            val wrong = parts.subList(3, 6).map { it.trim() }
+            val text = unescape(parts[1])
+            val correct = unescape(parts[2])
+            val wrong = parts.subList(3, 6).map { unescape(it) }
             val options = wrong + correct
             if (text.isEmpty() || options.any { it.isEmpty() } || options.map { it.lowercase() }.toSet().size != 4) continue
             val expiresRaw = parts.getOrNull(6)?.trim().orEmpty()
@@ -54,6 +70,9 @@ internal object BankLoader {
         banks.forEach { bank -> bank.forEach { (category, items) -> out.getOrPut(category) { mutableListOf() } += items } }
         return out
     }
+
+    /** Un «\n» escrito en el archivo (dos caracteres) es un salto de línea dentro del enunciado o de una opción. */
+    private fun unescape(raw: String): String = raw.trim().replace("\\n", "\n")
 
     private fun parseMonth(raw: String): YearMonth? =
         try { YearMonth.parse(raw.trim()) } catch (_: DateTimeParseException) { null }

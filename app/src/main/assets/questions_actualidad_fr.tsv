@@ -1,0 +1,68 @@
+# Curated current-affairs bank, French edition (translated from the verified English file, same lines in the same order; dated facts as of October 2026).
+# Format: category<TAB>question<TAB>correct<TAB>wrong1<TAB>wrong2<TAB>wrong3<TAB>valid_until (YYYY-MM-DD, optional)<TAB>topic (empty here)<TAB>as_of (YYYY-MM, optional).
+CURRENT	Quelle équipe nationale a remporté la Coupe du monde de football 2026 ?	L’Espagne	L’Argentine	La France	Le Brésil
+CURRENT	Quelle équipe l’Espagne a-t-elle battue en finale de la Coupe du monde 2026 ?	L’Argentine	La France	L’Angleterre	Le Brésil
+CURRENT	Qui a marqué l’unique but de la finale de la Coupe du monde 2026, en prolongation ?	Ferran Torres	Lamine Yamal	Álvaro Morata	Mikel Oyarzabal
+CURRENT	Dans quel stade s’est jouée la finale de la Coupe du monde 2026 ?	MetLife Stadium (New Jersey)	SoFi Stadium (Los Angeles)	Estadio Azteca (Mexico)	AT&T Stadium (Dallas)
+CURRENT	Quels trois pays ont organisé ensemble la Coupe du monde de football 2026 ?	États-Unis, Mexique et Canada	États-Unis, Brésil et Argentine	Mexique, Colombie et Costa Rica	Canada, États-Unis et Cuba
+CURRENT	Quels trois pays organiseront ensemble la Coupe du monde de football 2030 ?	Espagne, Portugal et Maroc	Espagne, France et Portugal	Maroc, Algérie et Tunisie	Portugal, Italie et Maroc
+CURRENT	Quelles deux villes ont accueilli les Jeux olympiques d’hiver 2026 ?	Milan et Cortina d’Ampezzo	Turin et Aoste	Innsbruck et Salzbourg	Lausanne et Zermatt
+CURRENT	Quelle ville accueillera les Jeux olympiques d’été 2028 ?	Los Angeles	Brisbane	Paris	Tokyo
+CURRENT	Quelle équipe nationale a remporté l’Euro 2024 ?	L’Espagne	L’Angleterre	La France	L’Allemagne
+CURRENT	Pour quelle date Pedro Sánchez a-t-il convoqué les élections générales anticipées annoncées le 5 octobre 2026 ?	Le 29 novembre 2026	Le 22 novembre 2026	Le 13 décembre 2026	Le 14 février 2027
+CURRENT	Quel jour de 2025 a eu lieu la panne d’électricité qui a privé presque toute la péninsule Ibérique de courant ?	Le 28 avril	Le 29 octobre	Le 1er janvier	Le 15 août
+CURRENT	Quel phénomène météorologique a causé la catastrophe de Valence en octobre 2024 ?	Une DANA (dépression isolée en altitude)	Un ouragan	Une tornade	Une canicule
+CURRENT	Qui a remporté le prix Nobel de la paix en 2026 ?	Navi Pillay	Narges Mohammadi	Volodymyr Zelensky	Ioulia Navalnaïa
+CURRENT	De quel pays est originaire Navi Pillay, lauréate du prix Nobel de la paix 2026 ?	L’Afrique du Sud	L’Inde	Le Royaume-Uni	Le Kenya
+CURRENT	Quel poste à l’ONU Navi Pillay, prix Nobel de la paix 2026, a-t-elle occupé entre 2008 et 2014 ?	Haut-Commissaire aux droits de l’homme	Vice-secrétaire générale	Présidente de l’Assemblée générale	Chef du HCR
+CURRENT	Qui a reçu le prix Nobel de la paix en 2025 ?	María Corina Machado	Narges Mohammadi	Maria Ressa	Alexeï Navalny
+CURRENT	Quand prend fin le second mandat d’António Guterres comme secrétaire général de l’ONU ?	Le 31 décembre 2026	Le 30 juin 2026	Le 31 janvier 2027	Le 31 mars 2027	2026-12-31		2026-10
+CURRENT	En octobre 2026, combien de femmes ont occupé le poste de secrétaire général de l’ONU ?	Aucune	Une	Deux	Trois
+CURRENT	Quel pays a présenté Rebeca Grynspan comme candidate au poste de secrétaire général de l’ONU ?	Le Costa Rica	Le Chili	L’Uruguay	Le Panama	2026-12-31		2026-10
+CURRENT	Quelle organisation dirige Rafael Grossi, le candidat argentin au poste de secrétaire général de l’ONU ?	L’AIEA (énergie atomique)	L’OMS	L’OMC	Le FMI	2026-12-31		2026-10
+CURRENT	Quel ancien président sénégalais est candidat au poste de secrétaire général de l’ONU en 2026 ?	Macky Sall	Abdoulaye Wade	Léopold Senghor	Abdou Diouf	2026-12-31		2026-10
+CURRENT	Dans quelle ville s’est tenu le sommet de l’OTAN de juillet 2026 ?	Ankara	La Haye	Vilnius	Madrid
+CURRENT	Dans quelle ville s’est tenu en 2025 le sommet de l’OTAN où les alliés ont décidé de porter les dépenses de défense à 5 % ?	La Haye	Bruxelles	Ankara	Varsovie
+CURRENT	Qui est secrétaire général de l’OTAN depuis octobre 2024 ?	Mark Rutte	Jens Stoltenberg	Josep Borrell	Ursula von der Leyen	2028-09-30		2026-10
+CURRENT	Qui préside la Commission européenne pour le mandat 2024-2029 ?	Ursula von der Leyen	Josep Borrell	Charles Michel	Jean-Claude Juncker	2029-10-31		2026-10
+CURRENT	Qui est haute représentante de l’UE pour les affaires étrangères depuis décembre 2024 ?	Kaja Kallas	Josep Borrell	Federica Mogherini	Margrethe Vestager	2029-10-31		2026-10
+CURRENT	Qui préside le Conseil européen depuis décembre 2024 ?	António Costa	Charles Michel	Donald Tusk	Mario Draghi	2027-05-31		2026-10
+CURRENT	Qui préside le Parlement européen depuis 2022 ?	Roberta Metsola	David Sassoli	Martin Schulz	Antonio Tajani	2027-01-15		2026-10
+CURRENT	Quel pape est mort le 21 avril 2025 ?	François	Benoît XVI	Jean-Paul II	Paul VI
+CURRENT	Quel nom le cardinal Robert Prevost a-t-il choisi lors de son élection comme pape en mai 2025 ?	Léon XIV	François II	Jean-Paul III	Pie XIII
+CURRENT	De quel pays est originaire Léon XIV, premier pape de cette nationalité ?	Les États-Unis	L’Italie	L’Argentine	Les Philippines
+CURRENT	Quel numéro porte Donald Trump comme président des États-Unis depuis son retour au pouvoir en 2025 ?	47e	45e	46e	48e	2029-01-19		2026-10
+CURRENT	Comment Trump a-t-il appelé le 2 avril 2025, jour où il a annoncé des droits de douane « réciproques » à des dizaines de pays ?	Le « Jour de la Libération »	Le « Jour de l’indépendance économique »	Le « Jour des tarifs »	Le « Jour de l’Amérique d’abord »
+CURRENT	Qu’a décidé la Cour suprême des États-Unis en février 2026 au sujet des droits de douane de Trump fondés sur la loi IEEPA ?	Que la loi n’autorise pas à imposer des droits de douane	Qu’ils étaient constitutionnels	Qu’ils ne s’appliquaient qu’au Mexique et au Canada	Que le Sénat devait les approuver chaque année
+CURRENT	Quand ont lieu les élections américaines de mi-mandat en 2026 ?	Le 3 novembre	Le 8 novembre	Le 1er décembre	Le 3 octobre	2026-11-04		2026-10
+CURRENT	Quel dirigeant a été capturé par les forces américaines à Caracas le 3 janvier 2026 ?	Nicolás Maduro	Diosdado Cabello	Vladimir Padrino López	Jorge Rodríguez
+CURRENT	Qui a prêté serment comme présidente du Venezuela le 5 janvier 2026 après la capture de Maduro ?	Delcy Rodríguez	María Corina Machado	Edmundo González	Cilia Flores
+CURRENT	Où Trump a-t-il annoncé en janvier 2026 un « cadre d’accord » sur le Groenland avec le chef de l’OTAN ?	À Davos	À Bruxelles	À Nuuk	À Copenhague
+CURRENT	Sur quoi les États-Unis, le Danemark et le Groenland se sont-ils entendus en septembre 2026 ?	Un pacte de sécurité élargissant la présence militaire américaine	La vente de l’île aux États-Unis	L’indépendance immédiate du Groenland	L’adhésion du Groenland à l’OTAN en tant que pays
+CURRENT	Quel guide suprême de l’Iran est mort dans les frappes américaines et israéliennes de fin février 2026 ?	Ali Khamenei	Hassan Rohani	Ebrahim Raïssi	Mahmoud Ahmadinejad
+CURRENT	Qui a été choisi comme nouveau guide suprême de l’Iran en mars 2026 ?	Mojtaba Khamenei	Ali Larijani	Massoud Pezeshkian	Hassan Rohani
+CURRENT	Quel détroit est passé sous contrôle iranien, avec un trafic de pétroliers fortement restreint, pendant la guerre de 2026 ?	Ormuz	Malacca	Bab el-Mandeb	Gibraltar
+CURRENT	Combien de jours la guerre de juin 2025 entre Israël et l’Iran a-t-elle duré ?	12	6	21	40
+CURRENT	Comment s’appelait l’opération par laquelle l’Inde a frappé des cibles au Pakistan en mai 2025 ?	Opération Sindoor	Opération Vijay	Opération Tonnerre	Opération Cactus
+CURRENT	Quel jour a commencé le cessez-le-feu à Gaza fondé sur le plan en 20 points de Trump ?	Le 10 octobre 2025	Le 19 janvier 2025	Le 7 octobre 2025	Le 1er janvier 2026
+CURRENT	Comment s’appelle l’organe transitoire pour Gaza proposé par Trump et reconnu par le Conseil de sécurité en 2025 ?	Conseil de la paix (Board of Peace)	Conseil Gaza libre	Autorité provisoire du Moyen-Orient	Comité de reconstruction de l’ONU
+CURRENT	Quel émissaire de Trump a rencontré Poutine à Saint-Pétersbourg le 21 octobre 2026 ?	Steve Witkoff	Marco Rubio	J. D. Vance	Pete Hegseth
+CURRENT	Qui a remporté les élections hongroises d’avril 2026, mettant fin à 16 ans de pouvoir d’Orbán ?	Péter Magyar	Viktor Orbán	László Toroczkai	Gergely Gulyás
+CURRENT	Quelle majorité le parti Tisza a-t-il obtenue aux élections hongroises de 2026 ?	Les deux tiers du Parlement	Une majorité simple	Les trois quarts du Parlement	Seulement une majorité relative
+CURRENT	Qui a remporté le second tour de la présidentielle colombienne de juin 2026 ?	Abelardo de la Espriella	Iván Cepeda	Sergio Fajardo	Gustavo Petro
+CURRENT	Qui a pris ses fonctions de président du Chili le 11 mars 2026 ?	José Antonio Kast	Gabriel Boric	Jeannette Jara	Evelyn Matthei
+CURRENT	Qui est arrivé en tête au premier tour de la présidentielle brésilienne du 4 octobre 2026 ?	Flávio Bolsonaro	Lula da Silva	Tarcísio de Freitas	Ciro Gomes	2026-10-26		2026-10
+CURRENT	Quel jour a lieu le second tour de la présidentielle brésilienne de 2026 ?	Le 25 octobre	Le 18 octobre	Le 1er novembre	Le 11 octobre	2026-10-26		2026-10
+CURRENT	Quel jour ont lieu les élections à la Knesset en Israël en 2026 ?	Le 27 octobre	Le 1er novembre	Le 3 novembre	Le 13 octobre	2026-10-28		2026-10
+CURRENT	Qui a démissionné de son poste de Premier ministre britannique en juin 2026 ?	Keir Starmer	Boris Johnson	Rishi Sunak	Theresa May
+CURRENT	Quel travailliste est devenu Premier ministre britannique le 20 juillet 2026 ?	Andy Burnham	Wes Streeting	Angela Rayner	Ed Miliband
+CURRENT	Quel bloc a remporté de justesse les élections législatives suédoises de septembre 2026 ?	L’opposition de centre gauche	Le gouvernement de centre droit	Les Démocrates de Suède	Un gouvernement d’union nationale
+CURRENT	Quel Premier ministre suédois a annoncé sa démission après avoir perdu les élections de septembre 2026 ?	Ulf Kristersson	Magdalena Andersson	Stefan Löfven	Fredrik Reinfeldt
+CURRENT	Qui est la première femme Premier ministre du Japon, en fonction depuis octobre 2025 ?	Sanae Takaichi	Yuriko Koike	Tomomi Inada	Seiko Noda	2027-12-31		2026-10
+CURRENT	Où l’UE a-t-elle signé son accord commercial avec le Mercosur le 17 janvier 2026 ?	À Asunción (Paraguay)	À Bruxelles	À Buenos Aires	À Montevideo
+CURRENT	Quel pays européen a mené l’opposition à l’accord UE-Mercosur ?	La France	L’Allemagne	L’Espagne	L’Italie
+CURRENT	Combien de pays de l’UE utilisent l’euro depuis l’adoption de la monnaie par la Bulgarie en 2026 ?	21	20	19	27	2027-12-31		2026-10
+CURRENT	Quel pays accueillera le sommet climatique COP31 en novembre 2026 ?	La Turquie	L’Australie	L’Égypte	Le Chili	2026-11-30		2026-10
+CURRENT	Quel pays présidera les négociations de la COP31 bien que le sommet se tienne en Turquie ?	L’Australie	Le Brésil	Le Royaume-Uni	Les Émirats arabes unis	2026-11-30		2026-10
+CURRENT	Quel pays accueille le sommet du G20 en 2026 ?	Les États-Unis	L’Afrique du Sud	L’Inde	Le Brésil	2026-12-31		2026-10
+CURRENT	Quel pays a accueilli le sommet climatique COP30 de 2025 à Belém ?	Le Brésil	L’Azerbaïdjan	Les Émirats arabes unis	L’Égypte

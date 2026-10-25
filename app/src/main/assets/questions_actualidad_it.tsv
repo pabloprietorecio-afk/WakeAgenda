@@ -1,0 +1,68 @@
+# Curated current-affairs bank, Italian edition (translated from the verified English file, same lines in the same order; dated facts as of October 2026).
+# Format: category<TAB>question<TAB>correct<TAB>wrong1<TAB>wrong2<TAB>wrong3<TAB>valid_until (YYYY-MM-DD, optional)<TAB>topic (empty here)<TAB>as_of (YYYY-MM, optional).
+CURRENT	Quale nazionale ha vinto il Mondiale di calcio 2026?	Spagna	Argentina	Francia	Brasile
+CURRENT	Quale squadra ha battuto la Spagna nella finale del Mondiale 2026?	Argentina	Francia	Inghilterra	Brasile
+CURRENT	Chi ha segnato l’unico gol della finale del Mondiale 2026, ai tempi supplementari?	Ferran Torres	Lamine Yamal	Álvaro Morata	Mikel Oyarzabal
+CURRENT	In quale stadio si è giocata la finale del Mondiale 2026?	MetLife Stadium (New Jersey)	SoFi Stadium (Los Angeles)	Estadio Azteca (Città del Messico)	AT&T Stadium (Dallas)
+CURRENT	Quali tre paesi hanno ospitato insieme il Mondiale di calcio 2026?	Stati Uniti, Messico e Canada	Stati Uniti, Brasile e Argentina	Messico, Colombia e Costa Rica	Canada, Stati Uniti e Cuba
+CURRENT	Quali tre paesi ospiteranno insieme il Mondiale di calcio 2030?	Spagna, Portogallo e Marocco	Spagna, Francia e Portogallo	Marocco, Algeria e Tunisia	Portogallo, Italia e Marocco
+CURRENT	Quali due città hanno ospitato i Giochi olimpici invernali del 2026?	Milano e Cortina d’Ampezzo	Torino e Aosta	Innsbruck e Salisburgo	Losanna e Zermatt
+CURRENT	Quale città ospiterà i Giochi olimpici estivi del 2028?	Los Angeles	Brisbane	Parigi	Tokyo
+CURRENT	Quale nazionale ha vinto gli Europei del 2024?	Spagna	Inghilterra	Francia	Germania
+CURRENT	Per quale data Pedro Sánchez ha convocato le elezioni politiche anticipate annunciate il 5 ottobre 2026?	29 novembre 2026	22 novembre 2026	13 dicembre 2026	14 febbraio 2027
+CURRENT	In quale giorno del 2025 si verificò il blackout che lasciò quasi tutta la penisola iberica senza elettricità?	28 aprile	29 ottobre	1º gennaio	15 agosto
+CURRENT	Quale fenomeno meteorologico causò la catastrofe di Valencia nell’ottobre 2024?	Una DANA (depressione isolata in quota)	Un uragano	Un tornado	Un’ondata di caldo
+CURRENT	Chi ha vinto il Premio Nobel per la pace nel 2026?	Navi Pillay	Narges Mohammadi	Volodymyr Zelensky	Julija Navalnaja
+CURRENT	Di quale paese è Navi Pillay, vincitrice del Nobel per la pace 2026?	Sudafrica	India	Regno Unito	Kenya
+CURRENT	Quale incarico all’ONU ha ricoperto tra il 2008 e il 2014 Navi Pillay, Nobel per la pace 2026?	Alto commissario per i diritti umani	Vicesegretaria generale	Presidente dell’Assemblea generale	Capo dell’UNHCR
+CURRENT	Chi ha ricevuto il Premio Nobel per la pace nel 2025?	María Corina Machado	Narges Mohammadi	Maria Ressa	Aleksej Navalnyj
+CURRENT	Quando termina il secondo mandato di António Guterres come segretario generale dell’ONU?	31 dicembre 2026	30 giugno 2026	31 gennaio 2027	31 marzo 2027	2026-12-31		2026-10
+CURRENT	A ottobre 2026, quante donne hanno ricoperto la carica di segretario generale dell’ONU?	Nessuna	Una	Due	Tre
+CURRENT	Quale paese ha candidato Rebeca Grynspan alla carica di segretario generale dell’ONU?	Costa Rica	Cile	Uruguay	Panama	2026-12-31		2026-10
+CURRENT	Quale organizzazione dirige Rafael Grossi, il candidato argentino a segretario generale dell’ONU?	L’AIEA (energia atomica)	L’OMS	L’OMC	Il FMI	2026-12-31		2026-10
+CURRENT	Quale ex presidente senegalese è candidato a segretario generale dell’ONU nel 2026?	Macky Sall	Abdoulaye Wade	Léopold Senghor	Abdou Diouf	2026-12-31		2026-10
+CURRENT	In quale città si è tenuto il vertice NATO di luglio 2026?	Ankara	L’Aia	Vilnius	Madrid
+CURRENT	In quale città si è tenuto nel 2025 il vertice NATO in cui gli alleati hanno deciso di portare le spese per la difesa al 5%?	L’Aia	Bruxelles	Ankara	Varsavia
+CURRENT	Chi è segretario generale della NATO da ottobre 2024?	Mark Rutte	Jens Stoltenberg	Josep Borrell	Ursula von der Leyen	2028-09-30		2026-10
+CURRENT	Chi presiede la Commissione europea nel mandato 2024-2029?	Ursula von der Leyen	Josep Borrell	Charles Michel	Jean-Claude Juncker	2029-10-31		2026-10
+CURRENT	Chi è l’Alto rappresentante dell’UE per gli affari esteri da dicembre 2024?	Kaja Kallas	Josep Borrell	Federica Mogherini	Margrethe Vestager	2029-10-31		2026-10
+CURRENT	Chi presiede il Consiglio europeo da dicembre 2024?	António Costa	Charles Michel	Donald Tusk	Mario Draghi	2027-05-31		2026-10
+CURRENT	Chi presiede il Parlamento europeo dal 2022?	Roberta Metsola	David Sassoli	Martin Schulz	Antonio Tajani	2027-01-15		2026-10
+CURRENT	Quale papa è morto il 21 aprile 2025?	Francesco	Benedetto XVI	Giovanni Paolo II	Paolo VI
+CURRENT	Quale nome scelse il cardinale Robert Prevost quando fu eletto papa nel maggio 2025?	Leone XIV	Francesco II	Giovanni Paolo III	Pio XIII
+CURRENT	Di quale paese è Leone XIV, primo papa di quella nazionalità?	Stati Uniti	Italia	Argentina	Filippine
+CURRENT	Quale numero ha Donald Trump come presidente degli Stati Uniti dopo il ritorno alla carica nel 2025?	47º	45º	46º	48º	2029-01-19		2026-10
+CURRENT	Come ha chiamato Trump il 2 aprile 2025, quando ha annunciato dazi «reciproci» contro decine di paesi?	«Liberation Day» (Giorno della Liberazione)	«Giorno dell’indipendenza economica»	«Giorno dei dazi»	«Giorno dell’America First»
+CURRENT	Che cosa ha deciso la Corte suprema degli Stati Uniti nel febbraio 2026 sui dazi di Trump basati sulla legge IEEPA?	Che la legge non autorizza a imporre dazi	Che erano costituzionali	Che si applicavano solo a Messico e Canada	Che il Senato doveva approvarli ogni anno
+CURRENT	Quando si tengono nel 2026 le elezioni americane di metà mandato?	3 novembre	8 novembre	1º dicembre	3 ottobre	2026-11-04		2026-10
+CURRENT	Quale leader è stato catturato dalle forze statunitensi a Caracas il 3 gennaio 2026?	Nicolás Maduro	Diosdado Cabello	Vladimir Padrino López	Jorge Rodríguez
+CURRENT	Chi ha giurato come presidente del Venezuela il 5 gennaio 2026 dopo la cattura di Maduro?	Delcy Rodríguez	María Corina Machado	Edmundo González	Cilia Flores
+CURRENT	Dove ha annunciato Trump nel gennaio 2026 un «quadro di accordo» sulla Groenlandia con il capo della NATO?	A Davos	A Bruxelles	A Nuuk	A Copenaghen
+CURRENT	Su che cosa si sono accordati Stati Uniti, Danimarca e Groenlandia nel settembre 2026?	Un patto di sicurezza che amplia la presenza militare americana	La vendita dell’isola agli Stati Uniti	L’indipendenza immediata della Groenlandia	L’ingresso della Groenlandia nella NATO come paese
+CURRENT	Quale Guida suprema dell’Iran è morta negli attacchi americani e israeliani di fine febbraio 2026?	Ali Khamenei	Hassan Rouhani	Ebrahim Raisi	Mahmoud Ahmadinejad
+CURRENT	Chi è stato scelto come nuova Guida suprema dell’Iran nel marzo 2026?	Mojtaba Khamenei	Ali Larijani	Masoud Pezeshkian	Hassan Rouhani
+CURRENT	Quale stretto è passato sotto controllo iraniano, con il traffico di petroliere fortemente limitato, durante la guerra del 2026?	Hormuz	Malacca	Bab el-Mandeb	Gibilterra
+CURRENT	Quanti giorni è durata la guerra di giugno 2025 tra Israele e Iran?	12	6	21	40
+CURRENT	Come si chiamava l’operazione con cui l’India ha colpito obiettivi in Pakistan nel maggio 2025?	Operazione Sindoor	Operazione Vijay	Operazione Tuono	Operazione Cactus
+CURRENT	In quale giorno è iniziato il cessate il fuoco a Gaza basato sul piano in 20 punti di Trump?	10 ottobre 2025	19 gennaio 2025	7 ottobre 2025	1º gennaio 2026
+CURRENT	Come si chiama l’organismo transitorio per Gaza proposto da Trump e riconosciuto dal Consiglio di sicurezza nel 2025?	Consiglio per la pace («Board of Peace»)	Consiglio Gaza Libera	Autorità provvisoria del Medio Oriente	Comitato ONU per la ricostruzione
+CURRENT	Quale inviato di Trump ha incontrato Putin a San Pietroburgo il 21 ottobre 2026?	Steve Witkoff	Marco Rubio	J. D. Vance	Pete Hegseth
+CURRENT	Chi ha vinto le elezioni ungheresi di aprile 2026, ponendo fine a 16 anni di potere di Orbán?	Péter Magyar	Viktor Orbán	László Toroczkai	Gergely Gulyás
+CURRENT	Quale maggioranza ha ottenuto il partito Tisza alle elezioni ungheresi del 2026?	I due terzi del Parlamento	Una maggioranza semplice	I tre quarti del Parlamento	Solo una maggioranza relativa
+CURRENT	Chi ha vinto il ballottaggio delle presidenziali in Colombia a giugno 2026?	Abelardo de la Espriella	Iván Cepeda	Sergio Fajardo	Gustavo Petro
+CURRENT	Chi è entrato in carica come presidente del Cile l’11 marzo 2026?	José Antonio Kast	Gabriel Boric	Jeannette Jara	Evelyn Matthei
+CURRENT	Chi è arrivato primo al primo turno delle presidenziali brasiliane del 4 ottobre 2026?	Flávio Bolsonaro	Lula da Silva	Tarcísio de Freitas	Ciro Gomes	2026-10-26		2026-10
+CURRENT	In quale giorno si tiene il ballottaggio delle presidenziali brasiliane del 2026?	25 ottobre	18 ottobre	1º novembre	11 ottobre	2026-10-26		2026-10
+CURRENT	In quale giorno si tengono nel 2026 le elezioni per la Knesset in Israele?	27 ottobre	1º novembre	3 novembre	13 ottobre	2026-10-28		2026-10
+CURRENT	Chi si è dimesso da primo ministro britannico a giugno 2026?	Keir Starmer	Boris Johnson	Rishi Sunak	Theresa May
+CURRENT	Quale laburista è diventato primo ministro britannico il 20 luglio 2026?	Andy Burnham	Wes Streeting	Angela Rayner	Ed Miliband
+CURRENT	Quale schieramento ha vinto di misura le elezioni politiche svedesi di settembre 2026?	L’opposizione di centrosinistra	Il governo di centrodestra	I Democratici Svedesi	Un governo di unità nazionale
+CURRENT	Quale primo ministro svedese ha annunciato le dimissioni dopo aver perso le elezioni di settembre 2026?	Ulf Kristersson	Magdalena Andersson	Stefan Löfven	Fredrik Reinfeldt
+CURRENT	Chi è la prima donna primo ministro del Giappone, in carica da ottobre 2025?	Sanae Takaichi	Yuriko Koike	Tomomi Inada	Seiko Noda	2027-12-31		2026-10
+CURRENT	Dove ha firmato l’UE il suo accordo commerciale con il Mercosur il 17 gennaio 2026?	Ad Asunción (Paraguay)	A Bruxelles	A Buenos Aires	A Montevideo
+CURRENT	Quale paese europeo ha guidato l’opposizione all’accordo UE-Mercosur?	Francia	Germania	Spagna	Italia
+CURRENT	Quanti paesi dell’UE usano l’euro da quando la Bulgaria lo ha adottato nel 2026?	21	20	19	27	2027-12-31		2026-10
+CURRENT	Quale paese ospiterà il vertice sul clima COP31 a novembre 2026?	Turchia	Australia	Egitto	Cile	2026-11-30		2026-10
+CURRENT	Quale paese presiederà i negoziati della COP31 anche se il vertice si tiene in Turchia?	Australia	Brasile	Regno Unito	Emirati Arabi Uniti	2026-11-30		2026-10
+CURRENT	Quale paese ospita il vertice del G20 nel 2026?	Stati Uniti	Sudafrica	India	Brasile	2026-12-31		2026-10
+CURRENT	Quale paese ha ospitato nel 2025 il vertice sul clima COP30 a Belém?	Brasile	Azerbaigian	Emirati Arabi Uniti	Egitto

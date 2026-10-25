@@ -1,6 +1,7 @@
 package com.wakeagenda.app.alarm
 
-import com.wakeagenda.app.i18n.isSpanish
+import com.wakeagenda.app.i18n.AppLanguage
+import com.wakeagenda.app.i18n.LanguageManager
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -306,13 +307,23 @@ internal object QuestionBank {
     @Volatile private var activeEs: Map<QuestionCategory, List<BankItem>> = handWrittenEs
     @Volatile private var activeEn: Map<QuestionCategory, List<BankItem>>? = null
 
+    // Bancos de francés, alemán e italiano (cargados de assets). Mientras uno no esté instalado, ese idioma usa el inglés.
+    private val activeOther = java.util.concurrent.ConcurrentHashMap<AppLanguage, Map<QuestionCategory, List<BankItem>>>()
+
     private fun english(): Map<QuestionCategory, List<BankItem>> = activeEn ?: handWrittenEn.also { activeEn = it }
 
     val allLogic: List<BankItem> get() = byCategory.getValue(QuestionCategory.LOGIC)
 
     /** Banco activo según el idioma de la app. */
     val byCategory: Map<QuestionCategory, List<BankItem>>
-        get() = if (isSpanish()) activeEs else english()
+        get() = bankFor(LanguageManager.currentOrDefault())
+
+    /** Banco de un idioma. Si el de francés, alemán o italiano aún no se ha cargado (o está vacío), se usa el inglés. */
+    fun bankFor(language: AppLanguage): Map<QuestionCategory, List<BankItem>> = when (language) {
+        AppLanguage.ES -> activeEs
+        AppLanguage.EN -> english()
+        else -> activeOther[language]?.takeIf { it.isNotEmpty() } ?: english()
+    }
 
     /**
      * Añade los bancos cargados de assets en español (sin repetir enunciados ya existentes en ninguna categoría). Cada
@@ -325,6 +336,15 @@ internal object QuestionBank {
     /** Añade el banco generado en inglés. */
     fun installEnglish(extra: Map<QuestionCategory, List<BankItem>>) {
         activeEn = combine(handWrittenEn, extra)
+    }
+
+    /** Instala el banco de francés, alemán o italiano (todo viene de assets; no hay preguntas escritas en el código). */
+    fun installFor(language: AppLanguage, extra: Map<QuestionCategory, List<BankItem>>) {
+        when (language) {
+            AppLanguage.ES -> install(extra)
+            AppLanguage.EN -> installEnglish(extra)
+            else -> activeOther[language] = combine(emptyMap(), extra)
+        }
     }
 
     private fun combine(

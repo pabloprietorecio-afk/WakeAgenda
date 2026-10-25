@@ -9,6 +9,7 @@ import com.wakeagenda.app.alarm.AlarmConstants
 import com.wakeagenda.app.alarm.BankLoader
 import com.wakeagenda.app.alarm.QuestionBank
 import com.wakeagenda.app.diagnostics.CrashReporter
+import com.wakeagenda.app.i18n.AppLanguage
 import com.wakeagenda.app.i18n.LanguageManager
 import dagger.hilt.android.HiltAndroidApp
 
@@ -29,7 +30,7 @@ class WakeAgendaApp : Application() {
 
     /**
      * Suma al banco de preguntas las de assets/: en español las generadas y las curadas de política, geopolítica y
-     * actualidad; en inglés las de questions_en*.tsv. Cada archivo que falte o falle se salta; se sigue con lo que haya.
+     * actualidad; en inglés las de questions_en*.tsv; en francés, alemán e italiano los bancos curados questions_*_fr/de/it.tsv. Cada archivo que falte o falle se salta; se sigue con lo que haya.
      */
     private fun loadQuestionBank() {
         val loaded = BankLoader.ASSET_FILES.mapNotNull { name ->
@@ -40,6 +41,12 @@ class WakeAgendaApp : Application() {
             runCatching { assets.open(name).bufferedReader().use { BankLoader.parse(it.lineSequence()) } }.getOrNull()
         }
         if (loadedEn.isNotEmpty()) runCatching { QuestionBank.installEnglish(BankLoader.merge(loadedEn)) }
+        listOf(AppLanguage.FR, AppLanguage.DE, AppLanguage.IT).forEach { language ->
+            val loadedOther = BankLoader.assetFilesFor(language).mapNotNull { name ->
+                runCatching { assets.open(name).bufferedReader().use { BankLoader.parse(it.lineSequence()) } }.getOrNull()
+            }
+            if (loadedOther.isNotEmpty()) runCatching { QuestionBank.installFor(language, BankLoader.merge(loadedOther)) }
+        }
     }
 
     private fun createChannels() {

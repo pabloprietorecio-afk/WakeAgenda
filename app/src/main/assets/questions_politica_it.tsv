@@ -1,0 +1,279 @@
+# Curated politics and geopolitics bank, Italian edition (translated from the verified English file, same lines in the same order; CI does not regenerate it).
+# Format: category<TAB>question<TAB>correct<TAB>wrong1<TAB>wrong2<TAB>wrong3<TAB>valid_until (YYYY-MM-DD, optional)<TAB>topic (empty here)<TAB>as_of (YYYY-MM, optional).
+POLITICS	In che anno è stata approvata con referendum l’attuale Costituzione spagnola?	1978	1975	1981	1986
+POLITICS	In quale data si celebra in Spagna la Festa della Costituzione?	6 dicembre	12 ottobre	23 febbraio	14 aprile
+POLITICS	Quanti deputati ha il Congresso dei Deputati spagnolo?	350	300	325	400
+POLITICS	Quanti seggi servono per la maggioranza assoluta al Congresso dei Deputati spagnolo?	176	150	175	200
+POLITICS	Quanti senatori elegge ogni provincia continentale alle elezioni politiche spagnole?	4	2	3	5
+POLITICS	Quali due camere formano le Cortes Generales?	Congresso dei Deputati e Senato	Congresso e Consiglio di Stato	Senato e Tribunale Supremo	Congresso e parlamenti regionali
+POLITICS	Quale forma politica ha lo Stato spagnolo secondo la Costituzione?	Monarchia parlamentare	Repubblica parlamentare	Monarchia assoluta	Repubblica presidenziale
+POLITICS	Quanti anni dura una legislatura in Spagna?	4	3	5	6
+POLITICS	Con quale metodo vengono assegnati i seggi alle elezioni politiche spagnole?	Metodo D’Hondt	Maggioritario uninominale a turno unico	Doppio turno	Voto singolo trasferibile
+POLITICS	Come si chiama il giorno prima del voto in cui è vietata la propaganda elettorale?	Giorno di riflessione	Giorno del silenzio	Giorno di pausa	Vigilia elettorale
+POLITICS	A che età si può votare alle elezioni politiche spagnole?	18	16	17	21
+POLITICS	Chi propone al Congresso il candidato alla presidenza del governo dopo le elezioni?	Il re	Il Tribunale Costituzionale	Il presidente del Senato	Il Consiglio di Stato
+POLITICS	Dove ha sede il Congresso dei Deputati spagnolo?	Nel Palacio de las Cortes	Nel Palazzo della Zarzuela	Nel Palacio de Cibeles	Nel Palazzo della Moncloa
+POLITICS	Qual è la sede ufficiale di lavoro del capo del governo spagnolo?	Palazzo della Moncloa	Palazzo della Zarzuela	Palazzo Reale	Palacio de Santa Cruz
+POLITICS	Qual è la residenza del re di Spagna?	Palazzo della Zarzuela	Palazzo della Moncloa	Palazzo Reale di Madrid	Palazzo di El Pardo
+POLITICS	Quale organo interpreta la Costituzione e decide sui ricorsi di amparo?	Il Tribunale Costituzionale	Il Tribunale Supremo	L’Audiencia Nacional	Il Consiglio di Stato
+POLITICS	Quale istituzione difende i diritti dei cittadini nei confronti dell’amministrazione?	Il Difensore civico (Defensor del Pueblo)	La Corte dei conti	Il Consiglio di Stato	La Procura
+POLITICS	Quale organo controlla i conti e la gestione economica del settore pubblico spagnolo?	La Corte dei conti	La Banca di Spagna	Il Difensore civico	Il Consiglio di Stato
+POLITICS	Come si chiama l’organo di autogoverno dei giudici in Spagna?	Consiglio generale del potere giudiziario	Tribunale Supremo	Audiencia Nacional	Procura
+POLITICS	Chi approva in via definitiva la legge di bilancio dello Stato?	Le Cortes Generales	Il Consiglio dei ministri	Il re	La Corte dei conti
+POLITICS	Quante comunità autonome ha la Spagna?	17	15	16	19
+POLITICS	Quali due città spagnole hanno lo status di città autonoma?	Ceuta e Melilla	Ceuta e Palma	Melilla e Las Palmas	Ceuta e Santa Cruz
+POLITICS	Quale comunità autonoma ha lo Statuto di Guernica (Gernika)?	Paesi Baschi	Navarra	Galizia	Catalogna
+POLITICS	Quali due territori spagnoli hanno un regime fiscale foral (Concierto e Convenio económico)?	Paesi Baschi e Navarra	Catalogna e Galizia	Canarie e Baleari	Asturie e Cantabria
+POLITICS	Chi vinse le prime elezioni democratiche spagnole del 1977 alla guida dell’UCD?	Adolfo Suárez	Felipe González	Leopoldo Calvo-Sotelo	Manuel Fraga
+POLITICS	Chi è stato capo del governo spagnolo tra il 1982 e il 1996?	Felipe González	José María Aznar	Adolfo Suárez	Leopoldo Calvo-Sotelo
+POLITICS	Quale capo del governo ha guidato la Spagna tra il 1996 e il 2004?	José María Aznar	Mariano Rajoy	José Luis Rodríguez Zapatero	Felipe González
+POLITICS	Quale capo del governo è stato destituito dalla mozione di sfiducia del 2018?	Mariano Rajoy	José Luis Rodríguez Zapatero	José María Aznar	Leopoldo Calvo-Sotelo
+POLITICS	Come si chiamava prima del 1989 il partito oggi noto come Partito Popolare?	Alianza Popular	Unión de Centro Democrático	Centro Democrático y Social	Falange Española
+POLITICS	Quale partito spagnolo fu fondato nel 1879 da Pablo Iglesias Posse?	Il PSOE	Il PCE	Il PNV	Esquerra Republicana
+POLITICS	Quale partito, fondato da Adolfo Suárez, vinse le elezioni del 1977 e del 1979?	L’UCD	L’AP	Il PSOE	Il CDS
+POLITICS	Quale legge del 1976 smantellò il franchismo dall’interno e aprì la strada a elezioni democratiche?	La Legge per la riforma politica	La Legge di successione	La Legge di amnistia	La Legge organica dello Stato
+POLITICS	Come si chiamavano gli accordi economici e politici del 1977 tra governo, partiti e sindacati?	Patti della Moncloa	Patto del Majestic	Patto di Toledo	Patto di San Sebastián
+POLITICS	In che anno si tennero in Spagna le prime elezioni politiche democratiche dopo la dittatura?	1977	1975	1978	1979
+POLITICS	In che anno morì Francisco Franco?	1975	1969	1973	1978
+POLITICS	In che anno ci fu il tentato colpo di Stato del 23-F?	1981	1978	1979	1982
+POLITICS	Quale tenente colonnello fece irruzione nel Congresso dei Deputati il 23 febbraio 1981?	Antonio Tejero	Jaime Milans del Bosch	Alfonso Armada	Manuel Gutiérrez Mellado
+POLITICS	In che anno fu riconosciuto in Spagna il voto alle donne?	1931	1936	1945	1978
+POLITICS	Quale deputata difese nel 1931 il suffragio femminile contro Victoria Kent?	Clara Campoamor	Dolores Ibárruri	Margarita Nelken	Federica Montseny
+POLITICS	In che anno Felipe VI è stato proclamato re?	2014	2011	2012	2016
+POLITICS	Chi è l’erede alla Corona di Spagna?	La principessa Leonor	L’infanta Sofía	L’infanta Elena	L’infanta Cristina
+POLITICS	In quale mese si tennero le elezioni politiche spagnole del 2023?	Luglio	Aprile	Novembre	Dicembre
+POLITICS	In che anno si tenne il referendum del 1º ottobre in Catalogna?	2017	2014	2015	2019
+POLITICS	Quale partito fondò Pablo Iglesias nel 2014?	Podemos	Ciudadanos	Vox	Más País
+POLITICS	Quali due partiti hanno guidato il governo spagnolo tra il 1982 e il 2018?	PSOE e PP	PSOE e UCD	PP e Ciudadanos	PSOE e Podemos
+POLITICS	Qual è la comunità autonoma più popolosa della Spagna?	Andalusia	Catalogna	Madrid	Comunità Valenciana
+POLITICS	Qual è la comunità autonoma più estesa della Spagna?	Castiglia e León	Andalusia	Castiglia-La Mancia	Aragona
+POLITICS	Quale pensatore illuminista formulò la teoria della separazione dei poteri?	Montesquieu	Rousseau	Voltaire	Locke
+POLITICS	Quali sono i tre poteri classici dello Stato?	Legislativo, esecutivo e giudiziario	Politico, economico e militare	Monarchico, religioso e militare	Federale, statale e locale
+POLITICS	Chi scrisse «Il contratto sociale» (1762)?	Jean-Jacques Rousseau	Thomas Hobbes	John Locke	Montesquieu
+POLITICS	Chi scrisse «Leviatano» (1651)?	Thomas Hobbes	John Locke	Adam Smith	Machiavelli
+POLITICS	Chi scrisse «Il Principe»?	Niccolò Machiavelli	Tommaso Moro	Platone	Thomas Hobbes
+POLITICS	Chi pubblicò nel 1848 il «Manifesto del Partito Comunista»?	Karl Marx e Friedrich Engels	Lenin e Trockij	Proudhon e Bakunin	Rosa Luxemburg e Kautsky
+POLITICS	Chi scrisse «La ricchezza delle nazioni» (1776), opera fondativa del liberalismo economico?	Adam Smith	John Maynard Keynes	David Ricardo	Karl Marx
+POLITICS	In quale città nacque la democrazia nell’antica Grecia?	Atene	Sparta	Corinto	Tebe
+POLITICS	Come si chiama la tattica di prolungare un dibattito per bloccare un voto al Senato degli Stati Uniti?	Filibustering	Gerrymandering	Impeachment	Lobbying
+POLITICS	Come si chiama la manipolazione dei collegi elettorali a favore di un partito?	Gerrymandering	Filibustering	Impeachment	Chiusura del dibattito
+POLITICS	Come si chiama la procedura americana di destituzione di un alto funzionario, come il presidente?	Impeachment	Filibustering	Veto	Primarie
+POLITICS	Quale presidente degli Stati Uniti si dimise nel 1974 per lo scandalo Watergate?	Richard Nixon	Gerald Ford	Lyndon B. Johnson	Jimmy Carter
+POLITICS	Quanti grandi elettori servono per vincere la presidenza degli Stati Uniti?	270	218	300	538
+POLITICS	Quanti membri ha la Camera dei rappresentanti degli Stati Uniti?	435	100	270	538
+POLITICS	Quanti senatori ha il Congresso degli Stati Uniti?	100	50	435	538
+POLITICS	Quanti giudici siedono nella Corte suprema degli Stati Uniti?	9	7	11	12
+POLITICS	Ogni quanti anni viene rinnovata per intero la Camera dei rappresentanti americana?	2	4	6	8
+POLITICS	Quanti anni dura il mandato di un senatore americano?	6	2	4	8
+POLITICS	Quale emendamento della Costituzione americana limita i presidenti a due mandati?	Il 22º	Il 1º	Il 13º	Il 25º
+POLITICS	Come si chiamano le elezioni legislative americane che si tengono a metà del mandato presidenziale?	Elezioni di metà mandato (midterm)	Super Tuesday	Elezioni primarie	Collegio elettorale
+POLITICS	A quale indirizzo londinese vive e lavora il primo ministro britannico?	10 Downing Street	Buckingham Palace	Windsor Castle	Kensington Palace
+POLITICS	Come si chiamano le due camere del Parlamento britannico?	Camera dei Comuni e Camera dei Lord	Congresso e Senato	Bundestag e Bundesrat	Dáil e Seanad
+POLITICS	Chi fu la prima donna primo ministro del Regno Unito?	Margaret Thatcher	Theresa May	Liz Truss	Elisabetta II
+POLITICS	Chi fondò la Quinta Repubblica francese nel 1958?	Charles de Gaulle	François Mitterrand	Georges Pompidou	Jacques Chirac
+POLITICS	Quanti anni dura oggi il mandato del presidente francese?	5	4	6	7
+POLITICS	Come si chiama il parlamento federale tedesco?	Bundestag	Duma	Storting	Folketing
+POLITICS	Per quanti anni Angela Merkel è stata cancelliera della Germania?	16	8	12	20
+POLITICS	Come si chiama la camera bassa del parlamento russo?	Duma di Stato	Bundestag	Knesset	Reichstag
+POLITICS	Come si chiama il parlamento del Giappone?	Dieta nazionale (Kokkai)	Knesset	Duma	Majlis
+POLITICS	Quanti seggi ha la Knesset, il parlamento israeliano?	120	100	99	150
+POLITICS	Quale partito governa la Cina dal 1949?	Il Partito Comunista Cinese	Il Kuomintang	Il Partito Popolare Cinese	Il Partito Laburista
+POLITICS	Qual è la democrazia più popolosa del mondo?	India	Stati Uniti	Indonesia	Brasile
+POLITICS	Quanti membri ha il Consiglio federale, il governo della Svizzera?	7	5	9	12
+POLITICS	Come si chiama la riunione dei cardinali che elegge il papa?	Conclave	Sinodo	Concilio	Concistoro
+POLITICS	Quanti anni dura il mandato del presidente del Messico, senza possibilità di rielezione?	6	4	5	8
+POLITICS	Chi è stata la prima donna presidente del Messico?	Claudia Sheinbaum	Xóchitl Gálvez	Margarita Zavala	Josefina Vázquez Mota
+POLITICS	In quale paese anglofono il voto è obbligatorio, pena una multa?	Australia	Canada	Regno Unito	Nuova Zelanda
+POLITICS	Quale paese fu il primo a concedere il voto alle donne a livello nazionale, nel 1893?	Nuova Zelanda	Regno Unito	Stati Uniti	Finlandia
+POLITICS	Quale paese europeo riconobbe il voto alle donne a livello federale solo nel 1971?	Svizzera	Spagna	Francia	Italia
+POLITICS	In quale paese fu eletta nel 1960 la prima donna primo ministro del mondo?	Sri Lanka	India	Israele	Regno Unito
+POLITICS	Chi fu primo ministro di Israele tra il 1969 e il 1974?	Golda Meir	Tzipi Livni	Indira Gandhi	Benazir Bhutto
+POLITICS	Quale sistema elettorale elegge ogni deputato britannico a maggioranza semplice nel proprio collegio?	Maggioritario a turno unico	Proporzionale	Voto singolo trasferibile	Doppio turno
+POLITICS	Come si chiama il sistema con cui il presidente americano è eletto dai grandi elettori dei singoli Stati?	Collegio elettorale	Voto diretto	Doppio turno	Camera dei rappresentanti
+POLITICS	Come si chiamano le votazioni interne con cui i partiti americani scelgono i propri candidati?	Primarie	Collegio elettorale	Elezioni di metà mandato	Veto presidenziale
+POLITICS	Che cosa significa la parola «sovranità»?	Il potere supremo di uno Stato sul proprio territorio	La capacità di un paese di esportare	Il diritto di eleggere un presidente	Un accordo tra due Stati
+POLITICS	Che cos’è un colpo di Stato?	La presa del potere illegale con la forza	L’elezione anticipata di un presidente	La riforma della Costituzione	La votazione di una mozione di sfiducia
+POLITICS	Che cos’è una mozione di sfiducia?	Una procedura per togliere la fiducia a un governo	L’elezione di un nuovo presidente dell’assemblea	Un voto per approvare il bilancio	La riforma della Costituzione
+POLITICS	Che cos’è il «voto di qualità»?	Il voto che risolve una parità in una votazione	Il voto dei membri più anziani	Un doppio voto per il presidente di seduta	Il voto segreto in parlamento
+POLITICS	Che cos’è un «veto» in politica?	Il diritto di respingere o bloccare una decisione	Un tipo di elezione	Una legge approvata dal parlamento	Un accordo tra paesi
+POLITICS	Come si chiama il sistema politico in cui il potere è detenuto da un partito o da un capo senza reale competizione elettorale?	Autoritarismo	Federalismo	Bicameralismo	Parlamentarismo
+POLITICS	Come si chiama il sistema in cui il territorio è diviso in Stati dotati di una certa autonomia, come negli Stati Uniti o in Germania?	Federalismo	Centralismo	Assolutismo	Teocrazia
+POLITICS	Come si chiama un parlamento con due camere?	Bicamerale	Monocamerale	Federale	Corporativo
+POLITICS	Quale paese ha un parlamento monocamerale?	Svezia	Stati Uniti	Regno Unito	Francia
+POLITICS	Chi è il capo dello Stato in una monarchia parlamentare come la Spagna o il Regno Unito?	Il monarca	Il primo ministro	Il presidente del parlamento	La Corte suprema
+POLITICS	Quale paese è una monarchia parlamentare in cui l’imperatore è solo un simbolo dello Stato?	Giappone	Cina	Thailandia	Corea del Sud
+POLITICS	Quale sistema di governo ha un presidente che è insieme capo dello Stato e del governo, come negli Stati Uniti?	Presidenzialismo	Parlamentarismo	Monarchia parlamentare	Teocrazia
+POLITICS	Quale paese è una teocrazia con il papa come capo di Stato?	Città del Vaticano	Monaco	Andorra	San Marino
+GEOPOLITICS	In che anno sono state fondate le Nazioni Unite?	1945	1919	1948	1950
+GEOPOLITICS	In quale città ha sede principale l’ONU?	New York	Ginevra	Parigi	Washington
+GEOPOLITICS	Quanti membri ha il Consiglio di sicurezza dell’ONU?	15	5	10	20
+GEOPOLITICS	Quale di questi paesi è membro permanente del Consiglio di sicurezza dell’ONU?	Francia	Germania	Giappone	India
+GEOPOLITICS	Quanti membri permanenti con diritto di veto ha il Consiglio di sicurezza dell’ONU?	5	3	7	10
+GEOPOLITICS	Quale documento adottò l’ONU nel 1948 sui diritti fondamentali di ogni persona?	La Dichiarazione universale dei diritti umani	La Dichiarazione dei diritti della Virginia	La Convenzione di Ginevra	Il Patto di San José
+GEOPOLITICS	Come si chiamano i soldati dell’ONU che mantengono la pace nelle zone di conflitto?	Caschi blu	Berretti verdi	Caschi bianchi	Berretti rossi
+GEOPOLITICS	Quale Stato, oltre alla Palestina, ha lo status di osservatore permanente all’ONU?	La Santa Sede	Taiwan	Kosovo	Groenlandia
+GEOPOLITICS	In quale città ha sede l’Organizzazione mondiale della sanità?	Ginevra	New York	Bruxelles	Vienna
+GEOPOLITICS	Dove hanno sede FMI e Banca mondiale?	Washington	New York	Ginevra	Londra
+GEOPOLITICS	Dove ha sede l’UNESCO?	Parigi	Roma	New York	Vienna
+GEOPOLITICS	Dove ha sede la FAO, l’agenzia alimentare dell’ONU?	Roma	Ginevra	Parigi	Nairobi
+GEOPOLITICS	Dove ha sede l’OPEC?	Vienna	Riad	Ginevra	Dubai
+GEOPOLITICS	Dove ha sede l’Unione africana?	Addis Abeba	Nairobi	Il Cairo	Johannesburg
+GEOPOLITICS	In quale città ha sede l’ASEAN, l’associazione delle nazioni del Sud-est asiatico?	Giacarta	Singapore	Bangkok	Manila
+GEOPOLITICS	Dove ha sede la Lega araba?	Il Cairo	Riad	Beirut	Amman
+GEOPOLITICS	Dove ha sede la Corte penale internazionale?	L’Aia	Ginevra	New York	Roma
+GEOPOLITICS	Dove ha sede la Corte europea dei diritti dell’uomo?	Strasburgo	L’Aia	Lussemburgo	Ginevra
+GEOPOLITICS	In quale città ha sede la Corte di giustizia dell’Unione europea?	Lussemburgo	Bruxelles	Strasburgo	L’Aia
+GEOPOLITICS	Dove ha sede la Banca centrale europea?	Francoforte	Bruxelles	Lussemburgo	Parigi
+GEOPOLITICS	In quale città francese si tengono le sessioni plenarie del Parlamento europeo?	Strasburgo	Parigi	Lione	Lilla
+GEOPOLITICS	Dove ha sede la NATO?	Bruxelles	Washington	Londra	L’Aia
+GEOPOLITICS	In che anno fu firmato il Trattato del Nord Atlantico che creò la NATO?	1949	1945	1955	1961
+GEOPOLITICS	Quale articolo del trattato della NATO stabilisce che un attacco a un alleato è un attacco a tutti?	L’articolo 5	L’articolo 1	L’articolo 3	L’articolo 10
+GEOPOLITICS	Dopo quale evento la NATO invocò per la prima volta l’articolo 5, nel 2001?	Gli attentati dell’11 settembre	La guerra del Kosovo	La guerra del Golfo	La caduta del muro di Berlino
+GEOPOLITICS	Quanti paesi compongono la NATO dopo l’ingresso della Svezia nel 2024?	32	30	31	33	2028-12-31		2026-10
+GEOPOLITICS	Quale paese nordico è entrato nella NATO nel 2023 abbandonando la sua storica neutralità?	Finlandia	Norvegia	Danimarca	Islanda
+GEOPOLITICS	In che anno la Spagna è entrata nella NATO?	1982	1975	1986	1992
+GEOPOLITICS	In che anno si tenne il referendum sulla permanenza della Spagna nella NATO?	1986	1982	1978	1992
+GEOPOLITICS	In che anno la Spagna è entrata nella Comunità economica europea?	1986	1978	1982	1992
+GEOPOLITICS	Come si chiamava l’alleanza militare del blocco sovietico, rivale della NATO?	Patto di Varsavia	Patto di Baghdad	Komintern	Triplice Alleanza
+GEOPOLITICS	Quale programma di aiuti americano contribuì a ricostruire l’Europa occidentale dopo la seconda guerra mondiale?	Piano Marshall	Dottrina Truman	New Deal	Piano Dawes
+GEOPOLITICS	Quale politico britannico rese popolare nel 1946 l’espressione «cortina di ferro»?	Winston Churchill	Clement Attlee	Harold Macmillan	Neville Chamberlain
+GEOPOLITICS	In che anno ci fu la crisi dei missili di Cuba?	1962	1959	1961	1965
+GEOPOLITICS	In che anno cadde il muro di Berlino?	1989	1961	1985	1991
+GEOPOLITICS	In che anno fu sciolta l’Unione Sovietica?	1991	1989	1985	1993
+GEOPOLITICS	Quale data si celebra in Germania come Giorno dell’Unità?	3 ottobre	9 novembre	8 maggio	1º gennaio
+GEOPOLITICS	Quale trattato del 1992 ha creato l’Unione europea?	Trattato di Maastricht	Trattati di Roma	Trattato di Lisbona	Trattato di Nizza
+GEOPOLITICS	In che anno furono firmati i Trattati di Roma che portarono alla Comunità economica europea?	1957	1951	1945	1965
+GEOPOLITICS	Quale di questi paesi era membro fondatore della Comunità economica europea nel 1957?	Lussemburgo	Spagna	Regno Unito	Danimarca
+GEOPOLITICS	Quali due materie prime unirono nel 1951 i sei paesi della CECA, antenata dell’UE?	Carbone e acciaio	Petrolio e gas	Grano e carne	Uranio e acqua
+GEOPOLITICS	In che anno i britannici votarono per referendum l’uscita dall’Unione europea?	2016	2014	2018	2020
+GEOPOLITICS	Quanti Stati membri ha l’Unione europea dopo la Brexit?	27	25	28	30	2028-12-31		2026-10
+GEOPOLITICS	Quante stelle ha la bandiera dell’Unione europea?	12	27	15	25
+GEOPOLITICS	Quale opera di Beethoven ispira l’inno dell’Unione europea?	La Nona Sinfonia (Inno alla gioia)	La Quinta Sinfonia	Per Elisa	La Sonata al chiaro di luna
+GEOPOLITICS	In quale giorno si celebra la Festa dell’Europa?	9 maggio	1º maggio	8 maggio	25 marzo
+GEOPOLITICS	Quale istituzione europea ha il diritto di iniziativa per proporre le leggi dell’UE?	La Commissione europea	Il Parlamento europeo	Il Consiglio europeo	La Banca centrale europea
+GEOPOLITICS	Quanti eurodeputati ha il Parlamento europeo dalle elezioni del 2024?	720	705	751	700	2029-06-30		2026-10
+GEOPOLITICS	Ogni quanti anni vengono eletti gli eurodeputati?	5	4	6	3
+GEOPOLITICS	Quale paese ha adottato l’euro il 1º gennaio 2026?	Bulgaria	Romania	Polonia	Ungheria
+GEOPOLITICS	Quale paese ha adottato l’euro il 1º gennaio 2023?	Croazia	Bulgaria	Polonia	Romania
+GEOPOLITICS	Quale paese dell’UE mantiene una deroga rispetto allo spazio Schengen?	Irlanda	Portogallo	Grecia	Austria
+GEOPOLITICS	Quando le banconote e le monete in euro hanno iniziato a circolare fisicamente?	1º gennaio 2002	1º gennaio 1999	1º gennaio 1993	1º gennaio 2005
+GEOPOLITICS	Quale stretto collega il Golfo Persico al Golfo di Oman?	Stretto di Hormuz	Stretto di Malacca	Bab el-Mandeb	Bosforo
+GEOPOLITICS	Quale stretto separa la Spagna dal Marocco?	Stretto di Gibilterra	Stretto di Messina	Dardanelli	Stretto di Bonifacio
+GEOPOLITICS	Quanto è largo approssimativamente, in chilometri, il punto più stretto dello Stretto di Gibilterra?	14	5	30	60
+GEOPOLITICS	Quale stretto divide Istanbul tra Europa e Asia?	Bosforo	Dardanelli	Stretto di Messina	Stretto di Hormuz
+GEOPOLITICS	Quale stretto tra Sumatra e la penisola malese è una delle rotte marittime più trafficate del mondo?	Stretto di Malacca	Stretto di Hormuz	Stretto di Bering	Stretto di Magellano
+GEOPOLITICS	Quale stretto collega il Mar Rosso al Golfo di Aden?	Bab el-Mandeb	Stretto di Hormuz	Stretto di Malacca	Stretto di Gibilterra
+GEOPOLITICS	Quali due paesi separa lo Stretto di Bering?	Russia e Stati Uniti	Giappone e Corea	Regno Unito e Francia	Canada e Groenlandia
+GEOPOLITICS	Quale canale collega il Mar Mediterraneo al Mar Rosso?	Canale di Suez	Canale di Panama	Canale di Corinto	Canale di Kiel
+GEOPOLITICS	In che anno fu inaugurato il Canale di Suez?	1869	1914	1895	1922
+GEOPOLITICS	Quale canale collega l’Atlantico al Pacifico in America centrale?	Canale di Panama	Canale di Suez	Canale del Nicaragua	Canale di Corinto
+GEOPOLITICS	In che anno fu inaugurato il Canale di Panama?	1914	1869	1903	1925
+GEOPOLITICS	In che anno il Canale di Panama passò interamente sotto il controllo panamense?	1999	1977	1989	2005
+GEOPOLITICS	Quale convenzione del 1936 regola il passaggio delle navi da guerra negli stretti turchi?	Convenzione di Montreux	Convenzione di Ginevra	Trattato di Losanna	Convenzione di Vienna
+GEOPOLITICS	Quale arcipelago del Mar Cinese Meridionale è rivendicato da Cina, Vietnam, Filippine, Malaysia, Brunei e Taiwan?	Isole Spratly	Isole Senkaku	Isole Curili	Isole Falkland
+GEOPOLITICS	Quali isole del Mar Cinese Orientale sono contese tra Giappone e Cina?	Senkaku (Diaoyu)	Spratly	Curili	Okinawa
+GEOPOLITICS	Quale arcipelago si contendono Giappone e Russia dal 1945?	Isole Curili	Isole Senkaku	Sachalin	Isole Ryūkyū
+GEOPOLITICS	In che anno si combatté la guerra delle Falkland tra Argentina e Regno Unito?	1982	1978	1980	1985
+GEOPOLITICS	Quale trattato cedette Gibilterra alla Gran Bretagna nel 1713?	Trattato di Utrecht	Trattato di Tordesillas	Pace di Vestfalia	Trattato di Versailles
+GEOPOLITICS	Quale isolotto fu teatro di una crisi tra Spagna e Marocco nel 2002?	Perejil	Alborán	Isole Chafarinas	Isole Columbretes
+GEOPOLITICS	Quale territorio fu colonia spagnola fino al 1975 ed è oggi conteso tra Marocco e Fronte Polisario?	Sahara Occidentale	Ifni	Guinea Equatoriale	Capo Juby
+GEOPOLITICS	Quale evento del 1975 mandò migliaia di marocchini nel Sahara Occidentale?	La Marcia Verde	La marcia su Roma	La marcia del sale	La Lunga Marcia
+GEOPOLITICS	Da quale paese il Kosovo dichiarò l’indipendenza nel 2008?	Serbia	Albania	Macedonia del Nord	Bosnia ed Erzegovina
+GEOPOLITICS	Quale di questi paesi dell’UE non riconosce l’indipendenza del Kosovo?	Spagna	Germania	Francia	Italia	2028-12-31		2026-10
+GEOPOLITICS	In che anno la Russia ha annesso la penisola di Crimea?	2014	2008	2018	2022
+GEOPOLITICS	In quale data la Russia ha lanciato l’invasione su larga scala dell’Ucraina?	24 febbraio 2022	24 febbraio 2014	22 giugno 2022	1º settembre 2021
+GEOPOLITICS	Quale territorio separatista filorusso esiste all’interno della Moldavia?	Transnistria	Abcasia	Ossezia del Sud	Nagorno-Karabakh
+GEOPOLITICS	In quale paese si trovano l’Abcasia e l’Ossezia del Sud?	Georgia	Armenia	Azerbaigian	Moldavia
+GEOPOLITICS	Quali due paesi si sono scontrati per decenni per il territorio del Nagorno-Karabakh?	Armenia e Azerbaigian	Georgia e Russia	Iran e Iraq	Turchia e Grecia
+GEOPOLITICS	Quale exclave russa, tra Polonia e Lituania, ha accesso al Mar Baltico?	Kaliningrad	Crimea	Sebastopoli	Transnistria
+GEOPOLITICS	Quale di questi paesi NON ha coste sul Mar Nero?	Moldavia	Romania	Turchia	Georgia
+GEOPOLITICS	In che anno la Turchia invase il nord di Cipro?	1974	1964	1983	1960
+GEOPOLITICS	Quale città è la capitale divisa di Cipro?	Nicosia	Limassol	Pafo	Larnaca
+GEOPOLITICS	Quale accordo del 1995 pose fine alla guerra in Bosnia?	Accordi di Dayton	Accordi di Camp David	Accordi di Oslo	Atto finale di Helsinki
+GEOPOLITICS	Quale accordo del 1998 pose fine al conflitto armato in Irlanda del Nord?	Accordo del Venerdì Santo	Accordo di Sunningdale	Accordo anglo-irlandese	Trattato di Dublino
+GEOPOLITICS	Quale accordo segreto del 1916 spartì il Medio Oriente tra Gran Bretagna e Francia?	Accordi Sykes-Picot	Dichiarazione Balfour	Trattato di Losanna	Trattato di Versailles
+GEOPOLITICS	In che anno fu pubblicata la Dichiarazione Balfour, favorevole a un «focolare nazionale per il popolo ebraico» in Palestina?	1917	1905	1922	1948
+GEOPOLITICS	In che anno fu proclamato lo Stato di Israele?	1948	1945	1956	1967
+GEOPOLITICS	In che anno ci fu la guerra dei Sei giorni?	1967	1956	1973	1982
+GEOPOLITICS	Quale paese arabo fu il primo a fare la pace con Israele, nel 1979?	Egitto	Giordania	Siria	Libano
+GEOPOLITICS	In che anno furono firmati gli accordi di Oslo tra Israele e OLP?	1993	1978	1987	2000
+GEOPOLITICS	Quale organizzazione governa di fatto la Striscia di Gaza dal 2007?	Hamas	Fatah	Hezbollah	Jihad islamica
+GEOPOLITICS	In quale data del 2023 Hamas lanciò l’attacco a Israele che ha innescato la guerra di Gaza?	7 ottobre	11 settembre	24 febbraio	1º ottobre
+GEOPOLITICS	Quale paese del Golfo firmò gli Accordi di Abramo con Israele nel 2020?	Emirati Arabi Uniti	Arabia Saudita	Qatar	Kuwait
+GEOPOLITICS	Quale presidente siriano fu rovesciato nel dicembre 2024?	Bashar al-Assad	Hafez al-Assad	Muammar Gheddafi	Saddam Hussein
+GEOPOLITICS	In quale paese cominciò alla fine del 2010 la Primavera araba?	Tunisia	Egitto	Libia	Siria
+GEOPOLITICS	In che anno trionfò la rivoluzione islamica in Iran?	1979	1953	1969	1989
+GEOPOLITICS	Quale paese invase l’Iraq nel 1990 dando inizio alla guerra del Golfo?	Kuwait	Iran	Arabia Saudita	Siria
+GEOPOLITICS	In che anno gli Stati Uniti e una coalizione internazionale invasero l’Iraq?	2003	1991	1998	2006
+GEOPOLITICS	In quale arcipelago si tenne nel 2003 il vertice tra Bush, Blair e Aznar prima della guerra in Iraq?	Azzorre	Canarie	Baleari	Madeira
+GEOPOLITICS	In quale paese fu ucciso Osama bin Laden nel 2011?	Pakistan	Afghanistan	Yemen	Sudan
+GEOPOLITICS	In che anno gli Stati Uniti si ritirarono dall’accordo sul nucleare iraniano (JCPOA) durante il primo mandato di Trump?	2018	2015	2016	2020
+GEOPOLITICS	In che anno i talebani hanno ripreso il potere in Afghanistan?	2021	2014	2019	2023
+GEOPOLITICS	Quali due paesi si affrontarono nella guerra di Corea (1950-1953)?	Corea del Nord e Corea del Sud	Vietnam del Nord e Vietnam del Sud	Cina e Taiwan	Giappone e Corea del Sud
+GEOPOLITICS	Quale parallelo divise la penisola coreana dopo la seconda guerra mondiale?	Il 38º	Il 17º	Il 49º	Il 30º
+GEOPOLITICS	Quale parallelo divise il Vietnam tra il 1954 e il 1975?	Il 17º	Il 38º	Il 49º	Il 25º
+GEOPOLITICS	In che anno fu firmato l’armistizio che pose fine alla guerra di Corea?	1953	1950	1945	1960
+GEOPOLITICS	In che anno cadde Saigon, ponendo fine alla guerra del Vietnam?	1975	1968	1973	1980
+GEOPOLITICS	Dopo quale evento il governo della Repubblica di Cina si rifugiò a Taiwan nel 1949?	La vittoria comunista nella guerra civile cinese	L’invasione giapponese	L’invasione sovietica della Manciuria	La sconfitta nella guerra di Corea
+GEOPOLITICS	In che anno il Regno Unito restituì Hong Kong alla Cina?	1997	1984	1999	2008
+GEOPOLITICS	A quale paese apparteneva Macao prima della restituzione alla Cina nel 1999?	Portogallo	Spagna	Regno Unito	Paesi Bassi
+GEOPOLITICS	Chi ideò la formula «un paese, due sistemi» per Hong Kong e Macao?	Deng Xiaoping	Mao Zedong	Chiang Kai-shek	Zhou Enlai
+GEOPOLITICS	Come si chiama la linea con cui la Cina rivendica gran parte del Mar Cinese Meridionale?	Linea dei nove tratti	Linea Durand	Linea Maginot	Linea di controllo
+GEOPOLITICS	Quale ambizioso piano globale di infrastrutture ha lanciato la Cina nel 2013?	Nuova Via della Seta («Belt and Road»)	Piano Marshall	Agenda 2030	Green Deal
+GEOPOLITICS	Quale regione himalayana è contesa tra India, Pakistan e Cina?	Kashmir	Tibet	Punjab	Sikkim
+GEOPOLITICS	In che anno India e Pakistan ottennero l’indipendenza dal Regno Unito?	1947	1945	1950	1971
+GEOPOLITICS	In che anno il Bangladesh divenne indipendente dal Pakistan?	1971	1947	1965	1984
+GEOPOLITICS	Quale paese occupò Timor Est tra il 1975 e il 1999?	Indonesia	Malaysia	Filippine	Australia
+GEOPOLITICS	Quale paese è diventato nel 2025 l’undicesimo membro dell’ASEAN?	Timor Est	Papua Nuova Guinea	Sri Lanka	Bangladesh
+GEOPOLITICS	Quali quattro paesi formano il dialogo di sicurezza noto come Quad?	Stati Uniti, Giappone, India e Australia	Stati Uniti, Cina, Russia e India	Giappone, Corea del Sud, Cina e Taiwan	Stati Uniti, Regno Unito, Canada e Francia
+GEOPOLITICS	Quale patto di sicurezza del 2021 tra Australia, Regno Unito e Stati Uniti include sottomarini a propulsione nucleare?	AUKUS	Quad	ANZUS	Five Eyes
+GEOPOLITICS	Quale di questi paesi fa parte dell’alleanza di intelligence Five Eyes?	Nuova Zelanda	Germania	Giappone	Francia
+GEOPOLITICS	Quale di questi paesi è membro del G7?	Canada	Spagna	Australia	Corea del Sud
+GEOPOLITICS	Quale paese fu sospeso dal G8 nel 2014 dopo l’annessione della Crimea?	Russia	Italia	Canada	Giappone
+GEOPOLITICS	Quale organizzazione africana è entrata nel G20 come membro permanente nel 2023?	L’Unione africana	La Lega araba	L’ASEAN	La CEDEAO
+GEOPOLITICS	Quale paese ha ospitato nel 2025 il primo vertice del G20 in Africa?	Sudafrica	Nigeria	Egitto	Kenya
+GEOPOLITICS	Quale paese si è unito al gruppo BRIC nel 2010 trasformandolo in BRICS?	Sudafrica	Indonesia	Messico	Turchia
+GEOPOLITICS	Quale di questi paesi è membro fondatore del Mercosur?	Uruguay	Cile	Perù	Colombia
+GEOPOLITICS	Quale accordo di libero scambio tra Stati Uniti, Canada e Messico è entrato in vigore nel 1994?	NAFTA	FTAA	Mercosur	CAFTA
+GEOPOLITICS	Dove ha sede l’Organizzazione mondiale del commercio?	Ginevra	New York	Bruxelles	Londra
+GEOPOLITICS	Dove ha sede l’OCSE?	Parigi	Ginevra	Bruxelles	Vienna
+GEOPOLITICS	Dove ha sede l’Organizzazione degli Stati americani?	Washington	Panama	New York	Brasilia
+GEOPOLITICS	In quale città ha sede l’Interpol?	Lione	Parigi	Bruxelles	L’Aia
+GEOPOLITICS	In quale città ha sede l’Europol?	L’Aia	Bruxelles	Lussemburgo	Vienna
+GEOPOLITICS	Come si chiama l’agenzia europea della guardia di frontiera e costiera, con sede a Varsavia?	Frontex	Europol	Eurojust	Interpol
+GEOPOLITICS	Quale conferenza del 1884-1885 regolò la spartizione coloniale dell’Africa?	Conferenza di Berlino	Congresso di Vienna	Conferenza di Jalta	Conferenza di Potsdam
+GEOPOLITICS	Quale anno è noto come «Anno dell’Africa» per l’indipendenza di 17 paesi?	1960	1945	1975	1990
+GEOPOLITICS	In che anno Nelson Mandela fu eletto presidente del Sudafrica?	1994	1990	1991	1999
+GEOPOLITICS	In che anno ci fu il genocidio in Ruanda?	1994	1984	1998	2003
+GEOPOLITICS	Quali tre paesi del Sahel hanno formato l’Alleanza degli Stati del Sahel e lasciato la CEDEAO?	Mali, Burkina Faso e Niger	Ciad, Mauritania e Senegal	Nigeria, Ghana e Costa d’Avorio	Sudan, Etiopia ed Eritrea
+GEOPOLITICS	Quale fiume è al centro della disputa sulla Grande diga della Rinascita etiope tra Etiopia ed Egitto?	Il Nilo	Il Niger	Il Congo	Lo Zambesi
+GEOPOLITICS	Quale paese africano produce più della metà del cobalto mondiale?	Repubblica Democratica del Congo	Zambia	Sudafrica	Namibia
+GEOPOLITICS	Quali città spagnole si trovano in Nord Africa?	Ceuta e Melilla	Ceuta e Tangeri	Melilla e Tetuán	Ceuta e Orano
+GEOPOLITICS	Quale dottrina americana del 1823 proclamava «l’America agli americani»?	Dottrina Monroe	Dottrina Truman	Dottrina Reagan	Dottrina Carter
+GEOPOLITICS	Quale paese sudamericano perse l’accesso al mare dopo la guerra del Pacifico (1879-1884)?	Bolivia	Paraguay	Perù	Ecuador
+GEOPOLITICS	In quale paese gli Stati Uniti possiedono la base navale di Guantánamo?	Cuba	Panama	Haiti	Porto Rico
+GEOPOLITICS	Quale regione ricca di petrolio rivendica il Venezuela alla Guyana?	Essequibo (Guayana Esequiba)	La Guajira	Arauca	Chaco
+GEOPOLITICS	In che anno il governo colombiano firmò l’accordo di pace con le FARC?	2016	2002	2010	2022
+GEOPOLITICS	Quale paese centroamericano abolì l’esercito nel 1948?	Costa Rica	Nicaragua	Honduras	El Salvador
+GEOPOLITICS	Dove fu concordato nel 1944 il sistema monetario che creò FMI e Banca mondiale?	Bretton Woods	Jalta	Davos	Maastricht
+GEOPOLITICS	Quale paese è il primo produttore mondiale di petrolio greggio?	Stati Uniti	Arabia Saudita	Russia	Iran
+GEOPOLITICS	Quale paese ha le maggiori riserve di petrolio accertate al mondo secondo le statistiche dell’OPEC?	Venezuela	Arabia Saudita	Iran	Canada
+GEOPOLITICS	Quale grande produttore non membro dell’OPEC guida con l’Arabia Saudita il gruppo OPEC+?	Russia	Stati Uniti	Norvegia	Canada
+GEOPOLITICS	Quale paese sudamericano era membro fondatore dell’OPEC nel 1960?	Venezuela	Brasile	Argentina	Colombia
+GEOPOLITICS	Quale paese è il primo produttore mondiale di uranio?	Kazakistan	Canada	Australia	Russia
+GEOPOLITICS	Quale paese concentra gran parte della produzione e raffinazione di terre rare nel mondo?	Cina	Stati Uniti	Australia	Brasile
+GEOPOLITICS	Quali tre paesi formano il «triangolo del litio» sudamericano?	Argentina, Bolivia e Cile	Perù, Brasile e Colombia	Cile, Perù ed Ecuador	Bolivia, Paraguay e Uruguay
+GEOPOLITICS	Quale isola asiatica produce la maggior parte dei chip più avanzati del mondo?	Taiwan	Giappone	Singapore	Filippine
+GEOPOLITICS	Quali gasdotti sul fondo del Mar Baltico furono sabotati nel settembre 2022?	Nord Stream	Yamal	TurkStream	Medgaz
+GEOPOLITICS	Quale paese rifornisce di gas la Spagna attraverso il gasdotto Medgaz?	Algeria	Russia	Norvegia	Libia
+GEOPOLITICS	Qual è il confine terrestre più lungo del mondo?	Canada–Stati Uniti	Russia–Kazakistan	Cina–Mongolia	Argentina–Cile
+GEOPOLITICS	Quanti fusi orari ha la Russia?	11	7	9	13
+GEOPOLITICS	Quale paese ha il maggior numero di fusi orari al mondo, territori d’oltremare compresi?	Francia	Russia	Stati Uniti	Regno Unito
+GEOPOLITICS	Quale paese ha superato la Cina nel 2023 diventando il più popoloso del mondo?	India	Stati Uniti	Indonesia	Pakistan
+GEOPOLITICS	Qual è il paese più piccolo del mondo per superficie?	Città del Vaticano	Monaco	San Marino	Liechtenstein
+GEOPOLITICS	A quale paese appartiene l’isola della Groenlandia?	Danimarca	Norvegia	Islanda	Canada
+GEOPOLITICS	Quale trattato del 1959 riserva l’Antartide a scopi pacifici e alla ricerca scientifica?	Trattato antartico	Protocollo di Kyoto	Convenzione di Montreux	Trattato artico
+GEOPOLITICS	Quale città brasiliana ha ospitato il vertice sul clima COP30 nel 2025?	Belém	Rio de Janeiro	Brasilia	San Paolo
+GEOPOLITICS	Quale convenzione del 1951 stabilisce chi ha diritto allo status di rifugiato?	Convenzione di Ginevra	Convenzione di Vienna	Patto di Marrakech	Convenzione di Dublino
+GEOPOLITICS	Quale articolo della Costituzione giapponese del 1947 rinuncia alla guerra?	L’articolo 9	L’articolo 1	L’articolo 5	L’articolo 14
+GEOPOLITICS	Quale paese europeo è noto per la sua storica neutralità e non appartiene né all’UE né alla NATO?	Svizzera	Austria	Svezia	Belgio
