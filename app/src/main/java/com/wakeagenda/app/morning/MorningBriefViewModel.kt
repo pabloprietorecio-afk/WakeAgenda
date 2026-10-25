@@ -124,6 +124,30 @@ class MorningBriefViewModel @Inject constructor(
     private var speechJob: Job? = null
     private var newsJob: Job? = null
 
+    init {
+        // Otra alarma toma el control: se calla la voz, se paran las noticias y la radio, y el resumen queda listo
+        // para empezar de cero cuando se supere el reto de la nueva alarma.
+        viewModelScope.launch {
+            var seen = com.wakeagenda.app.alarm.RingingState.session.value
+            com.wakeagenda.app.alarm.RingingState.session.collect { session ->
+                if (session != seen) {
+                    seen = session
+                    resetForNewAlarm()
+                }
+            }
+        }
+    }
+
+    private fun resetForNewAlarm() {
+        speechJob?.cancel()
+        newsJob?.cancel()
+        speaker?.shutdown()
+        speaker = null
+        radioPlayer.stop()
+        started = false
+        _state.value = MorningUiState()
+    }
+
     /** Idempotente: se llama al terminar el reto y prepara el resumen del día. */
     fun start(alarmId: Long) {
         if (started) return

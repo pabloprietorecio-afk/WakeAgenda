@@ -45,6 +45,27 @@ class AlarmRingViewModel @Inject constructor(
 
     private var loadedAlarmId: Long? = null
 
+    init {
+        // Si empieza otra alarma mientras esta pantalla sigue abierta (reto a medias, en silencio o en el resumen),
+        // la nueva toma el control: se descarta lo anterior y se empieza un reto nuevo. Se observa aquí y no en la
+        // pantalla para que funcione también cuando la app está en segundo plano.
+        viewModelScope.launch {
+            var seen = RingingState.session.value
+            RingingState.session.collect { session ->
+                if (session != seen) {
+                    seen = session
+                    RingingState.alarmId.value?.let { restart(it) }
+                }
+            }
+        }
+    }
+
+    /** Empieza un reto nuevo para [alarmId] aunque ya hubiera uno cargado. */
+    fun restart(alarmId: Long) {
+        loadedAlarmId = null
+        load(alarmId)
+    }
+
     /** Idempotente: si ya está cargada esa alarma no reinicia el progreso del reto. */
     fun load(alarmId: Long) {
         if (loadedAlarmId == alarmId) return

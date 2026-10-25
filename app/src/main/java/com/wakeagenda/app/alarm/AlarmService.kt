@@ -38,6 +38,7 @@ class AlarmService : Service() {
 
     @Inject lateinit var repository: AlarmRepository
     @Inject lateinit var scheduler: AlarmScheduler
+    @Inject lateinit var radioPlayer: com.wakeagenda.app.morning.RadioPlayer
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val handler = Handler(Looper.getMainLooper())
@@ -91,6 +92,15 @@ class AlarmService : Service() {
     }
 
     private fun startRinging(alarmId: Long) {
+        // La alarma nueva toma el control: lo que quedara de la anterior (sonido, vibración, plazo de 15 min,
+        // bloqueo de CPU) y la radio del resumen matutino se cierran antes de empezar.
+        timeoutRunnable?.let(handler::removeCallbacks)
+        timeoutRunnable = null
+        soundPlayer.stop()
+        getSystemService(VibratorManager::class.java).defaultVibrator.cancel()
+        wakeLock?.takeIf { it.isHeld }?.release()
+        wakeLock = null
+        radioPlayer.stop()
         currentAlarmId = alarmId
         startedAtMillis = android.os.SystemClock.elapsedRealtime()
         if (!screenOffRegistered) {

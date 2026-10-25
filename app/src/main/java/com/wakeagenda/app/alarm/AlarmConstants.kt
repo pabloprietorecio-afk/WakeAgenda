@@ -43,9 +43,19 @@ object RingingState {
     private val _alarmId = MutableStateFlow<Long?>(null)
     val alarmId: StateFlow<Long?> = _alarmId.asStateFlow()
 
+    private val _session = MutableStateFlow(0)
+    /**
+     * Número de la «sesión» de alarma: sube cada vez que EMPIEZA a sonar una alarma (también si otra seguía abierta).
+     * Las pantallas lo observan para descartar lo de la alarma anterior (reto a medias, resumen, radio, voz)
+     * y empezar de cero con la nueva.
+     */
+    val session: StateFlow<Int> = _session.asStateFlow()
+
     fun set(id: Long?) {
         _alarmId.value = id
         _muted.value = false
+        // Después de fijar el id: quien reacciona al cambio de sesión ya ve la alarma nueva.
+        if (id != null) _session.value += 1
     }
 
     private val _muted = MutableStateFlow(false)

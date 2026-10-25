@@ -37,6 +37,8 @@ class AlarmActivity : ComponentActivity() {
     private val briefViewModel: MorningBriefViewModel by viewModels()
     @javax.inject.Inject lateinit var userPrefs: com.wakeagenda.app.data.prefs.UserPrefs
     private var sawRinging = false
+    /** Última alarma conocida: la que suena ahora o, durante el resumen, la que se acaba de apagar. */
+    private var lastAlarmId = -1L
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LanguageManager.wrap(newBase))
@@ -54,12 +56,17 @@ class AlarmActivity : ComponentActivity() {
             override fun handleOnBackPressed() = Unit
         })
 
-        viewModel.load(alarmIdFrom(intent))
+        lastAlarmId = alarmIdFrom(intent)
+        viewModel.load(lastAlarmId)
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 RingingState.alarmId.collect { id ->
-                    if (id != null) sawRinging = true else if (sawRinging && !viewModel.state.value.briefing) finish()
+                    if (id != null) {
+                        sawRinging = true
+                        // Puede ser una alarma nueva que ha tomado el control: los botones deben ir a ella.
+                        lastAlarmId = id
+                    } else if (sawRinging && !viewModel.state.value.briefing) finish()
                 }
             }
         }
@@ -77,7 +84,7 @@ class AlarmActivity : ComponentActivity() {
                 val state by viewModel.state.collectAsStateWithLifecycle()
                 if (state.briefing) {
                     val brief by briefViewModel.state.collectAsStateWithLifecycle()
-                    LaunchedEffect(Unit) { briefViewModel.start(alarmIdFrom(intent)) }
+                    LaunchedEffect(Unit) { briefViewModel.start(lastAlarmId) }
                     val briefTv by briefViewModel.tvChannels.collectAsStateWithLifecycle()
                     val briefPremium by briefViewModel.isPremium.collectAsStateWithLifecycle()
                     val briefRadio by briefViewModel.radioState.collectAsStateWithLifecycle()
@@ -155,7 +162,10 @@ class AlarmActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        viewModel.load(alarmIdFrom(intent))
+        lastAlarmId = alarmIdFrom(intent)
+        // Idempotente: tocar el aviso de la misma alarma no borra el progreso. Si es otra alarma, el cambio de
+        // sesión (ver AlarmRingViewModel) ya descarta el reto o el resumen anteriores.
+        viewModel.load(lastAlarmId)
     }
 
     private fun alarmIdFrom(intent: Intent): Long =
@@ -165,7 +175,7 @@ class AlarmActivity : ComponentActivity() {
         startService(
             Intent(this, AlarmService::class.java)
                 .setAction(action)
-                .putExtra(AlarmConstants.EXTRA_ALARM_ID, alarmIdFrom(intent)),
+                .putExtra(AlarmConstants.EXTRA_ALARM_ID, RingingState.alarmId.value ?: lastAlarmId),
         )
     }
 }
