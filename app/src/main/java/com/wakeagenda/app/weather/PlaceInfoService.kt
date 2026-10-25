@@ -213,7 +213,12 @@ class PlaceInfoService @Inject constructor() {
 
         /** Frase con lo que dice OpenStreetMap del sitio; null si no se conoce ni su tipo. */
         fun describeOsm(name: String, type: String, cuisine: String, road: String, houseNumber: String, town: String, website: String, extras: OsmExtras = OsmExtras()): String? {
-            if (!com.wakeagenda.app.i18n.isSpanish()) return describeOsmEn(name, type, cuisine, road, houseNumber, town, website, extras)
+            val language = com.wakeagenda.app.i18n.LanguageManager.currentOrDefault()
+            when (language) {
+                com.wakeagenda.app.i18n.AppLanguage.EN -> return describeOsmEn(name, type, cuisine, road, houseNumber, town, website, extras)
+                com.wakeagenda.app.i18n.AppLanguage.ES -> Unit
+                else -> return OsmDescriptions.describe(language, name, type, cuisine, road, houseNumber, town, website, extras)
+            }
             val (label, feminine) = osmTypes[type] ?: return null
             val kitchen = cuisines[cuisine.substringBefore(';').trim()]?.let { if (it.startsWith("de ")) " $it" else " de cocina $it" }.orEmpty()
             val street = listOf(listOf(road, houseNumber).filter { it.isNotBlank() }.joinToString(" "), town).filter { it.isNotBlank() }.joinToString(", ")

@@ -279,8 +279,19 @@ class NearbyPlacesService @Inject constructor() {
         private const val PRIOR_WEIGHT = 20.0
 
         /** Palabras con las que se pregunta a Nominatim para cada tipo de plan. */
-        fun nominatimTerms(kind: PlaceKind): List<String> = if (!com.wakeagenda.app.i18n.isSpanish()) {
-            when (kind) {
+        fun nominatimTerms(kind: PlaceKind): List<String> = when (com.wakeagenda.app.i18n.LanguageManager.currentOrDefault()) {
+            com.wakeagenda.app.i18n.AppLanguage.ES -> when (kind) {
+                PlaceKind.RESTAURANT -> listOf("restaurante")
+                PlaceKind.CAFE -> listOf("cafetería", "pastelería")
+                PlaceKind.LEISURE -> listOf("cine", "teatro", "bolera")
+                PlaceKind.CULTURE -> listOf("museo")
+                PlaceKind.NATURE -> listOf("parque")
+                PlaceKind.WELLNESS -> listOf("spa", "masajes")
+                PlaceKind.GIFTS -> listOf("floristería", "tienda de regalos")
+                PlaceKind.NIGHTLIFE -> listOf("bar")
+                PlaceKind.GETAWAY -> listOf("hotel")
+            }
+            com.wakeagenda.app.i18n.AppLanguage.EN -> when (kind) {
                 PlaceKind.RESTAURANT -> listOf("restaurant")
                 PlaceKind.CAFE -> listOf("cafe", "bakery")
                 PlaceKind.LEISURE -> listOf("cinema", "theatre", "bowling")
@@ -291,16 +302,39 @@ class NearbyPlacesService @Inject constructor() {
                 PlaceKind.NIGHTLIFE -> listOf("bar")
                 PlaceKind.GETAWAY -> listOf("hotel")
             }
-        } else when (kind) {
-            PlaceKind.RESTAURANT -> listOf("restaurante")
-            PlaceKind.CAFE -> listOf("cafetería", "pastelería")
-            PlaceKind.LEISURE -> listOf("cine", "teatro", "bolera")
-            PlaceKind.CULTURE -> listOf("museo")
-            PlaceKind.NATURE -> listOf("parque")
-            PlaceKind.WELLNESS -> listOf("spa", "masajes")
-            PlaceKind.GIFTS -> listOf("floristería", "tienda de regalos")
-            PlaceKind.NIGHTLIFE -> listOf("bar")
-            PlaceKind.GETAWAY -> listOf("hotel")
+            com.wakeagenda.app.i18n.AppLanguage.FR -> when (kind) {
+                PlaceKind.RESTAURANT -> listOf("restaurant")
+                PlaceKind.CAFE -> listOf("café", "pâtisserie")
+                PlaceKind.LEISURE -> listOf("cinéma", "théâtre", "bowling")
+                PlaceKind.CULTURE -> listOf("musée")
+                PlaceKind.NATURE -> listOf("parc")
+                PlaceKind.WELLNESS -> listOf("spa", "massage")
+                PlaceKind.GIFTS -> listOf("fleuriste", "boutique de cadeaux")
+                PlaceKind.NIGHTLIFE -> listOf("bar")
+                PlaceKind.GETAWAY -> listOf("hôtel")
+            }
+            com.wakeagenda.app.i18n.AppLanguage.DE -> when (kind) {
+                PlaceKind.RESTAURANT -> listOf("Restaurant")
+                PlaceKind.CAFE -> listOf("Café", "Konditorei")
+                PlaceKind.LEISURE -> listOf("Kino", "Theater", "Bowling")
+                PlaceKind.CULTURE -> listOf("Museum")
+                PlaceKind.NATURE -> listOf("Park")
+                PlaceKind.WELLNESS -> listOf("Spa", "Massage")
+                PlaceKind.GIFTS -> listOf("Blumenladen", "Geschenkeladen")
+                PlaceKind.NIGHTLIFE -> listOf("Bar")
+                PlaceKind.GETAWAY -> listOf("Hotel")
+            }
+            com.wakeagenda.app.i18n.AppLanguage.IT -> when (kind) {
+                PlaceKind.RESTAURANT -> listOf("ristorante")
+                PlaceKind.CAFE -> listOf("caffè", "pasticceria")
+                PlaceKind.LEISURE -> listOf("cinema", "teatro", "bowling")
+                PlaceKind.CULTURE -> listOf("museo")
+                PlaceKind.NATURE -> listOf("parco")
+                PlaceKind.WELLNESS -> listOf("spa", "massaggi")
+                PlaceKind.GIFTS -> listOf("fioraio", "negozio di regali")
+                PlaceKind.NIGHTLIFE -> listOf("bar")
+                PlaceKind.GETAWAY -> listOf("hotel")
+            }
         }
 
         private val acceptedTypes: Map<PlaceKind, Set<String>> = mapOf(
@@ -319,6 +353,7 @@ class NearbyPlacesService @Inject constructor() {
         private val businessWords = listOf(
             "films", "producciones", "productora", "audiovisual", "alquiler", "rental", "estudios", "studios",
             "multimedia", "distribuc", "equipos", "servicios", "consultor", "ingenier", "s.l", "s.a.", "gestión",
+            "production", "location de", "vermietung", "produktion", "noleggio", "produzioni", "gmbh", "s.r.l", "sarl",
         )
 
         /** Descarta nombres que delatan una empresa en lugar de un sitio al que ir por ocio. */

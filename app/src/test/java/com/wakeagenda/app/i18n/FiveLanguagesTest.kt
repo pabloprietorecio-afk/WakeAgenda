@@ -206,4 +206,55 @@ class FiveLanguagesTest {
         inLanguage(AppLanguage.ES) { assertTrue(com.wakeagenda.app.morning.MorningText.greeting("", 9).startsWith("¡")) }
         inLanguage(AppLanguage.DE) { assertTrue(com.wakeagenda.app.morning.MorningText.greeting("", 9).endsWith("!")) }
     }
+
+    @Test
+    fun placeDescriptionsFromOpenStreetMapInFrenchGermanItalian() {
+        fun describe() = com.wakeagenda.app.weather.PlaceInfoService.describeOsm(
+            "La Ingrata", "cafe", "spanish", "Avenida de Europa", "20", "Pozuelo de Alarcón", "",
+        )
+        inLanguage(AppLanguage.FR) { assertEquals("La Ingrata est un café de cuisine espagnole. Adresse\u00A0: Avenida de Europa 20, Pozuelo de Alarcón.", describe()) }
+        inLanguage(AppLanguage.DE) { assertEquals("La Ingrata ist ein Café mit spanischer Küche. Adresse: Avenida de Europa 20, Pozuelo de Alarcón.", describe()) }
+        inLanguage(AppLanguage.IT) { assertEquals("La Ingrata è un caffè di cucina spagnola. Indirizzo: Avenida de Europa 20, Pozuelo de Alarcón.", describe()) }
+        // Las descripciones en español e inglés no cambian.
+        inLanguage(AppLanguage.ES) { assertEquals("La Ingrata es una cafetería de cocina española ubicada en Avenida de Europa 20, Pozuelo de Alarcón.", describe()) }
+        listOf(AppLanguage.FR, AppLanguage.DE, AppLanguage.IT).forEach { language ->
+            inLanguage(language) {
+                assertNull(com.wakeagenda.app.weather.PlaceInfoService.describeOsm("X", "unknown_type", "", "", "", "", ""))
+            }
+        }
+    }
+
+    @Test
+    fun openingHoursAndFeaturesUseTheLanguageOfTheApp() {
+        val raw = "Mo-Fr 08:00-20:00; Sa off"
+        assertEquals("lun-ven 08:00-20:00 · sam fermé", com.wakeagenda.app.weather.OsmDescriptions.hours(raw, AppLanguage.FR))
+        assertEquals("Mo-Fr 08:00-20:00 · Sa geschlossen", com.wakeagenda.app.weather.OsmDescriptions.hours(raw, AppLanguage.DE))
+        assertEquals("lun-ven 08:00-20:00 · sab chiuso", com.wakeagenda.app.weather.OsmDescriptions.hours(raw, AppLanguage.IT))
+        val extras = com.wakeagenda.app.weather.OsmExtras(openingHours = "Mo-Su 09:00-23:00", terrace = true, phone = "+34 910 000 000")
+        val expected = mapOf(
+            AppLanguage.FR to listOf("Dispose de\u00A0: terrasse.", "Horaires\u00A0: lun-dim 09:00-23:00.", "Téléphone\u00A0: +34 910 000 000."),
+            AppLanguage.DE to listOf("Ausstattung: Terrasse.", "Öffnungszeiten: Mo-So 09:00-23:00.", "Telefon: +34 910 000 000."),
+            AppLanguage.IT to listOf("Offre: terrazza.", "Orari: lun-dom 09:00-23:00.", "Telefono: +34 910 000 000."),
+        )
+        expected.forEach { (language, parts) ->
+            inLanguage(language) {
+                val text = com.wakeagenda.app.weather.PlaceInfoService.describeOsm("X", "restaurant", "", "", "", "", "", extras)!!
+                parts.forEach { assertTrue("$language: falta «$it» en «$text»", text.contains(it)) }
+            }
+        }
+    }
+
+    @Test
+    fun placeSearchTermsExistInEveryLanguage() {
+        val kinds = com.wakeagenda.app.weather.PlaceKind.entries
+        AppLanguage.entries.forEach { language ->
+            inLanguage(language) {
+                kinds.forEach { assertTrue("$language/$it", com.wakeagenda.app.weather.NearbyPlacesService.nominatimTerms(it).isNotEmpty()) }
+            }
+        }
+        // Se busca con las palabras del idioma, no con las españolas.
+        inLanguage(AppLanguage.FR) { assertEquals(listOf("musée"), com.wakeagenda.app.weather.NearbyPlacesService.nominatimTerms(com.wakeagenda.app.weather.PlaceKind.CULTURE)) }
+        inLanguage(AppLanguage.DE) { assertEquals(listOf("Museum"), com.wakeagenda.app.weather.NearbyPlacesService.nominatimTerms(com.wakeagenda.app.weather.PlaceKind.CULTURE)) }
+        inLanguage(AppLanguage.IT) { assertEquals(listOf("museo"), com.wakeagenda.app.weather.NearbyPlacesService.nominatimTerms(com.wakeagenda.app.weather.PlaceKind.CULTURE)) }
+    }
 }
