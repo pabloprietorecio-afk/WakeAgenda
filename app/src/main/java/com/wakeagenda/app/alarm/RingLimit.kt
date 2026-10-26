@@ -18,11 +18,13 @@ object RingLimit {
 
     /**
      * ¿Hay que rendirse en vez de suspender? Sí si la próxima vez que sonaría (ahora + [snoozeMinutes]) cae pasado
-     * el tope. [capMinutes] 0 = nunca.
+     * el tope. [capMinutes] 0 = nunca. El tope efectivo nunca es menor que dos suspensiones: con una suspensión larga
+     * (hasta 30 min) y un tope corto la alarma no puede quedarse sin poder suspenderse ni una vez.
      */
     fun shouldGiveUp(episodeStartMillis: Long, nowMillis: Long, snoozeMinutes: Int, capMinutes: Int): Boolean {
         if (capMinutes <= 0 || episodeStartMillis <= 0L) return false
-        return nowMillis + snoozeMinutes * 60_000L - episodeStartMillis > capMinutes * 60_000L
+        val effectiveCap = maxOf(capMinutes, 2 * snoozeMinutes)
+        return nowMillis + snoozeMinutes * 60_000L - episodeStartMillis > effectiveCap * 60_000L
     }
 
     /** Siguiente opción al pulsar el ajuste (15 → 30 → 60 → sin límite → 15). */

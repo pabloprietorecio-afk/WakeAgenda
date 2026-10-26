@@ -18,6 +18,14 @@ class RingLimitTest {
         assertTrue(RingLimit.shouldGiveUp(start, start + 28 * min, 3, 30))
     }
 
+    @Test fun longSnoozeStillAllowsSnoozingWithAShortLimit() {
+        val start = 1_000L
+        // Suspensión de 30 min y tope de 15: antes se rendía al primer «Suspender»; ahora admite al menos dos.
+        assertFalse(RingLimit.shouldGiveUp(start, start + 5 * min, 30, 15))
+        assertFalse(RingLimit.shouldGiveUp(start, start + 30 * min, 30, 15))
+        assertTrue(RingLimit.shouldGiveUp(start, start + 31 * min, 30, 15))
+    }
+
     @Test fun noLimitNeverGivesUp() {
         assertFalse(RingLimit.shouldGiveUp(1L, 10_000 * min, 3, 0))
     }
