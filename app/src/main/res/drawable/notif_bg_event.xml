@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fondo del aviso de agenda: degradado azul. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="315" android:startColor="#FF5B9BFF" android:endColor="#FF2F7BF5" />
+    <corners android:radius="22dp" />
+</shape>

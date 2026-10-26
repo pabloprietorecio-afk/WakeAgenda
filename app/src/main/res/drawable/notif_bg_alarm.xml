@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fondo del aviso de alarma: degradado naranja de WakeAgenda con esquinas redondeadas. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="315" android:startColor="#FFFF9A2E" android:endColor="#FFFF5E1A" />
+    <corners android:radius="22dp" />
+</shape>

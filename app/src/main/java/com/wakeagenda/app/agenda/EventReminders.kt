@@ -132,12 +132,20 @@ class EventReminderReceiver : BroadcastReceiver() {
                     .setSmallIcon(R.drawable.ic_stat_wakeagenda)
                     .setContentTitle(event.title)
                     .setContentText(details.lineSequence().first())
-                    .setStyle(NotificationCompat.BigTextStyle().bigText(details))
                     .setCategory(NotificationCompat.CATEGORY_REMINDER)
                     .setPriority(NotificationCompat.PRIORITY_MAX)
                     .setContentIntent(open)
                     .setFullScreenIntent(open, true)
                     .setAutoCancel(true)
+                    .let { builder ->
+                        com.wakeagenda.app.alarm.CustomNotificationViews.apply(
+                            builder, context, com.wakeagenda.app.alarm.CustomNotificationViews.Look.EVENT,
+                            title = event.title,
+                            text = details.lineSequence().first(),
+                            pill = tr("Ver", "View", "Voir", "Ansehen", "Vedi"),
+                            detail = details,
+                        )
+                    }
                     .build()
                 manager.notify(eventNotificationId(eventId), notification)
                 // Con el permiso «Mostrar sobre otras apps» la ventana se abre directamente.

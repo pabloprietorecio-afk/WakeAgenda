@@ -212,6 +212,29 @@ class AlarmService : Service() {
             .setOngoing(true)
             .setContentIntent(fullScreen)
             .setFullScreenIntent(fullScreen, true)
+            .let { builder ->
+                val title = label.ifBlank { tr("Alarma", "Alarm", "Alarme", "Wecker", "Sveglia") }
+                CustomNotificationViews.apply(
+                    builder, this, CustomNotificationViews.Look.ALARM,
+                    title = "⏰ $title",
+                    text = tr(
+                        "¡Hora de despertar! Responde 3 preguntas",
+                        "Time to wake up! Answer 3 questions",
+                        "C’est l’heure ! Réponds à 3 questions",
+                        "Aufstehen! Beantworte 3 Fragen",
+                        "È ora di svegliarsi! Rispondi a 3 domande",
+                    ),
+                    pill = tr("Responder", "Answer", "Répondre", "Antworten", "Rispondi"),
+                    detail = tr(
+                        "La alarma no se apaga con un botón: toca para responder y apagarla.",
+                        "The alarm doesn’t turn off with a button: tap to answer and switch it off.",
+                        "L’alarme ne s’éteint pas avec un bouton : touche pour répondre et l’éteindre.",
+                        "Der Wecker lässt sich nicht per Knopf ausschalten: Tippe, um zu antworten und ihn auszuschalten.",
+                        "La sveglia non si spegne con un pulsante: tocca per rispondere e spegnerla.",
+                    ),
+                    chronometerBase = startedAtMillis,
+                )
+            }
             .build()
     }
 
