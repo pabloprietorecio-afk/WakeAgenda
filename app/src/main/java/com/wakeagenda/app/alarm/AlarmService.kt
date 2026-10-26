@@ -1,5 +1,6 @@
 package com.wakeagenda.app.alarm
 
+import com.wakeagenda.app.R
 import com.wakeagenda.app.i18n.tr
 import android.app.Notification
 import android.app.PendingIntent
@@ -103,6 +104,7 @@ class AlarmService : Service() {
         wakeLock?.takeIf { it.isHeld }?.release()
         wakeLock = null
         radioPlayer.stop()
+        getSystemService(android.app.NotificationManager::class.java).cancel(AlarmConstants.NOTIFICATION_ID_SNOOZED)
         currentAlarmId = alarmId
         startedAtMillis = android.os.SystemClock.elapsedRealtime()
         if (!screenOffRegistered) {
@@ -162,7 +164,7 @@ class AlarmService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val notification = NotificationCompat.Builder(this, AlarmConstants.CHANNEL_ALARMS_WATCH)
-            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setSmallIcon(R.drawable.ic_stat_wakeagenda)
             .setContentTitle(label.ifBlank { tr("Alarma", "Alarm", "Alarme", "Wecker", "Sveglia") })
             .setContentText(tr(
                 "Suena la alarma: responde en el móvil para apagarla",
@@ -192,7 +194,7 @@ class AlarmService : Service() {
         // para que no salga la ventana flotante encima de la hora. Sin ese permiso se usa el de máxima prioridad.
         val overlay = android.provider.Settings.canDrawOverlays(this)
         return NotificationCompat.Builder(this, if (overlay) AlarmConstants.CHANNEL_ALARMS_QUIET else AlarmConstants.CHANNEL_ALARMS)
-            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setSmallIcon(R.drawable.ic_stat_wakeagenda)
             .setContentTitle(label.ifBlank { tr("Alarma", "Alarm", "Alarme", "Wecker", "Sveglia") })
             .setContentText(tr(
                 "Toca para responder y apagarla",

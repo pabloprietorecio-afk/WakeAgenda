@@ -1,5 +1,6 @@
 package com.wakeagenda.app.agenda
 
+import com.wakeagenda.app.R
 import com.wakeagenda.app.i18n.tr
 import android.annotation.SuppressLint
 import android.app.AlarmManager
@@ -128,7 +129,7 @@ class EventReminderReceiver : BroadcastReceiver() {
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
                 )
                 val notification = NotificationCompat.Builder(context, AlarmConstants.CHANNEL_EVENTS)
-                    .setSmallIcon(android.R.drawable.ic_menu_my_calendar)
+                    .setSmallIcon(R.drawable.ic_stat_wakeagenda)
                     .setContentTitle(event.title)
                     .setContentText(details.lineSequence().first())
                     .setStyle(NotificationCompat.BigTextStyle().bigText(details))

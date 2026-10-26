@@ -178,6 +178,17 @@ class AlarmActivity : ComponentActivity() {
         viewModel.load(lastAlarmId)
     }
 
+    /**
+     * Si la alarma suena y el usuario sale de su pantalla (inicio, apps recientes, otra app), se suspende 3 minutos
+     * y vuelve a sonar: no se puede esquivar el reto minimizándolo. Durante el resumen de la mañana no aplica.
+     */
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (RingingState.alarmId.value != null && !viewModel.state.value.briefing && !isChangingConfigurations) {
+            sendToService(AlarmConstants.ACTION_SNOOZE)
+        }
+    }
+
     override fun onDestroy() {
         RingingState.setScreenAlarm(null)
         super.onDestroy()

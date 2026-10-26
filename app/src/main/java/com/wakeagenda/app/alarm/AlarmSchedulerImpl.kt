@@ -1,11 +1,13 @@
 package com.wakeagenda.app.alarm
 
+import com.wakeagenda.app.R
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.util.Log
 import com.wakeagenda.app.MainActivity
+import com.wakeagenda.app.i18n.tr
 import com.wakeagenda.app.domain.model.Alarm
 import com.wakeagenda.app.domain.scheduling.AlarmScheduler
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -40,10 +42,31 @@ class AlarmSchedulerImpl @Inject constructor(
     override fun scheduleSnooze(alarmId: Long, delayMinutes: Int) {
         val triggerAt = System.currentTimeMillis() + delayMinutes * 60_000L
         setClock(triggerAt, firePendingIntent(alarmId, snooze = true))
+        postSnoozedNotification(triggerAt)
     }
 
     override fun cancelSnooze(alarmId: Long) {
         alarmManager.cancel(firePendingIntent(alarmId, snooze = true))
+        context.getSystemService(android.app.NotificationManager::class.java).cancel(AlarmConstants.NOTIFICATION_ID_SNOOZED)
+    }
+
+    /** «Alarma suspendida hasta las HH:mm»: aviso silencioso y fijo con el icono de WakeAgenda en la barra de estado. */
+    private fun postSnoozedNotification(triggerAt: Long) {
+        val time = java.time.Instant.ofEpochMilli(triggerAt).atZone(java.time.ZoneId.systemDefault())
+            .format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+        val notification = androidx.core.app.NotificationCompat.Builder(context, AlarmConstants.CHANNEL_ALARMS_QUIET)
+            .setSmallIcon(R.drawable.ic_stat_wakeagenda)
+            .setContentTitle(tr("Alarma suspendida", "Alarm snoozed", "Alarme suspendue", "Wecker pausiert", "Sveglia sospesa"))
+            .setContentText(tr("Vuelve a sonar a las $time", "Rings again at $time", "Sonne à nouveau à $time", "Klingelt wieder um $time", "Suona di nuovo alle $time"))
+            .setCategory(androidx.core.app.NotificationCompat.CATEGORY_ALARM)
+            .setPriority(androidx.core.app.NotificationCompat.PRIORITY_LOW)
+            .setOngoing(true)
+            .setSilent(true)
+            .setWhen(triggerAt)
+            .setShowWhen(true)
+            .setContentIntent(showAppIntent())
+            .build()
+        context.getSystemService(android.app.NotificationManager::class.java).notify(AlarmConstants.NOTIFICATION_ID_SNOOZED, notification)
     }
 
     /**
