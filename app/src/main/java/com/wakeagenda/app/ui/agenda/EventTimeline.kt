@@ -33,6 +33,7 @@ import com.wakeagenda.app.ui.components.IconBadge
 import com.wakeagenda.app.ui.components.WeatherBadge
 import com.wakeagenda.app.ui.components.weatherVisual
 import com.wakeagenda.app.ui.components.style
+import com.wakeagenda.app.domain.model.endTimeMillis
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -53,15 +54,23 @@ fun EventTimeline(
             val time = Instant.ofEpochMilli(event.startMillis).atZone(zone).format(timeFormatter)
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                 // Hora en una sola línea, con columna más ancha y más contraste.
-                Text(
-                    time,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    softWrap = false,
-                    modifier = Modifier.width(66.dp).padding(top = 20.dp),
-                )
+                Column(Modifier.width(66.dp).padding(top = 20.dp)) {
+                    Text(
+                        time,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                    Text(
+                        Instant.ofEpochMilli(event.endTimeMillis).atZone(zone).format(timeFormatter),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.width(24.dp).padding(top = 24.dp),

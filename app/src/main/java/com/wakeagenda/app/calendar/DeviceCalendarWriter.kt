@@ -8,6 +8,8 @@ import android.content.pm.PackageManager
 import android.provider.CalendarContract
 import androidx.core.content.ContextCompat
 import com.wakeagenda.app.domain.model.Event
+import com.wakeagenda.app.domain.model.durationMillis
+import com.wakeagenda.app.domain.model.endTimeMillis
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -111,13 +113,13 @@ class DeviceCalendarWriter @Inject constructor(@ApplicationContext private val c
         put(CalendarContract.Events.ALL_DAY, 0)
         val rule = CalendarExport.rrule(event.repeat, event.repeatEvery, event.repeatUntilEpochDay, ZoneId.systemDefault())
         if (rule == null) {
-            put(CalendarContract.Events.DTEND, event.startMillis + CalendarExport.DEFAULT_DURATION_MILLIS)
+            put(CalendarContract.Events.DTEND, event.endTimeMillis)
             putNull(CalendarContract.Events.DURATION)
             putNull(CalendarContract.Events.RRULE)
         } else {
             // Android exige DURATION (y no DTEND) en los eventos que se repiten.
             putNull(CalendarContract.Events.DTEND)
-            put(CalendarContract.Events.DURATION, CalendarExport.DEFAULT_DURATION_RFC)
+            put(CalendarContract.Events.DURATION, "P${(event.durationMillis / 1000).coerceAtLeast(60)}S")
             put(CalendarContract.Events.RRULE, rule)
         }
     }

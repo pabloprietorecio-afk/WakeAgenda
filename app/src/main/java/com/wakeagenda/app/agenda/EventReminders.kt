@@ -13,7 +13,6 @@ import com.wakeagenda.app.alarm.AlarmConstants
 import com.wakeagenda.app.domain.model.Event
 import com.wakeagenda.app.domain.model.Recurrence
 import com.wakeagenda.app.domain.model.atOccurrence
-import com.wakeagenda.app.domain.model.isRecurring
 import com.wakeagenda.app.domain.repository.EventRepository
 import com.wakeagenda.app.domain.scheduling.EventReminderScheduler
 import dagger.hilt.android.AndroidEntryPoint
@@ -46,19 +45,29 @@ class EventReminderSchedulerImpl @Inject constructor(
 
     override fun schedule(event: Event) {
         val now = System.currentTimeMillis()
-        val reminderMillis = event.reminderMinutes * 60_000L
-        // Primera ocurrencia cuyo aviso aún no ha pasado (en eventos que se repiten, la siguiente de la serie).
-        val next = Recurrence.nextOccurrence(event, now + reminderMillis + 1, ZoneId.systemDefault())
-        if (next == null) {
+        val zone = ZoneId.systemDefault()
+        // De todos los avisos del evento, el primero que aún no ha pasado (en series, de la siguiente ocurrencia). Al
+        // dispararse se vuelve a programar, así que van saliendo uno tras otro.
+        var triggerAt = Long.MAX_VALUE
+        var occurrenceStart = 0L
+        for (minutes in event.reminders) {
+            val reminderMillis = minutes * 60_000L
+            val next = Recurrence.nextOccurrence(event, now + reminderMillis + 1, zone) ?: continue
+            val at = next.startMillis - reminderMillis
+            if (at < triggerAt) {
+                triggerAt = at
+                occurrenceStart = next.startMillis
+            }
+        }
+        if (occurrenceStart == 0L) {
             cancel(event.id)
             return
         }
-        val triggerAt = next.startMillis - reminderMillis
         try {
-            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent(event.id, next.startMillis))
+            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent(event.id, occurrenceStart))
         } catch (e: SecurityException) {
             try {
-                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent(event.id, next.startMillis))
+                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent(event.id, occurrenceStart))
             } catch (e2: RuntimeException) {
                 // Android limita las alarmas de cada app (unas 500): este aviso se queda sin programar y se
                 // reintenta en la próxima sincronización o al reiniciar. Lanzar el error cortaría todo lo demás.
@@ -100,8 +109,8 @@ class EventReminderReceiver : BroadcastReceiver() {
                 if (!manager.areNotificationsEnabled()) return@launch
 
                 val occurrenceMillis = intent.getLongExtra(EXTRA_OCCURRENCE_MILLIS, 0L)
-                // En una serie, el aviso es de esta ocurrencia; ya se deja programada la siguiente.
-                if (event.isRecurring) scheduler.schedule(event)
+                // Ya se deja programado el siguiente aviso (otro recordatorio del mismo evento o la siguiente ocurrencia).
+                scheduler.schedule(event)
                 val shown = event.atOccurrence(occurrenceMillis)
                 val time = Instant.ofEpochMilli(shown.startMillis).atZone(ZoneId.systemDefault())
                     .format(DateTimeFormatter.ofPattern("HH:mm"))

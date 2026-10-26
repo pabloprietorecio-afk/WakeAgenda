@@ -7,6 +7,10 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.rounded.Today
+import androidx.compose.material.icons.rounded.ViewList
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.material3.Surface
 import com.wakeagenda.app.ui.theme.Orange
 import androidx.compose.foundation.background
@@ -87,6 +91,8 @@ enum class AgendaMode(private val es: String, private val en: String, private va
 data class AgendaUiState(
     val selected: LocalDate = LocalDate.now(),
     val events: List<Event> = emptyList(),
+    /** Eventos tal como están guardados (las series, sin expandir): para el listado general. */
+    val allEvents: List<Event> = emptyList(),
     val mode: AgendaMode = AgendaMode.MONTH,
 ) {
     val weekStart: LocalDate get() = selected.with(DayOfWeek.MONDAY)
@@ -126,7 +132,7 @@ class AgendaViewModel @Inject constructor(
         val zone = ZoneId.systemDefault()
         val from = LocalDate.of(sel.year, 1, 1).minusMonths(1)
         val to = LocalDate.of(sel.year, 12, 31).plusMonths(1)
-        AgendaUiState(selected = sel, events = Recurrence.expandForRange(events, from, to, zone), mode = m)
+        AgendaUiState(selected = sel, events = Recurrence.expandForRange(events, from, to, zone), allEvents = events, mode = m)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AgendaUiState(mode = mode.value))
 
     fun select(date: LocalDate) = selected.update { date }
@@ -161,12 +167,16 @@ class AgendaViewModel @Inject constructor(
 
 @Composable
 fun AgendaScreen(
-    onEdit: (Long) -> Unit,
+    onEdit: (Event) -> Unit,
     /** «Nuevo evento»: se abre con el día que está elegido en la agenda. */
     onNew: (LocalDate) -> Unit,
     viewModel: AgendaViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var showList by remember { mutableStateOf(false) }
+    if (showList) {
+        EventListDialog(events = state.allEvents, onEdit = { showList = false; onEdit(it) }, onDismiss = { showList = false })
+    }
 
     Column(
         Modifier
@@ -176,10 +186,24 @@ fun AgendaScreen(
     ) {
         Box(Modifier.fillMaxWidth()) {
             ScreenHeader(tr("Agenda", "Agenda", "Agenda", "Agenda", "Agenda"), state.headerSubtitle())
+            Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically) {
+                Surface(
+                    onClick = { showList = true },
+                    shape = CircleShape,
+                    color = BlueSoft,
+                    contentColor = Blue,
+                    modifier = Modifier.size(48.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.Rounded.ViewList, contentDescription = tr(
+                            "Lista de eventos", "Event list", "Liste des événements", "Terminliste", "Elenco eventi",
+                        ), modifier = Modifier.size(26.dp))
+                    }
+                }
+                Spacer(Modifier.width(8.dp))
             if (state.selected != LocalDate.now()) {
                 Surface(
                     onClick = viewModel::goToday,
-                    modifier = Modifier.align(Alignment.CenterEnd),
                     shape = RoundedCornerShape(24.dp),
                     color = Orange,
                     contentColor = Color.White,
@@ -191,6 +215,7 @@ fun AgendaScreen(
                         Text(tr("Hoy", "Today", "Aujourd’hui", "Heute", "Oggi"), style = MaterialTheme.typography.titleMedium)
                     }
                 }
+            }
             }
         }
         ModeSelector(state.mode, viewModel::setMode)
@@ -220,7 +245,7 @@ fun AgendaScreen(
                     if (state.selectedEvents.isEmpty()) {
                         EmptyDay(Modifier.padding(top = 24.dp))
                     } else {
-                        EventTimeline(events = state.selectedEvents, onEventClick = { onEdit(it.id) })
+                        EventTimeline(events = state.selectedEvents, onEventClick = { onEdit(it) })
                     }
                     Spacer(Modifier.height(8.dp))
                 }

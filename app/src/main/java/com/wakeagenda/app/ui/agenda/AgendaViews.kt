@@ -133,7 +133,7 @@ internal fun WeekView(
     onPrev: () -> Unit,
     onNext: () -> Unit,
     onOpenDay: (LocalDate) -> Unit,
-    onEdit: (Long) -> Unit,
+    onEdit: (Event) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val today = LocalDate.now()
@@ -213,7 +213,7 @@ internal fun WeekView(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                if (events.isNotEmpty()) EventTimeline(events = events, onEventClick = { onEdit(it.id) })
+                if (events.isNotEmpty()) EventTimeline(events = events, onEventClick = { onEdit(it) })
             }
             Spacer(Modifier.height(8.dp))
         }
@@ -231,14 +231,13 @@ internal fun MonthView(
     onNext: () -> Unit,
     onSelect: (LocalDate) -> Unit,
     onOpenDay: (LocalDate) -> Unit,
-    onEdit: (Long) -> Unit,
+    onEdit: (Event) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val month = YearMonth.from(state.selected)
     val today = LocalDate.now()
     var detail by rememberSaveable { mutableStateOf(false) }
     var openDay by rememberSaveable { mutableStateOf<Long?>(null) }
-    var openEventId by rememberSaveable { mutableStateOf<Long?>(null) }
     if (detail) {
         DetailMonthDialog(
             state = state,
@@ -251,25 +250,19 @@ internal fun MonthView(
             onDismiss = { detail = false },
         )
     }
-    // La lista de eventos del día y el detalle de cada evento se abren encima, desde el mes normal o desde el detalle.
+    // Al tocar un día se abre la ventana con la ficha de sus eventos (desde el mes normal o desde el detalle).
     openDay?.let { epoch ->
         val day = LocalDate.ofEpochDay(epoch)
-        val dayEvents = state.eventsByDate[day].orEmpty()
-        val event = openEventId?.let { id -> dayEvents.firstOrNull { it.id == id } }
-        if (event != null) {
-            EventDetailDialog(
-                event,
-                onEdit = {
-                    openEventId = null
-                    openDay = null
-                    detail = false
-                    onEdit(event.id)
-                },
-                onDismiss = { openEventId = null },
-            )
-        } else {
-            DayEventsDialog(day, dayEvents, onOpenEvent = { openEventId = it.id }, onDismiss = { openDay = null })
-        }
+        DayEventsDialog(
+            day,
+            state.eventsByDate[day].orEmpty(),
+            onEdit = { event ->
+                openDay = null
+                detail = false
+                onEdit(event)
+            },
+            onDismiss = { openDay = null },
+        )
     }
     Column(modifier) {
         NavRow("${monthName(month)} ${month.year}", onPrev, onNext, tr(
@@ -366,7 +359,7 @@ internal fun MonthView(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
-                EventTimeline(events = state.selectedEvents, onEventClick = { onEdit(it.id) })
+                EventTimeline(events = state.selectedEvents, onEventClick = { onEdit(it) })
             }
             Spacer(Modifier.height(8.dp))
         }

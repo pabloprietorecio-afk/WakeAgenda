@@ -82,10 +82,17 @@ object Routes {
     const val TRIVIA = "trivia"
     const val PREMIUM = "premium"
     const val ALARM_EDIT = "alarm_edit/{id}"
-    const val EVENT_EDIT = "event_edit/{id}?date={date}"
+    const val EVENT_EDIT = "event_edit/{id}?date={date}&occ={occ}"
     fun alarmEdit(id: Long) = "alarm_edit/$id"
     /** [dateEpochDay]: día con el que arranca un evento nuevo (el elegido en la agenda); -1 = hoy. */
-    fun eventEdit(id: Long, dateEpochDay: Long = -1L) = "event_edit/$id?date=$dateEpochDay"
+    fun eventEdit(id: Long, dateEpochDay: Long = -1L, occurrenceEpochDay: Long = -1L) =
+        "event_edit/$id?date=$dateEpochDay&occ=$occurrenceEpochDay"
+
+    /** Editar un evento; en una serie se indica de qué fecha se abrió (para borrar solo esa ocurrencia). */
+    fun eventEdit(event: com.wakeagenda.app.domain.model.Event): String = eventEdit(
+        event.id,
+        occurrenceEpochDay = java.time.Instant.ofEpochMilli(event.startMillis).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toEpochDay(),
+    )
 }
 
 private data class Tab(val route: String, val label: String, val icon: ImageVector, val accent: @Composable () -> Color)
@@ -107,7 +114,8 @@ fun AppNav() {
     val route = entry?.destination?.route
     val showBar = tabs.any { it.route == route }
     val idArg = listOf(navArgument("id") { type = NavType.LongType })
-    val eventArgs = idArg + navArgument("date") { type = NavType.LongType; defaultValue = -1L }
+    val eventArgs = idArg + navArgument("date") { type = NavType.LongType; defaultValue = -1L } +
+        navArgument("occ") { type = NavType.LongType; defaultValue = -1L }
 
     val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val swipeThreshold = with(androidx.compose.ui.platform.LocalDensity.current) { 90.dp.toPx() }

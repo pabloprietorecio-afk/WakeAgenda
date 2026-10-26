@@ -114,6 +114,7 @@ class AlarmService : Service() {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK,
         )
         acquireWakeLock()
+        postWatchNotification(alarmId, label = "")
 
         // Con «Mostrar sobre otras apps» la pantalla del reto se abre ya, aunque la app esté cerrada.
         if (android.provider.Settings.canDrawOverlays(this)) {
@@ -131,6 +132,7 @@ class AlarmService : Service() {
             if (alarm != null) {
                 getSystemService(android.app.NotificationManager::class.java)
                     .notify(AlarmConstants.NOTIFICATION_ID_RING, buildNotification(alarmId, alarm.label))
+                postWatchNotification(alarmId, alarm.label)
             }
             // Si el usuario ya pulsó el altavoz mientras se cargaba la alarma, no debe empezar a sonar después.
             if (!RingingState.muted.value) {
@@ -144,6 +146,36 @@ class AlarmService : Service() {
             if (currentAlarmId >= 0) scheduler.scheduleSnooze(currentAlarmId, SnoozePrefs.get(this))
             stopRinging()
         }.also { handler.postDelayed(it, AlarmConstants.MAX_RING_MILLIS) }
+    }
+
+    /** Aviso normal (no «en curso») para que Wear OS lo muestre y vibre en el reloj vinculado, si el usuario lo deja activado. */
+    private fun postWatchNotification(alarmId: Long, label: String) {
+        val enabled = getSharedPreferences("wakeagenda_prefs", MODE_PRIVATE).getBoolean(com.wakeagenda.app.data.prefs.UserPrefs.KEY_WATCH_ALERTS, true)
+        if (!enabled) return
+        val open = PendingIntent.getActivity(
+            this, alarmId.toInt(),
+            Intent(this, AlarmActivity::class.java)
+                .putExtra(AlarmConstants.EXTRA_ALARM_ID, alarmId)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val notification = NotificationCompat.Builder(this, AlarmConstants.CHANNEL_ALARMS_WATCH)
+            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setContentTitle(label.ifBlank { tr("Alarma", "Alarm", "Alarme", "Wecker", "Sveglia") })
+            .setContentText(tr(
+                "Suena la alarma: responde en el móvil para apagarla",
+                "Your alarm is ringing: answer on your phone to turn it off",
+                "Ton alarme sonne : réponds sur le téléphone pour l’éteindre",
+                "Dein Wecker klingelt: Beantworte die Fragen am Handy, um ihn auszuschalten",
+                "La sveglia suona: rispondi sul telefono per spegnerla",
+            ))
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setContentIntent(open)
+            .setLocalOnly(false)
+            .extend(NotificationCompat.WearableExtender().setBridgeTag("wakeagenda_alarm"))
+            .build()
+        getSystemService(android.app.NotificationManager::class.java).notify(AlarmConstants.NOTIFICATION_ID_WATCH, notification)
     }
 
     private fun buildNotification(alarmId: Long, label: String): Notification {
@@ -206,6 +238,7 @@ class AlarmService : Service() {
         wakeLock?.takeIf { it.isHeld }?.release()
         wakeLock = null
         RingingState.set(null)
+        getSystemService(android.app.NotificationManager::class.java).cancel(AlarmConstants.NOTIFICATION_ID_WATCH)
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
     }

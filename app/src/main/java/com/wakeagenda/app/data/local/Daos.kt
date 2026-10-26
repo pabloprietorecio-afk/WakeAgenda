@@ -60,7 +60,7 @@ interface AnswerDao {
     fun observeAll(): Flow<List<AnswerRecordEntity>>
 }
 
-@Database(entities = [AlarmEntity::class, EventEntity::class, AnswerRecordEntity::class], version = 7, exportSchema = true)
+@Database(entities = [AlarmEntity::class, EventEntity::class, AnswerRecordEntity::class], version = 8, exportSchema = true)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun alarmDao(): AlarmDao
     abstract fun eventDao(): EventDao
@@ -124,5 +124,16 @@ val MIGRATION_5_6 = object : androidx.room.migration.Migration(5, 6) {
 val MIGRATION_6_7 = object : androidx.room.migration.Migration(6, 7) {
     override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE events ADD COLUMN calendarLinks TEXT NOT NULL DEFAULT ''")
+    }
+}
+
+/** v7 -> v8: hora de fin de los eventos, varios avisos por evento y días borrados de una serie. */
+val MIGRATION_7_8 = object : androidx.room.migration.Migration(7, 8) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE events ADD COLUMN endMillis INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE events ADD COLUMN reminders TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE events ADD COLUMN excludedDays TEXT NOT NULL DEFAULT ''")
+        // El aviso único que tenía cada evento pasa a ser el primer aviso de la lista.
+        db.execSQL("UPDATE events SET reminders = CAST(reminderMinutes AS TEXT)")
     }
 }

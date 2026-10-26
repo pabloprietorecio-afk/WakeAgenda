@@ -9,6 +9,12 @@ object AlarmConstants {
     /** Aviso discreto (sin ventana flotante) cuando la pantalla del reto ya se abre directamente. */
     const val CHANNEL_ALARMS_QUIET = "wakeagenda_alarms_quiet"
     const val CHANNEL_EVENTS = "wakeagenda_events_v2"
+    /**
+     * Aviso de la alarma pensado para el reloj: el aviso principal es «en curso» y Wear OS no reenvía esos al reloj,
+     * así que se publica además este, normal (sin sonido en el móvil, que ya suena la alarma).
+     */
+    const val CHANNEL_ALARMS_WATCH = "wakeagenda_alarms_watch"
+    const val NOTIFICATION_ID_WATCH = 4002
 
     const val ACTION_FIRE = "com.wakeagenda.app.action.FIRE"
     const val ACTION_START = "com.wakeagenda.app.action.START_RING"

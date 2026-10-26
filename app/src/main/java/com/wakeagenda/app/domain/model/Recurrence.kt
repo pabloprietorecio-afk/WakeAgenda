@@ -17,6 +17,7 @@ fun Event.atOccurrence(startMillis: Long): Event =
     if (startMillis <= 0L || startMillis == this.startMillis) this
     else copy(
         startMillis = startMillis, seriesStartMillis = this.startMillis,
+        endMillis = if (endMillis > this.startMillis) startMillis + (endMillis - this.startMillis) else 0L,
         weatherAdvice = null, weatherCode = null, weatherTempC = null, weatherUpdatedAt = 0L,
     )
 
@@ -73,7 +74,7 @@ object Recurrence {
         while (steps++ < MAX_STEPS) {
             val date = dateOf(baseDate, event.repeat, every, k)
             if (date.isAfter(to) || (until != null && date.isAfter(until))) break
-            if (!date.isBefore(from)) out += occurrence(event, date, zone, k)
+            if (!date.isBefore(from) && date.toEpochDay() !in event.excludedDays) out += occurrence(event, date, zone, k)
             k++
         }
         return out
@@ -91,6 +92,10 @@ object Recurrence {
         while (steps++ < MAX_STEPS) {
             val date = dateOf(baseDate, event.repeat, every, k)
             if (until != null && date.isAfter(until)) return null
+            if (date.toEpochDay() in event.excludedDays) {
+                k++
+                continue
+            }
             val occ = occurrence(event, date, zone, k)
             if (occ.startMillis >= notBeforeMillis) return occ
             k++

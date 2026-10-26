@@ -37,7 +37,7 @@ class CalendarImportTest {
 
     @Test
     fun reimportUpdatesInsteadOfDuplicatingAndKeepsUserData() {
-        val old = Event(id = 5, title = "Viejo", startMillis = 1000, location = "A", externalId = "cal:7:1000", reminderMinutes = 60, weatherUpdatedAt = 99)
+        val old = Event(id = 5, title = "Viejo", startMillis = 1000, location = "A", externalId = "cal:7:1000", reminders = listOf(60), weatherUpdatedAt = 99)
         val incoming = listOf(
             Event(title = "Nuevo", startMillis = 1000, location = "A", externalId = "cal:7:1000"),
             Event(title = "Otro", startMillis = 2000, externalId = "cal:8:2000"),
@@ -48,7 +48,7 @@ class CalendarImportTest {
         val updated = merged.first { it.externalId == "cal:7:1000" }
         assertEquals(5L, updated.id)
         assertEquals("Nuevo", updated.title)
-        assertEquals(60, updated.reminderMinutes)
+        assertEquals(listOf(60), updated.reminders)
         assertEquals(99L, updated.weatherUpdatedAt)
         assertNotNull(merged.first { it.externalId == "cal:8:2000" })
         assertEquals(0L, merged.first { it.externalId == "cal:8:2000" }.id)

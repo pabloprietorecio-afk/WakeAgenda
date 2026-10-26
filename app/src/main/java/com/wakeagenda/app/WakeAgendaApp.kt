@@ -76,6 +76,18 @@ class WakeAgendaApp : Application() {
         )
         manager.createNotificationChannel(
             NotificationChannel(
+                AlarmConstants.CHANNEL_ALARMS_WATCH,
+                tr("Alarma en el reloj", "Alarm on watch", "Alarme sur la montre", "Wecker auf der Uhr", "Sveglia sullo smartwatch"),
+                NotificationManager.IMPORTANCE_DEFAULT,
+            ).apply {
+                // En el móvil ya suena la alarma: este aviso solo sirve para que llegue al reloj vinculado.
+                setSound(null, null)
+                enableVibration(false)
+                setShowBadge(false)
+            },
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(
                 AlarmConstants.CHANNEL_EVENTS,
                 tr("Recordatorios de agenda", "Agenda reminders", "Rappels de l’agenda", "Agenda-Erinnerungen", "Promemoria dell’agenda"),
                 NotificationManager.IMPORTANCE_HIGH,

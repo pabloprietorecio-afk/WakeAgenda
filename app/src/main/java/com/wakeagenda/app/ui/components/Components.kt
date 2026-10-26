@@ -546,12 +546,31 @@ fun <T> BigChoiceRow(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
     accent: Color = Orange,
+) = ChoiceGrid(options, { it == selected }, onSelect, modifier, accent)
+
+/** Como [BigChoiceRow] pero se pueden marcar varias opciones a la vez (cada pulsación marca o desmarca la suya). */
+@Composable
+fun <T> BigMultiChoiceRow(
+    options: List<Pair<T, String>>,
+    selected: Set<T>,
+    onToggle: (T) -> Unit,
+    modifier: Modifier = Modifier,
+    accent: Color = Orange,
+) = ChoiceGrid(options, { it in selected }, onToggle, modifier, accent)
+
+@Composable
+private fun <T> ChoiceGrid(
+    options: List<Pair<T, String>>,
+    isChosen: (T) -> Boolean,
+    onSelect: (T) -> Unit,
+    modifier: Modifier,
+    accent: Color,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         options.chunked(2).forEach { rowOptions ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 rowOptions.forEach { (value, label) ->
-                    val isSelected = value == selected
+                    val isSelected = isChosen(value)
                     Surface(
                         onClick = { onSelect(value) },
                         shape = RoundedCornerShape(22.dp),

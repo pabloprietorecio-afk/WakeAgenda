@@ -118,6 +118,8 @@ class MoreViewModel @Inject constructor(
     val homePlace = prefs.homePlace
     val morningVoice = prefs.morningVoice
     fun setMorningVoice(value: Boolean) = prefs.setMorningVoice(value)
+    val watchAlerts = prefs.watchAlerts
+    fun setWatchAlerts(value: Boolean) = prefs.setWatchAlerts(value)
 
     fun setHomePlace(place: Place) {
         prefs.setHomePlace(HomePlace(place.name, place.latitude, place.longitude, place.countryCode))

@@ -113,7 +113,7 @@ object CalendarImport {
         startMillis = startMillis(raw, zone),
         location = raw.location?.trim().orEmpty(),
         description = raw.description?.trim().orEmpty().take(500),
-        reminderMinutes = DEFAULT_REMINDER_MINUTES,
+        reminders = listOf(DEFAULT_REMINDER_MINUTES),
         externalId = externalId(raw),
     )
 

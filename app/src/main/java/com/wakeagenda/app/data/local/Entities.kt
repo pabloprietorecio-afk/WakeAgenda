@@ -50,7 +50,18 @@ data class EventEntity(
     val repeatUnit: String = "NONE",
     val repeatEvery: Int = 1,
     val repeatUntilEpochDay: Long? = null,
+    /** Hora de fin (ms); 0 = sin indicar. */
+    val endMillis: Long = 0L,
+    /** Avisos: minutos antes, separados por comas («5,1440»). Vacío = sin aviso. */
+    val reminders: String = "",
+    /** Días (epoch day) de la serie borrados, separados por comas. */
+    val excludedDays: String = "",
 )
+
+fun parseMinutesList(text: String): List<Int> =
+    text.split(',').mapNotNull { it.trim().toIntOrNull() }.filter { it >= 0 }.distinct().sorted()
+
+fun parseDaysSet(text: String): Set<Long> = text.split(',').mapNotNull { it.trim().toLongOrNull() }.toSet()
 
 /** Una respuesta a una pregunta (de la alarma o del Trivial), para XP y estadísticas. */
 @Entity(tableName = "answer_records")
@@ -85,20 +96,25 @@ fun EventEntity.toDomain() = Event(
     id = id, title = title, startMillis = startMillis, location = location,
     description = description,
     category = runCatching { EventCategory.valueOf(category) }.getOrDefault(EventCategory.PERSONAL),
-    reminderMinutes = reminderMinutes, weatherAdvice = weatherAdvice,
+    reminders = parseMinutesList(reminders), weatherAdvice = weatherAdvice,
     latitude = latitude, longitude = longitude, weatherCode = weatherCode,
     weatherTempC = weatherTempC, weatherUpdatedAt = weatherUpdatedAt,
     externalId = externalId, calendarLinks = calendarLinks,
     repeat = runCatching { EventRepeat.valueOf(repeatUnit) }.getOrDefault(EventRepeat.NONE),
     repeatEvery = repeatEvery.coerceAtLeast(1), repeatUntilEpochDay = repeatUntilEpochDay,
+    endMillis = endMillis, excludedDays = parseDaysSet(excludedDays),
 )
 
 fun Event.toEntity() = EventEntity(
     id = id, title = title, startMillis = startMillis, location = location,
     description = description, category = category.name,
-    reminderMinutes = reminderMinutes, weatherAdvice = weatherAdvice,
+    // La columna «reminderMinutes» es anterior a los avisos múltiples: se mantiene con el primero por compatibilidad.
+    reminderMinutes = reminders.minOrNull() ?: 15, weatherAdvice = weatherAdvice,
     latitude = latitude, longitude = longitude, weatherCode = weatherCode,
     weatherTempC = weatherTempC, weatherUpdatedAt = weatherUpdatedAt,
     externalId = externalId, calendarLinks = calendarLinks,
     repeatUnit = repeat.name, repeatEvery = repeatEvery, repeatUntilEpochDay = repeatUntilEpochDay,
+    endMillis = endMillis,
+    reminders = reminders.distinct().sorted().joinToString(","),
+    excludedDays = excludedDays.sorted().joinToString(","),
 )

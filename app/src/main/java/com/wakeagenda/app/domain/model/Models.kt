@@ -91,7 +91,8 @@ data class Event(
     val location: String = "",
     val description: String = "",
     val category: EventCategory = EventCategory.PERSONAL,
-    val reminderMinutes: Int = 15,
+    /** Cuántos minutos antes avisa cada recordatorio (puede haber varios; vacío = sin aviso). */
+    val reminders: List<Int> = listOf(15),
     val weatherAdvice: String? = null,
     /** Coordenadas del lugar elegido; permiten renovar la previsión sin volver a buscar el nombre. */
     val latitude: Double? = null,
@@ -111,7 +112,20 @@ data class Event(
     val repeatUntilEpochDay: Long? = null,
     /** Solo en las ocurrencias de una serie (no se guarda): inicio de la primera, para describir la repetición. */
     val seriesStartMillis: Long = 0L,
+    /** Hora de fin (ms); 0 = sin indicar, se toma una hora desde el inicio (ver [durationMillis]). */
+    val endMillis: Long = 0L,
+    /** Días (epoch day) de la serie que se han borrado: esa ocurrencia ya no sale, el resto sí. */
+    val excludedDays: Set<Long> = emptySet(),
 )
+
+/** Duración que se da a un evento sin hora de fin. */
+const val DEFAULT_EVENT_DURATION_MILLIS = 60L * 60 * 1000
+
+/** Duración del evento: de la hora de inicio a la de fin, o una hora si no se indicó fin. */
+val Event.durationMillis: Long get() = if (endMillis > startMillis) endMillis - startMillis else DEFAULT_EVENT_DURATION_MILLIS
+
+/** Hora de fin efectiva (la indicada o una hora después del inicio). */
+val Event.endTimeMillis: Long get() = startMillis + durationMillis
 
 /** Opciones de recordatorio previstas en la especificación. */
 object ReminderOptions {
@@ -123,4 +137,25 @@ object ReminderOptions {
             60 to tr("1 hora antes", "1 hour before", "1 heure avant", "1 Stunde vorher", "1 ora prima"),
             1440 to tr("1 día antes", "1 day before", "1 jour avant", "1 Tag vorher", "1 giorno prima"),
         )
+
+    /** Minutos de un aviso a partir de horas y minutos escritos por el usuario. */
+    fun minutesOf(hours: Int, minutes: Int): Int = (hours.coerceIn(0, 24 * 30) * 60 + minutes.coerceIn(0, 59)).coerceAtMost(60 * 24 * 30)
+
+    /** «30 minutos antes», «1 hora antes», «2 h 15 min antes»... */
+    fun label(minutes: Int): String {
+        presets.firstOrNull { it.first == minutes }?.let { return it.second }
+        if (minutes <= 0) return tr("A la hora del evento", "At the time of the event", "À l’heure de l’événement", "Zum Beginn des Termins", "All’ora dell’evento")
+        val h = minutes / 60
+        val m = minutes % 60
+        return when {
+            h == 0 -> tr("$m min antes", "$m min before", "$m min avant", "$m Min. vorher", "$m min prima")
+            m == 0 -> tr("$h h antes", "$h h before", "$h h avant", "$h Std. vorher", "$h h prima")
+            else -> tr("$h h $m min antes", "$h h $m min before", "$h h $m min avant", "$h Std. $m Min. vorher", "$h h $m min prima")
+        }
+    }
+
+    /** Lista legible de avisos, del más lejano al más cercano. */
+    fun summary(reminders: List<Int>): String =
+        if (reminders.isEmpty()) tr("Sin aviso", "No reminder", "Pas de rappel", "Keine Erinnerung", "Nessun promemoria")
+        else reminders.distinct().sortedDescending().joinToString(" · ") { label(it) }
 }

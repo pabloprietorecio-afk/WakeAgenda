@@ -13,6 +13,7 @@ import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.LocationCity
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.RecordVoiceOver
+import androidx.compose.material.icons.rounded.Watch
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -48,6 +49,7 @@ fun SettingsRows(viewModel: MoreViewModel, includeLanguage: Boolean = true) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val homePlace by viewModel.homePlace.collectAsStateWithLifecycle()
     val morningVoice by viewModel.morningVoice.collectAsStateWithLifecycle()
+    val watchAlerts by viewModel.watchAlerts.collectAsStateWithLifecycle()
     var pickingTheme by remember { mutableStateOf(false) }
     var pickingCity by remember { mutableStateOf(false) }
     var pickingLanguage by remember { mutableStateOf(false) }
@@ -130,6 +132,17 @@ fun SettingsRows(viewModel: MoreViewModel, includeLanguage: Boolean = true) {
             ),
             value = if (morningVoice) on else off,
         ) { viewModel.setMorningVoice(!morningVoice) }
+        MoreRow(
+            Icons.Rounded.Watch,
+            tr(
+                "Alarma en el reloj",
+                "Alarm on your watch",
+                "Alarme sur la montre",
+                "Wecker auf der Uhr",
+                "Sveglia sullo smartwatch",
+            ),
+            value = if (watchAlerts) on else off,
+        ) { viewModel.setWatchAlerts(!watchAlerts) }
         MoreRow(
             if (themeMode == ThemeMode.DARK || themeMode == ThemeMode.MIDNIGHT) Icons.Rounded.DarkMode else Icons.Rounded.LightMode,
             tr("Tema", "Theme", "Thème", "Design", "Tema"),

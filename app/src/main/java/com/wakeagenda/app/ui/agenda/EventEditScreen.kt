@@ -49,6 +49,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Notes
@@ -96,13 +97,16 @@ import androidx.lifecycle.viewModelScope
 import com.wakeagenda.app.domain.model.Event
 import com.wakeagenda.app.domain.model.EventCategory
 import com.wakeagenda.app.domain.model.EventRepeat
+import com.wakeagenda.app.domain.model.endTimeMillis
 import com.wakeagenda.app.domain.model.Recurrence
 import com.wakeagenda.app.domain.model.ReminderOptions
 import com.wakeagenda.app.domain.repository.EventRepository
+import com.wakeagenda.app.domain.usecase.DeleteEventOccurrenceUseCase
 import com.wakeagenda.app.domain.usecase.DeleteEventUseCase
 import com.wakeagenda.app.domain.usecase.SaveEventUseCase
 import com.wakeagenda.app.ui.components.BigButton
 import com.wakeagenda.app.ui.components.BigChoiceRow
+import com.wakeagenda.app.ui.components.BigMultiChoiceRow
 import com.wakeagenda.app.ui.components.ButtonStyle
 import com.wakeagenda.app.ui.components.IconBadge
 import com.wakeagenda.app.ui.components.SectionTitle
@@ -134,6 +138,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import javax.inject.Inject
 
+/** Marca interna de la opción «Personalizado» entre los avisos (no es un aviso real). */
 private const val CUSTOM_REMINDER = -1
 
 data class EventEditState(
@@ -142,11 +147,16 @@ data class EventEditState(
     val title: String = "",
     val date: LocalDate = LocalDate.now(),
     val time: LocalTime = LocalTime.of(LocalTime.now().hour, 0).plusHours(1),
+    /** Hora de fin (el mismo día, o el siguiente si es anterior o igual a la de inicio). Por defecto, una hora después. */
+    val endTime: LocalTime = LocalTime.of(LocalTime.now().hour, 0).plusHours(2), // inicio por defecto (+1 h) más una hora
     val location: String = "",
     val description: String = "",
     val category: EventCategory = EventCategory.PERSONAL,
-    val reminderChoice: Int = 15,
-    val customReminderText: String = "",
+    /** Avisos marcados (minutos antes). Se pueden marcar varios; ninguno = sin aviso. */
+    val reminders: Set<Int> = setOf(15),
+    val customReminderOpen: Boolean = false,
+    val customReminderHours: String = "",
+    val customReminderMinutes: String = "",
     val weatherLoading: Boolean = false,
     val weatherSummary: String? = null,
     val weatherAdvice: String? = null,
@@ -165,9 +175,16 @@ data class EventEditState(
     val imported: Boolean = false,
 ) {
     val isNew: Boolean get() = id == 0L
-    val reminderMinutes: Int
-        get() = if (reminderChoice == CUSTOM_REMINDER) customReminderText.toIntOrNull()?.coerceIn(0, 60 * 24 * 30) ?: 15
-        else reminderChoice
+
+    /** Duración entre el inicio y el fin (si el fin no es posterior, acaba al día siguiente). */
+    val durationMinutes: Long
+        get() {
+            val d = java.time.Duration.between(time, endTime).toMinutes()
+            return if (d > 0) d else d + 24 * 60
+        }
+
+    /** Cambia la hora de inicio y mueve el fin igual, para conservar la duración (una hora por defecto). */
+    fun withStart(newStart: LocalTime): EventEditState = copy(time = newStart, endTime = newStart.plusMinutes(durationMinutes))
 }
 
 /** Calendarios del móvil en los que se puede copiar el evento y cuáles están marcados. */
@@ -181,10 +198,11 @@ data class CalendarPickState(
 
 @HiltViewModel
 class EventEditViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
+    private val savedStateHandle: SavedStateHandle,
     private val repository: EventRepository,
     private val saveEvent: SaveEventUseCase,
     private val deleteEvent: DeleteEventUseCase,
+    private val deleteOccurrence: DeleteEventOccurrenceUseCase,
     private val weather: WeatherService,
     private val places: PlaceService,
     private val calendarSource: DeviceCalendarSource,
@@ -334,13 +352,13 @@ class EventEditViewModel @Inject constructor(
             val event = if (id > 0) repository.getEvent(id) else null
             _state.value = if (event != null) {
                 val start = Instant.ofEpochMilli(event.startMillis).atZone(ZoneId.systemDefault())
-                val isPreset = ReminderOptions.presets.any { it.first == event.reminderMinutes }
+                val end = Instant.ofEpochMilli(event.endTimeMillis).atZone(ZoneId.systemDefault())
                 EventEditState(
                     loaded = true, id = event.id, title = event.title,
                     date = start.toLocalDate(), time = start.toLocalTime().withSecond(0).withNano(0),
+                    endTime = end.toLocalTime().withSecond(0).withNano(0),
                     location = event.location, description = event.description, category = event.category,
-                    reminderChoice = if (isPreset) event.reminderMinutes else CUSTOM_REMINDER,
-                    customReminderText = if (isPreset) "" else event.reminderMinutes.toString(),
+                    reminders = event.reminders.toSet(),
                     weatherAdvice = event.weatherAdvice,
                     latitude = event.latitude, longitude = event.longitude,
                     weatherCode = event.weatherCode, weatherTempC = event.weatherTempC,
@@ -444,7 +462,10 @@ class EventEditViewModel @Inject constructor(
         // Se recuerda la elección para los próximos eventos nuevos.
         if (pick.loaded && !s.imported) prefs.setLastEventCalendarIds(pick.selected)
         viewModelScope.launch {
-            val start = LocalDateTime.of(s.date, s.time).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+            val zone = ZoneId.systemDefault()
+            val startDateTime = LocalDateTime.of(s.date, s.time)
+            val start = startDateTime.atZone(zone).toInstant().toEpochMilli()
+            val end = startDateTime.plusMinutes(s.durationMinutes).atZone(zone).toInstant().toEpochMilli()
             saveEvent(
                 Event(
                     id = s.id,
@@ -453,7 +474,8 @@ class EventEditViewModel @Inject constructor(
                     location = s.location.trim(),
                     description = s.description.trim(),
                     category = s.category,
-                    reminderMinutes = s.reminderMinutes,
+                    reminders = s.reminders.sorted(),
+                    endMillis = end,
                     weatherAdvice = s.weatherAdvice,
                     latitude = s.place?.latitude ?: s.latitude,
                     longitude = s.place?.longitude ?: s.longitude,
@@ -477,6 +499,20 @@ class EventEditViewModel @Inject constructor(
             onDeleted()
         }
     }
+
+    /** Fecha de la ocurrencia desde la que se abrió el evento (si no se sabe, la primera de la serie). */
+    val occurrenceDate: LocalDate
+        get() = savedStateHandle.get<Long>("occ")?.takeIf { it >= 0 }?.let(LocalDate::ofEpochDay) ?: _state.value.date
+
+    /** Borra solo la ocurrencia de [occurrenceDate]; el resto de la serie se queda. */
+    fun deleteThisOccurrence(onDeleted: () -> Unit) {
+        val id = _state.value.id
+        val day = occurrenceDate.toEpochDay()
+        viewModelScope.launch {
+            if (id > 0) deleteOccurrence(id, day)
+            onDeleted()
+        }
+    }
 }
 
 private fun dateFormatter(): DateTimeFormatter = DateTimeFormatter.ofPattern("EEE d MMM yyyy", com.wakeagenda.app.i18n.appLocale())
@@ -493,6 +529,8 @@ fun EventEditScreen(
     var showUntil by remember { mutableStateOf(false) }
     var showRepeatMenu by remember { mutableStateOf(false) }
     var showTime by remember { mutableStateOf(false) }
+    var showEndTime by remember { mutableStateOf(false) }
+    var showDeleteChoice by remember { mutableStateOf(false) }
     val suggestions by viewModel.suggestions.collectAsStateWithLifecycle()
     val calendarPick by viewModel.calendarPick.collectAsStateWithLifecycle()
     val calendarPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { viewModel.refreshCalendars() }
@@ -566,9 +604,18 @@ fun EventEditScreen(
                         style = ButtonStyle.Soft,
                         modifier = Modifier.weight(1.4f),
                     )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                     BigButton(
-                        text = state.time.format(timeFormatter),
+                        text = tr("Desde ", "From ", "De ", "Von ", "Dalle ") + state.time.format(timeFormatter),
                         onClick = { showTime = true },
+                        icon = Icons.Rounded.Schedule,
+                        style = ButtonStyle.Soft,
+                        modifier = Modifier.weight(1f),
+                    )
+                    BigButton(
+                        text = tr("Hasta ", "To ", "À ", "Bis ", "Alle ") + state.endTime.format(timeFormatter),
+                        onClick = { showEndTime = true },
                         icon = Icons.Rounded.Schedule,
                         style = ButtonStyle.Soft,
                         modifier = Modifier.weight(1f),
@@ -788,30 +835,70 @@ fun EventEditScreen(
                     Spacer(Modifier.width(10.dp))
                     SectionTitle(tr("Recordatorio", "Reminder", "Rappel", "Erinnerung", "Promemoria"))
                 }
-                BigChoiceRow(
-                    options = ReminderOptions.presets + (CUSTOM_REMINDER to tr(
-                        "Personalizado",
-                        "Custom",
-                        "Personnalisé",
-                        "Benutzerdefiniert",
-                        "Personalizzato",
-                    )),
-                    selected = state.reminderChoice,
-                    onSelect = { c -> viewModel.update { it.copy(reminderChoice = c) } },
+                // Se pueden marcar varios avisos a la vez (p. ej. 5 minutos antes y 1 día antes).
+                val customValues = state.reminders.filter { m -> ReminderOptions.presets.none { it.first == m } }.sorted()
+                BigMultiChoiceRow(
+                    options = ReminderOptions.presets + customValues.map { it to ReminderOptions.label(it) } +
+                        (CUSTOM_REMINDER to tr("Personalizado", "Custom", "Personnalisé", "Benutzerdefiniert", "Personalizzato")),
+                    selected = state.reminders + (if (state.customReminderOpen) setOf(CUSTOM_REMINDER) else emptySet()),
+                    onToggle = { m ->
+                        viewModel.update {
+                            when {
+                                m == CUSTOM_REMINDER -> it.copy(customReminderOpen = !it.customReminderOpen)
+                                m in it.reminders -> it.copy(reminders = it.reminders - m)
+                                else -> it.copy(reminders = it.reminders + m)
+                            }
+                        }
+                    },
                     accent = Blue,
                 )
-                if (state.reminderChoice == CUSTOM_REMINDER) {
-                    OutlinedTextField(
-                        value = state.customReminderText,
-                        onValueChange = { v -> viewModel.update { it.copy(customReminderText = v.filter(Char::isDigit).take(5)) } },
-                        label = { Text(tr("Minutos antes", "Minutes before", "Minutes avant", "Minuten vorher", "Minuti prima")) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        shape = MaterialTheme.shapes.medium,
-                        textStyle = MaterialTheme.typography.bodyLarge,
+                if (state.customReminderOpen) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                        OutlinedTextField(
+                            value = state.customReminderHours,
+                            onValueChange = { v -> viewModel.update { it.copy(customReminderHours = v.filter(Char::isDigit).take(3)) } },
+                            label = { Text(tr("Horas antes", "Hours before", "Heures avant", "Stunden vorher", "Ore prima")) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            shape = MaterialTheme.shapes.medium,
+                            textStyle = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.weight(1f),
+                        )
+                        OutlinedTextField(
+                            value = state.customReminderMinutes,
+                            onValueChange = { v -> viewModel.update { it.copy(customReminderMinutes = v.filter(Char::isDigit).take(2)) } },
+                            label = { Text(tr("Minutos antes", "Minutes before", "Minutes avant", "Minuten vorher", "Minuti prima")) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            shape = MaterialTheme.shapes.medium,
+                            textStyle = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    val customMinutes = ReminderOptions.minutesOf(
+                        state.customReminderHours.toIntOrNull() ?: 0,
+                        state.customReminderMinutes.toIntOrNull() ?: 0,
+                    )
+                    val canAdd = (state.customReminderHours.isNotEmpty() || state.customReminderMinutes.isNotEmpty()) &&
+                        customMinutes !in state.reminders
+                    BigButton(
+                        text = tr("Añadir aviso", "Add reminder", "Ajouter le rappel", "Erinnerung hinzufügen", "Aggiungi promemoria"),
+                        onClick = {
+                            viewModel.update {
+                                it.copy(reminders = it.reminders + customMinutes, customReminderHours = "", customReminderMinutes = "")
+                            }
+                        },
+                        icon = Icons.Rounded.Add,
+                        style = ButtonStyle.Soft,
+                        enabled = canAdd,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
+                Text(
+                    ReminderOptions.summary(state.reminders.toList()),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
 
@@ -834,7 +921,7 @@ fun EventEditScreen(
         if (!state.isNew) {
             BigButton(
                 text = tr("Eliminar evento", "Delete event", "Supprimer l’événement", "Termin löschen", "Elimina evento"),
-                onClick = { viewModel.delete(onClose) },
+                onClick = { if (state.repeat != EventRepeat.NONE) showDeleteChoice = true else viewModel.delete(onClose) },
                 icon = Icons.Rounded.Delete,
                 style = ButtonStyle.Danger,
                 modifier = Modifier.fillMaxWidth(),
@@ -887,10 +974,29 @@ fun EventEditScreen(
             initial = state.time,
             onDismiss = { showTime = false },
             onConfirm = { picked ->
-                viewModel.update { it.copy(time = picked) }
+                // El fin se mueve con el inicio para conservar la duración (una hora al empezar).
+                viewModel.update { it.withStart(picked) }
                 if (state.location.isNotBlank()) viewModel.refreshWeather()
                 showTime = false
             },
+        )
+    }
+    if (showEndTime) {
+        ClockTimePickerDialog(
+            initial = state.endTime,
+            onDismiss = { showEndTime = false },
+            onConfirm = { picked ->
+                viewModel.update { it.copy(endTime = picked) }
+                showEndTime = false
+            },
+        )
+    }
+    if (showDeleteChoice) {
+        DeleteSeriesDialog(
+            date = viewModel.occurrenceDate,
+            onThisOne = { showDeleteChoice = false; viewModel.deleteThisOccurrence(onClose) },
+            onWholeSeries = { showDeleteChoice = false; viewModel.delete(onClose) },
+            onDismiss = { showDeleteChoice = false },
         )
     }
 }

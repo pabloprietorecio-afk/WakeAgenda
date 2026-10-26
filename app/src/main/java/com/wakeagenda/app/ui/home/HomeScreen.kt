@@ -406,7 +406,7 @@ fun HomeScreen(
     onNewAlarm: () -> Unit,
     onNewEvent: () -> Unit,
     onEditAlarm: (Long) -> Unit,
-    onEditEvent: (Long) -> Unit,
+    onEditEvent: (Event) -> Unit,
     onOpenAgenda: () -> Unit,
     onOpenPremium: () -> Unit = {},
     onOpenMore: () -> Unit,
@@ -646,7 +646,7 @@ fun HomeScreen(
                 )
                 NextEventCard(
                     event = state.nextEvent,
-                    onClick = { state.nextEvent?.let { onEditEvent(it.id) } ?: onNewEvent() },
+                    onClick = { state.nextEvent?.let { onEditEvent(it) } ?: onNewEvent() },
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight(),
@@ -736,7 +736,7 @@ fun HomeScreen(
                     else -> {
                         val shown = if (events.size <= slots) events.size else (slots - 1).coerceAtLeast(1)
                         Column {
-                            EventTimeline(events.take(shown), onEventClick = { onEditEvent(it.id) })
+                            EventTimeline(events.take(shown), onEventClick = { onEditEvent(it) })
                             if (events.size > shown) {
                                 Text(
                                     tr(

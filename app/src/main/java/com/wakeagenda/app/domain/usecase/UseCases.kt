@@ -82,9 +82,14 @@ class SaveEventUseCase @Inject constructor(
         // Guardar reemplaza la fila entera: se conservan los datos que la pantalla de edición no maneja
         // (enlace con el calendario del móvil y, en eventos importados, su identificador para no duplicarlos).
         val previous = if (event.id > 0) repository.getEvent(event.id) else null
+        // Las ocurrencias borradas de una serie solo se mantienen si la serie sigue siendo la misma (mismo día de
+        // inicio y misma repetición); si no, las fechas ya no corresponden y se vuelve a empezar sin excepciones.
+        val sameSeries = previous != null && previous.repeat == event.repeat && previous.repeatEvery == event.repeatEvery &&
+            localDay(previous.startMillis) == localDay(event.startMillis)
         val base = event.copy(
             calendarLinks = previous?.calendarLinks ?: event.calendarLinks,
             externalId = event.externalId ?: previous?.externalId,
+            excludedDays = if (sameSeries) previous!!.excludedDays else emptySet(),
         )
         if (calendarIds == null || base.externalId != null) {
             val id = repository.upsert(base)
@@ -128,5 +133,21 @@ class DeleteEventUseCase @Inject constructor(
             }
             repository.delete(id)
         }
+    }
+}
+
+private fun localDay(millis: Long): Long =
+    java.time.Instant.ofEpochMilli(millis).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toEpochDay()
+
+/** Borra una sola ocurrencia (la de [epochDay]) de un evento que se repite; el resto de la serie sigue igual. */
+class DeleteEventOccurrenceUseCase @Inject constructor(
+    private val repository: EventRepository,
+    private val scheduler: EventReminderScheduler,
+) {
+    suspend operator fun invoke(id: Long, epochDay: Long) {
+        val event = repository.getEvent(id) ?: return
+        val updated = event.copy(excludedDays = event.excludedDays + epochDay)
+        repository.upsert(updated)
+        scheduler.schedule(updated)
     }
 }

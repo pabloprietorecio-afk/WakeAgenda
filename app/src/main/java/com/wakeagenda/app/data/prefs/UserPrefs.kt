@@ -67,6 +67,15 @@ class UserPrefs @Inject constructor(
         _morningVoice.value = enabled
     }
 
+    /** Avisos de alarma en el reloj vinculado (Wear OS); activado por defecto. */
+    private val _watchAlerts = MutableStateFlow(prefs.getBoolean(KEY_WATCH_ALERTS, true))
+    val watchAlerts: StateFlow<Boolean> = _watchAlerts.asStateFlow()
+
+    fun setWatchAlerts(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_WATCH_ALERTS, enabled).apply()
+        _watchAlerts.value = enabled
+    }
+
     // Por defecto, tema claro (decisión de diseño inicial); el usuario puede elegir oscuro o automático.
     private val _themeMode = MutableStateFlow(
         runCatching { ThemeMode.valueOf(prefs.getString(KEY_THEME, ThemeMode.LIGHT.name).orEmpty()) }
@@ -207,6 +216,7 @@ class UserPrefs @Inject constructor(
         const val KEY_NAME = "user_name"
         const val KEY_ONBOARDING_DONE = "onboarding_done"
         const val KEY_MORNING_VOICE = "morning_voice"
+        const val KEY_WATCH_ALERTS = "watch_alerts"
         const val KEY_THEME = "theme_mode"
         const val KEY_AVATAR = "avatar"
         const val KEY_HOME_NAME = "home_name"
