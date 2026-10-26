@@ -128,6 +128,17 @@ val Event.durationMillis: Long get() = if (endMillis > startMillis) endMillis - 
 val Event.endTimeMillis: Long get() = startMillis + durationMillis
 
 /** Opciones de recordatorio previstas en la especificación. */
+/** Unidad de un aviso personalizado. Un mes son 30 días. */
+enum class ReminderUnit(val minutes: Int, private val es: String, private val en: String, private val fr: String, private val de: String, private val ita: String) {
+    MINUTES(1, "Minutos", "Minutes", "Minutes", "Minuten", "Minuti"),
+    HOURS(60, "Horas", "Hours", "Heures", "Stunden", "Ore"),
+    DAYS(24 * 60, "Días", "Days", "Jours", "Tage", "Giorni"),
+    MONTHS(30 * 24 * 60, "Meses", "Months", "Mois", "Monate", "Mesi"),
+    ;
+
+    val label: String get() = tr(es, en, fr, de, ita)
+}
+
 object ReminderOptions {
     val presets: List<Pair<Int, String>>
         get() = listOf(
@@ -138,6 +149,12 @@ object ReminderOptions {
             1440 to tr("1 día antes", "1 day before", "1 jour avant", "1 Tag vorher", "1 giorno prima"),
         )
 
+    /** Minutos de un aviso «[count] [unit] antes» (como máximo un año). */
+    fun minutesOf(count: Int, unit: ReminderUnit): Int =
+        (count.coerceAtLeast(0).toLong() * unit.minutes).coerceAtMost(MAX_REMINDER_MINUTES.toLong()).toInt()
+
+    const val MAX_REMINDER_MINUTES = 365 * 24 * 60
+
     /** Minutos de un aviso a partir de horas y minutos escritos por el usuario. */
     fun minutesOf(hours: Int, minutes: Int): Int = (hours.coerceIn(0, 24 * 30) * 60 + minutes.coerceIn(0, 59)).coerceAtMost(60 * 24 * 30)
 
@@ -147,6 +164,15 @@ object ReminderOptions {
         if (minutes <= 0) return tr("A la hora del evento", "At the time of the event", "À l’heure de l’événement", "Zum Beginn des Termins", "All’ora dell’evento")
         val h = minutes / 60
         val m = minutes % 60
+        if (minutes % ReminderUnit.MONTHS.minutes == 0) {
+            val n = minutes / ReminderUnit.MONTHS.minutes
+            return if (n == 1) tr("1 mes antes", "1 month before", "1 mois avant", "1 Monat vorher", "1 mese prima")
+            else tr("$n meses antes", "$n months before", "$n mois avant", "$n Monate vorher", "$n mesi prima")
+        }
+        if (minutes % ReminderUnit.DAYS.minutes == 0) {
+            val n = minutes / ReminderUnit.DAYS.minutes
+            return tr("$n días antes", "$n days before", "$n jours avant", "$n Tage vorher", "$n giorni prima")
+        }
         return when {
             h == 0 -> tr("$m min antes", "$m min before", "$m min avant", "$m Min. vorher", "$m min prima")
             m == 0 -> tr("$h h antes", "$h h before", "$h h avant", "$h Std. vorher", "$h h prima")

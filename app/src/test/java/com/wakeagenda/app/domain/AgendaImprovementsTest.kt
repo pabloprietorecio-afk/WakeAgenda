@@ -130,4 +130,25 @@ class AgendaImprovementsTest {
         assertEquals(1, EventListing.build(listOf(ended), now, zone, includePast = true).size)
         assertNull(Recurrence.nextOccurrence(ended, now, zone))
     }
+
+    @Test
+    fun customReminderUnitsConvertToMinutes() {
+        assertEquals(3, ReminderOptions.minutesOf(3, com.wakeagenda.app.domain.model.ReminderUnit.MINUTES))
+        assertEquals(120, ReminderOptions.minutesOf(2, com.wakeagenda.app.domain.model.ReminderUnit.HOURS))
+        assertEquals(4320, ReminderOptions.minutesOf(3, com.wakeagenda.app.domain.model.ReminderUnit.DAYS))
+        assertEquals(2 * 43_200, ReminderOptions.minutesOf(2, com.wakeagenda.app.domain.model.ReminderUnit.MONTHS))
+        assertEquals(ReminderOptions.MAX_REMINDER_MINUTES, ReminderOptions.minutesOf(99, com.wakeagenda.app.domain.model.ReminderUnit.MONTHS))
+    }
+
+    @Test
+    fun longRemindersAreLabelledInDaysAndMonths() {
+        com.wakeagenda.app.i18n.LanguageManager.overrideForTests(com.wakeagenda.app.i18n.AppLanguage.ES)
+        try {
+            assertEquals("3 días antes", ReminderOptions.label(4320))
+            assertEquals("2 meses antes", ReminderOptions.label(2 * 43_200))
+            assertEquals("1 mes antes", ReminderOptions.label(43_200))
+        } finally {
+            com.wakeagenda.app.i18n.LanguageManager.overrideForTests(null)
+        }
+    }
 }

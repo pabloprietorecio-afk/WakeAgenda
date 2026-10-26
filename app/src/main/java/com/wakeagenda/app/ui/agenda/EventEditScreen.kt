@@ -50,6 +50,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Notes
@@ -155,8 +156,9 @@ data class EventEditState(
     /** Avisos marcados (minutos antes). Se pueden marcar varios; ninguno = sin aviso. */
     val reminders: Set<Int> = setOf(15),
     val customReminderOpen: Boolean = false,
-    val customReminderHours: String = "",
-    val customReminderMinutes: String = "",
+    /** «Personalizado»: cantidad (1, 2, 3…) y unidad (minutos, horas, días, meses). */
+    val customReminderCount: Int = 1,
+    val customReminderUnit: com.wakeagenda.app.domain.model.ReminderUnit = com.wakeagenda.app.domain.model.ReminderUnit.MINUTES,
     val weatherLoading: Boolean = false,
     val weatherSummary: String? = null,
     val weatherAdvice: String? = null,
@@ -853,44 +855,65 @@ fun EventEditScreen(
                     accent = Blue,
                 )
                 if (state.customReminderOpen) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                        OutlinedTextField(
-                            value = state.customReminderHours,
-                            onValueChange = { v -> viewModel.update { it.copy(customReminderHours = v.filter(Char::isDigit).take(3)) } },
-                            label = { Text(tr("Horas antes", "Hours before", "Heures avant", "Stunden vorher", "Ore prima")) },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            shape = MaterialTheme.shapes.medium,
-                            textStyle = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.weight(1f),
-                        )
-                        OutlinedTextField(
-                            value = state.customReminderMinutes,
-                            onValueChange = { v -> viewModel.update { it.copy(customReminderMinutes = v.filter(Char::isDigit).take(2)) } },
-                            label = { Text(tr("Minutos antes", "Minutes before", "Minutes avant", "Minuten vorher", "Minuti prima")) },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            shape = MaterialTheme.shapes.medium,
-                            textStyle = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                    val customMinutes = ReminderOptions.minutesOf(
-                        state.customReminderHours.toIntOrNull() ?: 0,
-                        state.customReminderMinutes.toIntOrNull() ?: 0,
-                    )
-                    val canAdd = (state.customReminderHours.isNotEmpty() || state.customReminderMinutes.isNotEmpty()) &&
-                        customMinutes !in state.reminders
-                    BigButton(
-                        text = tr("Añadir aviso", "Add reminder", "Ajouter le rappel", "Erinnerung hinzufügen", "Aggiungi promemoria"),
-                        onClick = {
-                            viewModel.update {
-                                it.copy(reminders = it.reminders + customMinutes, customReminderHours = "", customReminderMinutes = "")
+                    var unitMenu by remember { mutableStateOf(false) }
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        // Menos · cantidad · Más
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(28.dp))
+                                .background(BlueSoft)
+                                .padding(horizontal = 4.dp, vertical = 4.dp),
+                        ) {
+                            IconButton(
+                                onClick = { viewModel.update { it.copy(customReminderCount = (it.customReminderCount - 1).coerceAtLeast(1)) } },
+                                enabled = state.customReminderCount > 1,
+                            ) { Icon(Icons.Rounded.Remove, contentDescription = tr("Menos", "Less", "Moins", "Weniger", "Meno"), tint = Blue) }
+                            Text(
+                                state.customReminderCount.toString(),
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            IconButton(
+                                onClick = { viewModel.update { it.copy(customReminderCount = (it.customReminderCount + 1).coerceAtMost(99)) } },
+                                enabled = state.customReminderCount < 99,
+                            ) { Icon(Icons.Rounded.Add, contentDescription = tr("Más", "More", "Plus", "Mehr", "Più"), tint = Blue) }
+                        }
+                        Box(Modifier.weight(1f)) {
+                            BigButton(
+                                text = state.customReminderUnit.label,
+                                onClick = { unitMenu = true },
+                                style = ButtonStyle.Soft,
+                                compact = true,
+                                dropdown = true,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            DropdownMenu(expanded = unitMenu, onDismissRequest = { unitMenu = false }) {
+                                com.wakeagenda.app.domain.model.ReminderUnit.entries.forEach { unit ->
+                                    DropdownMenuItem(
+                                        text = { Text(unit.label) },
+                                        onClick = { viewModel.update { it.copy(customReminderUnit = unit) }; unitMenu = false },
+                                    )
+                                }
                             }
+                        }
+                    }
+                    val customMinutes = ReminderOptions.minutesOf(state.customReminderCount, state.customReminderUnit)
+                    BigButton(
+                        text = tr("Añadir aviso", "Add reminder", "Ajouter le rappel", "Erinnerung hinzufügen", "Aggiungi promemoria") +
+                            " · " + ReminderOptions.label(customMinutes),
+                        onClick = {
+                            viewModel.update { it.copy(reminders = it.reminders + customMinutes, customReminderCount = 1) }
                         },
                         icon = Icons.Rounded.Add,
                         style = ButtonStyle.Soft,
-                        enabled = canAdd,
+                        enabled = customMinutes > 0 && customMinutes !in state.reminders,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
