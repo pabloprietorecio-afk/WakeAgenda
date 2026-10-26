@@ -90,6 +90,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: WakeAgenda-debug-${{ github.run_number }}
+          retention-days: 3
           path: WakeAgenda-${{ github.run_number }}.apk
           if-no-files-found: error
 
@@ -98,6 +99,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: WakeAgenda-logs
+          retention-days: 3
           path: |
             test.log
             build.log
