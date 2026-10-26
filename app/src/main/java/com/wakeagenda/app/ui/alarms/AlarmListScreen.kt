@@ -529,7 +529,10 @@ private fun OverlayBanner() {
     val context = LocalContext.current
     var tick by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { tick++ }
-    if (tick < 0 || Settings.canDrawOverlays(context)) return
+    // «No, gracias» lo oculta para siempre (se puede activar más tarde en Ajustes → Ventana emergente).
+    val prefs = remember { context.getSharedPreferences("wakeagenda_prefs", android.content.Context.MODE_PRIVATE) }
+    var declined by remember { mutableStateOf(prefs.getBoolean("overlay_prompt_declined", false)) }
+    if (tick < 0 || declined || Settings.canDrawOverlays(context)) return
 
     SoftCard(Modifier.padding(bottom = 14.dp), container = OrangeSoft) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -544,22 +547,46 @@ private fun OverlayBanner() {
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
-            BigButton(
-                text = tr(
-                    "Activar ventana emergente",
-                    "Turn on pop-up window",
-                    "Activer la fenêtre flottante",
-                    "Pop-up-Fenster aktivieren",
-                    "Attiva la finestra popup",
-                ),
-                onClick = {
-                    context.startActivity(
-                        Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                    )
-                },
-                modifier = Modifier.fillMaxWidth(),
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                BigButton(
+                    text = tr(
+                        "Activar ventana emergente (recomendado)",
+                        "Turn on pop-up window (recommended)",
+                        "Activer la fenêtre flottante (recommandé)",
+                        "Pop-up-Fenster aktivieren (empfohlen)",
+                        "Attiva la finestra popup (consigliato)",
+                    ),
+                    onClick = {
+                        context.startActivity(
+                            Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}"))
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                        )
+                    },
+                    compact = true,
+                    modifier = Modifier.weight(1.7f),
+                )
+                BigButton(
+                    text = tr("No, gracias", "No, thanks", "Non, merci", "Nein, danke", "No, grazie"),
+                    onClick = {
+                        prefs.edit().putBoolean("overlay_prompt_declined", true).apply()
+                        declined = true
+                        android.widget.Toast.makeText(
+                            context,
+                            tr(
+                                "Podrás configurarlo más tarde en Ajustes",
+                                "You can set it up later in Settings",
+                                "Tu pourras le configurer plus tard dans les Réglages",
+                                "Du kannst es später in den Optionen einrichten",
+                                "Potrai configurarlo più tardi in Impostazioni",
+                            ),
+                            android.widget.Toast.LENGTH_LONG,
+                        ).show()
+                    },
+                    style = ButtonStyle.Soft,
+                    compact = true,
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
     }
 }
