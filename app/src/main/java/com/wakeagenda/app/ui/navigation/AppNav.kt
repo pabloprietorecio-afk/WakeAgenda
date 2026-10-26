@@ -28,7 +28,8 @@ import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Lightbulb
-import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -71,6 +72,7 @@ import com.wakeagenda.app.ui.more.MoreScreen
 import com.wakeagenda.app.ui.theme.Amber
 import com.wakeagenda.app.ui.theme.Blue
 import com.wakeagenda.app.ui.theme.Orange
+import com.wakeagenda.app.ui.theme.Violet
 
 object Routes {
     const val HOME = "home"
@@ -104,7 +106,8 @@ private val tabs: List<Tab> get() = listOf(
     Tab(Routes.ALARMS, tr("Alarmas", "Alarms", "Alarmes", "Wecker", "Sveglie"), Icons.Rounded.Alarm) { Orange },
     Tab(Routes.AGENDA, tr("Agenda", "Agenda", "Agenda", "Agenda", "Agenda"), Icons.Rounded.CalendarMonth) { Blue },
     Tab(Routes.IDEAS, tr("Ideas", "Ideas", "Idées", "Ideen", "Idee"), Icons.Rounded.Lightbulb) { Amber },
-    Tab(Routes.MORE, tr("Más", "More", "Plus", "Mehr", "Altro"), Icons.Rounded.MoreHoriz) { Orange },
+    Tab(Routes.TRIVIA, tr("Trivial", "Trivia", "Quiz", "Quiz", "Quiz"), Icons.Rounded.SportsEsports) { Violet },
+    Tab(Routes.MORE, tr("Ajustes", "Settings", "Réglages", "Optionen", "Opzioni"), Icons.Rounded.Settings) { Orange },
 )
 
 @Composable
@@ -160,7 +163,8 @@ fun AppNav() {
                     // Deslizar con el dedo cambia de pestaña. Si una pantalla tiene su propio desplazamiento
                     // horizontal (listas de horas, calendario…) ese gesto tiene preferencia.
                     .pointerInput(route, showBar) {
-                        if (!showBar) return@pointerInput
+                        // En el Trivial no se cambia de pestaña deslizando: se podría salir de una partida sin querer.
+                        if (!showBar || route == Routes.TRIVIA) return@pointerInput
                         var total = 0f
                         detectHorizontalDragGestures(
                             onDragStart = { total = 0f },
@@ -222,15 +226,14 @@ fun AppNav() {
                 composable(Routes.MORE) {
                     MoreScreen(
                         onOpenStats = { nav.navigate(Routes.STATS) },
-                        onOpenTrivia = { nav.navigate(Routes.TRIVIA) },
                         onOpenPremium = { nav.navigate(Routes.PREMIUM) },
                     )
                 }
                 composable(Routes.PREMIUM) { PremiumScreen(onBack = { nav.popBackStack() }) }
                 composable(Routes.STATS) {
-                    StatsScreen(onBack = { nav.popBackStack() }, onPlay = { nav.navigate(Routes.TRIVIA) })
+                    StatsScreen(onBack = { nav.popBackStack() }, onPlay = { goTab(Routes.TRIVIA) })
                 }
-                composable(Routes.TRIVIA) { TriviaScreen(onBack = { nav.popBackStack() }) }
+                composable(Routes.TRIVIA) { TriviaScreen(onBack = { goTab(Routes.HOME) }) }
                 composable(Routes.ALARM_EDIT, arguments = idArg) {
                     AlarmEditScreen(onClose = { nav.popBackStack() })
                 }
@@ -289,11 +292,13 @@ private fun FloatingBar(current: String?, onSelect: (String) -> Unit, modifier: 
                     tab.icon,
                     contentDescription = tab.label,
                     tint = if (selected) tab.accent() else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(30.dp),
+                    modifier = Modifier.size(28.dp),
                 )
                 Text(
                     tab.label,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
+                    softWrap = false,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     color = if (selected) tab.accent() else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                 )

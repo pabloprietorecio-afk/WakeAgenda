@@ -36,7 +36,6 @@ import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.LocationCity
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.EmojiEvents
-import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Fullscreen
@@ -147,7 +146,6 @@ class MoreViewModel @Inject constructor(
 @Composable
 fun MoreScreen(
     onOpenStats: () -> Unit = {},
-    onOpenTrivia: () -> Unit = {},
     onOpenPremium: () -> Unit = {},
     viewModel: MoreViewModel = hiltViewModel(),
     adsViewModel: AdsViewModel = hiltViewModel(),
@@ -170,7 +168,7 @@ fun MoreScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         ScreenHeader(
-            tr("Más", "More", "Plus", "Mehr", "Altro"),
+            tr("Ajustes", "Settings", "Réglages", "Optionen", "Opzioni"),
             tr(
                 "Tu perfil y ajustes",
                 "Your profile and settings",
@@ -243,7 +241,6 @@ fun MoreScreen(
                     "Statistik und Level",
                     "Statistiche e livello",
                 ), onClick = onOpenStats)
-                MoreRow(Icons.Rounded.SportsEsports, tr("Trivial", "Trivia", "Quiz", "Quiz", "Quiz"), onClick = onOpenTrivia)
                 MoreRow(Icons.Rounded.CalendarMonth, tr(
                     "Importar calendario del móvil",
                     "Import phone calendar",
