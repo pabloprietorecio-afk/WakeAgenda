@@ -38,6 +38,9 @@ object AlarmConstants {
     const val ACTION_VOLUME_DOWN = "com.wakeagenda.app.action.VOLUME_DOWN"
     /** Cuánto cambia el volumen de la alarma con cada pulsación (de 0 a 1). */
     const val VOLUME_STEP = 0.1f
+    /** El usuario descartó el aviso de la alarma (lo desliza fuera): se suspende [DISMISS_SNOOZE_MINUTES] minutos. */
+    const val ACTION_DISMISSED = "com.wakeagenda.app.action.NOTIFICATION_DISMISSED"
+    const val DISMISS_SNOOZE_MINUTES = 5
     const val ACTION_SILENCE = "com.wakeagenda.app.action.SILENCE_RING"
 
     /** Misma clave que lee el SavedStateHandle del ViewModel de la pantalla de alarma. */

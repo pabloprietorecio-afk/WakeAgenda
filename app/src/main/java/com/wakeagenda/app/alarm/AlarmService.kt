@@ -84,6 +84,10 @@ class AlarmService : Service() {
                 getSystemService(VibratorManager::class.java).defaultVibrator.cancel()
                 RingingState.setMuted(true)
             }
+            AlarmConstants.ACTION_DISMISSED -> {
+                // Se descartó el aviso: la alarma se suspende 5 minutos (cuenta también para el tope de insistencia).
+                if (currentAlarmId >= 0) snoozeOrGiveUp(AlarmConstants.DISMISS_SNOOZE_MINUTES)
+            }
             AlarmConstants.ACTION_VOLUME_UP -> soundPlayer.adjustVolume(AlarmConstants.VOLUME_STEP)
             AlarmConstants.ACTION_VOLUME_DOWN -> soundPlayer.adjustVolume(-AlarmConstants.VOLUME_STEP)
             AlarmConstants.ACTION_STOP -> {
@@ -210,6 +214,14 @@ class AlarmService : Service() {
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(if (overlay) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_MAX)
             .setOngoing(true)
+            // Si el usuario descarta el aviso (lo desliza fuera), la alarma se suspende 5 minutos.
+            .setDeleteIntent(
+                PendingIntent.getService(
+                    this, 0,
+                    Intent(this, AlarmService::class.java).setAction(AlarmConstants.ACTION_DISMISSED),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                ),
+            )
             .setContentIntent(fullScreen)
             .setFullScreenIntent(fullScreen, true)
             .let { builder ->
@@ -261,9 +273,9 @@ class AlarmService : Service() {
      * Suspende la alarma (vuelve a sonar tras la suspensión) salvo que ya haya pasado el tope de insistencia: entonces
      * se rinde, deja un aviso de «alarma sin apagar» y no vuelve a sonar.
      */
-    private fun snoozeOrGiveUp() {
+    private fun snoozeOrGiveUp(minutes: Int = SnoozePrefs.get(applicationContext)) {
         val id = currentAlarmId
-        val snooze = SnoozePrefs.get(applicationContext)
+        val snooze = minutes
         val start = RingLimit.episodeStart(applicationContext, id)
         if (id >= 0 && RingLimit.shouldGiveUp(start, System.currentTimeMillis(), snooze, RingLimit.maxMinutes(applicationContext))) {
             RingLimit.clear(applicationContext)
