@@ -29,6 +29,11 @@ object AlarmConstants {
      * silencio. A diferencia de [ACTION_MUTE] la alarma sigue viva: si nadie la apaga se suspende igualmente a los
      * [MAX_RING_MILLIS] y vuelve a sonar.
      */
+    /** Botones físicos de volumen mientras suena la alarma: suben o bajan el volumen del sonido. */
+    const val ACTION_VOLUME_UP = "com.wakeagenda.app.action.VOLUME_UP"
+    const val ACTION_VOLUME_DOWN = "com.wakeagenda.app.action.VOLUME_DOWN"
+    /** Cuánto cambia el volumen de la alarma con cada pulsación (de 0 a 1). */
+    const val VOLUME_STEP = 0.1f
     const val ACTION_SILENCE = "com.wakeagenda.app.action.SILENCE_RING"
 
     /** Misma clave que lee el SavedStateHandle del ViewModel de la pantalla de alarma. */
@@ -63,6 +68,14 @@ object RingingState {
         // Después de fijar el id: quien reacciona al cambio de sesión ya ve la alarma nueva.
         if (id != null) _session.value += 1
     }
+
+    private val _screenAlarmId = MutableStateFlow<Long?>(null)
+    /**
+     * Alarma cuya pantalla está abierta (también durante el resumen de la mañana y las noticias, cuando la alarma
+     * ya no suena). Al abrir la app se vuelve a esa pantalla.
+     */
+    val screenAlarmId: StateFlow<Long?> = _screenAlarmId.asStateFlow()
+    fun setScreenAlarm(id: Long?) { _screenAlarmId.value = id }
 
     private val _muted = MutableStateFlow(false)
     /** `true` si el usuario ha callado el sonido de la alarma que está sonando (sigue activa, solo sin sonido). */

@@ -85,6 +85,8 @@ class AlarmService : Service() {
                 getSystemService(VibratorManager::class.java).defaultVibrator.cancel()
                 RingingState.setMuted(true)
             }
+            AlarmConstants.ACTION_VOLUME_UP -> soundPlayer.adjustVolume(AlarmConstants.VOLUME_STEP)
+            AlarmConstants.ACTION_VOLUME_DOWN -> soundPlayer.adjustVolume(-AlarmConstants.VOLUME_STEP)
             AlarmConstants.ACTION_STOP -> stopRinging()
             else -> stopSelf()
         }
@@ -150,7 +152,7 @@ class AlarmService : Service() {
 
     /** Aviso normal (no «en curso») para que Wear OS lo muestre y vibre en el reloj vinculado, si el usuario lo deja activado. */
     private fun postWatchNotification(alarmId: Long, label: String) {
-        val enabled = getSharedPreferences("wakeagenda_prefs", MODE_PRIVATE).getBoolean(com.wakeagenda.app.data.prefs.UserPrefs.KEY_WATCH_ALERTS, true)
+        val enabled = getSharedPreferences("wakeagenda_prefs", MODE_PRIVATE).getBoolean("watch_alerts", true)
         if (!enabled) return
         val open = PendingIntent.getActivity(
             this, alarmId.toInt(),

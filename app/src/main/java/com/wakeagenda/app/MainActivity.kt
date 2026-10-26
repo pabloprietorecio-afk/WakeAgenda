@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -42,6 +43,17 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         // Si el usuario activó «Mantener sincronizado», la agenda se pone al día al abrir la app y mientras está abierta.
         calendarSyncer.onAppStarted()
+        // Con una alarma activa (sonando, o con el resumen y las noticias abiertos) la app lleva a su pantalla.
+        val activeAlarm = com.wakeagenda.app.alarm.RingingState.alarmId.value ?: com.wakeagenda.app.alarm.RingingState.screenAlarmId.value
+        if (activeAlarm != null) {
+            runCatching {
+                startActivity(
+                    Intent(this, com.wakeagenda.app.alarm.AlarmActivity::class.java)
+                        .putExtra(com.wakeagenda.app.alarm.AlarmConstants.EXTRA_ALARM_ID, activeAlarm)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                )
+            }
+        }
     }
 
     override fun onStop() {

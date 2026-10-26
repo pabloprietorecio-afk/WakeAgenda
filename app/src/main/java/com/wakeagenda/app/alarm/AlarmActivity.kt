@@ -57,6 +57,7 @@ class AlarmActivity : ComponentActivity() {
         })
 
         lastAlarmId = alarmIdFrom(intent)
+        RingingState.setScreenAlarm(lastAlarmId)
         viewModel.load(lastAlarmId)
 
         lifecycleScope.launch {
@@ -143,11 +144,18 @@ class AlarmActivity : ComponentActivity() {
         }
     }
 
-    /** Botones de volumen (o auriculares): suspenden la alarma mientras suena el reto, sin apagarla. */
+    /**
+     * Botones de volumen: suben o bajan el sonido de la alarma mientras suena el reto. Los de auriculares o cámara
+     * suspenden la alarma sin apagarla (el botón de bloqueo también, desde el servicio).
+     */
     override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent): Boolean {
+        if ((keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP || keyCode == android.view.KeyEvent.KEYCODE_VOLUME_DOWN) &&
+            RingingState.alarmId.value != null && !viewModel.state.value.briefing
+        ) {
+            sendToService(if (keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP) AlarmConstants.ACTION_VOLUME_UP else AlarmConstants.ACTION_VOLUME_DOWN)
+            return true
+        }
         val isHardwareButton = keyCode in setOf(
-            android.view.KeyEvent.KEYCODE_VOLUME_UP,
-            android.view.KeyEvent.KEYCODE_VOLUME_DOWN,
             android.view.KeyEvent.KEYCODE_VOLUME_MUTE,
             android.view.KeyEvent.KEYCODE_HEADSETHOOK,
             android.view.KeyEvent.KEYCODE_CAMERA,
@@ -162,10 +170,17 @@ class AlarmActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        lastAlarmId = alarmIdFrom(intent)
+        // Si solo se trae la pantalla al frente (sin alarma indicada) se conserva la que ya estaba.
+        if (intent.hasExtra(AlarmConstants.EXTRA_ALARM_ID)) lastAlarmId = alarmIdFrom(intent)
+        RingingState.setScreenAlarm(lastAlarmId)
         // Idempotente: tocar el aviso de la misma alarma no borra el progreso. Si es otra alarma, el cambio de
         // sesión (ver AlarmRingViewModel) ya descarta el reto o el resumen anteriores.
         viewModel.load(lastAlarmId)
+    }
+
+    override fun onDestroy() {
+        RingingState.setScreenAlarm(null)
+        super.onDestroy()
     }
 
     private fun alarmIdFrom(intent: Intent): Long =

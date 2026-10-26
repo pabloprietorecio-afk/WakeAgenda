@@ -63,6 +63,9 @@ class AlarmSoundPlayer(
         }
     }
 
+    /** Sube o baja el volumen de la alarma que suena (botones físicos de volumen); sigue valiendo para la subida progresiva. */
+    fun adjustVolume(delta: Float) = setTargetVolume(targetVolume + delta)
+
     fun stop() {
         startJob?.cancel()
         startJob = null

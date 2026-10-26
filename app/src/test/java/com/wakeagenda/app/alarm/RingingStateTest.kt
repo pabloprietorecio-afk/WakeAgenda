@@ -41,4 +41,13 @@ class RingingStateTest {
         RingingState.set(2L)
         assertFalse("la alarma nueva debe sonar aunque la anterior estuviera en silencio", RingingState.muted.value)
     }
+
+    @Test
+    fun alarmScreenStaysRegisteredAfterTheAlarmStopsRinging() {
+        RingingState.setScreenAlarm(5L)
+        RingingState.set(null)
+        assertEquals(5L, RingingState.screenAlarmId.value)
+        RingingState.setScreenAlarm(null)
+        assertNull(RingingState.screenAlarmId.value)
+    }
 }
