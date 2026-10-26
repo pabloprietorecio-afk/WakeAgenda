@@ -178,15 +178,30 @@ class AlarmActivity : ComponentActivity() {
         viewModel.load(lastAlarmId)
     }
 
+    private var resumedAt = 0L
+
+    override fun onResume() {
+        super.onResume()
+        resumedAt = android.os.SystemClock.elapsedRealtime()
+    }
+
     /**
-     * Si la alarma suena y el usuario sale de su pantalla (inicio, apps recientes, otra app), se suspende 3 minutos
-     * y vuelve a sonar: no se puede esquivar el reto minimizándolo. Durante el resumen de la mañana no aplica.
+     * Si la alarma suena y la pantalla deja de verse con el móvil encendido (el usuario pulsa inicio, abre las apps
+     * recientes o cambia de app), se suspende 3 minutos y vuelve a sonar: no se esquiva el reto minimizándolo.
+     * Con la pantalla apagada (botón de bloqueo) ya lo hace el servicio, y durante el resumen de la mañana no aplica.
+     * Se mide al dejar de verse (no con «onUserLeaveHint») porque ese aviso también salta cuando otra pantalla de
+     * la propia alarma se abre encima, y suspendería la alarma nada más sonar.
      */
-    override fun onUserLeaveHint() {
-        super.onUserLeaveHint()
-        if (RingingState.alarmId.value != null && !viewModel.state.value.briefing && !isChangingConfigurations) {
-            sendToService(AlarmConstants.ACTION_SNOOZE)
-        }
+    override fun onStop() {
+        super.onStop()
+        if (isFinishing || isChangingConfigurations) return
+        if (RingingState.alarmId.value == null || viewModel.state.value.briefing) return
+        val interactive = (getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager).isInteractive
+        val shownFor = android.os.SystemClock.elapsedRealtime() - resumedAt
+        if (!interactive || resumedAt == 0L || shownFor < MIN_SHOWN_MILLIS) return
+        resumedAt = 0L
+        sendToService(AlarmConstants.ACTION_SNOOZE)
+        finish()
     }
 
     override fun onDestroy() {
@@ -203,5 +218,10 @@ class AlarmActivity : ComponentActivity() {
                 .setAction(action)
                 .putExtra(AlarmConstants.EXTRA_ALARM_ID, RingingState.alarmId.value ?: lastAlarmId),
         )
+    }
+
+    private companion object {
+        /** Menos que esto en pantalla no cuenta como «salir» (arranques y bloqueos que parpadean al encender). */
+        const val MIN_SHOWN_MILLIS = 1_500L
     }
 }

@@ -70,9 +70,11 @@ class AlarmService : Service() {
                 startRinging(id)
             }
             AlarmConstants.ACTION_SNOOZE -> {
-                val id = intent.getLongExtra(AlarmConstants.EXTRA_ALARM_ID, currentAlarmId)
-                if (id >= 0) scheduler.scheduleSnooze(id, SnoozePrefs.get(this))
-                stopRinging()
+                // Solo se suspende una alarma que suena de verdad: una orden tardía no debe programar otro aviso.
+                if (currentAlarmId >= 0) {
+                    scheduler.scheduleSnooze(currentAlarmId, SnoozePrefs.get(this))
+                    stopRinging()
+                }
             }
             AlarmConstants.ACTION_MUTE -> {
                 timeoutRunnable?.let(handler::removeCallbacks)
@@ -133,6 +135,8 @@ class AlarmService : Service() {
 
         scope.launch {
             val alarm = withContext(Dispatchers.IO) { repository.getAlarm(alarmId) }
+            // Si mientras se cargaba la alarma ya se suspendió o paró, no se vuelve a publicar el aviso ni a sonar.
+            if (currentAlarmId != alarmId) return@launch
             if (alarm != null) {
                 getSystemService(android.app.NotificationManager::class.java)
                     .notify(AlarmConstants.NOTIFICATION_ID_RING, buildNotification(alarmId, alarm.label))
@@ -241,6 +245,7 @@ class AlarmService : Service() {
         getSystemService(VibratorManager::class.java).defaultVibrator.cancel()
         wakeLock?.takeIf { it.isHeld }?.release()
         wakeLock = null
+        currentAlarmId = -1L
         RingingState.set(null)
         getSystemService(android.app.NotificationManager::class.java).cancel(AlarmConstants.NOTIFICATION_ID_WATCH)
         stopForeground(STOP_FOREGROUND_REMOVE)
