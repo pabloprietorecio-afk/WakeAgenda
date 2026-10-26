@@ -118,6 +118,8 @@ class MoreViewModel @Inject constructor(
     val homePlace = prefs.homePlace
     val morningVoice = prefs.morningVoice
     fun setMorningVoice(value: Boolean) = prefs.setMorningVoice(value)
+    val ringLimit = prefs.ringLimitMinutes
+    fun cycleRingLimit() = prefs.setRingLimitMinutes(com.wakeagenda.app.alarm.RingLimit.next(prefs.ringLimitMinutes.value))
     val watchAlerts = prefs.watchAlerts
     fun setWatchAlerts(value: Boolean) = prefs.setWatchAlerts(value)
 

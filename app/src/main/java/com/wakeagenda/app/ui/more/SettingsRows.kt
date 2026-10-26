@@ -12,6 +12,7 @@ import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.LocationCity
 import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.AlarmOff
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Watch
 import androidx.compose.material3.AlertDialog
@@ -50,6 +51,7 @@ fun SettingsRows(viewModel: MoreViewModel, includeLanguage: Boolean = true) {
     val homePlace by viewModel.homePlace.collectAsStateWithLifecycle()
     val morningVoice by viewModel.morningVoice.collectAsStateWithLifecycle()
     val watchAlerts by viewModel.watchAlerts.collectAsStateWithLifecycle()
+    val ringLimit by viewModel.ringLimit.collectAsStateWithLifecycle()
     var pickingTheme by remember { mutableStateOf(false) }
     var pickingCity by remember { mutableStateOf(false) }
     var pickingLanguage by remember { mutableStateOf(false) }
@@ -132,6 +134,18 @@ fun SettingsRows(viewModel: MoreViewModel, includeLanguage: Boolean = true) {
             ),
             value = if (morningVoice) on else off,
         ) { viewModel.setMorningVoice(!morningVoice) }
+        MoreRow(
+            Icons.Rounded.AlarmOff,
+            tr(
+                "Tiempo máximo si no se apaga",
+                "Maximum time if not turned off",
+                "Durée maximale si elle n’est pas éteinte",
+                "Höchstdauer, wenn nicht ausgeschaltet",
+                "Tempo massimo se non si spegne",
+            ),
+            value = if (ringLimit <= 0) tr("Sin límite", "No limit", "Sans limite", "Kein Limit", "Nessun limite")
+            else tr("$ringLimit min", "$ringLimit min", "$ringLimit min", "$ringLimit Min.", "$ringLimit min"),
+        ) { viewModel.cycleRingLimit() }
         MoreRow(
             Icons.Rounded.Watch,
             tr(

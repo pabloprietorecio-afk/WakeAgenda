@@ -29,7 +29,8 @@ class AlarmReceiver : BroadcastReceiver() {
             context,
             Intent(context, AlarmService::class.java)
                 .setAction(AlarmConstants.ACTION_START)
-                .putExtra(AlarmConstants.EXTRA_ALARM_ID, alarmId),
+                .putExtra(AlarmConstants.EXTRA_ALARM_ID, alarmId)
+                .putExtra(AlarmConstants.EXTRA_IS_SNOOZE, isSnooze),
         )
 
         // 2) Programar la siguiente repetición (o desactivar si era de una sola vez).

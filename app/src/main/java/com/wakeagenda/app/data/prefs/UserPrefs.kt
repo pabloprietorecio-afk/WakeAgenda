@@ -76,6 +76,15 @@ class UserPrefs @Inject constructor(
         _watchAlerts.value = enabled
     }
 
+    /** Minutos máximos que insiste una alarma que no se apaga (0 = sin límite); ver [com.wakeagenda.app.alarm.RingLimit]. */
+    private val _ringLimit = MutableStateFlow(prefs.getInt("ring_limit_minutes", com.wakeagenda.app.alarm.RingLimit.DEFAULT_MINUTES))
+    val ringLimitMinutes: StateFlow<Int> = _ringLimit.asStateFlow()
+
+    fun setRingLimitMinutes(minutes: Int) {
+        prefs.edit().putInt("ring_limit_minutes", minutes).apply()
+        _ringLimit.value = minutes
+    }
+
     // Por defecto, tema claro (decisión de diseño inicial); el usuario puede elegir oscuro o automático.
     private val _themeMode = MutableStateFlow(
         runCatching { ThemeMode.valueOf(prefs.getString(KEY_THEME, ThemeMode.LIGHT.name).orEmpty()) }

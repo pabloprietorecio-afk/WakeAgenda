@@ -17,6 +17,8 @@ object AlarmConstants {
     const val NOTIFICATION_ID_WATCH = 4002
     /** Aviso fijo mientras la alarma está suspendida: deja el icono de WakeAgenda en la barra hasta que vuelva a sonar. */
     const val NOTIFICATION_ID_SNOOZED = 4003
+    /** «Alarma sin apagar»: la alarma se rindió al pasar el tope de insistencia. */
+    const val NOTIFICATION_ID_MISSED = 4004
 
     const val ACTION_FIRE = "com.wakeagenda.app.action.FIRE"
     const val ACTION_START = "com.wakeagenda.app.action.START_RING"

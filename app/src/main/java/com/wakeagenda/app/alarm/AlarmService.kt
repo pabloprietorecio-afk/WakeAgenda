@@ -54,8 +54,7 @@ class AlarmService : Service() {
         override fun onReceive(context: Context?, intent: Intent?) {
             val sinceStart = android.os.SystemClock.elapsedRealtime() - startedAtMillis
             if (currentAlarmId >= 0 && sinceStart > 2_000) {
-                scheduler.scheduleSnooze(currentAlarmId, SnoozePrefs.get(applicationContext))
-                stopRinging()
+                snoozeOrGiveUp()
             }
         }
     }
@@ -67,14 +66,11 @@ class AlarmService : Service() {
         when (intent?.action) {
             AlarmConstants.ACTION_START -> {
                 val id = intent.getLongExtra(AlarmConstants.EXTRA_ALARM_ID, -1L)
-                startRinging(id)
+                startRinging(id, intent.getBooleanExtra(AlarmConstants.EXTRA_IS_SNOOZE, false))
             }
             AlarmConstants.ACTION_SNOOZE -> {
                 // Solo se suspende una alarma que suena de verdad: una orden tardía no debe programar otro aviso.
-                if (currentAlarmId >= 0) {
-                    scheduler.scheduleSnooze(currentAlarmId, SnoozePrefs.get(this))
-                    stopRinging()
-                }
+                if (currentAlarmId >= 0) snoozeOrGiveUp()
             }
             AlarmConstants.ACTION_MUTE -> {
                 timeoutRunnable?.let(handler::removeCallbacks)
@@ -90,13 +86,16 @@ class AlarmService : Service() {
             }
             AlarmConstants.ACTION_VOLUME_UP -> soundPlayer.adjustVolume(AlarmConstants.VOLUME_STEP)
             AlarmConstants.ACTION_VOLUME_DOWN -> soundPlayer.adjustVolume(-AlarmConstants.VOLUME_STEP)
-            AlarmConstants.ACTION_STOP -> stopRinging()
+            AlarmConstants.ACTION_STOP -> {
+                RingLimit.clear(applicationContext)
+                stopRinging()
+            }
             else -> stopSelf()
         }
         return START_NOT_STICKY
     }
 
-    private fun startRinging(alarmId: Long) {
+    private fun startRinging(alarmId: Long, isSnooze: Boolean = false) {
         // La alarma nueva toma el control: lo que quedara de la anterior (sonido, vibración, plazo de 15 min,
         // bloqueo de CPU) y la radio del resumen matutino se cierran antes de empezar.
         timeoutRunnable?.let(handler::removeCallbacks)
@@ -107,6 +106,8 @@ class AlarmService : Service() {
         wakeLock = null
         radioPlayer.stop()
         getSystemService(android.app.NotificationManager::class.java).cancel(AlarmConstants.NOTIFICATION_ID_SNOOZED)
+        getSystemService(android.app.NotificationManager::class.java).cancel(AlarmConstants.NOTIFICATION_ID_MISSED)
+        RingLimit.onRingStarted(applicationContext, alarmId, isSnooze, System.currentTimeMillis())
         currentAlarmId = alarmId
         startedAtMillis = android.os.SystemClock.elapsedRealtime()
         if (!screenOffRegistered) {
@@ -151,8 +152,7 @@ class AlarmService : Service() {
 
         // Si nadie interactúa, suspendemos para que vuelva a sonar en 3 minutos.
         timeoutRunnable = Runnable {
-            if (currentAlarmId >= 0) scheduler.scheduleSnooze(currentAlarmId, SnoozePrefs.get(this))
-            stopRinging()
+            if (currentAlarmId >= 0) snoozeOrGiveUp() else stopRinging()
         }.also { handler.postDelayed(it, AlarmConstants.MAX_RING_MILLIS) }
     }
 
@@ -255,6 +255,49 @@ class AlarmService : Service() {
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
         wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "WakeAgenda:ring")
             .apply { acquire(AlarmConstants.MAX_RING_MILLIS + 60_000L) }
+    }
+
+    /**
+     * Suspende la alarma (vuelve a sonar tras la suspensión) salvo que ya haya pasado el tope de insistencia: entonces
+     * se rinde, deja un aviso de «alarma sin apagar» y no vuelve a sonar.
+     */
+    private fun snoozeOrGiveUp() {
+        val id = currentAlarmId
+        val snooze = SnoozePrefs.get(applicationContext)
+        val start = RingLimit.episodeStart(applicationContext, id)
+        if (id >= 0 && RingLimit.shouldGiveUp(start, System.currentTimeMillis(), snooze, RingLimit.maxMinutes(applicationContext))) {
+            RingLimit.clear(applicationContext)
+            postMissedNotification(start)
+        } else if (id >= 0) {
+            scheduler.scheduleSnooze(id, snooze)
+        }
+        stopRinging()
+    }
+
+    /** «Alarma sin apagar»: aviso silencioso que queda hasta que el usuario lo descarta. */
+    private fun postMissedNotification(sinceMillis: Long) {
+        val time = java.time.Instant.ofEpochMilli(sinceMillis).atZone(java.time.ZoneId.systemDefault())
+            .format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
+        val open = PendingIntent.getActivity(
+            this, 0, Intent(this, com.wakeagenda.app.MainActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val notification = NotificationCompat.Builder(this, AlarmConstants.CHANNEL_ALARMS_QUIET)
+            .setSmallIcon(R.drawable.ic_stat_wakeagenda)
+            .setContentTitle(tr("Alarma sin apagar", "Alarm not turned off", "Alarme non éteinte", "Wecker nicht ausgeschaltet", "Sveglia non spenta"))
+            .setContentText(tr(
+                "Sonó a las $time y se detuvo sola",
+                "It rang at $time and stopped by itself",
+                "Elle a sonné à $time et s’est arrêtée seule",
+                "Er klingelte um $time und hörte von selbst auf",
+                "Ha suonato alle $time e si è fermata da sola",
+            ))
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setAutoCancel(true)
+            .setContentIntent(open)
+            .build()
+        getSystemService(android.app.NotificationManager::class.java).notify(AlarmConstants.NOTIFICATION_ID_MISSED, notification)
     }
 
     private fun stopRinging() {
