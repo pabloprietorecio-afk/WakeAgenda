@@ -18,6 +18,11 @@ import com.wakeagenda.app.domain.model.Event
 import com.wakeagenda.app.ui.components.style
 import com.wakeagenda.app.ui.theme.ErrorRed
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.composed
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -125,9 +130,30 @@ internal fun ModeSelector(current: AgendaMode, monthDetail: Boolean, onSelect: (
     }
 }
 
+/**
+ * Deslizar en horizontal equivale a pulsar las flechas: hacia la izquierda avanza (siguiente) y hacia la derecha
+ * retrocede (anterior). Solo se dispara al soltar y si el recorrido supera un umbral, para no confundirlo con un toque.
+ */
+internal fun Modifier.swipeToNavigate(onPrev: () -> Unit, onNext: () -> Unit): Modifier = composed {
+    val threshold = with(LocalDensity.current) { 48.dp.toPx() }
+    val prev by rememberUpdatedState(onPrev)
+    val next by rememberUpdatedState(onNext)
+    pointerInput(threshold) {
+        var total = 0f
+        detectHorizontalDragGestures(
+            onDragStart = { total = 0f },
+            onDragCancel = { total = 0f },
+            onDragEnd = {
+                if (total <= -threshold) next() else if (total >= threshold) prev()
+                total = 0f
+            },
+        ) { _, delta -> total += delta }
+    }
+}
+
 @Composable
 private fun NavRow(title: String, onPrev: () -> Unit, onNext: () -> Unit, prevLabel: String, nextLabel: String) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().swipeToNavigate(onPrev, onNext), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onPrev, modifier = Modifier.size(52.dp)) {
             Icon(Icons.Rounded.ChevronLeft, contentDescription = prevLabel, modifier = Modifier.size(32.dp), tint = MaterialTheme.colorScheme.onBackground)
         }

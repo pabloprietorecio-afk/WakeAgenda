@@ -296,7 +296,10 @@ fun AgendaScreen(
                     state.selected.longLabel(),
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.padding(bottom = 10.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .swipeToNavigate({ viewModel.shiftWeek(-1) }, { viewModel.shiftWeek(1) })
+                        .padding(bottom = 10.dp),
                 )
                 Column(
                     Modifier
@@ -360,7 +363,7 @@ private fun WeekStrip(
 ) {
     val today = LocalDate.now()
     SoftCard(contentPadding = 10.dp) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.swipeToNavigate(onPrev, onNext), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onPrev, modifier = Modifier.size(32.dp)) {
                 Icon(Icons.Rounded.ChevronLeft, contentDescription = tr(
                     "Semana anterior",
