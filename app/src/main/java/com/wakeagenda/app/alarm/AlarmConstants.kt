@@ -13,7 +13,7 @@ object AlarmConstants {
      * Aviso de la alarma pensado para el reloj: el aviso principal es «en curso» y Wear OS no reenvía esos al reloj,
      * así que se publica además este, normal (sin sonido en el móvil, que ya suena la alarma).
      */
-    const val CHANNEL_ALARMS_WATCH = "wakeagenda_alarms_watch"
+    const val CHANNEL_ALARMS_WATCH = "wakeagenda_alarms_watch_v2"
     const val NOTIFICATION_ID_WATCH = 4002
     /** Aviso fijo mientras la alarma está suspendida: deja el icono de WakeAgenda en la barra hasta que vuelva a sonar. */
     const val NOTIFICATION_ID_SNOOZED = 4003

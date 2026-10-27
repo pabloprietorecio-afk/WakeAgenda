@@ -78,11 +78,14 @@ class WakeAgendaApp : Application() {
             NotificationChannel(
                 AlarmConstants.CHANNEL_ALARMS_WATCH,
                 tr("Alarma en el reloj", "Alarm on watch", "Alarme sur la montre", "Wecker auf der Uhr", "Sveglia sullo smartwatch"),
-                NotificationManager.IMPORTANCE_DEFAULT,
+                NotificationManager.IMPORTANCE_HIGH,
             ).apply {
-                // En el móvil ya suena la alarma: este aviso solo sirve para que llegue al reloj vinculado.
+                // En el móvil ya suena la alarma, así que sin sonido; pero con vibración y prioridad alta, porque el reloj
+                // hereda el canal: un aviso mudo y sin vibración llegaba al reloj sin hacerlo sonar ni vibrar.
                 setSound(null, null)
-                enableVibration(false)
+                enableVibration(true)
+                vibrationPattern = longArrayOf(0, 800, 400, 800, 400, 800)
+                lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
                 setShowBadge(false)
             },
         )
@@ -98,5 +101,6 @@ class WakeAgendaApp : Application() {
             },
         )
         manager.deleteNotificationChannel("wakeagenda_events")
+        manager.deleteNotificationChannel("wakeagenda_alarms_watch")
     }
 }
