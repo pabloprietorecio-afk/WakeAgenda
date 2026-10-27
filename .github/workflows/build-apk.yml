@@ -102,25 +102,3 @@ jobs:
           gh release view apk-latest --json assets -q '.assets[].name' | grep -v "^$APK$" | while read -r old; do
             gh release delete-asset apk-latest "$old" --yes
           done
-
-      - name: Publicar APK
-        continue-on-error: true
-        uses: actions/upload-artifact@v4
-        with:
-          name: WakeAgenda-debug-${{ github.run_number }}
-          retention-days: 3
-          path: WakeAgenda-${{ github.run_number }}.apk
-          if-no-files-found: error
-
-      - name: Publicar logs e informes
-        if: always()
-        continue-on-error: true
-        uses: actions/upload-artifact@v4
-        with:
-          name: WakeAgenda-logs
-          retention-days: 3
-          path: |
-            test.log
-            build.log
-            app/build/reports/tests/
-          if-no-files-found: ignore
