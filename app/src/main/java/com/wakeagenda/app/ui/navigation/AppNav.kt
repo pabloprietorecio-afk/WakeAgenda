@@ -220,6 +220,7 @@ fun AppNav() {
                     AgendaScreen(
                         onEdit = { nav.navigate(Routes.eventEdit(it)) },
                         onNew = { day -> nav.navigate(Routes.eventEdit(-1L, day.toEpochDay())) },
+                        onOpenPremium = { nav.navigate(Routes.PREMIUM) },
                     )
                 }
                 composable(Routes.IDEAS) { IdeasScreen(onOpenPremium = { nav.navigate(Routes.PREMIUM) }) }

@@ -34,7 +34,6 @@ const val EXTRA_OCCURRENCE_MILLIS = "occurrence_millis"
 /** Indica que el aviso es una suspensión (no se reprograma el resto de recordatorios del evento). */
 const val EXTRA_IS_SNOOZE = "event_is_snooze"
 private const val SNOOZE_REQUEST_BASE = 700_000
-const val ACTION_EVENT_SNOOZE = "com.wakeagenda.app.action.EVENT_SNOOZE"
 
 private const val EVENT_NOTIFICATION_BASE = 100_000
 fun eventNotificationId(eventId: Long): Int = EVENT_NOTIFICATION_BASE + eventId.toInt()
@@ -159,12 +158,9 @@ class EventReminderReceiver : BroadcastReceiver() {
                     context, SNOOZE_REQUEST_BASE + eventId.toInt(), openEventIntent(context, eventId, shown.startMillis),
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
                 )
-                val snooze = PendingIntent.getBroadcast(
-                    context, eventId.toInt(),
-                    Intent(context, EventSnoozeReceiver::class.java)
-                        .setAction(ACTION_EVENT_SNOOZE)
-                        .putExtra(EXTRA_EVENT_ID, eventId)
-                        .putExtra(EXTRA_OCCURRENCE_MILLIS, shown.startMillis),
+                // «Suspender» abre una ventana para elegir cuántos minutos u horas.
+                val snooze = PendingIntent.getActivity(
+                    context, eventId.toInt(), snoozeIntent(context, eventId, shown.startMillis),
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
                 )
                 val notification = NotificationCompat.Builder(context, AlarmConstants.CHANNEL_EVENTS)
@@ -210,17 +206,9 @@ fun openEventIntent(context: Context, eventId: Long, occurrenceMillis: Long): In
         .putExtra(EXTRA_OCCURRENCE_MILLIS, occurrenceMillis)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
 
-/** Botón «Suspender» del aviso de un evento: lo quita y vuelve a avisar tras la misma suspensión que las alarmas. */
-@AndroidEntryPoint
-class EventSnoozeReceiver : BroadcastReceiver() {
-
-    @Inject lateinit var scheduler: EventReminderScheduler
-
-    override fun onReceive(context: Context, intent: Intent) {
-        val eventId = intent.getLongExtra(EXTRA_EVENT_ID, -1L)
-        if (eventId < 0) return
-        val occurrence = intent.getLongExtra(EXTRA_OCCURRENCE_MILLIS, 0L)
-        context.getSystemService(android.app.NotificationManager::class.java).cancel(eventNotificationId(eventId))
-        scheduler.snooze(eventId, occurrence, com.wakeagenda.app.alarm.SnoozePrefs.get(context))
-    }
-}
+/** Ventana para elegir cuánto suspender el aviso del evento [eventId] (ocurrencia [occurrenceMillis]). */
+fun snoozeIntent(context: Context, eventId: Long, occurrenceMillis: Long): Intent =
+    Intent(context, EventSnoozeActivity::class.java)
+        .putExtra(EXTRA_EVENT_ID, eventId)
+        .putExtra(EXTRA_OCCURRENCE_MILLIS, occurrenceMillis)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)

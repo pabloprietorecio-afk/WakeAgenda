@@ -98,9 +98,11 @@
             android:name=".agenda.EventReminderReceiver"
             android:exported="false" />
 
-        <receiver
-            android:name=".agenda.EventSnoozeReceiver"
-            android:exported="false" />
+        <activity
+            android:name=".agenda.EventSnoozeActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.WakeAgenda" />
 
         <receiver
             android:name=".alarm.BootReceiver"

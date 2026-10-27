@@ -181,10 +181,53 @@ fun AgendaScreen(
     onEdit: (Event) -> Unit,
     /** «Nuevo evento»: se abre con el día que está elegido en la agenda. */
     onNew: (LocalDate) -> Unit,
+    onOpenPremium: () -> Unit = {},
     viewModel: AgendaViewModel = hiltViewModel(),
+    adsViewModel: com.wakeagenda.app.ads.AdsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var showList by remember { mutableStateOf(false) }
+    val isPremium by adsViewModel.isPremium.collectAsStateWithLifecycle()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val prefs = remember { context.getSharedPreferences("wakeagenda_prefs", android.content.Context.MODE_PRIVATE) }
+    var premiumHint by remember { mutableStateOf(false) }
+    if (premiumHint) {
+        androidx.compose.ui.window.Dialog(onDismissRequest = { premiumHint = false; viewModel.toggleMonthDetail() }) {
+            SoftCard {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        tr("Mes detalle", "Month detail", "Mois détail", "Monat Detail", "Mese dettaglio"),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        tr(
+                            "Pásate a Premium para ver el Mes en pantalla completa (sin anuncios).",
+                            "Go Premium to see the month full screen (no ads).",
+                            "Passe à Premium pour voir le mois en plein écran (sans pub).",
+                            "Wechsle zu Premium, um den Monat im Vollbild zu sehen (ohne Werbung).",
+                            "Passa a Premium per vedere il mese a schermo intero (senza annunci).",
+                        ),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    BigButton(
+                        text = tr("Ver Premium", "See Premium", "Voir Premium", "Premium ansehen", "Vedi Premium"),
+                        onClick = { premiumHint = false; viewModel.toggleMonthDetail(); onOpenPremium() },
+                        style = ButtonStyle.Blue,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    BigButton(
+                        text = tr("Continuar", "Continue", "Continuer", "Weiter", "Continua"),
+                        onClick = { premiumHint = false; viewModel.toggleMonthDetail() },
+                        style = ButtonStyle.Soft,
+                        compact = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+        }
+    }
     if (showList) {
         EventListDialog(events = state.allEvents, onEdit = { showList = false; onEdit(it) }, onDismiss = { showList = false })
     }
@@ -230,7 +273,13 @@ fun AgendaScreen(
             }
         }
         ModeSelector(state.mode, state.monthDetail) { picked ->
-            if (picked == AgendaMode.MONTH && state.mode == AgendaMode.MONTH) viewModel.toggleMonthDetail() else viewModel.setMode(picked)
+            if (picked == AgendaMode.MONTH && state.mode == AgendaMode.MONTH) {
+                // La primera vez que se pasa a «Mes detalle» (sin Premium) se sugiere Premium: pantalla completa, sin anuncios.
+                if (!state.monthDetail && !isPremium && !prefs.getBoolean("premium_detail_hint_shown", false)) {
+                    prefs.edit().putBoolean("premium_detail_hint_shown", true).apply()
+                    premiumHint = true
+                } else viewModel.toggleMonthDetail()
+            } else viewModel.setMode(picked)
         }
         Spacer(Modifier.height(12.dp))
 

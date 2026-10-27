@@ -7,6 +7,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -100,15 +101,24 @@ internal fun ModeSelector(current: AgendaMode, monthDetail: Boolean, onSelect: (
                     .heightIn(min = 52.dp),
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    val label = if (mode == AgendaMode.MONTH && monthDetail) {
-                        tr("Mes detalle", "Month detail", "Mois détail", "Monat Detail", "Mese dettaglio")
-                    } else mode.label
-                    Text(
-                        label,
-                        style = if (label == mode.label) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
-                        maxLines = 2,
-                        textAlign = TextAlign.Center,
-                    )
+                    if (mode == AgendaMode.MONTH && selected) {
+                        // En la vista Mes el botón avisa de que se puede cambiar: «Mes» y debajo, pequeño, la otra vista.
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(mode.label, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Rounded.SwapHoriz, contentDescription = null, modifier = Modifier.size(13.dp))
+                                Spacer(Modifier.width(2.dp))
+                                Text(
+                                    if (monthDetail) tr("normal", "plain", "simple", "normal", "normale")
+                                    else tr("detalle", "detail", "détail", "Detail", "dettaglio"),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    } else {
+                        Text(mode.label, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                    }
                 }
             }
         }

@@ -75,12 +75,7 @@ class EventPopupActivity : ComponentActivity() {
                         dismiss()
                     },
                     onSnooze = {
-                        sendBroadcast(
-                            Intent(this, EventSnoozeReceiver::class.java)
-                                .setAction(ACTION_EVENT_SNOOZE)
-                                .putExtra(EXTRA_EVENT_ID, eventIdFrom(intent))
-                                .putExtra(EXTRA_OCCURRENCE_MILLIS, occurrenceFrom(intent)),
-                        )
+                        startActivity(snoozeIntent(this, eventIdFrom(intent), occurrenceFrom(intent)))
                         finish()
                     },
                 )

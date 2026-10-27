@@ -19,9 +19,20 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class EventOpenViewModel @Inject constructor(private val repository: EventRepository) : ViewModel() {
+class EventOpenViewModel @Inject constructor(
+    private val repository: EventRepository,
+    private val scheduler: com.wakeagenda.app.domain.scheduling.EventReminderScheduler,
+    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
+) : ViewModel() {
     private val _event = MutableStateFlow<Event?>(null)
     val event: StateFlow<Event?> = _event.asStateFlow()
+
+    /** Suspende el aviso del evento abierto [minutes] minutos y quita el aviso de la barra. */
+    fun snooze(event: Event, minutes: Int) {
+        context.getSystemService(android.app.NotificationManager::class.java)
+            .cancel(com.wakeagenda.app.agenda.eventNotificationId(event.id))
+        scheduler.snooze(event.id, event.startMillis, minutes)
+    }
 
     fun load(request: Pair<Long, Long>?) {
         if (request == null) {
@@ -42,11 +53,27 @@ fun EventDetailHost(onEdit: (Event) -> Unit, viewModel: EventOpenViewModel = hil
     val request by PendingEventOpen.request.collectAsStateWithLifecycle()
     val event by viewModel.event.collectAsStateWithLifecycle()
     LaunchedEffect(request) { viewModel.load(request) }
+    var picking by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
     event?.let { shown ->
-        EventDetailDialog(
-            shown,
-            onEdit = { PendingEventOpen.clear(); onEdit(shown) },
-            onDismiss = { PendingEventOpen.clear() },
-        )
+        if (picking) {
+            SnoozePickerDialog(
+                initialMinutes = com.wakeagenda.app.alarm.SnoozePrefs.get(context),
+                onConfirm = { minutes ->
+                    viewModel.snooze(shown, minutes)
+                    picking = false
+                    PendingEventOpen.clear()
+                },
+                onDismiss = { picking = false },
+            )
+        } else {
+            // Esta ficha solo se abre desde el aviso de un evento: aquí sí se ofrece suspenderlo.
+            EventDetailDialog(
+                shown,
+                onEdit = { PendingEventOpen.clear(); onEdit(shown) },
+                onDismiss = { PendingEventOpen.clear() },
+                onSnooze = { picking = true },
+            )
+        }
     }
 }

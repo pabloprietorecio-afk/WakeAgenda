@@ -24,6 +24,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Snooze
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.AccessTime
 import androidx.compose.material.icons.rounded.Edit
@@ -211,11 +212,22 @@ private fun EventDetailBody(event: Event) {
 
 /** Detalle completo de un evento, con acceso a editarlo. */
 @Composable
-fun EventDetailDialog(event: Event, onEdit: () -> Unit, onDismiss: () -> Unit) {
+fun EventDetailDialog(event: Event, onEdit: () -> Unit, onDismiss: () -> Unit, onSnooze: (() -> Unit)? = null) {
     Dialog(onDismissRequest = onDismiss) {
         SoftCard {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.heightIn(max = 460.dp).scrollWithBar()) { EventDetailBody(event) }
+                // Solo si se llega desde el aviso del evento (no al consultar los eventos desde la agenda).
+                if (onSnooze != null) {
+                    BigButton(
+                        text = tr("Suspender aviso…", "Snooze alert…", "Reporter le rappel…", "Erinnerung verschieben…", "Posticipa l’avviso…"),
+                        onClick = onSnooze,
+                        icon = Icons.Rounded.Snooze,
+                        style = ButtonStyle.Soft,
+                        compact = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     BigButton(tr(
                         "Editar",
