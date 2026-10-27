@@ -150,7 +150,7 @@ jobs:
           gh release edit aab-latest --notes "Última compilación firmada: ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}."
           gh release view aab-latest --json assets -q '.assets[].name' | while read -r old; do
             keep=0
-            for f in "${FILES[@]}"; do [ "$old" = "$f" ] && keep=1; done
-            [ $keep = 0 ] && gh release delete-asset aab-latest "$old" --yes
+            for f in "${FILES[@]}"; do if [ "$old" = "$f" ]; then keep=1; fi; done
+            if [ $keep = 0 ]; then gh release delete-asset aab-latest "$old" --yes; fi
           done
           exit 0
