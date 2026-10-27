@@ -242,6 +242,8 @@ fun AppNav() {
                 }
             }
 
+            com.wakeagenda.app.ui.agenda.EventDetailHost(onEdit = { nav.navigate(Routes.eventEdit(it)) })
+
             if (adsEnabled && bannerCreated) {
                 BannerAd(
                     visible = onBannerRoute,

@@ -31,6 +31,11 @@ const val EXTRA_EVENT_ID = "event_id"
 /** Inicio (ms) de la ocurrencia a la que se refiere el aviso; en eventos que se repiten no es la fecha original. */
 const val EXTRA_OCCURRENCE_MILLIS = "occurrence_millis"
 
+/** Indica que el aviso es una suspensión (no se reprograma el resto de recordatorios del evento). */
+const val EXTRA_IS_SNOOZE = "event_is_snooze"
+private const val SNOOZE_REQUEST_BASE = 700_000
+const val ACTION_EVENT_SNOOZE = "com.wakeagenda.app.action.EVENT_SNOOZE"
+
 private const val EVENT_NOTIFICATION_BASE = 100_000
 fun eventNotificationId(eventId: Long): Int = EVENT_NOTIFICATION_BASE + eventId.toInt()
 
@@ -82,6 +87,27 @@ class EventReminderSchedulerImpl @Inject constructor(
         alarmManager.cancel(pendingIntent(eventId))
     }
 
+    override fun snooze(eventId: Long, occurrenceMillis: Long, delayMinutes: Int) {
+        val at = System.currentTimeMillis() + delayMinutes * 60_000L
+        // Código de petición propio: no pisa el siguiente aviso normal del evento.
+        val pi = PendingIntent.getBroadcast(
+            context,
+            SNOOZE_REQUEST_BASE + eventId.toInt(),
+            Intent(context, EventReminderReceiver::class.java)
+                .putExtra(EXTRA_EVENT_ID, eventId)
+                .putExtra(EXTRA_OCCURRENCE_MILLIS, occurrenceMillis)
+                .putExtra(EXTRA_IS_SNOOZE, true),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        try {
+            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
+        } catch (e: SecurityException) {
+            runCatching { alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi) }
+        } catch (e: IllegalStateException) {
+            // Límite de alarmas de la app: este aviso suspendido se pierde, el resto sigue.
+        }
+    }
+
     private fun pendingIntent(eventId: Long, occurrenceMillis: Long = 0L): PendingIntent = PendingIntent.getBroadcast(
         context,
         eventId.toInt(),
@@ -128,14 +154,32 @@ class EventReminderReceiver : BroadcastReceiver() {
                     context, eventId.toInt(), popupIntent,
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
                 )
+                // «Ver» (tocar el aviso) abre la app en el detalle de este evento.
+                val view = PendingIntent.getActivity(
+                    context, SNOOZE_REQUEST_BASE + eventId.toInt(), openEventIntent(context, eventId, shown.startMillis),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                )
+                val snooze = PendingIntent.getBroadcast(
+                    context, eventId.toInt(),
+                    Intent(context, EventSnoozeReceiver::class.java)
+                        .setAction(ACTION_EVENT_SNOOZE)
+                        .putExtra(EXTRA_EVENT_ID, eventId)
+                        .putExtra(EXTRA_OCCURRENCE_MILLIS, shown.startMillis),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                )
                 val notification = NotificationCompat.Builder(context, AlarmConstants.CHANNEL_EVENTS)
                     .setSmallIcon(R.drawable.ic_stat_wakeagenda)
                     .setContentTitle(event.title)
                     .setContentText(details.lineSequence().first())
                     .setCategory(NotificationCompat.CATEGORY_REMINDER)
                     .setPriority(NotificationCompat.PRIORITY_MAX)
-                    .setContentIntent(open)
+                    .setContentIntent(view)
                     .setFullScreenIntent(open, true)
+                    .addAction(
+                        0,
+                        tr("Suspender", "Snooze", "Reporter", "Später erinnern", "Posticipa"),
+                        snooze,
+                    )
                     .setAutoCancel(true)
                     .let { builder ->
                         com.wakeagenda.app.alarm.CustomNotificationViews.apply(
@@ -156,5 +200,27 @@ class EventReminderReceiver : BroadcastReceiver() {
                 pending.finish()
             }
         }
+    }
+}
+
+/** Abre la app (pantalla principal) con la petición de mostrar el detalle de [eventId] en la ocurrencia [occurrenceMillis]. */
+fun openEventIntent(context: Context, eventId: Long, occurrenceMillis: Long): Intent =
+    Intent(context, com.wakeagenda.app.MainActivity::class.java)
+        .putExtra(EXTRA_EVENT_ID, eventId)
+        .putExtra(EXTRA_OCCURRENCE_MILLIS, occurrenceMillis)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+
+/** Botón «Suspender» del aviso de un evento: lo quita y vuelve a avisar tras la misma suspensión que las alarmas. */
+@AndroidEntryPoint
+class EventSnoozeReceiver : BroadcastReceiver() {
+
+    @Inject lateinit var scheduler: EventReminderScheduler
+
+    override fun onReceive(context: Context, intent: Intent) {
+        val eventId = intent.getLongExtra(EXTRA_EVENT_ID, -1L)
+        if (eventId < 0) return
+        val occurrence = intent.getLongExtra(EXTRA_OCCURRENCE_MILLIS, 0L)
+        context.getSystemService(android.app.NotificationManager::class.java).cancel(eventNotificationId(eventId))
+        scheduler.snooze(eventId, occurrence, com.wakeagenda.app.alarm.SnoozePrefs.get(context))
     }
 }

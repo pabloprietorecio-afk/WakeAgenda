@@ -203,6 +203,13 @@ class UserPrefs @Inject constructor(
     /** Última vista elegida en la agenda («DAY», «WEEK», «MONTH», «YEAR»); null = nunca se ha elegido. */
     val agendaModeName: String? get() = prefs.getString(KEY_AGENDA_MODE, null)
 
+    /** Si la vista Mes se muestra en detalle (cada día con sus eventos); se recuerda entre visitas. */
+    val agendaDetail: Boolean get() = prefs.getBoolean("agenda_detail", false)
+
+    fun setAgendaDetail(value: Boolean) {
+        prefs.edit().putBoolean("agenda_detail", value).apply()
+    }
+
     fun setAgendaModeName(name: String) {
         prefs.edit().putString(KEY_AGENDA_MODE, name).apply()
     }

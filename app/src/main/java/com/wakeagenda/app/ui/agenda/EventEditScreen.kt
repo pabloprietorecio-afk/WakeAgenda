@@ -936,7 +936,25 @@ fun EventEditScreen(
         Spacer(Modifier.height(4.dp))
         BigButton(
             text = tr("Guardar evento", "Save event", "Enregistrer l’événement", "Termin speichern", "Salva evento"),
-            onClick = { viewModel.save { onClose(); activity?.let(adsViewModel::onItemSaved) } },
+            onClick = {
+                val noReminders = state.reminders.isEmpty()
+                viewModel.save {
+                    if (noReminders) {
+                        android.widget.Toast.makeText(
+                            context,
+                            tr(
+                                "Atención, este evento no se notificará al carecer de recordatorio. Podrás verlo en tu agenda.",
+                                "Heads up: this event won’t send a notification because it has no reminder. You’ll see it in your agenda.",
+                                "Attention : cet événement ne sera pas notifié, faute de rappel. Tu le retrouveras dans ton agenda.",
+                                "Achtung: Für diesen Termin gibt es keine Benachrichtigung, da keine Erinnerung gesetzt ist. Du findest ihn in deiner Agenda.",
+                                "Attenzione: questo evento non verrà notificato perché senza promemoria. Lo vedrai nella tua agenda.",
+                            ),
+                            android.widget.Toast.LENGTH_LONG,
+                        ).show()
+                    }
+                    onClose(); activity?.let(adsViewModel::onItemSaved)
+                }
+            },
             icon = Icons.Rounded.Done,
             style = ButtonStyle.Blue,
             modifier = Modifier.fillMaxWidth(),

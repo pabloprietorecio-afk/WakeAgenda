@@ -94,6 +94,8 @@ data class AgendaUiState(
     /** Eventos tal como están guardados (las series, sin expandir): para el listado general. */
     val allEvents: List<Event> = emptyList(),
     val mode: AgendaMode = AgendaMode.MONTH,
+    /** Vista «Mes detalle»: el mes con los eventos de cada día dentro de su casilla. */
+    val monthDetail: Boolean = false,
 ) {
     val weekStart: LocalDate get() = selected.with(DayOfWeek.MONDAY)
     val eventsByDate: Map<LocalDate, List<Event>>
@@ -127,17 +129,26 @@ class AgendaViewModel @Inject constructor(
         runCatching { AgendaMode.valueOf(prefs.agendaModeName.orEmpty()) }.getOrDefault(AgendaMode.MONTH),
     )
 
-    val state: StateFlow<AgendaUiState> = combine(repository.observeEvents(), selected, mode) { events, sel, m ->
+    private val monthDetail = MutableStateFlow(prefs.agendaDetail)
+
+    val state: StateFlow<AgendaUiState> = combine(repository.observeEvents(), selected, mode, monthDetail) { events, sel, m, detail ->
         // Las series que se repiten se convierten en sus ocurrencias del año visible (y un mes a cada lado).
         val zone = ZoneId.systemDefault()
         val from = LocalDate.of(sel.year, 1, 1).minusMonths(1)
         val to = LocalDate.of(sel.year, 12, 31).plusMonths(1)
-        AgendaUiState(selected = sel, events = Recurrence.expandForRange(events, from, to, zone), allEvents = events, mode = m)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AgendaUiState(mode = mode.value))
+        AgendaUiState(selected = sel, events = Recurrence.expandForRange(events, from, to, zone), allEvents = events, mode = m, monthDetail = detail)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AgendaUiState(mode = mode.value, monthDetail = monthDetail.value))
 
     fun select(date: LocalDate) = selected.update { date }
     fun goToday() = selected.update { LocalDate.now() }
     fun setMode(value: AgendaMode) = changeMode(value)
+
+    /** Pulsar «Mes» estando ya en el mes alterna entre «Mes» y «Mes detalle» (y se recuerda). */
+    fun toggleMonthDetail() {
+        val value = !monthDetail.value
+        monthDetail.value = value
+        prefs.setAgendaDetail(value)
+    }
 
     private fun changeMode(value: AgendaMode) {
         mode.update { value }
@@ -218,7 +229,9 @@ fun AgendaScreen(
             }
             }
         }
-        ModeSelector(state.mode, viewModel::setMode)
+        ModeSelector(state.mode, state.monthDetail) { picked ->
+            if (picked == AgendaMode.MONTH && state.mode == AgendaMode.MONTH) viewModel.toggleMonthDetail() else viewModel.setMode(picked)
+        }
         Spacer(Modifier.height(12.dp))
 
         when (state.mode) {

@@ -56,6 +56,22 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleEventIntent(intent)
+    }
+
+    /** «Ver» en el aviso de un evento: la app se abre en el detalle de ese evento. */
+    private fun handleEventIntent(intent: Intent?) {
+        val id = intent?.getLongExtra(com.wakeagenda.app.agenda.EXTRA_EVENT_ID, -1L) ?: -1L
+        if (id >= 0) {
+            com.wakeagenda.app.agenda.PendingEventOpen.set(id, intent!!.getLongExtra(com.wakeagenda.app.agenda.EXTRA_OCCURRENCE_MILLIS, 0L))
+            // Se consume para que girar la pantalla o volver a la app no lo abra otra vez.
+            intent.removeExtra(com.wakeagenda.app.agenda.EXTRA_EVENT_ID)
+        }
+    }
+
     override fun onStop() {
         calendarSyncer.onAppStopped()
         super.onStop()
@@ -64,6 +80,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        handleEventIntent(intent)
         // En el primer arranque, lo primero que ve el usuario es la bienvenida (idioma y ajustes): el permiso de
         // notificaciones y el consentimiento de anuncios esperan a que la termine.
         if (userPrefs.onboardingDone.value) startServices()

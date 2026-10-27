@@ -14,4 +14,6 @@ interface AlarmScheduler {
 interface EventReminderScheduler {
     fun schedule(event: Event)
     fun cancel(eventId: Long)
+    /** Vuelve a avisar de la ocurrencia [occurrenceMillis] dentro de [delayMinutes] minutos (botón «Suspender»). */
+    fun snooze(eventId: Long, occurrenceMillis: Long, delayMinutes: Int)
 }

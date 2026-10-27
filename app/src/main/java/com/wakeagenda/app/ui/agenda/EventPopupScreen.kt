@@ -53,7 +53,7 @@ private val hourFormat = DateTimeFormatter.ofPattern("HH:mm")
 
 /** Ventana emergente de aviso de evento: grande, clara y imposible de pasar por alto. */
 @Composable
-fun EventPopupScreen(event: Event?, onDismiss: () -> Unit, onOpen: () -> Unit) {
+fun EventPopupScreen(event: Event?, onDismiss: () -> Unit, onOpen: () -> Unit, onSnooze: () -> Unit = {}) {
     val pulse = rememberInfiniteTransition(label = "pulse").animateFloat(
         initialValue = 1f,
         targetValue = 1.08f,
@@ -156,6 +156,13 @@ fun EventPopupScreen(event: Event?, onDismiss: () -> Unit, onOpen: () -> Unit) {
                 onClick = onDismiss,
                 icon = Icons.Rounded.Done,
                 style = ButtonStyle.Blue,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(12.dp))
+            BigButton(
+                text = tr("Suspender", "Snooze", "Reporter", "Später erinnern", "Posticipa"),
+                onClick = onSnooze,
+                style = ButtonStyle.Soft,
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(12.dp))

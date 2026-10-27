@@ -85,7 +85,7 @@ internal fun AgendaUiState.headerSubtitle(): String = when (mode) {
 
 /** Cuatro botones grandes: Día · Semana · Mes · Año. */
 @Composable
-internal fun ModeSelector(current: AgendaMode, onSelect: (AgendaMode) -> Unit) {
+internal fun ModeSelector(current: AgendaMode, monthDetail: Boolean, onSelect: (AgendaMode) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         AgendaMode.entries.forEach { mode ->
             val selected = mode == current
@@ -100,7 +100,15 @@ internal fun ModeSelector(current: AgendaMode, onSelect: (AgendaMode) -> Unit) {
                     .heightIn(min = 52.dp),
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Text(mode.label, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                    val label = if (mode == AgendaMode.MONTH && monthDetail) {
+                        tr("Mes detalle", "Month detail", "Mois détail", "Monat Detail", "Mese dettaglio")
+                    } else mode.label
+                    Text(
+                        label,
+                        style = if (label == mode.label) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
+                        maxLines = 2,
+                        textAlign = TextAlign.Center,
+                    )
                 }
             }
         }
@@ -236,20 +244,7 @@ internal fun MonthView(
 ) {
     val month = YearMonth.from(state.selected)
     val today = LocalDate.now()
-    var detail by rememberSaveable { mutableStateOf(false) }
     var openDay by rememberSaveable { mutableStateOf<Long?>(null) }
-    if (detail) {
-        DetailMonthDialog(
-            state = state,
-            onPrev = onPrev,
-            onNext = onNext,
-            onPickDay = { date ->
-                onSelect(date)
-                openDay = date.toEpochDay()
-            },
-            onDismiss = { detail = false },
-        )
-    }
     // Al tocar un día se abre la ventana con la ficha de sus eventos (desde el mes normal o desde el detalle).
     openDay?.let { epoch ->
         val day = LocalDate.ofEpochDay(epoch)
@@ -258,7 +253,6 @@ internal fun MonthView(
             state.eventsByDate[day].orEmpty(),
             onEdit = { event ->
                 openDay = null
-                detail = false
                 onEdit(event)
             },
             onDismiss = { openDay = null },
@@ -278,20 +272,16 @@ internal fun MonthView(
             "Nächster Monat",
             "Mese successivo",
         ))
-        Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.End) {
-            Surface(
-                onClick = { detail = true },
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surface,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-            ) {
-                Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.ViewAgenda, contentDescription = null, modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(tr("Detalle", "Details", "Détail", "Details", "Dettaglio"), style = MaterialTheme.typography.titleMedium)
-                }
-            }
+        if (state.monthDetail) {
+            DetailMonthGrid(
+                state = state,
+                onPickDay = { date ->
+                    onSelect(date)
+                    openDay = date.toEpochDay()
+                },
+                modifier = Modifier.weight(1f),
+            )
+            return@Column
         }
         Column(
             Modifier
@@ -367,100 +357,54 @@ internal fun MonthView(
 }
 
 /**
- * Ventana flotante con el mes en detalle: cada día muestra sus eventos (hora y título). Las semanas sin
- * eventos se quedan bajas; las que tienen eventos crecen lo justo. Tocar un día lo selecciona y cierra la
- * ventana, así su lista aparece debajo del calendario.
+ * Mes en detalle: cada día muestra sus eventos (hora y título). Las semanas sin eventos se quedan bajas; las que
+ * tienen eventos crecen lo justo. Tocar un día abre la ficha de sus eventos.
  */
 @Composable
-private fun DetailMonthDialog(
+private fun DetailMonthGrid(
     state: AgendaUiState,
-    onPrev: () -> Unit,
-    onNext: () -> Unit,
     onPickDay: (LocalDate) -> Unit,
-    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val month = YearMonth.from(state.selected)
     val today = LocalDate.now()
     val blanks = leadingBlanks(month)
     val rows = (blanks + month.lengthOfMonth() + 6) / 7
-    androidx.compose.ui.window.Dialog(
-        onDismissRequest = onDismiss,
-        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(28.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(10.dp),
     ) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp)
-                .heightIn(max = 680.dp)
-                .clip(RoundedCornerShape(28.dp))
-                .background(MaterialTheme.colorScheme.surface)
-                .padding(10.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onPrev, modifier = Modifier.size(44.dp)) {
-                    Icon(Icons.Rounded.ChevronLeft, contentDescription = tr(
-                        "Mes anterior",
-                        "Previous month",
-                        "Mois précédent",
-                        "Vorheriger Monat",
-                        "Mese precedente",
-                    ), tint = MaterialTheme.colorScheme.onSurface)
-                }
+        Row(Modifier.fillMaxWidth()) {
+            weekLetters.forEach { letter ->
                 Text(
-                    "${monthName(month)} ${month.year}",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    letter,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.weight(1f),
                 )
-                IconButton(onClick = onNext, modifier = Modifier.size(44.dp)) {
-                    Icon(Icons.Rounded.ChevronRight, contentDescription = tr(
-                        "Mes siguiente",
-                        "Next month",
-                        "Mois suivant",
-                        "Nächster Monat",
-                        "Mese successivo",
-                    ), tint = MaterialTheme.colorScheme.onSurface)
-                }
-                IconButton(onClick = onDismiss, modifier = Modifier.size(44.dp)) {
-                    Icon(Icons.Rounded.Close, contentDescription = tr(
-                        "Cerrar",
-                        "Close",
-                        "Fermer",
-                        "Schließen",
-                        "Chiudi",
-                    ), tint = MaterialTheme.colorScheme.onSurface)
-                }
             }
-            Row(Modifier.fillMaxWidth()) {
-                weekLetters.forEach { letter ->
-                    Text(
-                        letter,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-            Column(Modifier.weight(1f, fill = false).scrollWithBar()) {
-                repeat(rows) { row ->
-                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-                        repeat(7) { col ->
-                            val day = row * 7 + col - blanks + 1
-                            if (day < 1 || day > month.lengthOfMonth()) {
-                                Box(Modifier.weight(1f).fillMaxHeight())
-                            } else {
-                                val date = month.atDay(day)
-                                DetailCell(
-                                    date = date,
-                                    events = (state.eventsByDate[date] ?: emptyList()).sortedBy { it.startMillis },
-                                    selected = date == state.selected,
-                                    isToday = date == today,
-                                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                                    onClick = { onPickDay(date) },
-                                )
-                            }
+        }
+        Column(Modifier.weight(1f, fill = false).scrollWithBar()) {
+            repeat(rows) { row ->
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                    repeat(7) { col ->
+                        val day = row * 7 + col - blanks + 1
+                        if (day < 1 || day > month.lengthOfMonth()) {
+                            Box(Modifier.weight(1f).fillMaxHeight())
+                        } else {
+                            val date = month.atDay(day)
+                            DetailCell(
+                                date = date,
+                                events = (state.eventsByDate[date] ?: emptyList()).sortedBy { it.startMillis },
+                                selected = date == state.selected,
+                                isToday = date == today,
+                                modifier = Modifier.weight(1f).fillMaxHeight(),
+                                onClick = { onPickDay(date) },
+                            )
                         }
                     }
                 }
