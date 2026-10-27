@@ -11,6 +11,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout
@@ -86,7 +88,23 @@ jobs:
       - name: Nombrar el APK con el número de compilación
         run: cp app/build/outputs/apk/debug/app-debug.apk "WakeAgenda-${{ github.run_number }}.apk"
 
+      # El APK también se deja en una release privada «apk-latest» (no cuenta para la cuota de artifacts de Actions):
+      # se descarga desde la pestaña Releases del repositorio, también desde el móvil. Solo se conserva el último.
+      - name: Publicar APK en la release apk-latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK="WakeAgenda-${{ github.run_number }}.apk"
+          gh release view apk-latest >/dev/null 2>&1 || gh release create apk-latest --prerelease \
+            --title "APK más reciente" --notes "Última compilación de prueba (rama ${{ github.ref_name }})." --target "$GITHUB_SHA"
+          gh release upload apk-latest "$APK" --clobber
+          gh release edit apk-latest --notes "Última compilación de prueba: rama ${{ github.ref_name }}, commit ${GITHUB_SHA::7}."
+          gh release view apk-latest --json assets -q '.assets[].name' | grep -v "^$APK$" | while read -r old; do
+            gh release delete-asset apk-latest "$old" --yes
+          done
+
       - name: Publicar APK
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: WakeAgenda-debug-${{ github.run_number }}
@@ -96,6 +114,7 @@ jobs:
 
       - name: Publicar logs e informes
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: WakeAgenda-logs
