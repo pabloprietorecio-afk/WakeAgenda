@@ -146,6 +146,19 @@ import javax.inject.Inject
 /** Marca interna de la opción «Personalizado» entre los avisos (no es un aviso real). */
 private const val CUSTOM_REMINDER = -1
 
+/**
+ * Valor con el que arranca el aviso «Personalizado»: el primer aviso del evento que no es una de las opciones fijas
+ * (p. ej. 10 minutos → «10 Minutos», 2 horas → «2 Horas»); sin ninguno, 1 minuto.
+ */
+internal fun customStart(reminders: List<Int>): Pair<Int, com.wakeagenda.app.domain.model.ReminderUnit> {
+    val presets = ReminderOptions.presets.map { it.first }.toSet()
+    val minutes = reminders.firstOrNull { it > 0 && it !in presets }
+        ?: return 1 to com.wakeagenda.app.domain.model.ReminderUnit.MINUTES
+    val unit = com.wakeagenda.app.domain.model.ReminderUnit.entries.reversed().firstOrNull { minutes % it.minutes == 0 }
+        ?: com.wakeagenda.app.domain.model.ReminderUnit.MINUTES
+    return (minutes / unit.minutes).coerceIn(1, 99) to unit
+}
+
 data class EventEditState(
     val loaded: Boolean = false,
     val id: Long = 0,
@@ -370,6 +383,8 @@ class EventEditViewModel @Inject constructor(
                     location = event.location, description = event.description, category = event.category,
                     reminders = event.reminders.toSet(),
                     alarmReminder = event.alarmReminder,
+                    customReminderCount = customStart(event.reminders).first,
+                    customReminderUnit = customStart(event.reminders).second,
                     weatherAdvice = event.weatherAdvice,
                     latitude = event.latitude, longitude = event.longitude,
                     weatherCode = event.weatherCode, weatherTempC = event.weatherTempC,

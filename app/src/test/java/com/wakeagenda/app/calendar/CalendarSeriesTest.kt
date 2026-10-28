@@ -149,8 +149,11 @@ class CalendarSeriesTest {
         val single = Event(id = 2, title = "Cita", startMillis = now + 86_400_000L, externalId = "cal:2:1")
         val past = Event(id = 3, title = "Pasado", startMillis = now - 86_400_000L, externalId = "cal:3:1")
         val budget = CalendarImport.reminderBudget(listOf(single, past, yearly), now, max = 5, zone = madrid)
-        assertEquals(listOf(1L, 2L), budget.map { it.id })
-        assertEquals(listOf(1L), CalendarImport.reminderBudget(listOf(single, past, yearly), now, max = 1, zone = madrid).map { it.id })
+        // Por orden de la próxima ocurrencia: la cita de mañana y después el cumpleaños del 2 de noviembre.
+        assertEquals(listOf(2L, 1L), budget.map { it.id })
+        assertEquals(listOf(2L), CalendarImport.reminderBudget(listOf(single, past, yearly), now, max = 1, zone = madrid).map { it.id })
+        // El cumpleaños, con inicio en 1990, entra en el presupuesto aunque su fecha original sea pasada.
+        assertTrue(CalendarImport.reminderBudget(listOf(yearly), now, max = 1, zone = madrid).any { it.id == 1L })
     }
 
     @Test fun exdateRoundTripsToTheSameDays() {
@@ -181,5 +184,33 @@ class CalendarSeriesTest {
         assertTrue(CalendarExport.isLegacy(legacy))
         assertEquals(legacy, CalendarExport.fingerprintLike(legacy, e))
         assertEquals(CalendarExport.fingerprintV2(e), CalendarExport.fingerprintLike(CalendarExport.fingerprintV2(e), e))
+    }
+
+    @Test fun presetRemindersAreKeptAndOnlyTheFirstCustomOneSurvives() {
+        // 45 y 10 no son opciones fijas: de ellas se queda la primera del original (45), más las fijas (30 y 60).
+        val raw = RawInstance(1, "X", 1_800_000_000_000L, false, null, null, reminderMinutes = listOf(45, 30, 10, 60))
+        assertEquals(listOf(30, 45, 60), CalendarImport.remindersFor(raw))
+        val order = RawInstance(2, "Y", 1_800_000_000_000L, false, null, null, reminderMinutes = listOf(10, 45))
+        assertEquals(listOf(10), CalendarImport.remindersFor(order))
+    }
+
+    @Test fun aSingleCustomReminderIsKeptAsIs() {
+        val raw = RawInstance(3, "Z", 1_800_000_000_000L, false, null, null, reminderMinutes = listOf(10))
+        assertEquals(listOf(10), CalendarImport.remindersFor(raw))
+    }
+
+    @Test fun originalIntervalIsRespected() {
+        val begin = LocalDate.of(2026, 11, 5).atTime(2, 0).atZone(madrid).toInstant().toEpochMilli()
+        val end = LocalDate.of(2026, 11, 5).atTime(18, 0).atZone(madrid).toInstant().toEpochMilli()
+        val e = CalendarImport.toEvent(RawInstance(4, "Largo", begin, false, null, null, endMillis = end), madrid)
+        assertEquals(begin, e.startMillis)
+        assertEquals(end, e.endMillis)
+    }
+
+    @Test fun customStepperStartsFromTheFirstCustomReminder() {
+        assertEquals(10 to com.wakeagenda.app.domain.model.ReminderUnit.MINUTES, com.wakeagenda.app.ui.agenda.customStart(listOf(10, 60)))
+        assertEquals(2 to com.wakeagenda.app.domain.model.ReminderUnit.HOURS, com.wakeagenda.app.ui.agenda.customStart(listOf(15, 120)))
+        assertEquals(3 to com.wakeagenda.app.domain.model.ReminderUnit.DAYS, com.wakeagenda.app.ui.agenda.customStart(listOf(4320)))
+        assertEquals(1 to com.wakeagenda.app.domain.model.ReminderUnit.MINUTES, com.wakeagenda.app.ui.agenda.customStart(listOf(15, 60)))
     }
 }

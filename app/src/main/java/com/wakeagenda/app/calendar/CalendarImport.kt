@@ -151,10 +151,14 @@ object CalendarImport {
      */
     fun remindersFor(raw: RawInstance): List<Int> {
         val shift = if (raw.allDay) ALL_DAY_HOUR * 60 else 0
-        return raw.reminderMinutes
+        val all = raw.reminderMinutes
             .map { (it + shift).coerceIn(0, com.wakeagenda.app.domain.model.ReminderOptions.MAX_REMINDER_MINUTES) }
             .distinct()
-            .sorted()
+        // Los avisos que coinciden con las opciones de la app (5 min, 15 min, 30 min, 1 h, 1 día) se mantienen todos;
+        // de los que no (los «personalizados», p. ej. 10 minutos) se conserva solo el primero, en el orden del original.
+        val presets = com.wakeagenda.app.domain.model.ReminderOptions.presets.map { it.first }.toSet()
+        val firstCustom = all.firstOrNull { it !in presets }
+        return all.filter { it in presets || it == firstCustom }.sorted()
     }
 
     fun toEvent(raw: RawInstance, zone: ZoneId): Event = Event(
@@ -251,7 +255,7 @@ object CalendarImport {
 
     /** Duración RFC 2445 (`P3600S`, `PT1H`, `P1D`, `P1W`, `PT1H30M`) en milisegundos; 0 si no se entiende. */
     fun parseDurationMillis(text: String?): Long {
-        val m = Regex("^P(?:(\\d+)W)?(?:(\\d+)D)?(?:T(?:(\\d+)H)?(?:(\\d+)M)?(?:(\\d+)S)?)?$").matchEntire(text.orEmpty().trim()) ?: return 0L
+        val m = Regex("^P(?:(\\d+)W)?(?:(\\d+)D)?T?(?:(\\d+)H)?(?:(\\d+)M)?(?:(\\d+)S)?$").matchEntire(text.orEmpty().trim()) ?: return 0L
         val (w, d, h, min, s) = m.destructured
         val seconds = (w.toLongOrNull() ?: 0) * 7 * 86_400 + (d.toLongOrNull() ?: 0) * 86_400 +
             (h.toLongOrNull() ?: 0) * 3_600 + (min.toLongOrNull() ?: 0) * 60 + (s.toLongOrNull() ?: 0)

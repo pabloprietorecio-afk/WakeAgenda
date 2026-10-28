@@ -173,7 +173,8 @@ class DeviceCalendarSource @Inject constructor(@ApplicationContext private val c
         for (chunk in eventIds.toList().chunked(400)) {
             val selection = "${CalendarContract.Reminders.EVENT_ID} IN (${chunk.joinToString(",") { "?" }})"
             context.contentResolver.query(
-                CalendarContract.Reminders.CONTENT_URI, projection, selection, chunk.map { it.toString() }.toTypedArray(), null,
+                CalendarContract.Reminders.CONTENT_URI, projection, selection, chunk.map { it.toString() }.toTypedArray(),
+                "${CalendarContract.Reminders._ID} ASC", // el orden en que se crearon en el calendario original
             )?.use { c ->
                 while (c.moveToNext()) {
                     val method = c.getInt(2)
