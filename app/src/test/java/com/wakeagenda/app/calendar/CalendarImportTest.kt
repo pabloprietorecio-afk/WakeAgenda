@@ -127,8 +127,13 @@ class CalendarImportTest {
     @Test
     fun allDayRemindersAreShiftedByTheNineOClockStart() {
         val midnightUtc = LocalDate.of(2026, 11, 3).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
-        val raw = RawInstance(5, "Todo el día", midnightUtc, true, null, null, reminderMinutes = listOf(0, 1440))
-        assertEquals(listOf(540, 1980), CalendarImport.remindersFor(raw))
+        // «El mismo día a las 9:00» llega como -540 minutos (después de la medianoche) y «el día antes a las 9:00» como 900:
+        // con el evento colocado a las 9:00 son «a la hora del evento» (0) y «1 día antes» (1440).
+        val raw = RawInstance(5, "Todo el día", midnightUtc, true, null, null, reminderMinutes = listOf(-540, 900))
+        assertEquals(listOf(0, 1440), CalendarImport.remindersFor(raw))
+        // Sin ajustar, 1 día antes de medianoche pasa a ser 1 día y 9 horas antes de las 9:00 (personalizado).
+        val plain = RawInstance(6, "Todo el día", midnightUtc, true, null, null, reminderMinutes = listOf(1440))
+        assertEquals(listOf(1980), CalendarImport.remindersFor(plain))
     }
 
     @Test

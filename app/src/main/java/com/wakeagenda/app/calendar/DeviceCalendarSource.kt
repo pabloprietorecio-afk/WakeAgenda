@@ -179,7 +179,9 @@ class DeviceCalendarSource @Inject constructor(@ApplicationContext private val c
                 while (c.moveToNext()) {
                     val method = c.getInt(2)
                     if (method != CalendarContract.Reminders.METHOD_ALERT && method != CalendarContract.Reminders.METHOD_DEFAULT) continue
-                    val minutes = c.getInt(1).let { if (it < 0) CalendarImport.DEFAULT_REMINDER_MINUTES else it }
+                    // Solo -1 significa «el aviso por defecto del calendario»; otros negativos son avisos DESPUÉS del inicio, que en
+                    // los eventos de todo el día es como Google guarda «el mismo día a las 9:00» (-540).
+                    val minutes = c.getInt(1).let { if (it == CalendarContract.Reminders.MINUTES_DEFAULT) CalendarImport.DEFAULT_REMINDER_MINUTES else it }
                     out.getOrPut(c.getLong(0)) { mutableListOf() }.add(minutes)
                 }
             }
