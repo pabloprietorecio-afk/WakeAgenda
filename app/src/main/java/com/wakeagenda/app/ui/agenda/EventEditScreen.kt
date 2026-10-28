@@ -53,7 +53,10 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.LocationOn
-import androidx.compose.material.icons.rounded.Notes
+import androidx.compose.material.icons.rounded.Alarm
+import androidx.compose.material3.Switch
+import androidx.compose.ui.focus.onFocusChanged
+import com.wakeagenda.app.ui.components.appSwitchColors
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Delete
@@ -101,6 +104,7 @@ import com.wakeagenda.app.domain.model.EventRepeat
 import com.wakeagenda.app.domain.model.endTimeMillis
 import com.wakeagenda.app.domain.model.Recurrence
 import com.wakeagenda.app.domain.model.ReminderOptions
+import com.wakeagenda.app.domain.model.DescriptionSuggestion
 import com.wakeagenda.app.domain.repository.EventRepository
 import com.wakeagenda.app.domain.usecase.DeleteEventOccurrenceUseCase
 import com.wakeagenda.app.domain.usecase.DeleteEventUseCase
@@ -152,6 +156,10 @@ data class EventEditState(
     val endTime: LocalTime = LocalTime.of(LocalTime.now().hour, 0).plusHours(2), // inicio por defecto (+1 h) más una hora
     val location: String = "",
     val description: String = "",
+    /** La descripción es la sugerida a partir del título (se sigue actualizando con él hasta que el usuario la toque). */
+    val descriptionAuto: Boolean = false,
+    /** «Recordatorio con alarma»: los avisos suenan como una alarma. */
+    val alarmReminder: Boolean = false,
     val category: EventCategory = EventCategory.PERSONAL,
     /** Avisos marcados (minutos antes). Se pueden marcar varios; ninguno = sin aviso. */
     val reminders: Set<Int> = setOf(15),
@@ -361,6 +369,7 @@ class EventEditViewModel @Inject constructor(
                     endTime = end.toLocalTime().withSecond(0).withNano(0),
                     location = event.location, description = event.description, category = event.category,
                     reminders = event.reminders.toSet(),
+                    alarmReminder = event.alarmReminder,
                     weatherAdvice = event.weatherAdvice,
                     latitude = event.latitude, longitude = event.longitude,
                     weatherCode = event.weatherCode, weatherTempC = event.weatherTempC,
@@ -374,7 +383,8 @@ class EventEditViewModel @Inject constructor(
             } else {
                 // Un evento nuevo arranca en el día elegido en la agenda (si no se indica, hoy).
                 val picked = savedStateHandle.get<Long>("date")?.takeIf { it >= 0 }?.let(LocalDate::ofEpochDay)
-                if (picked != null) EventEditState(loaded = true, date = picked) else EventEditState(loaded = true)
+                if (picked != null) EventEditState(loaded = true, date = picked, descriptionAuto = true)
+                else EventEditState(loaded = true, descriptionAuto = true)
             }
             linkedCalendarIds = event?.let { CalendarExport.parseLinks(it.calendarLinks).map { l -> l.calendarId }.toSet() }.orEmpty()
             if (!_state.value.imported) refreshCalendars()
@@ -477,6 +487,7 @@ class EventEditViewModel @Inject constructor(
                     description = s.description.trim(),
                     category = s.category,
                     reminders = s.reminders.sorted(),
+                    alarmReminder = s.alarmReminder,
                     endMillis = end,
                     weatherAdvice = s.weatherAdvice,
                     latitude = s.place?.latitude ?: s.latitude,
@@ -586,7 +597,13 @@ fun EventEditScreen(
         SoftCard {
             OutlinedTextField(
                 value = state.title,
-                onValueChange = { v -> viewModel.update { it.copy(title = v) } },
+                onValueChange = { v ->
+                    viewModel.update {
+                        // Mientras la descripción sea la sugerida, acompaña al título.
+                        if (it.descriptionAuto) it.copy(title = v, description = DescriptionSuggestion.suggest(v))
+                        else it.copy(title = v)
+                    }
+                },
                 label = { Text(tr("Título del evento", "Event title", "Titre de l’événement", "Titel des Termins", "Titolo dell’evento")) },
                 singleLine = true,
                 shape = MaterialTheme.shapes.medium,
@@ -803,19 +820,11 @@ fun EventEditScreen(
         WeatherCard(state)
 
         SoftCard {
-            Row(verticalAlignment = Alignment.Top) {
-                IconBadge(Icons.Rounded.Notes, tint = Blue, background = BlueSoft, size = 44.dp)
-                Spacer(Modifier.width(12.dp))
-                OutlinedTextField(
-                    value = state.description,
-                    onValueChange = { v -> viewModel.update { it.copy(description = v) } },
-                    label = { Text(tr("Descripción", "Description", "Description", "Beschreibung", "Descrizione")) },
-                    minLines = 2,
-                    shape = MaterialTheme.shapes.medium,
-                    textStyle = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.weight(1f),
-                )
-            }
+            DescriptionField(
+                text = state.description,
+                auto = state.descriptionAuto,
+                onChange = { v -> viewModel.update { it.copy(description = v, descriptionAuto = false) } },
+            )
         }
 
         SoftCard {
@@ -921,6 +930,10 @@ fun EventEditScreen(
                     ReminderOptions.summary(state.reminders.toList()),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                AlarmReminderRow(
+                    checked = state.alarmReminder,
+                    onChange = { v -> viewModel.update { it.copy(alarmReminder = v) } },
                 )
             }
         }
@@ -1242,5 +1255,77 @@ private fun CalendarPickCard(pick: CalendarPickState, onToggle: (Long) -> Unit, 
                 }
             }
         }
+    }
+}
+
+/**
+ * Descripción del evento, con el mismo estilo que el título. Si es la sugerida, al pulsarla se selecciona entera para
+ * que la primera letra que escriba el usuario la sustituya.
+ */
+@Composable
+private fun DescriptionField(text: String, auto: Boolean, onChange: (String) -> Unit) {
+    var field by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(text)) }
+    var focused by remember { mutableStateOf(false) }
+    // El texto cambia desde fuera (la sugerencia sigue al título): se refleja conservando el cursor al final.
+    if (field.text != text) {
+        field = androidx.compose.ui.text.input.TextFieldValue(text, androidx.compose.ui.text.TextRange(text.length))
+    }
+    // Al enfocar la sugerencia se selecciona todo. Se aplica tras el toque, que si no recoloca el cursor encima.
+    androidx.compose.runtime.LaunchedEffect(focused) {
+        if (focused && auto && field.text.isNotEmpty()) {
+            kotlinx.coroutines.delay(60)
+            field = field.copy(selection = androidx.compose.ui.text.TextRange(0, field.text.length))
+        }
+    }
+    OutlinedTextField(
+        value = field,
+        onValueChange = { v ->
+            field = v
+            if (v.text != text) onChange(v.text)
+        },
+        label = { Text(tr("Descripción", "Description", "Description", "Beschreibung", "Descrizione")) },
+        minLines = 2,
+        shape = MaterialTheme.shapes.medium,
+        textStyle = MaterialTheme.typography.titleMedium,
+        modifier = Modifier
+            .fillMaxWidth()
+            .onFocusChanged { focused = it.isFocused },
+    )
+}
+
+/** Interruptor «Recordatorio con alarma»: el aviso suena como una alarma, sin el resumen final de tiempo y noticias. */
+@Composable
+private fun AlarmReminderRow(checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(if (checked) AmberSoft else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+            .clickable { onChange(!checked) }
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Rounded.Alarm, contentDescription = null, tint = Amber, modifier = Modifier.size(30.dp))
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                tr("Recordatorio con alarma", "Reminder with alarm", "Rappel avec alarme", "Erinnerung mit Wecker", "Promemoria con sveglia"),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                tr(
+                    "Suena como una alarma, sin el resumen final de tiempo y noticias.",
+                    "Rings like an alarm, without the final weather and news summary.",
+                    "Sonne comme une alarme, sans le résumé final météo et actualités.",
+                    "Klingelt wie ein Wecker, ohne die abschließende Wetter- und Nachrichtenübersicht.",
+                    "Suona come una sveglia, senza il riepilogo finale di meteo e notizie.",
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        Switch(checked = checked, onCheckedChange = onChange, colors = appSwitchColors(Amber))
     }
 }

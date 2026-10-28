@@ -190,6 +190,29 @@ fun BigButton(
     }
 }
 
+/** Botón cuadrado redondeado con solo un icono (p. ej. la papelera roja junto a «Editar»). */
+@Composable
+fun IconActionButton(
+    icon: ImageVector,
+    contentDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    style: ButtonStyle = ButtonStyle.Danger,
+) {
+    val shape = RoundedCornerShape(24.dp)
+    Box(
+        modifier = modifier
+            .size(CompactControlHeight)
+            .shadow(8.dp, shape, ambientColor = style.glow(), spotColor = style.glow())
+            .clip(shape)
+            .background(style.brush())
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = contentDescription, tint = Color.White, modifier = Modifier.size(26.dp))
+    }
+}
+
 /**
  * Tarjeta clara con esquinas amplias y sombra suave azulada.
  * [onLongClick] añade la pulsación larga (por ejemplo para empezar a seleccionar) y

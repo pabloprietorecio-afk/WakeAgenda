@@ -7,7 +7,16 @@ import com.wakeagenda.app.ui.components.sceneColors
 import com.wakeagenda.app.ui.components.WeatherScene
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
+import com.wakeagenda.app.ui.alarms.SelectionMark
+import com.wakeagenda.app.ui.components.IconActionButton
+import com.wakeagenda.app.ui.theme.ErrorRed
+import com.wakeagenda.app.ui.theme.Orange
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -83,10 +92,34 @@ internal fun Event.timeRange(): String {
  * evento es la ficha tal cual y con varios se apilan, con «Editar» en cada una.
  */
 @Composable
-fun DayEventsDialog(date: LocalDate, events: List<Event>, onEdit: (Event) -> Unit, onDismiss: () -> Unit) {
+fun DayEventsDialog(
+    date: LocalDate,
+    events: List<Event>,
+    onEdit: (Event) -> Unit,
+    onDelete: (Event, Boolean) -> Unit,
+    onDismiss: () -> Unit,
+) {
     val sorted = events.sortedBy { it.startMillis }
+    var pendingDelete by remember { mutableStateOf<Event?>(null) }
+    pendingDelete?.let { ev ->
+        DeleteEventPrompt(
+            event = ev,
+            onConfirm = { whole ->
+                pendingDelete = null
+                onDelete(ev, whole)
+                // Con un solo evento la ventana no tiene más que mostrar.
+                if (sorted.size <= 1) onDismiss()
+            },
+            onDismiss = { pendingDelete = null },
+        )
+    }
     if (sorted.size == 1) {
-        EventDetailDialog(sorted.first(), onEdit = { onEdit(sorted.first()) }, onDismiss = onDismiss)
+        EventDetailDialog(
+            sorted.first(),
+            onEdit = { onEdit(sorted.first()) },
+            onDismiss = onDismiss,
+            onDelete = { pendingDelete = sorted.first() },
+        )
         return
     }
     Dialog(onDismissRequest = onDismiss) {
@@ -117,13 +150,16 @@ fun DayEventsDialog(date: LocalDate, events: List<Event>, onEdit: (Event) -> Uni
                                 verticalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
                                 EventDetailBody(event)
-                                BigButton(tr(
-                                    "Editar",
-                                    "Edit",
-                                    "Modifier",
-                                    "Bearbeiten",
-                                    "Modifica",
-                                ), { onEdit(event) }, Modifier.fillMaxWidth(), ButtonStyle.Blue, Icons.Rounded.Edit, compact = true)
+                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    BigButton(tr(
+                                        "Editar",
+                                        "Edit",
+                                        "Modifier",
+                                        "Bearbeiten",
+                                        "Modifica",
+                                    ), { onEdit(event) }, Modifier.weight(1f), ButtonStyle.Blue, Icons.Rounded.Edit, compact = true)
+                                    DeleteIconButton(onClick = { pendingDelete = event })
+                                }
                             }
                         }
                     }
@@ -168,7 +204,8 @@ private fun EventDetailBody(event: Event) {
                 "Rappel\u00A0: ",
                 "Erinnerung: ",
                 "Promemoria: ",
-            ) + ReminderOptions.summary(event.reminders),
+            ) + ReminderOptions.summary(event.reminders) +
+                if (event.alarmReminder) " · " + tr("con alarma", "with alarm", "avec alarme", "mit Wecker", "con sveglia") else "",
             accent,
         )
         if (event.description.isNotBlank()) DetailLine(Icons.Rounded.Subject, event.description, accent)
@@ -212,7 +249,7 @@ private fun EventDetailBody(event: Event) {
 
 /** Detalle completo de un evento, con acceso a editarlo. */
 @Composable
-fun EventDetailDialog(event: Event, onEdit: () -> Unit, onDismiss: () -> Unit, onSnooze: (() -> Unit)? = null) {
+fun EventDetailDialog(event: Event, onEdit: () -> Unit, onDismiss: () -> Unit, onSnooze: (() -> Unit)? = null, onDelete: (() -> Unit)? = null) {
     Dialog(onDismissRequest = onDismiss) {
         SoftCard {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -236,6 +273,7 @@ fun EventDetailDialog(event: Event, onEdit: () -> Unit, onDismiss: () -> Unit, o
                         "Bearbeiten",
                         "Modifica",
                     ), onEdit, Modifier.weight(1f), ButtonStyle.Blue, Icons.Rounded.Edit, compact = true)
+                    if (onDelete != null) DeleteIconButton(onClick = onDelete)
                     BigButton(tr(
                         "Cerrar",
                         "Close",
@@ -247,6 +285,48 @@ fun EventDetailDialog(event: Event, onEdit: () -> Unit, onDismiss: () -> Unit, o
             }
         }
     }
+}
+
+/** Papelera roja, solo icono, para borrar un evento sin entrar en su edición. */
+@Composable
+private fun DeleteIconButton(onClick: () -> Unit) {
+    IconActionButton(
+        icon = Icons.Rounded.Delete,
+        contentDescription = tr("Borrar evento", "Delete event", "Supprimer l’événement", "Termin löschen", "Elimina evento"),
+        onClick = onClick,
+    )
+}
+
+/**
+ * Pide confirmación antes de borrar [event]. Si forma parte de una serie ofrece borrar solo esa ocurrencia o toda la
+ * serie; [onConfirm] recibe `true` para toda la serie (o para un evento suelto).
+ */
+@Composable
+internal fun DeleteEventPrompt(event: Event, onConfirm: (wholeSeries: Boolean) -> Unit, onDismiss: () -> Unit) {
+    if (event.repeat != com.wakeagenda.app.domain.model.EventRepeat.NONE) {
+        DeleteSeriesDialog(
+            date = Instant.ofEpochMilli(event.startMillis).atZone(ZoneId.systemDefault()).toLocalDate(),
+            onThisOne = { onConfirm(false) },
+            onWholeSeries = { onConfirm(true) },
+            onDismiss = onDismiss,
+        )
+        return
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(tr("¿Borrar este evento?", "Delete this event?", "Supprimer cet événement ?", "Diesen Termin löschen?", "Eliminare questo evento?")) },
+        text = { Text(event.title) },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(true) }) {
+                Text(tr("Borrar", "Delete", "Supprimer", "Löschen", "Elimina"), style = MaterialTheme.typography.titleMedium, color = ErrorRed)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla"), style = MaterialTheme.typography.titleMedium)
+            }
+        },
+    )
 }
 
 @Composable
@@ -294,56 +374,152 @@ fun DeleteSeriesDialog(date: LocalDate, onThisOne: () -> Unit, onWholeSeries: ()
 
 /**
  * Ventana con todos los eventos ordenados por fecha (agrupados por día), con un desplegable para filtrar por
- * categoría. Pulsar uno abre su ficha y desde ahí se edita.
+ * categoría. Pulsar uno abre su ficha y desde ahí se edita o se borra. Una pulsación larga empieza a marcar eventos
+ * (como en las alarmas) para borrar varios de golpe; las series se borran enteras.
  */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-fun EventListDialog(events: List<Event>, onEdit: (Event) -> Unit, onDismiss: () -> Unit) {
+fun EventListDialog(
+    events: List<Event>,
+    onEdit: (Event) -> Unit,
+    onDelete: (Event, Boolean) -> Unit,
+    onDeleteMany: (Set<Long>) -> Unit,
+    onDismiss: () -> Unit,
+) {
     var category by remember { mutableStateOf<EventCategory?>(null) }
     var includePast by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
     var detail by remember { mutableStateOf<Event?>(null) }
+    var pendingDelete by remember { mutableStateOf<Event?>(null) }
+    var selected by remember { mutableStateOf<Set<Long>>(emptySet()) }
+    var confirmMany by remember { mutableStateOf(false) }
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val zone = ZoneId.systemDefault()
     val list = remember(events, category, includePast) {
         EventListing.build(events, System.currentTimeMillis(), zone, category, includePast)
     }
+    // Solo cuentan los marcados que siguen en la lista (al borrarse otros o cambiar el filtro).
+    val visibleIds = list.map { it.id }.toSet()
+    val marked = selected.filter { it in visibleIds }.toSet()
+    val selecting = marked.isNotEmpty()
+
     detail?.let { ev ->
-        EventDetailDialog(ev, onEdit = { detail = null; onEdit(ev) }, onDismiss = { detail = null })
+        EventDetailDialog(
+            ev,
+            onEdit = { detail = null; onEdit(ev) },
+            onDismiss = { detail = null },
+            onDelete = { pendingDelete = ev },
+        )
     }
-    Dialog(onDismissRequest = onDismiss) {
+    pendingDelete?.let { ev ->
+        DeleteEventPrompt(
+            event = ev,
+            onConfirm = { whole ->
+                pendingDelete = null
+                detail = null
+                onDelete(ev, whole)
+            },
+            onDismiss = { pendingDelete = null },
+        )
+    }
+    if (confirmMany) {
+        val n = marked.size
+        val hasSeries = list.any { it.id in marked && it.repeat != com.wakeagenda.app.domain.model.EventRepeat.NONE }
+        AlertDialog(
+            onDismissRequest = { confirmMany = false },
+            title = {
+                Text(
+                    if (n == 1) tr("¿Borrar 1 evento?", "Delete 1 event?", "Supprimer 1 événement ?", "1 Termin löschen?", "Eliminare 1 evento?")
+                    else tr("¿Borrar $n eventos?", "Delete $n events?", "Supprimer $n événements ?", "$n Termine löschen?", "Eliminare $n eventi?"),
+                )
+            },
+            text = {
+                Text(
+                    tr("Esta acción no se puede deshacer.", "This action cannot be undone.", "Cette action est irréversible.", "Diese Aktion kann nicht rückgängig gemacht werden.", "Questa azione non può essere annullata.") +
+                        if (hasSeries) "\n" + tr(
+                            "Los eventos que se repiten se borran enteros, con todas sus fechas.",
+                            "Recurring events are deleted entirely, with all their dates.",
+                            "Les événements récurrents sont supprimés en entier, avec toutes leurs dates.",
+                            "Wiederkehrende Termine werden vollständig mit allen Terminen gelöscht.",
+                            "Gli eventi ricorrenti vengono eliminati per intero, con tutte le date.",
+                        ) else "",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    onDeleteMany(marked)
+                    selected = emptySet()
+                    confirmMany = false
+                }) {
+                    Text(tr("Borrar", "Delete", "Supprimer", "Löschen", "Elimina"), style = MaterialTheme.typography.titleMedium, color = ErrorRed)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmMany = false }) {
+                    Text(tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla"), style = MaterialTheme.typography.titleMedium)
+                }
+            },
+        )
+    }
+    // Con eventos marcados, «atrás» sale de la selección en lugar de cerrar la ventana.
+    Dialog(onDismissRequest = { if (selecting) selected = emptySet() else onDismiss() }) {
         SoftCard {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    tr("Todos los eventos", "All events", "Tous les événements", "Alle Termine", "Tutti gli eventi"),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Box {
-                    BigButton(
-                        text = category?.label ?: tr("Todas las categorías", "All categories", "Toutes les catégories", "Alle Kategorien", "Tutte le categorie"),
-                        onClick = { menuOpen = true },
-                        style = ButtonStyle.Soft,
-                        compact = true,
-                        dropdown = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                        DropdownMenuItem(
-                            text = { Text(tr("Todas las categorías", "All categories", "Toutes les catégories", "Alle Kategorien", "Tutte le categorie")) },
-                            onClick = { category = null; menuOpen = false },
+                if (selecting) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = { selected = emptySet() }, modifier = Modifier.size(44.dp)) {
+                            Icon(
+                                Icons.Rounded.Close,
+                                contentDescription = tr("Salir de la selección", "Exit selection", "Quitter la sélection", "Auswahl beenden", "Esci dalla selezione"),
+                            )
+                        }
+                        Text(
+                            if (marked.size == 1) tr("1 seleccionado", "1 selected", "1 sélectionné", "1 ausgewählt", "1 selezionato")
+                            else tr("${marked.size} seleccionados", "${marked.size} selected", "${marked.size} sélectionnés", "${marked.size} ausgewählt", "${marked.size} selezionati"),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f).padding(start = 4.dp),
                         )
-                        EventCategory.entries.forEach { c ->
-                            DropdownMenuItem(text = { Text(c.label) }, onClick = { category = c; menuOpen = false })
+                        if (marked.size < visibleIds.size) {
+                            TextButton(onClick = { selected = visibleIds }) {
+                                Text(tr("Todos", "All", "Tous", "Alle", "Tutti"), style = MaterialTheme.typography.titleMedium, color = Orange)
+                            }
                         }
                     }
+                } else {
+                    Text(
+                        tr("Todos los eventos", "All events", "Tous les événements", "Alle Termine", "Tutti gli eventi"),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Box {
+                        BigButton(
+                            text = category?.label ?: tr("Todas las categorías", "All categories", "Toutes les catégories", "Alle Kategorien", "Tutte le categorie"),
+                            onClick = { menuOpen = true },
+                            style = ButtonStyle.Soft,
+                            compact = true,
+                            dropdown = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                            DropdownMenuItem(
+                                text = { Text(tr("Todas las categorías", "All categories", "Toutes les catégories", "Alle Kategorien", "Tutte le categorie")) },
+                                onClick = { category = null; menuOpen = false },
+                            )
+                            EventCategory.entries.forEach { c ->
+                                DropdownMenuItem(text = { Text(c.label) }, onClick = { category = c; menuOpen = false })
+                            }
+                        }
+                    }
+                    BigButton(
+                        text = if (includePast) tr("Ocultar pasados", "Hide past events", "Masquer les passés", "Vergangene ausblenden", "Nascondi passati")
+                        else tr("Mostrar pasados", "Show past events", "Afficher les passés", "Vergangene anzeigen", "Mostra passati"),
+                        onClick = { includePast = !includePast },
+                        style = ButtonStyle.Soft,
+                        compact = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
-                BigButton(
-                    text = if (includePast) tr("Ocultar pasados", "Hide past events", "Masquer les passés", "Vergangene ausblenden", "Nascondi passati")
-                    else tr("Mostrar pasados", "Show past events", "Afficher les passés", "Vergangene anzeigen", "Mostra passati"),
-                    onClick = { includePast = !includePast },
-                    style = ButtonStyle.Soft,
-                    compact = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
                 if (list.isEmpty()) {
                     Text(
                         tr("No hay eventos.", "No events.", "Aucun événement.", "Keine Termine.", "Nessun evento."),
@@ -357,16 +533,28 @@ fun EventListDialog(events: List<Event>, onEdit: (Event) -> Unit, onDismiss: () 
                             Text(day.longLabel(), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             items.forEach { ev ->
                                 val accent = ev.category.style().accent
+                                val isMarked = ev.id in marked
                                 Row(
                                     Modifier
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(16.dp))
-                                        .background(accent.copy(alpha = 0.10f))
-                                        .clickable { detail = ev }
+                                        .background(if (isMarked) Orange.copy(alpha = 0.18f) else accent.copy(alpha = 0.10f))
+                                        .then(if (isMarked) Modifier.border(2.dp, Orange, RoundedCornerShape(16.dp)) else Modifier)
+                                        .combinedClickable(
+                                            onClick = {
+                                                if (selecting) selected = if (ev.id in marked) marked - ev.id else marked + ev.id
+                                                else detail = ev
+                                            },
+                                            onLongClick = {
+                                                haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                                                selected = if (ev.id in marked) marked - ev.id else marked + ev.id
+                                            },
+                                        )
                                         .padding(12.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 ) {
+                                    if (selecting) SelectionMark(isMarked)
                                     Column(Modifier.weight(1f)) {
                                         Text(ev.title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 2)
                                         Text(
@@ -380,7 +568,18 @@ fun EventListDialog(events: List<Event>, onEdit: (Event) -> Unit, onDismiss: () 
                         }
                     }
                 }
-                BigButton(tr("Cerrar", "Close", "Fermer", "Schließen", "Chiudi"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
+                if (selecting) {
+                    BigButton(
+                        text = tr("Borrar (${marked.size})", "Delete (${marked.size})", "Supprimer (${marked.size})", "Löschen (${marked.size})", "Elimina (${marked.size})"),
+                        onClick = { confirmMany = true },
+                        icon = Icons.Rounded.Delete,
+                        style = ButtonStyle.Danger,
+                        compact = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                } else {
+                    BigButton(tr("Cerrar", "Close", "Fermer", "Schließen", "Chiudi"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
+                }
             }
         }
     }

@@ -54,6 +54,15 @@ object AlarmConstants {
     const val MAX_RING_MILLIS = 15 * 60 * 1000L
 
     const val NOTIFICATION_ID_RING = 4001
+
+    /**
+     * Los eventos con «Recordatorio con alarma» suenan por el mismo servicio que las alarmas con un identificador
+     * propio: este desplazamiento más el id del evento (las alarmas reales nunca llegan a tanto).
+     */
+    const val EVENT_ALARM_BASE = 1_000_000_000L
+    fun eventAlarmId(eventId: Long): Long = EVENT_ALARM_BASE + eventId
+    fun isEventAlarm(alarmId: Long): Boolean = alarmId >= EVENT_ALARM_BASE
+    fun eventIdOf(alarmId: Long): Long = alarmId - EVENT_ALARM_BASE
 }
 
 /** Estado en proceso de la alarma que está sonando; la pantalla lo observa para cerrarse. */

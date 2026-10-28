@@ -56,6 +56,8 @@ data class EventEntity(
     val reminders: String = "",
     /** Días (epoch day) de la serie borrados, separados por comas. */
     val excludedDays: String = "",
+    /** «Recordatorio con alarma»: los avisos suenan como una alarma. */
+    val alarmReminder: Boolean = false,
 )
 
 fun parseMinutesList(text: String): List<Int> =
@@ -102,7 +104,7 @@ fun EventEntity.toDomain() = Event(
     externalId = externalId, calendarLinks = calendarLinks,
     repeat = runCatching { EventRepeat.valueOf(repeatUnit) }.getOrDefault(EventRepeat.NONE),
     repeatEvery = repeatEvery.coerceAtLeast(1), repeatUntilEpochDay = repeatUntilEpochDay,
-    endMillis = endMillis, excludedDays = parseDaysSet(excludedDays),
+    endMillis = endMillis, excludedDays = parseDaysSet(excludedDays), alarmReminder = alarmReminder,
 )
 
 fun Event.toEntity() = EventEntity(
@@ -117,4 +119,5 @@ fun Event.toEntity() = EventEntity(
     endMillis = endMillis,
     reminders = reminders.distinct().sorted().joinToString(","),
     excludedDays = excludedDays.sorted().joinToString(","),
+    alarmReminder = alarmReminder,
 )

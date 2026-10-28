@@ -131,10 +131,22 @@ class EventReminderReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val event = repository.getEvent(eventId) ?: return@launch
+
+                val occurrenceMillis = intent.getLongExtra(EXTRA_OCCURRENCE_MILLIS, 0L)
+                if (event.alarmReminder) {
+                    // «Recordatorio con alarma»: suena como una alarma (sonido, vibración y reto de preguntas).
+                    scheduler.schedule(event)
+                    androidx.core.content.ContextCompat.startForegroundService(
+                        context,
+                        Intent(context, com.wakeagenda.app.alarm.AlarmService::class.java)
+                            .setAction(AlarmConstants.ACTION_START)
+                            .putExtra(AlarmConstants.EXTRA_ALARM_ID, AlarmConstants.eventAlarmId(eventId)),
+                    )
+                    return@launch
+                }
                 val manager = NotificationManagerCompat.from(context)
                 if (!manager.areNotificationsEnabled()) return@launch
 
-                val occurrenceMillis = intent.getLongExtra(EXTRA_OCCURRENCE_MILLIS, 0L)
                 // Ya se deja programado el siguiente aviso (otro recordatorio del mismo evento o la siguiente ocurrencia).
                 scheduler.schedule(event)
                 val shown = event.atOccurrence(occurrenceMillis)

@@ -38,6 +38,7 @@ import javax.inject.Inject
 class AlarmService : Service() {
 
     @Inject lateinit var repository: AlarmRepository
+    @Inject lateinit var eventRepository: com.wakeagenda.app.domain.repository.EventRepository
     @Inject lateinit var scheduler: AlarmScheduler
     @Inject lateinit var radioPlayer: com.wakeagenda.app.morning.RadioPlayer
 
@@ -139,13 +140,18 @@ class AlarmService : Service() {
         }
 
         scope.launch {
-            val alarm = withContext(Dispatchers.IO) { repository.getAlarm(alarmId) }
+            // Un evento con «Recordatorio con alarma» no tiene fila de alarma: suena con los ajustes por defecto y su título.
+            val isEvent = AlarmConstants.isEventAlarm(alarmId)
+            val alarm = if (isEvent) null else withContext(Dispatchers.IO) { repository.getAlarm(alarmId) }
+            val label = if (isEvent) {
+                withContext(Dispatchers.IO) { eventRepository.getEvent(AlarmConstants.eventIdOf(alarmId))?.title.orEmpty() }
+            } else alarm?.label.orEmpty()
             // Si mientras se cargaba la alarma ya se suspendió o paró, no se vuelve a publicar el aviso ni a sonar.
             if (currentAlarmId != alarmId) return@launch
-            if (alarm != null) {
+            if (alarm != null || isEvent) {
                 getSystemService(android.app.NotificationManager::class.java)
-                    .notify(AlarmConstants.NOTIFICATION_ID_RING, buildNotification(alarmId, alarm.label))
-                postWatchNotification(alarmId, alarm.label)
+                    .notify(AlarmConstants.NOTIFICATION_ID_RING, buildNotification(alarmId, label))
+                postWatchNotification(alarmId, label)
             }
             // Si el usuario ya pulsó el altavoz mientras se cargaba la alarma, no debe empezar a sonar después.
             if (!RingingState.muted.value) {

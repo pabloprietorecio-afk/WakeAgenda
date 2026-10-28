@@ -276,6 +276,7 @@ internal fun MonthView(
     onSelect: (LocalDate) -> Unit,
     onOpenDay: (LocalDate) -> Unit,
     onEdit: (Event) -> Unit,
+    onDelete: (Event, Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val month = YearMonth.from(state.selected)
@@ -291,6 +292,7 @@ internal fun MonthView(
                 openDay = null
                 onEdit(event)
             },
+            onDelete = onDelete,
             onDismiss = { openDay = null },
         )
     }

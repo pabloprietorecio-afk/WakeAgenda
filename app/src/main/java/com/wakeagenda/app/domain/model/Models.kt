@@ -116,6 +116,8 @@ data class Event(
     val endMillis: Long = 0L,
     /** Días (epoch day) de la serie que se han borrado: esa ocurrencia ya no sale, el resto sí. */
     val excludedDays: Set<Long> = emptySet(),
+    /** «Recordatorio con alarma»: los avisos suenan como una alarma (con el reto de preguntas) en vez de como notificación. */
+    val alarmReminder: Boolean = false,
 )
 
 /** Duración que se da a un evento sin hora de fin. */

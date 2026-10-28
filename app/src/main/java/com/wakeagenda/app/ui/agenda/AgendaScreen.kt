@@ -114,7 +114,29 @@ class AgendaViewModel @Inject constructor(
     private val repository: EventRepository,
     private val weatherRefresher: EventWeatherRefresher,
     private val prefs: UserPrefs,
+    private val deleteEventUseCase: com.wakeagenda.app.domain.usecase.DeleteEventUseCase,
+    private val deleteOccurrenceUseCase: com.wakeagenda.app.domain.usecase.DeleteEventOccurrenceUseCase,
 ) : ViewModel() {
+
+    /**
+     * Borra [event] desde las listas de la agenda. En una serie, [wholeSeries] decide entre toda la serie o solo la
+     * ocurrencia que se está viendo.
+     */
+    fun deleteEvent(event: Event, wholeSeries: Boolean) {
+        viewModelScope.launch {
+            if (wholeSeries || event.repeat == com.wakeagenda.app.domain.model.EventRepeat.NONE) {
+                deleteEventUseCase(event.id)
+            } else {
+                val day = java.time.Instant.ofEpochMilli(event.startMillis).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay()
+                deleteOccurrenceUseCase(event.id, day)
+            }
+        }
+    }
+
+    /** Borra los eventos marcados en «Todos los eventos» (las series, enteras). */
+    fun deleteEvents(ids: Set<Long>) {
+        viewModelScope.launch { ids.forEach { deleteEventUseCase(it) } }
+    }
 
     init {
         // Renueva el tiempo previsto de los eventos próximos con ubicación (en segundo plano).
@@ -229,7 +251,13 @@ fun AgendaScreen(
         }
     }
     if (showList) {
-        EventListDialog(events = state.allEvents, onEdit = { showList = false; onEdit(it) }, onDismiss = { showList = false })
+        EventListDialog(
+            events = state.allEvents,
+            onEdit = { showList = false; onEdit(it) },
+            onDelete = viewModel::deleteEvent,
+            onDeleteMany = viewModel::deleteEvents,
+            onDismiss = { showList = false },
+        )
     }
 
     Column(
@@ -330,6 +358,7 @@ fun AgendaScreen(
                 onSelect = viewModel::select,
                 onOpenDay = viewModel::openDay,
                 onEdit = onEdit,
+                onDelete = viewModel::deleteEvent,
                 modifier = Modifier.weight(1f),
             )
             AgendaMode.YEAR -> YearView(

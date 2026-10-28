@@ -134,9 +134,15 @@ class AlarmActivity : ComponentActivity() {
                         onBlastStart = { sendToService(AlarmConstants.ACTION_MUTE) },
                         onStop = { sendToService(AlarmConstants.ACTION_STOP) },
                         onDone = {
-                            // Primero se marca el resumen, así al callarse la alarma la pantalla no se cierra.
-                            viewModel.startBriefing()
-                            sendToService(AlarmConstants.ACTION_STOP)
+                            if (AlarmConstants.isEventAlarm(RingingState.alarmId.value ?: lastAlarmId)) {
+                                // Recordatorio con alarma: se apaga sin el resumen de tiempo y noticias.
+                                sendToService(AlarmConstants.ACTION_STOP)
+                                finish()
+                            } else {
+                                // Primero se marca el resumen, así al callarse la alarma la pantalla no se cierra.
+                                viewModel.startBriefing()
+                                sendToService(AlarmConstants.ACTION_STOP)
+                            }
                         },
                     )
                 }

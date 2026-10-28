@@ -419,7 +419,7 @@ private fun AlarmCard(
 
 /** Círculo grande de marcado: vacío o relleno con una marca, fácil de ver y de pulsar. */
 @Composable
-private fun SelectionMark(selected: Boolean) {
+internal fun SelectionMark(selected: Boolean) {
     Box(
         Modifier
             .size(44.dp)

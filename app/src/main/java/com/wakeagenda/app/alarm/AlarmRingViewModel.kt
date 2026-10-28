@@ -34,6 +34,7 @@ data class RingUiState(
 @HiltViewModel
 class AlarmRingViewModel @Inject constructor(
     private val repository: AlarmRepository,
+    private val eventRepository: com.wakeagenda.app.domain.repository.EventRepository,
     private val stats: StatsRepository,
     private val history: QuestionHistory,
     private val prefs: com.wakeagenda.app.data.prefs.UserPrefs,
@@ -75,8 +76,10 @@ class AlarmRingViewModel @Inject constructor(
         questions.forEach { history.markSeen(it.text) }
         _state.value = RingUiState(questions = questions)
         viewModelScope.launch {
-            val alarm = repository.getAlarm(alarmId)
-            _state.update { it.copy(label = alarm?.label.orEmpty()) }
+            val label = if (AlarmConstants.isEventAlarm(alarmId)) {
+                eventRepository.getEvent(AlarmConstants.eventIdOf(alarmId))?.title.orEmpty()
+            } else repository.getAlarm(alarmId)?.label.orEmpty()
+            _state.update { it.copy(label = label) }
         }
     }
 
