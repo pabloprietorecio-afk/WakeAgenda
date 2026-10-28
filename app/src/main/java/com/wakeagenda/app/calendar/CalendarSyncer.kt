@@ -83,13 +83,22 @@ class CalendarSyncer @Inject constructor(
         // caen en el día contiguo. Después se filtra por la hora ya convertida a la zona del usuario.
         // Las copias de eventos de WakeAgenda que están en esos calendarios no se importan: ya existen en la agenda.
         val ownCopies = twoWay.linkedDeviceEventIds()
-        val raw = source.instances(calendarIds, from - DAY_MILLIS, to + DAY_MILLIS).filter { it.eventId !in ownCopies }
-        val incoming = raw.map { CalendarImport.toEvent(it, zone) }.filter { it.startMillis in from until to }
+        // Los eventos que se repiten entran como UNA serie con su repetición (no como las ocurrencias del próximo año).
+        // Si su regla no se puede representar, se quedan como ocurrencias sueltas, como antes.
+        val seriesEvents = source.series(calendarIds)
+            .filter { it.eventId !in ownCopies }
+            .mapNotNull { raw -> CalendarImport.seriesToEvent(raw, zone)?.let { raw.eventId to it } }
+            .filter { (_, e) -> com.wakeagenda.app.domain.model.Recurrence.nextOccurrence(e, from, zone) != null }
+        val seriesDeviceIds = seriesEvents.map { it.first }.toSet()
+        val raw = source.instances(calendarIds, from - DAY_MILLIS, to + DAY_MILLIS)
+            .filter { it.eventId !in ownCopies && it.eventId !in seriesDeviceIds }
+        val incoming = raw.map { CalendarImport.toEvent(it, zone) }.filter { it.startMillis in from until to } +
+            seriesEvents.map { it.second }
 
         val existing = events.getImported()
         val existingByKey = existing.associateBy { it.externalId }
         val merged = CalendarImport.merge(existing, incoming)
-        val withReminder = CalendarImport.reminderBudget(merged, now).mapNotNull { it.externalId }.toSet()
+        val withReminder = CalendarImport.reminderBudget(merged, now, zone = zone).mapNotNull { it.externalId }.toSet()
 
         var failed = 0
         for (event in merged) {
@@ -109,7 +118,7 @@ class CalendarSyncer @Inject constructor(
         // vaciando su calendario: en ese caso no se borra nada y se reintenta en la próxima sincronización.
         var removed = 0
         if (incoming.isNotEmpty()) {
-            for (id in CalendarImport.staleIds(existing, incoming, from, to)) {
+            for (id in CalendarImport.staleIds(existing, incoming, from, to, seriesDeviceIds)) {
                 try {
                     reminders.cancel(id)
                     events.delete(id)

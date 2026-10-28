@@ -3,6 +3,9 @@ package com.wakeagenda.app.calendar
 import com.wakeagenda.app.i18n.tr
 import com.wakeagenda.app.domain.model.Event
 import com.wakeagenda.app.domain.model.EventCategory
+import com.wakeagenda.app.domain.model.EventRepeat
+import com.wakeagenda.app.domain.model.Recurrence
+import java.time.LocalDate
 import com.wakeagenda.app.domain.usecase.MAX_EVENT_REMINDERS
 import java.text.Normalizer
 import java.time.Instant
@@ -23,7 +26,32 @@ data class RawInstance(
      * ningún aviso (y WakeAgenda tampoco debe ponerle uno).
      */
     val reminderMinutes: List<Int> = emptyList(),
+    /** Fin de esta ocurrencia (ms); 0 = no consta. En eventos de «todo el día» no se usa. */
+    val endMillis: Long = 0L,
 )
+
+/**
+ * Un evento que se repite, tal como está en el calendario del móvil (una sola vez, no una ocurrencia). [rrule] es la
+ * regla RFC 2445; [exdate] las fechas excluidas; [exceptionTimes] los inicios originales (ms) de las ocurrencias
+ * modificadas o canceladas, que ya no pertenecen a la serie.
+ */
+data class RawSeries(
+    val eventId: Long,
+    val title: String?,
+    val beginMillis: Long,
+    val allDay: Boolean,
+    val location: String?,
+    val description: String?,
+    val rrule: String,
+    /** Duración de cada ocurrencia (ms); 0 = no consta. */
+    val durationMillis: Long = 0L,
+    val exdate: String? = null,
+    val exceptionTimes: List<Long> = emptyList(),
+    val reminderMinutes: List<Int> = emptyList(),
+)
+
+/** Repetición de un evento de WakeAgenda: unidad, «cada N» y último día (epoch day) o null. */
+data class SeriesRule(val repeat: EventRepeat, val every: Int, val untilEpochDay: Long?)
 
 /**
  * Un calendario del móvil. [syncEnabled] es «sincronizar eventos» en los ajustes de la cuenta: si está apagado,
@@ -136,25 +164,167 @@ object CalendarImport {
         location = raw.location?.trim().orEmpty(),
         description = raw.description?.trim().orEmpty().take(500),
         reminders = remindersFor(raw),
+        // La hora de fin del original (sin ella todo duraba una hora). Los de «todo el día» se dejan en la hora por defecto.
+        endMillis = if (!raw.allDay && raw.endMillis > raw.beginMillis) raw.endMillis else 0L,
         externalId = externalId(raw),
     )
+
+    // ── Eventos que se repiten ───────────────────────────────────────────────────────────────────────────────────
+
+    /** Identificador de una serie importada (la serie entera, no una ocurrencia): «cal:<id>:series». */
+    fun seriesExternalId(eventId: Long): String = "cal:$eventId:series"
+
+    fun isSeriesKey(key: String?): Boolean = key != null && key.startsWith("cal:") && key.endsWith(":series")
+
+    /** Id del evento del móvil al que corresponde un identificador «cal:<id>:<inicio|series>», o null. */
+    fun deviceEventIdOf(key: String?): Long? {
+        if (key == null || !key.startsWith("cal:")) return null
+        return key.split(':').getOrNull(1)?.toLongOrNull()
+    }
+
+    private fun parseDate(text: String): LocalDate? =
+        text.take(8).takeIf { it.length == 8 && it.all(Char::isDigit) }?.let {
+            runCatching { LocalDate.of(it.substring(0, 4).toInt(), it.substring(4, 6).toInt(), it.substring(6, 8).toInt()) }.getOrNull()
+        }
+
+    /** Fecha local de un valor RFC 2445 (`20261102`, `20261102T090000`, `20261102T080000Z`). Con «Z» se pasa a la zona local. */
+    private fun localDateOf(value: String, zone: ZoneId, allDay: Boolean): LocalDate? {
+        val v = value.substringAfter(':').trim()
+        if (!allDay && v.endsWith("Z") && v.length >= 15) {
+            val date = parseDate(v) ?: return null
+            val hour = v.substring(9, 11).toIntOrNull() ?: 0
+            val minute = v.substring(11, 13).toIntOrNull() ?: 0
+            val second = v.substring(13, 15).toIntOrNull() ?: 0
+            return date.atTime(hour, minute, second).atZone(ZoneOffset.UTC).withZoneSameInstant(zone).toLocalDate()
+        }
+        return parseDate(v)
+    }
+
+    /**
+     * Traduce una regla RFC 2445 a la repetición de WakeAgenda, o null si no se puede representar sin perder
+     * información (varios días de la semana, «el segundo martes del mes», etc.): en ese caso se importan las
+     * ocurrencias sueltas, como antes. [start] es el primer día de la serie.
+     */
+    fun parseRule(rrule: String, start: LocalDate, zone: ZoneId, allDay: Boolean): SeriesRule? {
+        val parts = rrule.trim().removePrefix("RRULE:").split(';').filter { it.contains('=') }
+            .associate { it.substringBefore('=').uppercase() to it.substringAfter('=') }
+        val repeat = when (parts["FREQ"]?.uppercase()) {
+            "DAILY" -> EventRepeat.DAILY
+            "WEEKLY" -> EventRepeat.WEEKLY
+            "MONTHLY" -> EventRepeat.MONTHLY
+            "YEARLY" -> EventRepeat.YEARLY
+            else -> return null
+        }
+        val unsupported = setOf("BYSECOND", "BYMINUTE", "BYHOUR", "BYSETPOS", "BYWEEKNO", "BYYEARDAY")
+        if (parts.keys.any { it in unsupported }) return null
+        val every = (parts["INTERVAL"]?.toIntOrNull() ?: 1)
+        if (every < 1 || every > Recurrence.MAX_EVERY) return null
+        val byDay = parts["BYDAY"]?.split(',')?.map { it.trim().uppercase() }.orEmpty()
+        val byMonthDay = parts["BYMONTHDAY"]?.split(',')?.map { it.trim() }.orEmpty()
+        val byMonth = parts["BYMONTH"]?.split(',')?.map { it.trim() }.orEmpty()
+        val weekdayCode = listOf("MO", "TU", "WE", "TH", "FR", "SA", "SU")[start.dayOfWeek.value - 1]
+        when (repeat) {
+            EventRepeat.DAILY -> if (byDay.isNotEmpty() || byMonthDay.isNotEmpty() || byMonth.isNotEmpty()) return null
+            EventRepeat.WEEKLY -> {
+                if (byMonthDay.isNotEmpty() || byMonth.isNotEmpty()) return null
+                if (byDay.isNotEmpty() && byDay != listOf(weekdayCode)) return null
+            }
+            EventRepeat.MONTHLY -> {
+                if (byDay.isNotEmpty() || byMonth.isNotEmpty()) return null
+                if (byMonthDay.isNotEmpty() && byMonthDay != listOf(start.dayOfMonth.toString())) return null
+            }
+            EventRepeat.YEARLY -> {
+                if (byDay.isNotEmpty()) return null
+                if (byMonth.isNotEmpty() && byMonth != listOf(start.monthValue.toString())) return null
+                if (byMonthDay.isNotEmpty() && byMonthDay != listOf(start.dayOfMonth.toString())) return null
+            }
+            EventRepeat.NONE -> return null
+        }
+        val untilDay = parts["UNTIL"]?.let { localDateOf(it, zone, allDay) ?: return null }?.toEpochDay()
+        val countDay = parts["COUNT"]?.toIntOrNull()?.takeIf { it >= 1 }?.let {
+            // La última ocurrencia de las COUNT indicadas.
+            Recurrence.dateOf(start, repeat, every, (it - 1).toLong()).toEpochDay()
+        }
+        val until = listOfNotNull(untilDay, countDay).minOrNull()
+        return SeriesRule(repeat, every, until)
+    }
+
+    /** Duración RFC 2445 (`P3600S`, `PT1H`, `P1D`, `P1W`, `PT1H30M`) en milisegundos; 0 si no se entiende. */
+    fun parseDurationMillis(text: String?): Long {
+        val m = Regex("^P(?:(\\d+)W)?(?:(\\d+)D)?(?:T(?:(\\d+)H)?(?:(\\d+)M)?(?:(\\d+)S)?)?$").matchEntire(text.orEmpty().trim()) ?: return 0L
+        val (w, d, h, min, s) = m.destructured
+        val seconds = (w.toLongOrNull() ?: 0) * 7 * 86_400 + (d.toLongOrNull() ?: 0) * 86_400 +
+            (h.toLongOrNull() ?: 0) * 3_600 + (min.toLongOrNull() ?: 0) * 60 + (s.toLongOrNull() ?: 0)
+        return seconds * 1000
+    }
+
+    /** Días (epoch day, en [zone]) que lista un EXDATE: `20261102T080000Z,20271102T080000Z`. */
+    fun parseExdates(exdate: String?, zone: ZoneId, allDay: Boolean): Set<Long> =
+        exdate.orEmpty().split(',').mapNotNull { localDateOf(it, zone, allDay)?.toEpochDay() }.toSet()
+
+    /**
+     * Una serie del móvil como un solo evento de WakeAgenda con su repetición, o null si la regla no se puede
+     * representar. Los días excluidos salen del EXDATE y de las ocurrencias modificadas o canceladas (las modificadas
+     * se importan aparte, como eventos sueltos).
+     */
+    fun seriesToEvent(raw: RawSeries, zone: ZoneId): Event? {
+        val asInstance = RawInstance(raw.eventId, raw.title, raw.beginMillis, raw.allDay, raw.location, raw.description, raw.reminderMinutes)
+        val start = startMillis(asInstance, zone)
+        val startDate = Instant.ofEpochMilli(start).atZone(zone).toLocalDate()
+        val rule = parseRule(raw.rrule, startDate, zone, raw.allDay) ?: return null
+        val exceptionDays = raw.exceptionTimes.map {
+            if (raw.allDay) Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toEpochDay()
+            else Instant.ofEpochMilli(it).atZone(zone).toLocalDate().toEpochDay()
+        }
+        return Event(
+            title = raw.title?.trim().orEmpty().ifBlank { tr("(Sin título)", "(No title)", "(Sans titre)", "(Ohne Titel)", "(Senza titolo)") },
+            category = categoryFor(raw.title.orEmpty()),
+            startMillis = start,
+            location = raw.location?.trim().orEmpty(),
+            description = raw.description?.trim().orEmpty().take(500),
+            reminders = remindersFor(asInstance),
+            endMillis = if (!raw.allDay && raw.durationMillis > 0) start + raw.durationMillis else 0L,
+            repeat = rule.repeat,
+            repeatEvery = rule.every,
+            repeatUntilEpochDay = rule.untilEpochDay,
+            excludedDays = parseExdates(raw.exdate, zone, raw.allDay) + exceptionDays,
+            externalId = seriesExternalId(raw.eventId),
+        )
+    }
 
     /**
      * Ids de los eventos ya importados que han desaparecido del calendario del móvil (borrados, cancelados, movidos
      * de hora o de un calendario que ya no se sincroniza). Solo cuenta lo que cae en la ventana
      * [[fromMillis], [toMillis]) que se acaba de leer: lo anterior o posterior no se toca porque no se ha vuelto a mirar.
      */
-    fun staleIds(existing: List<Event>, incoming: List<Event>, fromMillis: Long, toMillis: Long): List<Long> {
+    fun staleIds(
+        existing: List<Event>,
+        incoming: List<Event>,
+        fromMillis: Long,
+        toMillis: Long,
+        seriesDeviceIds: Set<Long> = emptySet(),
+    ): List<Long> {
         val alive = incoming.mapNotNull { it.externalId }.toSet()
         return existing.filter { e ->
             val key = e.externalId
-            key != null && key.startsWith("cal:") && e.id != 0L && key !in alive && e.startMillis >= fromMillis && e.startMillis < toMillis
+            when {
+                key == null || !key.startsWith("cal:") || e.id == 0L || key in alive -> false
+                // Una serie entera: su inicio es el de la primera ocurrencia (puede ser muy anterior a la ventana leída).
+                isSeriesKey(key) -> true
+                // Ocurrencias sueltas que ahora forman parte de una serie importada como tal: sobran, estén donde estén.
+                deviceEventIdOf(key) in seriesDeviceIds -> true
+                else -> e.startMillis >= fromMillis && e.startMillis < toMillis
+            }
         }.map { it.id }
     }
 
     /** Los [max] eventos futuros más próximos: son los únicos que reciben aviso programado (el resto se guarda sin él). */
-    fun reminderBudget(events: List<Event>, nowMillis: Long, max: Int = MAX_REMINDERS): List<Event> =
-        events.filter { it.startMillis > nowMillis }.sortedBy { it.startMillis }.take(max)
+    fun reminderBudget(events: List<Event>, nowMillis: Long, max: Int = MAX_REMINDERS, zone: ZoneId = ZoneId.systemDefault()): List<Event> =
+        events
+            .mapNotNull { e -> Recurrence.nextOccurrence(e, nowMillis + 1, zone)?.let { e to it.startMillis } }
+            .sortedBy { it.second }
+            .take(max)
+            .map { it.first }
 
     /**
      * Reimportar no duplica: si ya hay un evento con el mismo [Event.externalId] se actualiza título, hora,
@@ -173,6 +343,11 @@ object CalendarImport {
                 location = new.location,
                 description = new.description,
                 reminders = new.reminders,
+                endMillis = new.endMillis,
+                repeat = new.repeat,
+                repeatEvery = new.repeatEvery,
+                repeatUntilEpochDay = new.repeatUntilEpochDay,
+                excludedDays = new.excludedDays,
                 category = if (old.category == EventCategory.PERSONAL) new.category else old.category,
                 // Si cambió de hora o de lugar, la previsión guardada ya no vale.
                 weatherUpdatedAt = if (old.startMillis != new.startMillis || old.location != new.location) 0L else old.weatherUpdatedAt,

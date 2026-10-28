@@ -27,6 +27,11 @@ data class DeviceEventRow(
     val allDay: Boolean,
     val location: String?,
     val description: String?,
+    /** Fin (DTEND) y duración de la copia; la regla de repetición y las fechas excluidas (null = no se repite / ninguna). */
+    val endMillis: Long = 0L,
+    val duration: String? = null,
+    val rrule: String? = null,
+    val exdate: String? = null,
 )
 
 /**
@@ -108,6 +113,10 @@ class DeviceCalendarWriter @Inject constructor(@ApplicationContext private val c
             CalendarContract.Events.ALL_DAY,
             CalendarContract.Events.EVENT_LOCATION,
             CalendarContract.Events.DESCRIPTION,
+            CalendarContract.Events.DTEND,
+            CalendarContract.Events.DURATION,
+            CalendarContract.Events.RRULE,
+            CalendarContract.Events.EXDATE,
         )
         for (chunk in ids.distinct().chunked(400)) {
             val selection = "${CalendarContract.Events._ID} IN (${chunk.joinToString(",") { "?" }}) AND ${CalendarContract.Events.DELETED} = 0"
@@ -116,7 +125,10 @@ class DeviceCalendarWriter @Inject constructor(@ApplicationContext private val c
                 ?: throw IllegalStateException("El calendario del móvil no responde")
             cursor.use { c ->
                 while (c.moveToNext()) {
-                    val row = DeviceEventRow(c.getLong(0), c.getLong(1), c.getString(2), c.getLong(3), c.getInt(4) == 1, c.getString(5), c.getString(6))
+                    val row = DeviceEventRow(
+                        c.getLong(0), c.getLong(1), c.getString(2), c.getLong(3), c.getInt(4) == 1, c.getString(5), c.getString(6),
+                        endMillis = c.getLong(7), duration = c.getString(8), rrule = c.getString(9), exdate = c.getString(10),
+                    )
                     found[row.id] = row
                 }
             }
@@ -143,5 +155,8 @@ class DeviceCalendarWriter @Inject constructor(@ApplicationContext private val c
             put(CalendarContract.Events.DURATION, "P${(event.durationMillis / 1000).coerceAtLeast(60)}S")
             put(CalendarContract.Events.RRULE, rule)
         }
+        // Las ocurrencias borradas de la serie en WakeAgenda también desaparecen de la copia.
+        val exdate = if (rule == null) null else CalendarExport.exdate(event.excludedDays, event.startMillis, ZoneId.systemDefault())
+        if (exdate != null) put(CalendarContract.Events.EXDATE, exdate) else putNull(CalendarContract.Events.EXDATE)
     }
 }

@@ -75,6 +75,50 @@ object CalendarExport {
         else -> SyncAction.PUSH
     }
 
+    // ── Huella ampliada (v2): además de título, hora, lugar y notas, incluye la hora de fin, la repetición y los días
+    // excluidos. Las huellas antiguas (8 caracteres) se siguen entendiendo y se renuevan en la primera sincronización.
+
+    private const val V2 = "v2"
+
+    /** Las huellas de la primera versión no llevan prefijo. */
+    fun isLegacy(fingerprint: String): Boolean = !fingerprint.startsWith(V2)
+
+    /** Resumen estable de una repetición, igual para el evento de la app y para la regla leída del móvil. */
+    fun ruleKey(repeat: EventRepeat, every: Int, untilEpochDay: Long?): String =
+        if (repeat == EventRepeat.NONE) "" else "${repeat.name}/${every.coerceAtLeast(1)}/${untilEpochDay ?: ""}"
+
+    fun fingerprintV2(
+        title: String?, startMillis: Long, endMillis: Long, location: String?, description: String?,
+        ruleKey: String, excludedDays: Set<Long>,
+    ): String {
+        val joined = listOf(
+            title.orEmpty().trim(), startMillis.toString(), endMillis.toString(), location.orEmpty().trim(),
+            description.orEmpty().trim(), ruleKey, excludedDays.sorted().joinToString(","),
+        ).joinToString("\u0000")
+        return V2 + "%08x".format(joined.hashCode())
+    }
+
+    fun fingerprintV2(event: Event): String = fingerprintV2(
+        event.title, event.startMillis, event.endTimeMillis, event.location, event.description,
+        ruleKey(event.repeat, event.repeatEvery, event.repeatUntilEpochDay),
+        if (event.repeat == EventRepeat.NONE) emptySet() else event.excludedDays,
+    )
+
+    /** La huella del formato en que está guardada la anterior ([stored]), para poder compararlas. */
+    fun fingerprintLike(stored: String, event: Event): String = if (isLegacy(stored)) fingerprint(event) else fingerprintV2(event)
+
+    /**
+     * EXDATE (RFC 2445) con los días excluidos de una serie: cada uno a la hora de inicio del evento, en UTC. Null si no
+     * hay ninguno. Sin esto, una ocurrencia borrada en WakeAgenda seguía saliendo en la copia del móvil.
+     */
+    fun exdate(excludedDays: Set<Long>, startMillis: Long, zone: ZoneId): String? {
+        if (excludedDays.isEmpty()) return null
+        val time = java.time.Instant.ofEpochMilli(startMillis).atZone(zone).toLocalTime()
+        return excludedDays.sorted().joinToString(",") {
+            untilFormat.format(LocalDate.ofEpochDay(it).atTime(time).atZone(zone).toInstant())
+        }
+    }
+
     /** Regla de repetición (RFC 2445) equivalente a la del evento, o null si no se repite. */
     fun rrule(repeat: EventRepeat, every: Int, untilEpochDay: Long?, zone: ZoneId): String? {
         val frequency = when (repeat) {

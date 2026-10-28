@@ -2,6 +2,7 @@ package com.wakeagenda.app.calendar
 
 import android.content.Context
 import com.wakeagenda.app.domain.model.Event
+import com.wakeagenda.app.domain.model.EventRepeat
 import com.wakeagenda.app.domain.repository.EventRepository
 import com.wakeagenda.app.domain.scheduling.EventReminderScheduler
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -47,7 +48,7 @@ class CalendarTwoWay @Inject constructor(
      * sus enlaces al día; la persistencia la hace quien llama.
      */
     suspend fun apply(event: Event, wanted: Set<Long>): Event {
-        val fingerprint = CalendarExport.fingerprint(event)
+        val fingerprint = CalendarExport.fingerprintV2(event)
         val links = CalendarExport.parseLinks(event.calendarLinks)
         val result = mutableListOf<CalendarLink>()
         for (link in links) {
@@ -109,14 +110,23 @@ class CalendarTwoWay @Inject constructor(
                     continue
                 }
                 val device = deviceFields(row, zone)
-                val deviceFingerprint = CalendarExport.fingerprint(device.title, device.startMillis, device.location, device.description)
-                val appFingerprint = CalendarExport.fingerprint(current)
-                when (CalendarExport.decide(link.fingerprint, deviceFingerprint, appFingerprint)) {
+                val legacy = CalendarExport.isLegacy(link.fingerprint)
+                val deviceFingerprint = if (legacy) {
+                    CalendarExport.fingerprint(device.title, device.startMillis, device.location, device.description)
+                } else {
+                    CalendarExport.fingerprintV2(device.title, device.startMillis, device.endMillis, device.location, device.description, device.ruleKey, device.excluded)
+                }
+                val appFingerprint = CalendarExport.fingerprintLike(link.fingerprint, current)
+                var action = CalendarExport.decide(link.fingerprint, deviceFingerprint, appFingerprint)
+                // Copias hechas antes de la huella ampliada: aunque título, hora, lugar y notas coincidan, se vuelven a escribir
+                // una vez para que lleven también la hora de fin, la repetición, los días borrados y los avisos del evento.
+                if (legacy && action == SyncAction.NONE) action = SyncAction.PUSH
+                when (action) {
                     SyncAction.NONE -> newLinks += link.copy(fingerprint = appFingerprint)
                     SyncAction.PUSH ->
                         if (writer.update(link.deviceEventId, current)) {
                             pushed++
-                            newLinks += link.copy(fingerprint = appFingerprint)
+                            newLinks += link.copy(fingerprint = CalendarExport.fingerprintV2(current))
                         } else newLinks += link // sin permiso de escritura o fallo: se reintenta luego
                     SyncAction.PULL -> {
                         current = current.copy(
@@ -127,8 +137,22 @@ class CalendarTwoWay @Inject constructor(
                             // Si cambió la hora o el lugar, la previsión del tiempo guardada ya no vale.
                             weatherUpdatedAt = if (current.startMillis != device.startMillis || current.location != device.location) 0L else current.weatherUpdatedAt,
                         )
+                        // Con la huella ampliada también se traen la hora de fin y la repetición (si la regla del móvil
+                        // no se puede representar aquí, se conserva la de la app).
+                        if (!legacy) {
+                            current = current.copy(endMillis = device.pulledEndMillis(current))
+                            if (device.rule != null || device.ruleKey.isEmpty()) {
+                                val rule = device.rule
+                                current = current.copy(
+                                    repeat = rule?.repeat ?: EventRepeat.NONE,
+                                    repeatEvery = rule?.every ?: 1,
+                                    repeatUntilEpochDay = rule?.untilEpochDay,
+                                    excludedDays = if (rule == null) emptySet() else device.excluded,
+                                )
+                            }
+                        }
                         pulled++
-                        newLinks += link.copy(fingerprint = CalendarExport.fingerprint(current))
+                        newLinks += link.copy(fingerprint = CalendarExport.fingerprintLike(link.fingerprint, current))
                     }
                 }
             }
@@ -159,11 +183,39 @@ class CalendarTwoWay @Inject constructor(
         return Outcome(pulled, pushed, deleted)
     }
 
-    private class DeviceFields(val title: String, val startMillis: Long, val location: String, val description: String)
+    /**
+     * Lo que la copia del móvil comparte con el evento. [endMillis] es el fin efectivo (el indicado, el inicio más la
+     * duración, o una hora si no consta); [rule] la repetición si se puede representar, y [ruleKey] su resumen
+     * («» = no se repite, «raw:…» = regla que la app no puede representar).
+     */
+    private class DeviceFields(
+        val title: String, val startMillis: Long, val endMillis: Long, val location: String, val description: String,
+        val rule: SeriesRule?, val ruleKey: String, val excluded: Set<Long>,
+    ) {
+        /** Fin que se guarda en el evento: 0 si es la duración por defecto de una hora. */
+        fun pulledEndMillis(current: Event): Long =
+            if (endMillis - startMillis == com.wakeagenda.app.domain.model.DEFAULT_EVENT_DURATION_MILLIS) 0L else endMillis
+    }
 
     private fun deviceFields(row: DeviceEventRow, zone: ZoneId): DeviceFields {
         val start = CalendarImport.startMillis(RawInstance(row.id, row.title, row.beginMillis, row.allDay, row.location, row.description), zone)
-        return DeviceFields(row.title.orEmpty().trim(), start, row.location.orEmpty().trim(), row.description.orEmpty().trim())
+        val durationMillis = CalendarImport.parseDurationMillis(row.duration)
+        val end = when {
+            row.allDay -> start + com.wakeagenda.app.domain.model.DEFAULT_EVENT_DURATION_MILLIS
+            row.endMillis > row.beginMillis -> start + (row.endMillis - row.beginMillis)
+            durationMillis > 0 -> start + durationMillis
+            else -> start + com.wakeagenda.app.domain.model.DEFAULT_EVENT_DURATION_MILLIS
+        }
+        val startDate = java.time.Instant.ofEpochMilli(start).atZone(zone).toLocalDate()
+        val rrule = row.rrule?.takeIf { it.isNotBlank() }
+        val rule = rrule?.let { CalendarImport.parseRule(it, startDate, zone, row.allDay) }
+        val ruleKey = when {
+            rrule == null -> ""
+            rule != null -> CalendarExport.ruleKey(rule.repeat, rule.every, rule.untilEpochDay)
+            else -> "raw:$rrule"
+        }
+        val excluded = if (rule == null) emptySet() else CalendarImport.parseExdates(row.exdate, zone, row.allDay)
+        return DeviceFields(row.title.orEmpty().trim(), start, end, row.location.orEmpty().trim(), row.description.orEmpty().trim(), rule, ruleKey, excluded)
     }
 
     private suspend fun DeviceCalendarWriter.readSafely(ids: List<Long>): Set<Long> =

@@ -79,6 +79,7 @@ class DeviceCalendarSource @Inject constructor(@ApplicationContext private val c
             CalendarContract.Instances.ALL_DAY,
             CalendarContract.Instances.EVENT_LOCATION,
             CalendarContract.Instances.DESCRIPTION,
+            CalendarContract.Instances.END,
         )
         val ids = calendarIds.toList()
         val selection = "${CalendarContract.Instances.CALENDAR_ID} IN (${ids.joinToString(",") { "?" }})"
@@ -86,13 +87,74 @@ class DeviceCalendarSource @Inject constructor(@ApplicationContext private val c
         val rows = context.contentResolver.query(uri, projection, selection, args, "${CalendarContract.Instances.BEGIN} ASC")?.use { c ->
             buildList {
                 while (c.moveToNext()) {
-                    add(RawInstance(c.getLong(0), c.getString(1), c.getLong(2), c.getInt(3) == 1, c.getString(4), c.getString(5)))
+                    add(RawInstance(c.getLong(0), c.getString(1), c.getLong(2), c.getInt(3) == 1, c.getString(4), c.getString(5), endMillis = c.getLong(6)))
                 }
             }
         }.orEmpty()
         // Los avisos del original: sin ellos WakeAgenda inventaba uno por defecto en eventos que no lo tenían.
         val reminders = reminders(rows.map { it.eventId }.toSet())
         rows.map { it.copy(reminderMinutes = reminders[it.eventId].orEmpty()) }
+    }
+
+    /**
+     * Los eventos que se repiten de los calendarios [calendarIds], cada uno una sola vez con su regla (no sus
+     * ocurrencias), con las fechas excluidas y las ocurrencias modificadas o canceladas. Lanza excepción si el sistema
+     * no responde, para no confundir un fallo con «ya no hay series» y borrar lo importado.
+     */
+    suspend fun series(calendarIds: Set<Long>): List<RawSeries> = withContext(Dispatchers.IO) {
+        if (!hasPermission() || calendarIds.isEmpty()) return@withContext emptyList()
+        val projection = arrayOf(
+            CalendarContract.Events._ID,
+            CalendarContract.Events.TITLE,
+            CalendarContract.Events.DTSTART,
+            CalendarContract.Events.ALL_DAY,
+            CalendarContract.Events.EVENT_LOCATION,
+            CalendarContract.Events.DESCRIPTION,
+            CalendarContract.Events.RRULE,
+            CalendarContract.Events.DURATION,
+            CalendarContract.Events.EXDATE,
+            CalendarContract.Events._SYNC_ID,
+        )
+        val ids = calendarIds.toList()
+        val selection = "${CalendarContract.Events.CALENDAR_ID} IN (${ids.joinToString(",") { "?" }}) AND " +
+            "${CalendarContract.Events.RRULE} IS NOT NULL AND ${CalendarContract.Events.DELETED} = 0"
+        class Row(val s: RawSeries, val syncId: String?)
+        val rows = ArrayList<Row>()
+        val cursor = context.contentResolver.query(CalendarContract.Events.CONTENT_URI, projection, selection, ids.map { it.toString() }.toTypedArray(), null)
+            ?: throw IllegalStateException("El calendario del móvil no responde")
+        cursor.use { c ->
+            while (c.moveToNext()) {
+                val rule = c.getString(6)?.takeIf { it.isNotBlank() } ?: continue
+                rows += Row(
+                    RawSeries(
+                        eventId = c.getLong(0), title = c.getString(1), beginMillis = c.getLong(2), allDay = c.getInt(3) == 1,
+                        location = c.getString(4), description = c.getString(5), rrule = rule,
+                        durationMillis = CalendarImport.parseDurationMillis(c.getString(7)), exdate = c.getString(8),
+                    ),
+                    c.getString(9),
+                )
+            }
+        }
+        if (rows.isEmpty()) return@withContext emptyList()
+        // Ocurrencias modificadas o canceladas: apuntan a la serie por su id o, en cuentas sincronizadas, por el id de sincronización.
+        val exceptions = HashMap<Long, MutableList<Long>>()
+        val bySync = rows.mapNotNull { r -> r.syncId?.let { it to r.s.eventId } }.toMap()
+        val exProjection = arrayOf(
+            CalendarContract.Events.ORIGINAL_ID,
+            CalendarContract.Events.ORIGINAL_SYNC_ID,
+            CalendarContract.Events.ORIGINAL_INSTANCE_TIME,
+        )
+        val exSelection = "${CalendarContract.Events.CALENDAR_ID} IN (${ids.joinToString(",") { "?" }}) AND " +
+            "(${CalendarContract.Events.ORIGINAL_ID} IS NOT NULL OR ${CalendarContract.Events.ORIGINAL_SYNC_ID} IS NOT NULL) AND " +
+            "${CalendarContract.Events.DELETED} = 0"
+        context.contentResolver.query(CalendarContract.Events.CONTENT_URI, exProjection, exSelection, ids.map { it.toString() }.toTypedArray(), null)?.use { c ->
+            while (c.moveToNext()) {
+                val seriesId = (if (c.isNull(0)) null else c.getLong(0)) ?: c.getString(1)?.let { bySync[it] } ?: continue
+                exceptions.getOrPut(seriesId) { mutableListOf() }.add(c.getLong(2))
+            }
+        }
+        val reminders = reminders(rows.map { it.s.eventId }.toSet())
+        rows.map { it.s.copy(exceptionTimes = exceptions[it.s.eventId].orEmpty(), reminderMinutes = reminders[it.s.eventId].orEmpty()) }
     }
 
     /**
