@@ -39,7 +39,7 @@ class CalendarImportTest {
     fun reimportUpdatesInsteadOfDuplicatingAndKeepsUserData() {
         val old = Event(id = 5, title = "Viejo", startMillis = 1000, location = "A", externalId = "cal:7:1000", reminders = listOf(60), weatherUpdatedAt = 99)
         val incoming = listOf(
-            Event(title = "Nuevo", startMillis = 1000, location = "A", externalId = "cal:7:1000"),
+            Event(title = "Nuevo", startMillis = 1000, location = "A", externalId = "cal:7:1000", reminders = listOf(10)),
             Event(title = "Otro", startMillis = 2000, externalId = "cal:8:2000"),
             Event(title = "Otro repetido", startMillis = 2000, externalId = "cal:8:2000"),
         )
@@ -48,7 +48,8 @@ class CalendarImportTest {
         val updated = merged.first { it.externalId == "cal:7:1000" }
         assertEquals(5L, updated.id)
         assertEquals("Nuevo", updated.title)
-        assertEquals(listOf(60), updated.reminders)
+        // Los avisos los manda el calendario original: el antiguo (60) se sustituye por el actual (10).
+        assertEquals(listOf(10), updated.reminders)
         assertEquals(99L, updated.weatherUpdatedAt)
         assertNotNull(merged.first { it.externalId == "cal:8:2000" })
         assertEquals(0L, merged.first { it.externalId == "cal:8:2000" }.id)
@@ -109,5 +110,39 @@ class CalendarImportTest {
         org.junit.Assert.assertEquals(com.wakeagenda.app.domain.model.EventCategory.ANNIVERSARY, f("Aniversario de boda"))
         org.junit.Assert.assertEquals(com.wakeagenda.app.domain.model.EventCategory.PERSONAL, f("Aperitivo casa?"))
         org.junit.Assert.assertEquals(com.wakeagenda.app.domain.model.EventCategory.PERSONAL, f("Entrenamiento"))
+    }
+
+    @Test
+    fun eventWithoutRemindersInTheOriginalStaysWithoutThem() {
+        val raw = RawInstance(3, "Sin aviso", 1_800_000_000_000L, false, null, null)
+        assertEquals(emptyList<Int>(), CalendarImport.toEvent(raw, madrid).reminders)
+    }
+
+    @Test
+    fun originalRemindersAreKeptSortedWithoutDuplicates() {
+        val raw = RawInstance(4, "Con avisos", 1_800_000_000_000L, false, null, null, reminderMinutes = listOf(60, 10, 60))
+        assertEquals(listOf(10, 60), CalendarImport.toEvent(raw, madrid).reminders)
+    }
+
+    @Test
+    fun allDayRemindersAreShiftedByTheNineOClockStart() {
+        val midnightUtc = LocalDate.of(2026, 11, 3).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+        val raw = RawInstance(5, "Todo el día", midnightUtc, true, null, null, reminderMinutes = listOf(0, 1440))
+        assertEquals(listOf(540, 1980), CalendarImport.remindersFor(raw))
+    }
+
+    @Test
+    fun reimportRemovesAReminderTheOriginalNoLongerHas() {
+        val old = Event(id = 9, title = "X", startMillis = 1000, externalId = "cal:9:1000", reminders = listOf(15))
+        val now = Event(title = "X", startMillis = 1000, externalId = "cal:9:1000", reminders = emptyList())
+        assertEquals(emptyList<Int>(), CalendarImport.merge(listOf(old), listOf(now)).single().reminders)
+    }
+
+    @Test
+    fun deviceCopiesGetExactlyTheEventRemindersWithinTheCalendarLimits() {
+        assertEquals(emptyList<Int>(), CalendarExport.deviceReminders(emptyList()))
+        assertEquals(listOf(5, 60), CalendarExport.deviceReminders(listOf(60, 5, 60)))
+        assertEquals(listOf(1, 2, 3, 4, 5), CalendarExport.deviceReminders(listOf(7, 6, 5, 4, 3, 2, 1)))
+        assertEquals(listOf(15), CalendarExport.deviceReminders(listOf(15, 50_000)))
     }
 }

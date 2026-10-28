@@ -32,6 +32,14 @@ object CalendarExport {
     /** Duración de la copia en el móvil: los eventos de WakeAgenda solo tienen hora de inicio. */
     const val DEFAULT_DURATION_MILLIS = 60L * 60 * 1000
 
+    /** Google Calendar admite hasta 5 avisos por evento y como máximo 4 semanas antes. */
+    const val MAX_DEVICE_REMINDERS = 5
+    const val MAX_DEVICE_REMINDER_MINUTES = 40_320
+
+    /** Avisos de un evento que se pueden escribir en la copia del móvil (los más cercanos al inicio, sin repetidos). */
+    fun deviceReminders(minutes: List<Int>): List<Int> =
+        minutes.filter { it in 0..MAX_DEVICE_REMINDER_MINUTES }.distinct().sorted().take(MAX_DEVICE_REMINDERS)
+
     /** Duración en formato RFC 2445, el que usa Android para eventos que se repiten (3600 s = 1 h). */
     const val DEFAULT_DURATION_RFC = "P3600S"
 

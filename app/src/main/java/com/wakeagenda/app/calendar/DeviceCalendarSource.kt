@@ -83,12 +83,44 @@ class DeviceCalendarSource @Inject constructor(@ApplicationContext private val c
         val ids = calendarIds.toList()
         val selection = "${CalendarContract.Instances.CALENDAR_ID} IN (${ids.joinToString(",") { "?" }})"
         val args = ids.map { it.toString() }.toTypedArray()
-        context.contentResolver.query(uri, projection, selection, args, "${CalendarContract.Instances.BEGIN} ASC")?.use { c ->
+        val rows = context.contentResolver.query(uri, projection, selection, args, "${CalendarContract.Instances.BEGIN} ASC")?.use { c ->
             buildList {
                 while (c.moveToNext()) {
                     add(RawInstance(c.getLong(0), c.getString(1), c.getLong(2), c.getInt(3) == 1, c.getString(4), c.getString(5)))
                 }
             }
         }.orEmpty()
+        // Los avisos del original: sin ellos WakeAgenda inventaba uno por defecto en eventos que no lo tenían.
+        val reminders = reminders(rows.map { it.eventId }.toSet())
+        rows.map { it.copy(reminderMinutes = reminders[it.eventId].orEmpty()) }
+    }
+
+    /**
+     * Avisos de cada evento (minutos antes). Solo los que avisan en el móvil (notificación o el valor por defecto del
+     * calendario): los de correo o SMS no se tienen en cuenta. Un aviso «por defecto» sin minutos concretos cuenta
+     * como [CalendarImport.DEFAULT_REMINDER_MINUTES].
+     */
+    private fun reminders(eventIds: Set<Long>): Map<Long, List<Int>> {
+        if (eventIds.isEmpty()) return emptyMap()
+        val out = HashMap<Long, MutableList<Int>>()
+        val projection = arrayOf(
+            CalendarContract.Reminders.EVENT_ID,
+            CalendarContract.Reminders.MINUTES,
+            CalendarContract.Reminders.METHOD,
+        )
+        for (chunk in eventIds.toList().chunked(400)) {
+            val selection = "${CalendarContract.Reminders.EVENT_ID} IN (${chunk.joinToString(",") { "?" }})"
+            context.contentResolver.query(
+                CalendarContract.Reminders.CONTENT_URI, projection, selection, chunk.map { it.toString() }.toTypedArray(), null,
+            )?.use { c ->
+                while (c.moveToNext()) {
+                    val method = c.getInt(2)
+                    if (method != CalendarContract.Reminders.METHOD_ALERT && method != CalendarContract.Reminders.METHOD_DEFAULT) continue
+                    val minutes = c.getInt(1).let { if (it < 0) CalendarImport.DEFAULT_REMINDER_MINUTES else it }
+                    out.getOrPut(c.getLong(0)) { mutableListOf() }.add(minutes)
+                }
+            }
+        }
+        return out
     }
 }

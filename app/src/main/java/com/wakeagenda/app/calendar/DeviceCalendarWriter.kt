@@ -49,7 +49,7 @@ class DeviceCalendarWriter @Inject constructor(@ApplicationContext private val c
         if (!hasWritePermission()) return@withContext null
         try {
             val uri = context.contentResolver.insert(CalendarContract.Events.CONTENT_URI, values(event, calendarId))
-            uri?.let { ContentUris.parseId(it) }?.takeIf { it > 0 }
+            uri?.let { ContentUris.parseId(it) }?.takeIf { it > 0 }?.also { writeReminders(it, event) }
         } catch (e: RuntimeException) {
             null
         }
@@ -60,9 +60,30 @@ class DeviceCalendarWriter @Inject constructor(@ApplicationContext private val c
         if (!hasWritePermission()) return@withContext false
         try {
             val uri = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, deviceEventId)
-            context.contentResolver.update(uri, values(event, null), null, null) > 0
+            (context.contentResolver.update(uri, values(event, null), null, null) > 0).also { if (it) writeReminders(deviceEventId, event) }
         } catch (e: RuntimeException) {
             false
+        }
+    }
+
+    /**
+     * Deja en la copia exactamente los avisos del evento, ni más ni menos. Sin esto, un evento sin aviso en WakeAgenda
+     * podía acabar con el aviso por defecto del calendario de destino. Los avisos que el calendario no admite
+     * (más de [CalendarExport.MAX_DEVICE_REMINDERS] o con más de [CalendarExport.MAX_DEVICE_REMINDER_MINUTES] minutos)
+     * se omiten.
+     */
+    private fun writeReminders(deviceEventId: Long, event: Event) {
+        val resolver = context.contentResolver
+        resolver.delete(CalendarContract.Reminders.CONTENT_URI, "${CalendarContract.Reminders.EVENT_ID} = ?", arrayOf(deviceEventId.toString()))
+        for (minutes in CalendarExport.deviceReminders(event.reminders)) {
+            resolver.insert(
+                CalendarContract.Reminders.CONTENT_URI,
+                ContentValues().apply {
+                    put(CalendarContract.Reminders.EVENT_ID, deviceEventId)
+                    put(CalendarContract.Reminders.MINUTES, minutes)
+                    put(CalendarContract.Reminders.METHOD, CalendarContract.Reminders.METHOD_ALERT)
+                },
+            )
         }
     }
 

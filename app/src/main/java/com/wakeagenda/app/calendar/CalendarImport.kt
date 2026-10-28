@@ -18,6 +18,11 @@ data class RawInstance(
     val allDay: Boolean,
     val location: String?,
     val description: String?,
+    /**
+     * Avisos que tiene el evento en el calendario original, en minutos antes del inicio. Vacío = el original no tiene
+     * ningún aviso (y WakeAgenda tampoco debe ponerle uno).
+     */
+    val reminderMinutes: List<Int> = emptyList(),
 )
 
 /**
@@ -37,6 +42,10 @@ data class DeviceCalendar(
 object CalendarImport {
 
     const val ALL_DAY_HOUR = 9
+    /**
+     * Minutos que se usan cuando el original dice «aviso por defecto del calendario» sin concretar cuántos
+     * (Android no lo resuelve en la tabla de avisos). Solo se aplica a eventos que sí tienen aviso.
+     */
     const val DEFAULT_REMINDER_MINUTES = 15
 
     /**
@@ -107,13 +116,26 @@ object CalendarImport {
         return EventCategory.PERSONAL
     }
 
+    /**
+     * Avisos de WakeAgenda a partir de los del calendario original. Los eventos de «todo el día» se colocan a las
+     * 9:00 en vez de a medianoche, así que a sus avisos se les suman esas 9 horas para que suenen a la misma hora
+     * que en el original.
+     */
+    fun remindersFor(raw: RawInstance): List<Int> {
+        val shift = if (raw.allDay) ALL_DAY_HOUR * 60 else 0
+        return raw.reminderMinutes
+            .map { (it + shift).coerceIn(0, com.wakeagenda.app.domain.model.ReminderOptions.MAX_REMINDER_MINUTES) }
+            .distinct()
+            .sorted()
+    }
+
     fun toEvent(raw: RawInstance, zone: ZoneId): Event = Event(
         title = raw.title?.trim().orEmpty().ifBlank { tr("(Sin título)", "(No title)", "(Sans titre)", "(Ohne Titel)", "(Senza titolo)") },
         category = categoryFor(raw.title.orEmpty()),
         startMillis = startMillis(raw, zone),
         location = raw.location?.trim().orEmpty(),
         description = raw.description?.trim().orEmpty().take(500),
-        reminders = listOf(DEFAULT_REMINDER_MINUTES),
+        reminders = remindersFor(raw),
         externalId = externalId(raw),
     )
 
@@ -136,8 +158,9 @@ object CalendarImport {
 
     /**
      * Reimportar no duplica: si ya hay un evento con el mismo [Event.externalId] se actualiza título, hora,
-     * lugar y notas, pero se conservan su categoría, recordatorio y datos del tiempo. Excepción: un evento que
-     * seguía en «Personal» (la de por defecto) toma la categoría que ahora se deduce del título.
+     * lugar, notas y avisos (el calendario original manda: si allí se quita o cambia un aviso, aquí también), pero se
+     * conservan su categoría y datos del tiempo. Excepción: un evento que seguía en «Personal» (la de por defecto)
+     * toma la categoría que ahora se deduce del título.
      */
     fun merge(existingImported: List<Event>, incoming: List<Event>): List<Event> {
         val byExternal = existingImported.filter { it.externalId != null }.associateBy { it.externalId }
@@ -149,6 +172,7 @@ object CalendarImport {
                 startMillis = new.startMillis,
                 location = new.location,
                 description = new.description,
+                reminders = new.reminders,
                 category = if (old.category == EventCategory.PERSONAL) new.category else old.category,
                 // Si cambió de hora o de lugar, la previsión guardada ya no vale.
                 weatherUpdatedAt = if (old.startMillis != new.startMillis || old.location != new.location) 0L else old.weatherUpdatedAt,
