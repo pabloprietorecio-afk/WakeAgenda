@@ -2,6 +2,7 @@ package com.wakeagenda.app.calendar
 
 import com.wakeagenda.app.domain.model.Event
 import com.wakeagenda.app.domain.model.EventRepeat
+import com.wakeagenda.app.domain.model.endTimeMillis
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
