@@ -129,8 +129,22 @@ jobs:
           print("::error title=Errores de compilación::" + msg)
           EOF
 
+      # Artefacto propio de esta ejecución (además de la release). Si la cuota de almacenamiento de Actions está agotada
+      # la subida falla, pero no tumba la ejecución: el AAB sigue disponible en la release «aab-latest».
+      - name: Publicar AAB como artefacto
+        if: ${{ success() && !inputs.sin_firma }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: WakeAgenda-aab-${{ github.run_number }}
+          path: |
+            app/build/outputs/bundle/release/*.aab
+            app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: warn
+          retention-days: 7
+
       # El AAB y su mapping de R8 (para desofuscar los fallos que muestre Google Play) se dejan en una release privada
-      # «aab-latest» en lugar de en artifacts: no dependen de la cuota de almacenamiento de Actions. Solo se conserva el último.
+      # «aab-latest»: no depende de la cuota de almacenamiento de Actions. Solo se conserva el último.
       - name: Publicar AAB y mapping en la release aab-latest
         if: ${{ success() && !inputs.sin_firma }}
         env:
