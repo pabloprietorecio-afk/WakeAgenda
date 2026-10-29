@@ -10,6 +10,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.TextButton
@@ -393,10 +395,13 @@ fun EventListDialog(
     var pendingDelete by remember { mutableStateOf<Event?>(null) }
     var selected by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var confirmMany by remember { mutableStateOf(false) }
+    var searchOpen by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    val searchFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val zone = ZoneId.systemDefault()
-    val list = remember(events, category, includePast) {
-        EventListing.build(events, System.currentTimeMillis(), zone, category, includePast)
+    val list = remember(events, category, includePast, query) {
+        EventListing.build(events, System.currentTimeMillis(), zone, category, includePast, query)
     }
     // Solo cuentan los marcados que siguen en la lista (al borrarse otros o cambiar el filtro).
     val visibleIds = list.map { it.id }.toSet()
@@ -511,18 +516,53 @@ fun EventListDialog(
                             }
                         }
                     }
-                    BigButton(
-                        text = if (includePast) tr("Ocultar pasados", "Hide past events", "Masquer les passés", "Vergangene ausblenden", "Nascondi passati")
-                        else tr("Mostrar pasados", "Show past events", "Afficher les passés", "Vergangene anzeigen", "Mostra passati"),
-                        onClick = { includePast = !includePast },
-                        style = ButtonStyle.Soft,
-                        compact = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        BigButton(
+                            text = if (includePast) tr("Ocultar pasados", "Hide past events", "Masquer les passés", "Vergangene ausblenden", "Nascondi passati")
+                            else tr("Mostrar pasados", "Show past events", "Afficher les passés", "Vergangene anzeigen", "Mostra passati"),
+                            onClick = { includePast = !includePast },
+                            style = ButtonStyle.Soft,
+                            compact = true,
+                            modifier = Modifier.weight(1f),
+                        )
+                        // Lupa: abre o cierra la caja de búsqueda (al cerrarla se borra el texto y vuelve la lista completa).
+                        IconActionButton(
+                            icon = if (searchOpen) Icons.Rounded.Close else Icons.Rounded.Search,
+                            contentDescription = if (searchOpen) tr("Cerrar búsqueda", "Close search", "Fermer la recherche", "Suche schließen", "Chiudi la ricerca")
+                            else tr("Buscar eventos", "Search events", "Rechercher des événements", "Termine suchen", "Cerca eventi"),
+                            onClick = {
+                                searchOpen = !searchOpen
+                                if (!searchOpen) query = ""
+                            },
+                            style = ButtonStyle.Soft,
+                            tint = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                    if (searchOpen) {
+                        androidx.compose.runtime.LaunchedEffect(Unit) { searchFocus.requestFocus() }
+                        androidx.compose.material3.OutlinedTextField(
+                            value = query,
+                            onValueChange = { query = it },
+                            placeholder = { Text(tr("Buscar por título, lugar o notas", "Search by title, place or notes", "Rechercher par titre, lieu ou notes", "Nach Titel, Ort oder Notizen suchen", "Cerca per titolo, luogo o note")) },
+                            singleLine = true,
+                            shape = MaterialTheme.shapes.medium,
+                            textStyle = MaterialTheme.typography.titleMedium,
+                            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                            trailingIcon = {
+                                if (query.isNotEmpty()) {
+                                    IconButton(onClick = { query = "" }) {
+                                        Icon(Icons.Rounded.Close, contentDescription = tr("Borrar texto", "Clear text", "Effacer le texte", "Text löschen", "Cancella testo"))
+                                    }
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth().focusRequester(searchFocus),
+                        )
+                    }
                 }
                 if (list.isEmpty()) {
                     Text(
-                        tr("No hay eventos.", "No events.", "Aucun événement.", "Keine Termine.", "Nessun evento."),
+                        if (query.isNotBlank()) tr("Ningún evento coincide con la búsqueda.", "No events match your search.", "Aucun événement ne correspond à la recherche.", "Kein Termin passt zur Suche.", "Nessun evento corrisponde alla ricerca.")
+                        else tr("No hay eventos.", "No events.", "Aucun événement.", "Keine Termine.", "Nessun evento."),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

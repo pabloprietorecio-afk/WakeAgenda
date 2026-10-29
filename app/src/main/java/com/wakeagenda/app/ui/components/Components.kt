@@ -198,6 +198,7 @@ fun IconActionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     style: ButtonStyle = ButtonStyle.Danger,
+    tint: Color = Color.White,
 ) {
     val shape = RoundedCornerShape(24.dp)
     Box(
@@ -209,7 +210,7 @@ fun IconActionButton(
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = contentDescription, tint = Color.White, modifier = Modifier.size(26.dp))
+        Icon(icon, contentDescription = contentDescription, tint = tint, modifier = Modifier.size(26.dp))
     }
 }
 
