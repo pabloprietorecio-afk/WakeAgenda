@@ -351,7 +351,8 @@ object CalendarImport {
                 repeat = new.repeat,
                 repeatEvery = new.repeatEvery,
                 repeatUntilEpochDay = new.repeatUntilEpochDay,
-                excludedDays = new.excludedDays,
+                // Los días que el usuario quitó en WakeAgenda se conservan aunque el calendario original siga teniéndolos.
+                excludedDays = new.excludedDays + old.excludedDays,
                 category = if (old.category == EventCategory.PERSONAL) new.category else old.category,
                 // Si cambió de hora o de lugar, la previsión guardada ya no vale.
                 weatherUpdatedAt = if (old.startMillis != new.startMillis || old.location != new.location) 0L else old.weatherUpdatedAt,

@@ -153,13 +153,7 @@ fun DayEventsDialog(
                             ) {
                                 EventDetailBody(event)
                                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    BigButton(tr(
-                                        "Editar",
-                                        "Edit",
-                                        "Modifier",
-                                        "Bearbeiten",
-                                        "Modifica",
-                                    ), { onEdit(event) }, Modifier.weight(1f), ButtonStyle.Blue, Icons.Rounded.Edit, compact = true)
+                                    EditIconButton(onClick = { onEdit(event) })
                                     DeleteIconButton(onClick = { pendingDelete = event })
                                 }
                             }
@@ -187,12 +181,14 @@ private fun EventDetailBody(event: Event) {
     val accent = event.category.style().accent
     val date = Instant.ofEpochMilli(event.startMillis).atZone(ZoneId.systemDefault()).toLocalDate()
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(
-            event.category.label,
-            style = MaterialTheme.typography.labelLarge,
-            color = accent,
-            modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(accent.copy(alpha = 0.16f)).padding(horizontal = 10.dp, vertical = 4.dp),
-        )
+        Row(
+            Modifier.clip(RoundedCornerShape(12.dp)).background(accent.copy(alpha = 0.16f)).padding(horizontal = 10.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(event.category.style().icon, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
+            Text(event.category.label, style = MaterialTheme.typography.labelLarge, color = accent)
+        }
         Text(event.title, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
         DetailLine(Icons.Rounded.AccessTime, "${date.longLabel()} · ${event.timeRange()}", accent)
         if (event.location.isNotBlank()) DetailLine(Icons.Rounded.Place, event.location, accent)
@@ -268,13 +264,7 @@ fun EventDetailDialog(event: Event, onEdit: () -> Unit, onDismiss: () -> Unit, o
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    BigButton(tr(
-                        "Editar",
-                        "Edit",
-                        "Modifier",
-                        "Bearbeiten",
-                        "Modifica",
-                    ), onEdit, Modifier.weight(1f), ButtonStyle.Blue, Icons.Rounded.Edit, compact = true)
+                    EditIconButton(onClick = onEdit)
                     if (onDelete != null) DeleteIconButton(onClick = onDelete)
                     BigButton(tr(
                         "Cerrar",
@@ -287,6 +277,17 @@ fun EventDetailDialog(event: Event, onEdit: () -> Unit, onDismiss: () -> Unit, o
             }
         }
     }
+}
+
+/** Lápiz azul, solo icono, para editar el evento. */
+@Composable
+private fun EditIconButton(onClick: () -> Unit) {
+    IconActionButton(
+        icon = Icons.Rounded.Edit,
+        contentDescription = tr("Editar", "Edit", "Modifier", "Bearbeiten", "Modifica"),
+        onClick = onClick,
+        style = ButtonStyle.Blue,
+    )
 }
 
 /** Papelera roja, solo icono, para borrar un evento sin entrar en su edición. */

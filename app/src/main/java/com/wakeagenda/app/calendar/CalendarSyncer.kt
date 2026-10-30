@@ -92,8 +92,9 @@ class CalendarSyncer @Inject constructor(
         val seriesDeviceIds = seriesEvents.map { it.first }.toSet()
         val raw = source.instances(calendarIds, from - DAY_MILLIS, to + DAY_MILLIS)
             .filter { it.eventId !in ownCopies && it.eventId !in seriesDeviceIds }
-        val incoming = raw.map { CalendarImport.toEvent(it, zone) }.filter { it.startMillis in from until to } +
-            seriesEvents.map { it.second }
+        val dismissed = prefs.dismissedImports
+        val incoming = (raw.map { CalendarImport.toEvent(it, zone) }.filter { it.startMillis in from until to } +
+            seriesEvents.map { it.second }).filter { it.externalId !in dismissed }
 
         val existing = events.getImported()
         val existingByKey = existing.associateBy { it.externalId }

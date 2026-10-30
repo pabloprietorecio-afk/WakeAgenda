@@ -214,6 +214,24 @@ class UserPrefs @Inject constructor(
         prefs.edit().putString(KEY_AGENDA_MODE, name).apply()
     }
 
+    /**
+     * Eventos importados que el usuario borró en WakeAgenda (clave «cal:…» → cuándo). La sincronización no los vuelve
+     * a traer aunque sigan en el calendario del móvil. Se olvidan al año: ya habrán salido de la ventana importada.
+     */
+    val dismissedImports: Set<String>
+        get() {
+            val limit = System.currentTimeMillis() - 400L * 24 * 60 * 60 * 1000
+            return readSet(KEY_DISMISSED).mapNotNull { entry ->
+                val at = entry.substringAfterLast('|', "").toLongOrNull() ?: return@mapNotNull null
+                if (at >= limit) entry.substringBeforeLast('|') else null
+            }.toSet()
+        }
+
+    fun dismissImport(externalId: String) {
+        val kept = readSet(KEY_DISMISSED).filterNot { it.substringBeforeLast('|') == externalId }
+        prefs.edit().putStringSet(KEY_DISMISSED, (kept + "$externalId|${System.currentTimeMillis()}").toSet()).apply()
+    }
+
     fun markCalendarSynced(atMillis: Long) {
         prefs.edit().putLong(KEY_CAL_LAST_AT, atMillis).apply()
     }
@@ -245,6 +263,7 @@ class UserPrefs @Inject constructor(
         const val KEY_FAV_TV = "favorite_tv"
         const val KEY_FAV_RADIO = "favorite_radio"
         const val KEY_CAL_IDS = "calendar_sync_ids"
+        const val KEY_DISMISSED = "calendar_dismissed_imports"
         const val KEY_EVENT_CALS = "event_calendar_ids"
         const val KEY_AGENDA_MODE = "agenda_mode"
         const val KEY_CAL_AUTO = "calendar_auto_sync"

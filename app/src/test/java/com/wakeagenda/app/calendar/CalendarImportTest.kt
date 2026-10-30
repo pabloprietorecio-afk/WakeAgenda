@@ -150,4 +150,11 @@ class CalendarImportTest {
         assertEquals(listOf(1, 2, 3, 4, 5), CalendarExport.deviceReminders(listOf(7, 6, 5, 4, 3, 2, 1)))
         assertEquals(listOf(15), CalendarExport.deviceReminders(listOf(15, 50_000)))
     }
+
+    @Test
+    fun daysRemovedLocallyFromAnImportedSeriesSurviveReimport() {
+        val old = Event(id = 5, title = "Serie", startMillis = 1000, externalId = "cal:7:series", excludedDays = setOf(20_000L))
+        val incoming = Event(title = "Serie", startMillis = 1000, externalId = "cal:7:series", excludedDays = setOf(20_007L))
+        assertEquals(setOf(20_000L, 20_007L), CalendarImport.merge(listOf(old), listOf(incoming)).single().excludedDays)
+    }
 }

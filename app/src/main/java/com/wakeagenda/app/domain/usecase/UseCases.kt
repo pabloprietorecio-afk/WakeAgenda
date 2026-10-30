@@ -117,11 +117,14 @@ class DeleteEventUseCase @Inject constructor(
     private val repository: EventRepository,
     private val scheduler: EventReminderScheduler,
     private val calendar: CalendarTwoWay,
+    private val prefs: com.wakeagenda.app.data.prefs.UserPrefs,
 ) {
     suspend operator fun invoke(id: Long) {
         scheduler.cancel(id)
         CalendarLock.mutex.withLock {
             val event = repository.getEvent(id)
+            // Un evento importado sigue en el calendario del móvil: se apunta para que la sincronización no lo traiga de nuevo.
+            event?.externalId?.takeIf { it.startsWith("cal:") }?.let { prefs.dismissImport(it) }
             if (event != null && event.calendarLinks.isNotEmpty()) {
                 try {
                     calendar.deleteLinked(event)
