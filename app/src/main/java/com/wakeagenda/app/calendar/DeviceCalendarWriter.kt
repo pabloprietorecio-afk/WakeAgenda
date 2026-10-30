@@ -102,6 +102,26 @@ class DeviceCalendarWriter @Inject constructor(@ApplicationContext private val c
         }
     }
 
+    /**
+     * Añade [epochDay] a las fechas excluidas (EXDATE) de un evento que se repite del móvil, conservando las que ya
+     * tuviera: esa ocurrencia desaparece del calendario original y el resto de la serie sigue igual.
+     */
+    suspend fun excludeDay(deviceEventId: Long, epochDay: Long): Boolean = withContext(Dispatchers.IO) {
+        if (!hasWritePermission()) return@withContext false
+        try {
+            val row = read(listOf(deviceEventId))[deviceEventId] ?: return@withContext false
+            // Los eventos de «todo el día» van a medianoche UTC; los demás, a su hora de inicio.
+            val zone = if (row.allDay) java.time.ZoneOffset.UTC else ZoneId.systemDefault()
+            val added = CalendarExport.exdate(setOf(epochDay), row.beginMillis, zone) ?: return@withContext false
+            val merged = listOfNotNull(row.exdate?.takeIf { it.isNotBlank() }, added).joinToString(",")
+            val uri = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, deviceEventId)
+            val values = ContentValues().apply { put(CalendarContract.Events.EXDATE, merged) }
+            context.contentResolver.update(uri, values, null, null) > 0
+        } catch (e: RuntimeException) {
+            false
+        }
+    }
+
     /** Las copias que siguen existiendo (no borradas) entre [ids]. Lanza excepción si el sistema no responde. */
     suspend fun read(ids: Collection<Long>): Map<Long, DeviceEventRow> = withContext(Dispatchers.IO) {
         val found = HashMap<Long, DeviceEventRow>()

@@ -77,6 +77,28 @@ class CalendarTwoWay @Inject constructor(
         for (link in CalendarExport.parseLinks(event.calendarLinks)) writer.delete(link.deviceEventId)
     }
 
+    /**
+     * Borra en el calendario original un evento importado que el usuario elimina de WakeAgenda. Si es una serie (o un
+     * evento suelto) se borra entero; si es una ocurrencia suelta de una serie del móvil, solo se excluye esa fecha.
+     * Los calendarios de solo lectura (festivos, suscripciones) no lo permiten: queda apuntado en la lista de ignorados.
+     */
+    suspend fun deleteImported(event: Event) {
+        val deviceId = CalendarImport.deviceEventIdOf(event.externalId) ?: return
+        val row = writer.read(listOf(deviceId))[deviceId] ?: return
+        if (row.rrule == null || CalendarImport.isSeriesKey(event.externalId)) {
+            writer.delete(deviceId)
+        } else {
+            val zone = if (row.allDay) java.time.ZoneOffset.UTC else ZoneId.systemDefault()
+            writer.excludeDay(deviceId, java.time.Instant.ofEpochMilli(event.startMillis).atZone(zone).toLocalDate().toEpochDay())
+        }
+    }
+
+    /** Quita del calendario original una sola fecha de una serie importada. */
+    suspend fun deleteImportedDay(event: Event, epochDay: Long) {
+        val deviceId = CalendarImport.deviceEventIdOf(event.externalId) ?: return
+        writer.excludeDay(deviceId, epochDay)
+    }
+
     /** Resultado de [reconcile]: eventos actualizados desde el móvil, copias actualizadas y eventos borrados. */
     data class Outcome(val pulled: Int = 0, val pushed: Int = 0, val deleted: Int = 0)
 

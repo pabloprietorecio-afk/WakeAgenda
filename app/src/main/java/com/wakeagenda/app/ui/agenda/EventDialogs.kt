@@ -318,7 +318,24 @@ internal fun DeleteEventPrompt(event: Event, onConfirm: (wholeSeries: Boolean) -
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(tr("¿Borrar este evento?", "Delete this event?", "Supprimer cet événement ?", "Diesen Termin löschen?", "Eliminare questo evento?")) },
-        text = { Text(event.title) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(event.title)
+                if (event.externalId?.startsWith("cal:") == true) {
+                    Text(
+                        tr(
+                            "También se borrará del calendario original del móvil.",
+                            "It will also be deleted from the original calendar on your phone.",
+                            "Il sera aussi supprimé du calendrier d’origine du téléphone.",
+                            "Er wird auch aus dem ursprünglichen Kalender des Handys gelöscht.",
+                            "Verrà eliminato anche dal calendario originale del telefono.",
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        },
         confirmButton = {
             TextButton(onClick = { onConfirm(true) }) {
                 Text(tr("Borrar", "Delete", "Supprimer", "Löschen", "Elimina"), style = MaterialTheme.typography.titleMedium, color = ErrorRed)

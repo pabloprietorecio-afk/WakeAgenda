@@ -124,7 +124,17 @@ class DeleteEventUseCase @Inject constructor(
         CalendarLock.mutex.withLock {
             val event = repository.getEvent(id)
             // Un evento importado sigue en el calendario del móvil: se apunta para que la sincronización no lo traiga de nuevo.
-            event?.externalId?.takeIf { it.startsWith("cal:") }?.let { prefs.dismissImport(it) }
+            event?.externalId?.takeIf { it.startsWith("cal:") }?.let {
+                prefs.dismissImport(it)
+                // Y se borra también del calendario original (si el permiso y el calendario lo permiten).
+                try {
+                    calendar.deleteImported(event)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // Sin permiso o en un calendario de solo lectura: basta con ignorarlo en WakeAgenda.
+                }
+            }
             if (event != null && event.calendarLinks.isNotEmpty()) {
                 try {
                     calendar.deleteLinked(event)
@@ -146,9 +156,21 @@ private fun localDay(millis: Long): Long =
 class DeleteEventOccurrenceUseCase @Inject constructor(
     private val repository: EventRepository,
     private val scheduler: EventReminderScheduler,
+    private val calendar: CalendarTwoWay,
 ) {
     suspend operator fun invoke(id: Long, epochDay: Long) {
         val event = repository.getEvent(id) ?: return
+        if (event.externalId?.startsWith("cal:") == true) {
+            CalendarLock.mutex.withLock {
+                try {
+                    calendar.deleteImportedDay(event, epochDay)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // La fecha queda excluida en WakeAgenda aunque el calendario original no se pueda modificar.
+                }
+            }
+        }
         val updated = event.copy(excludedDays = event.excludedDays + epochDay)
         repository.upsert(updated)
         scheduler.schedule(updated)
