@@ -181,7 +181,7 @@ internal fun WeekView(
     modifier: Modifier = Modifier,
 ) {
     val today = LocalDate.now()
-    Column(modifier) {
+    Column(modifier.swipeToNavigate(onPrev, onNext)) {
         NavRow(state.headerSubtitle(), onPrev, onNext, tr(
             "Semana anterior",
             "Previous week",
@@ -296,7 +296,8 @@ internal fun MonthView(
             onDismiss = { openDay = null },
         )
     }
-    Column(modifier) {
+    // Deslizar sobre todo el mes (no solo sobre el título) cambia de mes, igual que las flechas.
+    Column(modifier.swipeToNavigate(onPrev, onNext)) {
         NavRow("${monthName(month)} ${month.year}", onPrev, onNext, tr(
             "Mes anterior",
             "Previous month",
@@ -588,7 +589,7 @@ internal fun YearView(
 ) {
     val year = state.selected.year
     val today = LocalDate.now()
-    Column(modifier) {
+    Column(modifier.swipeToNavigate(onPrev, onNext)) {
         NavRow(year.toString(), onPrev, onNext, tr(
             "Año anterior",
             "Previous year",
