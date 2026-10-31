@@ -80,6 +80,29 @@
             android:turnScreenOn="true"
             android:theme="@style/Theme.WakeAgenda" />
 
+        <!-- «Añadir al calendario» desde otras apps (subastas, entradas, reservas…): WakeAgenda aparece en el selector
+             «Completar la acción usando» junto a los calendarios. Son los mismos filtros que el Calendario de AOSP.
+             taskAffinity vacío: al guardar o cancelar se vuelve a la app que lo pidió, no a WakeAgenda. -->
+        <activity
+            android:name=".agenda.ExternalEventActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:taskAffinity=""
+            android:theme="@style/Theme.WakeAgenda">
+            <intent-filter>
+                <action android:name="android.intent.action.INSERT" />
+                <action android:name="android.intent.action.EDIT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="vnd.android.cursor.dir/event" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.INSERT" />
+                <action android:name="android.intent.action.EDIT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="vnd.android.cursor.item/event" />
+            </intent-filter>
+        </activity>
+
         <service
             android:name=".alarm.AlarmService"
             android:exported="false"

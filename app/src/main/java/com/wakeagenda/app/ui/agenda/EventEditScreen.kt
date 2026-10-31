@@ -210,6 +210,45 @@ data class EventEditState(
     fun withStart(newStart: LocalTime): EventEditState = copy(time = newStart, endTime = newStart.plusMinutes(durationMinutes))
 }
 
+/** Formulario de un evento nuevo relleno con lo que manda otra app («Añadir al calendario»). */
+private fun com.wakeagenda.app.calendar.ExternalEventDraft.toEditState(): EventEditState {
+    val base = EventEditState(loaded = true)
+    val timed = if (date != null && start != null && end != null) base.copy(date = date, time = start, endTime = end) else base
+    val guests = if (attendees.isEmpty()) "" else tr(
+        "Invitados: ",
+        "Guests: ",
+        "Invités : ",
+        "Gäste: ",
+        "Invitati: ",
+    ) + attendees.joinToString(", ")
+    val notes = listOf(description, guests).filter { it.isNotBlank() }.joinToString("\n\n")
+    return timed.copy(
+        title = title,
+        location = location,
+        // Sin descripción de la otra app se sugiere una por el título, igual que al escribirlo a mano.
+        description = notes.ifBlank { DescriptionSuggestion.suggest(title) },
+        descriptionAuto = notes.isBlank(),
+        category = category,
+        repeat = repeat,
+        repeatEvery = repeatEvery,
+        repeatUntil = repeatUntil,
+    )
+}
+
+/** Otra app pide editar un evento que ya está en WakeAgenda: solo se aplican los textos que manda. */
+private fun EventEditState.withExternalText(draft: com.wakeagenda.app.calendar.ExternalEventDraft): EventEditState {
+    val newLocation = draft.location.ifBlank { location }
+    val moved = newLocation != location
+    return copy(
+        title = draft.title.ifBlank { title },
+        description = draft.description.ifBlank { description },
+        location = newLocation,
+        place = if (moved) null else place,
+        latitude = if (moved) null else latitude,
+        longitude = if (moved) null else longitude,
+    )
+}
+
 /** Calendarios del móvil en los que se puede copiar el evento y cuáles están marcados. */
 data class CalendarPickState(
     val permission: Boolean = false,
@@ -371,6 +410,8 @@ class EventEditViewModel @Inject constructor(
 
     init {
         val id = savedStateHandle.get<Long>("id") ?: -1L
+        // Lo que otra app pidió añadir al calendario (ver ExternalEventActivity); null si se abre desde WakeAgenda.
+        val external = com.wakeagenda.app.agenda.ExternalEventArgs.read(savedStateHandle)
         viewModelScope.launch {
             val event = if (id > 0) repository.getEvent(id) else null
             _state.value = if (event != null) {
@@ -394,7 +435,9 @@ class EventEditViewModel @Inject constructor(
                     place = if (event.latitude != null && event.longitude != null) {
                         Place(event.location, "", "", event.latitude, event.longitude)
                     } else null,
-                )
+                ).let { if (external != null) it.withExternalText(external) else it }
+            } else if (external != null) {
+                external.toEditState()
             } else {
                 // Un evento nuevo arranca en el día elegido en la agenda (si no se indica, hoy).
                 val picked = savedStateHandle.get<Long>("date")?.takeIf { it >= 0 }?.let(LocalDate::ofEpochDay)
@@ -403,8 +446,8 @@ class EventEditViewModel @Inject constructor(
             }
             linkedCalendarIds = event?.let { CalendarExport.parseLinks(it.calendarLinks).map { l -> l.calendarId }.toSet() }.orEmpty()
             if (!_state.value.imported) refreshCalendars()
-            // Al abrir un evento con ubicación se consulta el tiempo de su día y hora exactos.
-            if (event != null && event.location.isNotBlank()) refreshWeather()
+            // Al abrir un evento con ubicación (o uno que trae otra app) se consulta el tiempo de su día y hora exactos.
+            if ((event != null || external != null) && _state.value.location.isNotBlank()) refreshWeather()
         }
     }
 
@@ -550,6 +593,12 @@ private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 @Composable
 fun EventEditScreen(
     onClose: () -> Unit,
+    /** Tras guardar (por defecto, lo mismo que cerrar). */
+    onSaved: () -> Unit = onClose,
+    /** Anuncio tras guardar: no cuando el formulario lo abre otra app, que espera volver a su pantalla enseguida. */
+    showAdOnSave: Boolean = true,
+    /** Tarjeta opcional bajo el título (p. ej. de qué app viene el evento). */
+    header: (@Composable () -> Unit)? = null,
     viewModel: EventEditViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -608,6 +657,8 @@ fun EventEditScreen(
                 modifier = Modifier.padding(start = 8.dp),
             )
         }
+
+        header?.invoke()
 
         SoftCard {
             OutlinedTextField(
@@ -980,7 +1031,7 @@ fun EventEditScreen(
                             android.widget.Toast.LENGTH_LONG,
                         ).show()
                     }
-                    onClose(); activity?.let(adsViewModel::onItemSaved)
+                    onSaved(); if (showAdOnSave) activity?.let(adsViewModel::onItemSaved)
                 }
             },
             icon = Icons.Rounded.Done,
