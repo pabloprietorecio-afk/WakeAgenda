@@ -8,6 +8,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.rounded.Today
 import androidx.compose.material.icons.rounded.ViewList
+import androidx.compose.material.icons.rounded.Fullscreen
+import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -26,6 +28,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -213,6 +216,88 @@ fun AgendaScreen(
     val context = androidx.compose.ui.platform.LocalContext.current
     val prefs = remember { context.getSharedPreferences("wakeagenda_prefs", android.content.Context.MODE_PRIVATE) }
     var premiumHint by remember { mutableStateOf(false) }
+    // Calendario del mes a ventana completa (solo Premium) y aviso que se enseña a quien no lo es.
+    var fullMonth by remember { mutableStateOf(false) }
+    var fullHint by remember { mutableStateOf(false) }
+    if (fullHint) {
+        androidx.compose.ui.window.Dialog(onDismissRequest = { fullHint = false }) {
+            SoftCard {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        tr("Calendario a ventana completa", "Full-window calendar", "Calendrier en plein écran", "Kalender im Vollbild", "Calendario a schermo intero"),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        tr(
+                            "Es una función Premium: el mes con todo el detalle ocupando toda la pantalla.",
+                            "This is a Premium feature: the month with full detail filling the whole screen.",
+                            "C’est une fonction Premium : le mois détaillé sur tout l’écran.",
+                            "Das ist eine Premium-Funktion: der Monat mit allen Details im Vollbild.",
+                            "È una funzione Premium: il mese con tutti i dettagli a schermo intero.",
+                        ),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    BigButton(
+                        text = tr("Ver Premium", "See Premium", "Voir Premium", "Premium ansehen", "Vedi Premium"),
+                        onClick = { fullHint = false; onOpenPremium() },
+                        style = ButtonStyle.Blue,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    BigButton(
+                        text = tr("Ahora no", "Not now", "Pas maintenant", "Nicht jetzt", "Non ora"),
+                        onClick = { fullHint = false },
+                        style = ButtonStyle.Soft,
+                        compact = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+        }
+    }
+    if (fullMonth && isPremium) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { fullMonth = false },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+        ) {
+            com.wakeagenda.app.ui.components.AppBackground(Modifier.fillMaxSize()) {
+                Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 12.dp)) {
+                    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            tr("Agenda", "Agenda", "Agenda", "Agenda", "Agenda"),
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.weight(1f).padding(start = 8.dp),
+                        )
+                        Surface(
+                            onClick = { fullMonth = false },
+                            shape = CircleShape,
+                            color = BlueSoft,
+                            contentColor = Blue,
+                            modifier = Modifier.size(48.dp),
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(Icons.Rounded.FullscreenExit, contentDescription = tr(
+                                    "Salir de la ventana completa", "Exit full window", "Quitter le plein écran", "Vollbild beenden", "Esci dallo schermo intero",
+                                ), modifier = Modifier.size(28.dp))
+                            }
+                        }
+                    }
+                    MonthView(
+                        state = state,
+                        onPrev = { viewModel.shift(-1) },
+                        onNext = { viewModel.shift(1) },
+                        onSelect = viewModel::select,
+                        onOpenDay = viewModel::openDay,
+                        onEdit = { fullMonth = false; onEdit(it) },
+                        onDelete = viewModel::deleteEvent,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        }
+    }
     if (premiumHint) {
         androidx.compose.ui.window.Dialog(onDismissRequest = { premiumHint = false; viewModel.toggleMonthDetail() }) {
             SoftCard {
@@ -283,6 +368,23 @@ fun AgendaScreen(
                     }
                 }
                 Spacer(Modifier.width(8.dp))
+                // En «Mes detalle»: ventana completa del calendario (Premium).
+                if (state.mode == AgendaMode.MONTH && state.monthDetail) {
+                    Surface(
+                        onClick = { if (isPremium) fullMonth = true else fullHint = true },
+                        shape = CircleShape,
+                        color = BlueSoft,
+                        contentColor = Blue,
+                        modifier = Modifier.size(48.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Rounded.Fullscreen, contentDescription = tr(
+                                "Calendario a ventana completa", "Full-window calendar", "Calendrier en plein écran", "Kalender im Vollbild", "Calendario a schermo intero",
+                            ), modifier = Modifier.size(28.dp))
+                        }
+                    }
+                    Spacer(Modifier.width(8.dp))
+                }
             if (state.selected != LocalDate.now()) {
                 Surface(
                     onClick = viewModel::goToday,

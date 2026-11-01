@@ -76,6 +76,25 @@ import java.util.Locale
 /** Destino para las apps de mapas: el texto de la dirección y, si se conocen, sus coordenadas. */
 data class NavDestination(val label: String, val latitude: Double?, val longitude: Double?) {
     val isEmpty: Boolean get() = label.isBlank() && (latitude == null || longitude == null)
+
+    /** Si la «dirección» es en realidad una página web (https://…, www.…, catawiki.com/…), su enlace; si no, null. */
+    val webUrl: String? get() = asWebUrl(label)
+
+    companion object {
+        private val SCHEME = Regex("^https?://\\S+$", RegexOption.IGNORE_CASE)
+        private val WWW = Regex("^www\\.\\S+\\.\\S+$", RegexOption.IGNORE_CASE)
+        private val DOMAIN = Regex("^[a-z0-9-]+(\\.[a-z0-9-]+)*\\.[a-z]{2,}(/\\S*)?$", RegexOption.IGNORE_CASE)
+
+        fun asWebUrl(text: String): String? {
+            val t = text.trim()
+            if (t.isEmpty() || t.any { it.isWhitespace() }) return null
+            return when {
+                SCHEME.matches(t) -> t
+                WWW.matches(t) || DOMAIN.matches(t) -> "https://$t"
+                else -> null
+            }
+        }
+    }
 }
 
 /** App instalada capaz de abrir un destino (Google Maps, Waze, Here, Petal Maps…). */
@@ -177,7 +196,9 @@ object NavigationApps {
     }
 
     private fun launch(context: Context, packageName: String?, d: NavDestination) {
-        val attempts = listOfNotNull(
+        // Si lo escrito es una página web, se abre en el navegador en vez de buscarla en un mapa.
+        val web = d.webUrl
+        val attempts = if (web != null) listOf(Intent(Intent.ACTION_VIEW, Uri.parse(web))) else listOfNotNull(
             intentFor(packageName, d),
             packageName?.let { Intent(Intent.ACTION_VIEW, geoUri(d)).setPackage(it) },
             Intent(Intent.ACTION_VIEW, googleMapsUrl(d)),
@@ -239,8 +260,9 @@ fun NavigateButton(
                 role = Role.Button,
                 onClickLabel = description,
             ) {
-                val apps = NavigationApps.installedPackages(context)
-                if (apps.size == 1) NavigationApps.open(context, apps.first(), destination)
+                val apps = if (destination.webUrl != null) emptyList() else NavigationApps.installedPackages(context)
+                if (destination.webUrl != null) NavigationApps.open(context, null, destination)
+                else if (apps.size == 1) NavigationApps.open(context, apps.first(), destination)
                 else chooser = true
             },
         contentAlignment = Alignment.Center,

@@ -34,6 +34,9 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.automirrored.rounded.Undo
+import com.wakeagenda.app.ui.components.QuickActionIcon
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -272,32 +275,28 @@ fun AlarmListScreen(
             }
         } else {
             timerEnd?.let { end -> TimerRunningCard(end, onCancel = viewModel::cancelTimer) }
-            BigButton(
-                text = tr("Nueva alarma", "New alarm", "Nouvelle alarme", "Neuer Wecker", "Nuova sveglia"),
-                onClick = { onEdit(-1L) },
-                icon = Icons.Rounded.Add,
-                style = ButtonStyle.Orange,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp),
-            )
+            // Nueva alarma, alarma rápida y temporizador: los mismos iconos que en Inicio.
             Row(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 12.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 12.dp),
             ) {
-                BigButton(
-                    text = tr("Alarma rápida", "Quick alarm", "Alarme rapide", "Schnellwecker", "Sveglia rapida"),
-                    onClick = { sheet = QuickMode.ALARM },
-                    icon = Icons.Rounded.Alarm,
-                    style = ButtonStyle.Blue,
-                    modifier = Modifier.weight(1f),
+                QuickActionIcon(
+                    Icons.Rounded.Alarm, Icons.Rounded.Add,
+                    tr("Nueva alarma", "New alarm", "Nouvelle alarme", "Neuer Wecker", "Nuova sveglia"),
+                    Modifier.weight(1f).height(68.dp),
+                    onClick = { onEdit(-1L) },
                 )
-                BigButton(
-                    text = tr("Temporizador", "Timer", "Minuteur", "Timer", "Timer"),
+                QuickActionIcon(
+                    Icons.Rounded.Alarm, Icons.Rounded.Bolt,
+                    tr("Alarma rápida", "Quick alarm", "Alarme rapide", "Schnellwecker", "Sveglia rapida"),
+                    Modifier.weight(1f).height(68.dp),
+                    onClick = { sheet = QuickMode.ALARM },
+                )
+                QuickActionIcon(
+                    Icons.Rounded.Timer, Icons.AutoMirrored.Rounded.Undo,
+                    tr("Temporizador", "Timer", "Minuteur", "Timer", "Timer"),
+                    Modifier.weight(1f).height(68.dp),
                     onClick = { sheet = QuickMode.TIMER },
-                    icon = Icons.Rounded.Timer,
-                    style = ButtonStyle.Green,
-                    modifier = Modifier.weight(1f),
                 )
             }
         }

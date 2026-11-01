@@ -30,6 +30,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.Bolt
+import com.wakeagenda.app.ui.components.QuickActionIcon
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import com.wakeagenda.app.ui.alarms.nextRingText
 import androidx.compose.ui.graphics.Brush
@@ -690,18 +691,18 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 // Nueva alarma, alarma rápida y temporizador: solo iconos, para que quepan con «Nuevo evento» en una fila.
-                HomeQuickIcon(
+                QuickActionIcon(
                     Icons.Rounded.Alarm, Icons.Rounded.Add,
                     tr("Nueva alarma", "New alarm", "Nouvelle alarme", "Neuer Wecker", "Nuova sveglia"),
                     Modifier.size(58.dp),
                     onClick = onNewAlarm,
                 )
-                HomeQuickIcon(
+                QuickActionIcon(
                     Icons.Rounded.Alarm, Icons.Rounded.Bolt,
                     tr("Alarma rápida", "Quick alarm", "Alarme rapide", "Schnellwecker", "Sveglia rapida"),
                     Modifier.size(58.dp),
                 ) { quickSheet = com.wakeagenda.app.ui.alarms.QuickMode.ALARM }
-                HomeQuickIcon(
+                QuickActionIcon(
                     Icons.Rounded.Timer, Icons.AutoMirrored.Rounded.Undo,
                     tr("Temporizador", "Timer", "Minuteur", "Timer", "Timer"),
                     Modifier.size(58.dp),
@@ -1061,32 +1062,5 @@ private fun HomeTimerClock(endAt: Long, modifier: Modifier = Modifier) {
             maxLines = 1,
             softWrap = false,
         )
-    }
-}
-
-
-/** Botón cuadrado redondeado con un icono grande y una insignia pequeña en la esquina (+, rayo, flecha atrás). */
-@Composable
-private fun HomeQuickIcon(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    badge: androidx.compose.ui.graphics.vector.ImageVector,
-    description: String,
-    modifier: Modifier,
-    onClick: () -> Unit,
-) {
-    Box(
-        modifier
-            .shadow(6.dp, RoundedCornerShape(22.dp))
-            .clip(RoundedCornerShape(22.dp))
-            .background(com.wakeagenda.app.ui.theme.OrangeSoft)
-            .clickable(onClickLabel = description, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, contentDescription = description, tint = com.wakeagenda.app.ui.theme.Orange, modifier = Modifier.size(32.dp))
-        Box(
-            Modifier.align(Alignment.TopEnd).padding(top = 6.dp, end = 6.dp).size(20.dp).clip(CircleShape)
-                .background(com.wakeagenda.app.ui.theme.Orange),
-            contentAlignment = Alignment.Center,
-        ) { Icon(badge, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp)) }
     }
 }
