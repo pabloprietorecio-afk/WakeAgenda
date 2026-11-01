@@ -198,6 +198,7 @@ class AlarmService : Service() {
     }
 
     private fun buildNotification(alarmId: Long, label: String): Notification {
+        val isTimer = AlarmConstants.isTimerAlarm(alarmId)
         val fullScreen = PendingIntent.getActivity(
             this, alarmId.toInt(),
             Intent(this, AlarmActivity::class.java)
@@ -232,19 +233,40 @@ class AlarmService : Service() {
             .setContentIntent(fullScreen)
             .setFullScreenIntent(fullScreen, true)
             .let { builder ->
+                if (isTimer) builder.addAction(
+                    0, tr("Parar", "Stop", "Arrêter", "Stopp", "Ferma"),
+                    PendingIntent.getService(
+                        this, 2, Intent(this, AlarmService::class.java).setAction(AlarmConstants.ACTION_STOP),
+                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                    ),
+                ) else builder
+            }
+            .let { builder ->
                 val title = label.ifBlank { tr("Alarma", "Alarm", "Alarme", "Wecker", "Sveglia") }
                 CustomNotificationViews.apply(
                     builder, this, CustomNotificationViews.Look.ALARM,
-                    title = "⏰ $title",
-                    text = tr(
+                    title = if (isTimer) "⏱️ $title" else "⏰ $title",
+                    text = if (isTimer) tr(
+                        "Tu temporizador ha terminado",
+                        "Your timer has finished",
+                        "Ton minuteur est terminé",
+                        "Dein Timer ist abgelaufen",
+                        "Il tuo timer è terminato",
+                    ) else tr(
                         "¡Hora de despertar! Responde 3 preguntas",
                         "Time to wake up! Answer 3 questions",
                         "C’est l’heure ! Réponds à 3 questions",
                         "Aufstehen! Beantworte 3 Fragen",
                         "È ora di svegliarsi! Rispondi a 3 domande",
                     ),
-                    pill = tr("Responder", "Answer", "Répondre", "Antworten", "Rispondi"),
-                    detail = tr(
+                    pill = if (isTimer) tr("Parar", "Stop", "Arrêter", "Stopp", "Ferma") else tr("Responder", "Answer", "Répondre", "Antworten", "Rispondi"),
+                    detail = if (isTimer) tr(
+                        "Toca para pararlo.",
+                        "Tap to stop it.",
+                        "Touche pour l’arrêter.",
+                        "Tippe, um ihn zu stoppen.",
+                        "Tocca per fermarlo.",
+                    ) else tr(
                         "La alarma no se apaga con un botón: toca para responder y apagarla.",
                         "The alarm doesn’t turn off with a button: tap to answer and switch it off.",
                         "L’alarme ne s’éteint pas avec un bouton : touche pour répondre et l’éteindre.",
@@ -282,6 +304,12 @@ class AlarmService : Service() {
      */
     private fun snoozeOrGiveUp(minutes: Int = SnoozePrefs.get(applicationContext)) {
         val id = currentAlarmId
+        // El temporizador no se suspende ni vuelve a sonar: si nadie lo para, se calla.
+        if (AlarmConstants.isTimerAlarm(id)) {
+            RingLimit.clear(applicationContext)
+            stopRinging()
+            return
+        }
         val snooze = minutes
         val start = RingLimit.episodeStart(applicationContext, id)
         if (id >= 0 && RingLimit.shouldGiveUp(start, System.currentTimeMillis(), snooze, RingLimit.maxMinutes(applicationContext))) {
