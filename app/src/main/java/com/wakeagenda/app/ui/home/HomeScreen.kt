@@ -28,6 +28,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.Alarm
+import com.wakeagenda.app.ui.alarms.nextRingText
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.LaunchedEffect
@@ -35,7 +37,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Eco
@@ -161,8 +162,22 @@ class HomeViewModel @Inject constructor(
     @dagger.hilt.android.qualifiers.ApplicationContext private val appContext: android.content.Context,
     private val radioPlayer: com.wakeagenda.app.morning.RadioPlayer,
     private val tvChannelsService: com.wakeagenda.app.tv.TvChannelsService,
-    timer: com.wakeagenda.app.alarm.TimerManager,
+    private val timer: com.wakeagenda.app.alarm.TimerManager,
+    private val saveAlarm: com.wakeagenda.app.domain.usecase.SaveAlarmUseCase,
 ) : ViewModel() {
+
+    fun startTimer(minutes: Int) = timer.start(minutes)
+
+    /** Alarma rápida: guarda una alarma de una sola vez que suena dentro de [minutes] y avisa con el texto «Sonará en…». */
+    fun quickAlarm(minutes: Int, label: String, onSaved: (com.wakeagenda.app.domain.model.Alarm) -> Unit) {
+        val at = com.wakeagenda.app.alarm.QuickTime.alarmTime(java.time.ZonedDateTime.now(), minutes)
+        val alarm = com.wakeagenda.app.domain.model.Alarm(
+            hour = at.hour, minute = at.minute, label = label,
+            repeatMode = com.wakeagenda.app.domain.model.RepeatMode.ONCE,
+            dateEpochDay = at.toLocalDate().toEpochDay(),
+        )
+        viewModelScope.launch { onSaved(alarm.copy(id = saveAlarm(alarm))) }
+    }
 
     /** Instante en que sonará el temporizador en marcha, o null. */
     val timerEndAt: StateFlow<Long?> = timer.endAt
@@ -681,6 +696,46 @@ fun HomeScreen(
                 )
             }
 
+            // Atajos bajo «Nueva alarma»: alarma rápida y temporizador.
+            var quickSheet by remember { mutableStateOf<com.wakeagenda.app.ui.alarms.QuickMode?>(null) }
+            val context = androidx.compose.ui.platform.LocalContext.current
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    HomeQuickIcon(
+                        Icons.Rounded.Alarm,
+                        tr("Alarma rápida", "Quick alarm", "Alarme rapide", "Schnellwecker", "Sveglia rapida"),
+                        Modifier.weight(1f),
+                    ) { quickSheet = com.wakeagenda.app.ui.alarms.QuickMode.ALARM }
+                    HomeQuickIcon(
+                        Icons.Rounded.Timer,
+                        tr("Temporizador", "Timer", "Minuteur", "Timer", "Timer"),
+                        Modifier.weight(1f),
+                    ) { quickSheet = com.wakeagenda.app.ui.alarms.QuickMode.TIMER }
+                }
+                Spacer(Modifier.weight(1f))
+            }
+            quickSheet?.let { mode ->
+                com.wakeagenda.app.ui.alarms.QuickSheet(
+                    mode = mode,
+                    onDismiss = { quickSheet = null },
+                    onStart = { minutes ->
+                        quickSheet = null
+                        if (mode == com.wakeagenda.app.ui.alarms.QuickMode.ALARM) {
+                            viewModel.quickAlarm(minutes, tr("Alarma rápida", "Quick alarm", "Alarme rapide", "Schnellwecker", "Sveglia rapida")) { saved ->
+                                android.widget.Toast.makeText(context, saved.nextRingText(), android.widget.Toast.LENGTH_LONG).show()
+                            }
+                        } else {
+                            viewModel.startTimer(minutes)
+                            android.widget.Toast.makeText(
+                                context,
+                                tr("Temporizador en marcha: ${com.wakeagenda.app.alarm.QuickTime.describe(minutes)}", "Timer started: ${com.wakeagenda.app.alarm.QuickTime.describe(minutes)}", "Minuteur lancé : ${com.wakeagenda.app.alarm.QuickTime.describe(minutes)}", "Timer läuft: ${com.wakeagenda.app.alarm.QuickTime.describe(minutes)}", "Timer avviato: ${com.wakeagenda.app.alarm.QuickTime.describe(minutes)}"),
+                                android.widget.Toast.LENGTH_SHORT,
+                            ).show()
+                        }
+                    },
+                )
+            }
+
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(tr(
                     "Hoy",
@@ -1005,5 +1060,22 @@ private fun HomeTimerClock(endAt: Long, modifier: Modifier = Modifier) {
             maxLines = 1,
             softWrap = false,
         )
+    }
+}
+
+
+/** Botón cuadrado redondeado con un icono grande (atajos de alarma rápida y temporizador). */
+@Composable
+private fun HomeQuickIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, modifier: Modifier, onClick: () -> Unit) {
+    Box(
+        modifier
+            .height(52.dp)
+            .shadow(6.dp, RoundedCornerShape(22.dp))
+            .clip(RoundedCornerShape(22.dp))
+            .background(com.wakeagenda.app.ui.theme.OrangeSoft)
+            .clickable(onClickLabel = description, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = description, tint = com.wakeagenda.app.ui.theme.Orange, modifier = Modifier.size(30.dp))
     }
 }
