@@ -11,7 +11,7 @@ class QuickTimeTest {
     private fun at(h: Int, m: Int, s: Int) = ZonedDateTime.of(2026, 11, 1, h, m, s, 0, zone)
 
     @Test fun `redondea al minuto mas cercano`() {
-        assertEquals(at(10, 6, 0), QuickTime.alarmTime(at(10, 0, 10), 5))
+        assertEquals(at(10, 5, 0), QuickTime.alarmTime(at(10, 0, 10), 5))
         assertEquals(at(10, 6, 0), QuickTime.alarmTime(at(10, 0, 40), 5))
     }
 
