@@ -93,6 +93,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wakeagenda.app.ads.BannerAd
 import com.wakeagenda.app.i18n.tr
+import com.wakeagenda.app.ui.components.DictationButton
 import com.wakeagenda.app.ui.components.IconBadge
 import com.wakeagenda.app.ui.theme.Blue
 import com.wakeagenda.app.ui.theme.BlueSoft
@@ -280,14 +281,22 @@ private fun SearchPanel(
             },
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = Blue, modifier = Modifier.size(28.dp)) },
             trailingIcon = {
-                if (field.text.isNotEmpty()) {
-                    IconButton(onClick = { change(TextFieldValue("")) }, modifier = Modifier.size(52.dp)) {
-                        Icon(
-                            Icons.Rounded.Close,
-                            contentDescription = tr("Borrar", "Clear", "Effacer", "Löschen", "Cancella"),
-                            modifier = Modifier.size(26.dp),
-                        )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (field.text.isNotEmpty()) {
+                        IconButton(onClick = { change(TextFieldValue("")) }, modifier = Modifier.size(48.dp)) {
+                            Icon(
+                                Icons.Rounded.Close,
+                                contentDescription = tr("Borrar", "Clear", "Effacer", "Löschen", "Cancella"),
+                                modifier = Modifier.size(26.dp),
+                            )
+                        }
                     }
+                    // Lo dictado sustituye al texto: una dirección se dicta entera («Calle Nogal 8, Córdoba»).
+                    DictationButton(
+                        onResult = { spoken -> change(TextFieldValue(spoken, TextRange(spoken.length))) },
+                        size = 48.dp,
+                    )
+                    Spacer(Modifier.width(4.dp))
                 }
             },
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Search),
