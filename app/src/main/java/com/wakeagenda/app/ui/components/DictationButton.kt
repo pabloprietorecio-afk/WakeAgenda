@@ -1,0 +1,85 @@
+package com.wakeagenda.app.ui.components
+
+import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.speech.RecognizerIntent
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.wakeagenda.app.i18n.appLocale
+import com.wakeagenda.app.i18n.tr
+import com.wakeagenda.app.ui.theme.Blue
+import com.wakeagenda.app.ui.theme.BlueSoft
+
+/**
+ * Micrófono para dictar texto con el cuadro de voz del sistema (en el idioma de la app). No necesita permiso propio de
+ * micrófono: lo gestiona la app de reconocimiento de voz del móvil, que es quien oye el audio.
+ * [onResult] recibe lo dictado, ya sin espacios sobrantes.
+ */
+@Composable
+fun DictationButton(
+    onResult: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    size: Dp = 52.dp,
+) {
+    val context = LocalContext.current
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.trim()
+                ?.takeIf { it.isNotEmpty() }?.let(onResult)
+        }
+    }
+    val description = tr("Dictar por voz", "Dictate with your voice", "Dicter à la voix", "Per Sprache diktieren", "Detta a voce")
+    IconButton(
+        onClick = {
+            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, appLocale().toLanguageTag())
+                putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+                putExtra(
+                    RecognizerIntent.EXTRA_PROMPT,
+                    tr("Habla ahora", "Speak now", "Parle maintenant", "Sprich jetzt", "Parla ora"),
+                )
+            }
+            try {
+                launcher.launch(intent)
+            } catch (e: ActivityNotFoundException) {
+                Toast.makeText(
+                    context,
+                    tr(
+                        "Este móvil no tiene reconocimiento de voz.",
+                        "This phone has no speech recognition.",
+                        "Ce téléphone n’a pas de reconnaissance vocale.",
+                        "Dieses Handy hat keine Spracherkennung.",
+                        "Questo telefono non ha il riconoscimento vocale.",
+                    ),
+                    Toast.LENGTH_LONG,
+                ).show()
+            }
+        },
+        modifier = modifier.size(size),
+        colors = IconButtonDefaults.iconButtonColors(containerColor = BlueSoft, contentColor = Blue),
+    ) {
+        Icon(Icons.Rounded.Mic, contentDescription = description, modifier = Modifier.size(size * 0.55f))
+    }
+}
+
+/** Añade lo dictado al texto que ya hay (con un espacio) y, si el campo estaba vacío, pone la primera letra en mayúscula. */
+fun appendDictated(current: String, spoken: String): String {
+    val said = spoken.trim()
+    if (said.isEmpty()) return current
+    val first = said.replaceFirstChar { it.uppercase() }
+    return if (current.isBlank()) first else current.trimEnd() + " " + said
+}

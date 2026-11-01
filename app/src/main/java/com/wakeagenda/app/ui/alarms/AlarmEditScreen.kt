@@ -55,6 +55,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import com.wakeagenda.app.ui.components.DictationButton
+import com.wakeagenda.app.ui.components.appendDictated
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
@@ -794,6 +796,7 @@ fun AlarmEditScreen(
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it.take(40) },
+                    trailingIcon = { DictationButton(onResult = { spoken -> text = appendDictated(text, spoken).take(40) }) },
                     singleLine = true,
                     shape = MaterialTheme.shapes.medium,
                     textStyle = MaterialTheme.typography.bodyLarge,

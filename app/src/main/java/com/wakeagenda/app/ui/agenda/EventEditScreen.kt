@@ -110,6 +110,8 @@ import com.wakeagenda.app.ui.components.BigButton
 import com.wakeagenda.app.ui.components.BigChoiceRow
 import com.wakeagenda.app.ui.components.BigMultiChoiceRow
 import com.wakeagenda.app.ui.components.ButtonStyle
+import com.wakeagenda.app.ui.components.DictationButton
+import com.wakeagenda.app.ui.components.appendDictated
 import com.wakeagenda.app.ui.components.IconBadge
 import com.wakeagenda.app.ui.components.NavDestination
 import com.wakeagenda.app.ui.components.NavigateButton
@@ -745,6 +747,14 @@ fun EventEditScreen(
                         }
                     },
                     label = { Text(tr("Título del evento", "Event title", "Titre de l’événement", "Titel des Termins", "Titolo dell’evento")) },
+                    trailingIcon = {
+                        DictationButton(onResult = { spoken ->
+                            viewModel.update {
+                                val v = appendDictated(it.title, spoken)
+                                if (it.descriptionAuto) it.copy(title = v, description = DescriptionSuggestion.suggest(v)) else it.copy(title = v)
+                            }
+                        })
+                    },
                     singleLine = true,
                     shape = MaterialTheme.shapes.medium,
                     textStyle = MaterialTheme.typography.titleMedium,
@@ -1407,6 +1417,7 @@ private fun DescriptionField(text: String, auto: Boolean, onChange: (String) -> 
             if (v.text != text) onChange(v.text)
         },
         label = { Text(tr("Descripción", "Description", "Description", "Beschreibung", "Descrizione")) },
+        trailingIcon = { DictationButton(onResult = { spoken -> onChange(appendDictated(text, spoken)) }) },
         minLines = 2,
         shape = MaterialTheme.shapes.medium,
         textStyle = MaterialTheme.typography.titleMedium,
