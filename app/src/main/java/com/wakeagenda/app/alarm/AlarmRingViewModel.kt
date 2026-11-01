@@ -76,7 +76,9 @@ class AlarmRingViewModel @Inject constructor(
         questions.forEach { history.markSeen(it.text) }
         _state.value = RingUiState(questions = questions)
         viewModelScope.launch {
-            val label = if (AlarmConstants.isEventAlarm(alarmId)) {
+            val label = if (AlarmConstants.isTimerAlarm(alarmId)) {
+                TimerManager.title()
+            } else if (AlarmConstants.isEventAlarm(alarmId)) {
                 eventRepository.getEvent(AlarmConstants.eventIdOf(alarmId))?.title.orEmpty()
             } else repository.getAlarm(alarmId)?.label.orEmpty()
             _state.update { it.copy(label = label) }

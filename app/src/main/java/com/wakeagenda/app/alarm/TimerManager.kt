@@ -15,7 +15,8 @@ import javax.inject.Singleton
 
 /**
  * Temporizador: una cuenta atrás que NO crea ninguna alarma. Guarda la hora de fin en preferencias (sobrevive al cierre
- * de la app) y programa un aviso exacto que arranca [TimerService] para hacer sonar el aviso.
+ * de la app) y programa un aviso exacto que entra por el mismo camino que una alarma (AlarmReceiver → AlarmService): mismo
+ * sonido, reto de preguntas, suspensión y notificación, con el nombre «Temporizador».
  */
 @Singleton
 class TimerManager @Inject constructor(
@@ -75,8 +76,13 @@ class TimerManager @Inject constructor(
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
+    /** Mismo aviso que usa una alarma normal (AlarmReceiver), con el identificador del temporizador. */
     private fun fire(): PendingIntent = PendingIntent.getBroadcast(
-        context, REQUEST_CODE, Intent(context, TimerReceiver::class.java).setAction(ACTION_FIRE),
+        context, (AlarmConstants.TIMER_ALARM_ID * 2).toInt(),
+        Intent(context, AlarmReceiver::class.java)
+            .setAction(AlarmConstants.ACTION_FIRE)
+            .putExtra(AlarmConstants.EXTRA_ALARM_ID, AlarmConstants.TIMER_ALARM_ID)
+            .putExtra(AlarmConstants.EXTRA_IS_SNOOZE, false),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
@@ -84,11 +90,7 @@ class TimerManager @Inject constructor(
         private const val TAG = "TimerManager"
         private const val PREFS = "wakeagenda_timer"
         private const val KEY_END = "end_at"
-        private const val REQUEST_CODE = 7001
-        const val ACTION_FIRE = "com.wakeagenda.app.action.TIMER_FIRE"
-        const val ACTION_STOP = "com.wakeagenda.app.action.TIMER_STOP"
-        const val NOTIFICATION_ID = 4005
-        /** Si nadie lo para, el aviso se calla solo a este tiempo. */
-        const val MAX_RING_MILLIS = 60_000L
+        /** Nombre con el que aparece al sonar. */
+        fun title(): String = com.wakeagenda.app.i18n.tr("Temporizador", "Timer", "Minuteur", "Timer", "Timer")
     }
 }

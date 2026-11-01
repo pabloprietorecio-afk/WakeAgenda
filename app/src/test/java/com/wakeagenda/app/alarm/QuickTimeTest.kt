@@ -40,3 +40,15 @@ class QuickTimeTest {
         assertEquals("00:00", QuickTime.clock(-5))
     }
 }
+
+class TimerAlarmIdTest {
+    @Test fun `el temporizador no se confunde con un evento ni con una alarma`() {
+        assertTrue(AlarmConstants.isTimerAlarm(AlarmConstants.TIMER_ALARM_ID))
+        assertTrue(!AlarmConstants.isEventAlarm(AlarmConstants.TIMER_ALARM_ID))
+        assertTrue(AlarmConstants.isEventAlarm(AlarmConstants.eventAlarmId(5)))
+        assertTrue(!AlarmConstants.isTimerAlarm(AlarmConstants.eventAlarmId(5)))
+        assertTrue(!AlarmConstants.isTimerAlarm(7))
+        // El código de petición del aviso cabe en un Int.
+        assertTrue(AlarmConstants.TIMER_ALARM_ID <= Int.MAX_VALUE)
+    }
+}

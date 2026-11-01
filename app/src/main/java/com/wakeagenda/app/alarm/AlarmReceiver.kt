@@ -18,6 +18,7 @@ class AlarmReceiver : BroadcastReceiver() {
 
     @Inject lateinit var repository: AlarmRepository
     @Inject lateinit var scheduler: AlarmScheduler
+    @Inject lateinit var timer: TimerManager
 
     override fun onReceive(context: Context, intent: Intent) {
         val alarmId = intent.getLongExtra(AlarmConstants.EXTRA_ALARM_ID, -1L)
@@ -32,6 +33,12 @@ class AlarmReceiver : BroadcastReceiver() {
                 .putExtra(AlarmConstants.EXTRA_ALARM_ID, alarmId)
                 .putExtra(AlarmConstants.EXTRA_IS_SNOOZE, isSnooze),
         )
+
+        // El temporizador no tiene fila de alarma: solo hay que borrar la cuenta atrás.
+        if (AlarmConstants.isTimerAlarm(alarmId)) {
+            if (!isSnooze) timer.onFired()
+            return
+        }
 
         // 2) Programar la siguiente repetición (o desactivar si era de una sola vez).
         if (isSnooze) return

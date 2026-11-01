@@ -134,8 +134,8 @@ class AlarmActivity : ComponentActivity() {
                         onBlastStart = { sendToService(AlarmConstants.ACTION_MUTE) },
                         onStop = { sendToService(AlarmConstants.ACTION_STOP) },
                         onDone = {
-                            if (AlarmConstants.isEventAlarm(RingingState.alarmId.value ?: lastAlarmId)) {
-                                // Recordatorio con alarma: se apaga sin el resumen de tiempo y noticias.
+                            if ((RingingState.alarmId.value ?: lastAlarmId).let { AlarmConstants.isEventAlarm(it) || AlarmConstants.isTimerAlarm(it) }) {
+                                // Recordatorio con alarma o temporizador: se apaga sin el resumen de tiempo y noticias.
                                 sendToService(AlarmConstants.ACTION_STOP)
                                 finish()
                             } else {

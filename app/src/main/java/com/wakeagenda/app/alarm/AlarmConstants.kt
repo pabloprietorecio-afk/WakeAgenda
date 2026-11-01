@@ -60,8 +60,14 @@ object AlarmConstants {
      * propio: este desplazamiento más el id del evento (las alarmas reales nunca llegan a tanto).
      */
     const val EVENT_ALARM_BASE = 1_000_000_000L
+    /**
+     * El temporizador suena por el mismo camino que una alarma (reto de preguntas, suspensión, aviso…) con este
+     * identificador propio; no existe en la base de datos de alarmas.
+     */
+    const val TIMER_ALARM_ID = 2_000_000_000L
+    fun isTimerAlarm(alarmId: Long): Boolean = alarmId == TIMER_ALARM_ID
     fun eventAlarmId(eventId: Long): Long = EVENT_ALARM_BASE + eventId
-    fun isEventAlarm(alarmId: Long): Boolean = alarmId >= EVENT_ALARM_BASE
+    fun isEventAlarm(alarmId: Long): Boolean = alarmId in EVENT_ALARM_BASE until TIMER_ALARM_ID
     fun eventIdOf(alarmId: Long): Long = alarmId - EVENT_ALARM_BASE
 }
 

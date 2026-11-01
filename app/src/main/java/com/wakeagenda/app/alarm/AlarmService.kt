@@ -122,11 +122,11 @@ class AlarmService : Service() {
         RingingState.set(alarmId)
         startForeground(
             AlarmConstants.NOTIFICATION_ID_RING,
-            buildNotification(alarmId, label = ""),
+            buildNotification(alarmId, label = if (AlarmConstants.isTimerAlarm(alarmId)) TimerManager.title() else ""),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK,
         )
         acquireWakeLock()
-        postWatchNotification(alarmId, label = "")
+        postWatchNotification(alarmId, label = if (AlarmConstants.isTimerAlarm(alarmId)) TimerManager.title() else "")
 
         // Con «Mostrar sobre otras apps» la pantalla del reto se abre ya, aunque la app esté cerrada.
         if (android.provider.Settings.canDrawOverlays(this)) {
@@ -142,13 +142,14 @@ class AlarmService : Service() {
         scope.launch {
             // Un evento con «Recordatorio con alarma» no tiene fila de alarma: suena con los ajustes por defecto y su título.
             val isEvent = AlarmConstants.isEventAlarm(alarmId)
-            val alarm = if (isEvent) null else withContext(Dispatchers.IO) { repository.getAlarm(alarmId) }
-            val label = if (isEvent) {
+            val isTimer = AlarmConstants.isTimerAlarm(alarmId)
+            val alarm = if (isEvent || isTimer) null else withContext(Dispatchers.IO) { repository.getAlarm(alarmId) }
+            val label = if (isTimer) TimerManager.title() else if (isEvent) {
                 withContext(Dispatchers.IO) { eventRepository.getEvent(AlarmConstants.eventIdOf(alarmId))?.title.orEmpty() }
             } else alarm?.label.orEmpty()
             // Si mientras se cargaba la alarma ya se suspendió o paró, no se vuelve a publicar el aviso ni a sonar.
             if (currentAlarmId != alarmId) return@launch
-            if (alarm != null || isEvent) {
+            if (alarm != null || isEvent || isTimer) {
                 getSystemService(android.app.NotificationManager::class.java)
                     .notify(AlarmConstants.NOTIFICATION_ID_RING, buildNotification(alarmId, label))
                 postWatchNotification(alarmId, label)
