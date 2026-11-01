@@ -82,7 +82,7 @@ class AdsManager @Inject constructor(
         }
     }
 
-    // ---------- Intersticial: pocos y solo en pausas naturales (tras guardar una alarma o un evento) ----------
+    // ---------- Intersticial: solo en pausas naturales (tras guardar una alarma o un evento, entre preguntas del Trivial) ----------
 
     private fun preloadInterstitial() {
         if (loadingInterstitial || interstitial != null || !adsEnabled.value) return
@@ -137,9 +137,55 @@ class AdsManager @Inject constructor(
         }, 350)
     }
 
+    // ---------- Trivial: un intersticial cada 5 preguntas, al pasar a la siguiente (pausa entre preguntas) ----------
+
+    /** Se llama al responder una pregunta del Trivial (el recuento sigue entre rondas: salir y volver no lo reinicia). */
+    fun onTriviaAnswered() {
+        if (!adsEnabled.value) return
+        val answered = prefs.getInt(KEY_TRIVIA, 0) + 1
+        prefs.edit().putInt(KEY_TRIVIA, answered).apply()
+        // Se tiene listo antes de la pausa para que no aparezca con retraso.
+        if (answered >= TRIVIA_QUESTIONS_PER_AD - 1) preloadInterstitial()
+    }
+
+    /**
+     * El usuario pulsa «Siguiente» / «Ver resultado». Si ya lleva [TRIVIA_QUESTIONS_PER_AD] preguntas, se muestra el
+     * intersticial y [onContinue] (pasar de pregunta) se ejecuta al cerrarlo; si no toca o no hay anuncio cargado,
+     * enseguida. Si no estaba listo, se vuelve a intentar en la siguiente pregunta.
+     */
+    fun onTriviaNext(activity: Activity, onContinue: () -> Unit) {
+        val ad = interstitial
+        val now = System.currentTimeMillis()
+        val due = adsEnabled.value && prefs.getInt(KEY_TRIVIA, 0) >= TRIVIA_QUESTIONS_PER_AD
+        if (!due || ad == null || now - lastInterstitialAt < TRIVIA_MIN_GAP_MS || activity.isFinishing) {
+            if (due) preloadInterstitial()
+            onContinue()
+            return
+        }
+        prefs.edit().putInt(KEY_TRIVIA, 0).apply()
+        lastInterstitialAt = now
+        interstitial = null
+        var continued = false
+        fun proceed() {
+            if (continued) return
+            continued = true
+            preloadInterstitial()
+            onContinue()
+        }
+        ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+            override fun onAdDismissedFullScreenContent() = proceed()
+            override fun onAdFailedToShowFullScreenContent(error: AdError) = proceed()
+        }
+        ad.show(activity)
+    }
+
     private companion object {
         const val SAVES_PER_INTERSTITIAL = 3
         const val MIN_INTERVAL_MS = 5 * 60 * 1000L
         const val KEY_SAVES = "saves_since_interstitial"
+        const val TRIVIA_QUESTIONS_PER_AD = 5
+        /** Nunca dos intersticiales seguidos: al menos 45 s entre uno y otro aunque se responda muy deprisa. */
+        const val TRIVIA_MIN_GAP_MS = 45 * 1000L
+        const val KEY_TRIVIA = "trivia_answers_since_interstitial"
     }
 }

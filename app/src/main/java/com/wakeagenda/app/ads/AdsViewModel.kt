@@ -20,4 +20,7 @@ class AdsViewModel @Inject constructor(
     fun purchase(activity: android.app.Activity) = ads.premium.purchase(activity)
     fun showPrivacyOptions(activity: android.app.Activity) = ads.consent.showPrivacyOptions(activity)
     fun onItemSaved(activity: android.app.Activity) = ads.onItemSaved(activity)
+    fun onTriviaAnswered() = ads.onTriviaAnswered()
+    fun onTriviaNext(activity: android.app.Activity?, onContinue: () -> Unit) =
+        if (activity == null) onContinue() else ads.onTriviaNext(activity, onContinue)
 }

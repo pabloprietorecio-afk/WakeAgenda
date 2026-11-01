@@ -48,6 +48,7 @@ import com.wakeagenda.app.ui.components.BigButton
 import com.wakeagenda.app.ui.components.ButtonStyle
 import com.wakeagenda.app.ui.components.SoftCard
 import com.wakeagenda.app.ui.components.TutorButton
+import com.wakeagenda.app.ui.premium.findActivity
 import com.wakeagenda.app.ui.theme.Amber
 import com.wakeagenda.app.ui.theme.Orange
 import com.wakeagenda.app.ui.theme.SuccessGreen
@@ -139,6 +140,9 @@ class TriviaViewModel @Inject constructor(
 fun TriviaScreen(onBack: () -> Unit, viewModel: TriviaViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val summary by viewModel.summary.collectAsStateWithLifecycle()
+    // Publicidad: cada 5 preguntas, un intersticial al pasar a la siguiente (nunca con Premium ni sin consentimiento).
+    val adsViewModel: com.wakeagenda.app.ads.AdsViewModel = hiltViewModel()
+    val activity = androidx.compose.ui.platform.LocalContext.current.findActivity()
     Column(
         Modifier
             .fillMaxSize()
@@ -170,7 +174,14 @@ fun TriviaScreen(onBack: () -> Unit, viewModel: TriviaViewModel = hiltViewModel(
         }
         when (state.phase) {
             TriviaPhase.MENU -> Menu(summary, viewModel::start)
-            TriviaPhase.PLAYING -> Playing(state, viewModel::answer, viewModel::next)
+            TriviaPhase.PLAYING -> Playing(
+                state,
+                onAnswer = { option ->
+                    if (state.selected == null) adsViewModel.onTriviaAnswered()
+                    viewModel.answer(option)
+                },
+                onNext = { adsViewModel.onTriviaNext(activity) { viewModel.next() } },
+            )
             TriviaPhase.RESULT -> Result(state, onAgain = { viewModel.start(state.category) }, onMenu = viewModel::backToMenu)
         }
         Spacer(Modifier.height(16.dp))

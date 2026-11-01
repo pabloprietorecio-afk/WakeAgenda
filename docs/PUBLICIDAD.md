@@ -6,6 +6,8 @@
 | Pestañas **Alarmas** y **Agenda** | Banner 320×50 sobre la barra inferior (el espacio solo se reserva si el anuncio carga) | `ads/AdViews.kt`, `ui/navigation/AppNav.kt` |
 | Pestaña **Ideas** | Anuncio nativo en forma de tarjeta, tras la 2.ª categoría | `ads/AdViews.kt`, `ui/ideas/IdeasScreen.kt` |
 | Al guardar alarma/evento | Intersticial: como máximo 1 cada 3 guardados y con 5 min de separación mínima | `ads/AdsManager.kt` |
+| **Trivial** | Intersticial cada 5 preguntas respondidas, al pulsar «Siguiente»/«Ver resultado» (la pregunta siguiente aparece al cerrarlo). Mínimo 45 s entre intersticiales; el recuento sigue entre rondas | `ads/AdsManager.kt`, `ui/trivia/TriviaScreen.kt` |
+| Ventana de búsqueda de dirección (crear/editar evento) | Banner al pie de la ventana, con la etiqueta «Publicidad» y separado del teclado | `ui/agenda/AddressSearchOverlay.kt` |
 | **Alarma sonando / aviso de evento** | **Nunca** (son otras Activity que no usan anuncios) | — |
 
 - **Premium («Sin anuncios»)**: compra única con Google Play Billing, producto `premium_sin_anuncios`. Pantalla en *Más > WakeAgenda Premium* (`ui/premium/PremiumScreen.kt`).
