@@ -15,6 +15,7 @@ import javax.inject.Inject
 class BootReceiver : BroadcastReceiver() {
 
     @Inject lateinit var rescheduleAll: RescheduleAllUseCase
+    @Inject lateinit var timer: TimerManager
 
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action
@@ -23,6 +24,7 @@ class BootReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 rescheduleAll()
+                timer.restore()
             } finally {
                 pending.finish()
             }

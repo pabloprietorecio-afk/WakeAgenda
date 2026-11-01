@@ -46,7 +46,7 @@ fun WelcomeScreen(
     val card = MaterialTheme.colorScheme.surface.copy(alpha = 0.93f)
 
     Box(Modifier.fillMaxSize()) {
-        AppBackground(Modifier.fillMaxSize()) {}
+        AppBackground(Modifier.fillMaxSize(), animated = false) {}
         WelcomeBackground(Modifier.fillMaxSize())
         Column(
             Modifier

@@ -33,6 +33,7 @@ import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -64,7 +65,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.wakeagenda.app.domain.model.Alarm
 import com.wakeagenda.app.domain.repository.AlarmRepository
+import com.wakeagenda.app.alarm.QuickTime
+import com.wakeagenda.app.alarm.TimerManager
 import com.wakeagenda.app.domain.usecase.DeleteAlarmUseCase
+import com.wakeagenda.app.domain.usecase.SaveAlarmUseCase
 import com.wakeagenda.app.domain.usecase.SetAlarmEnabledUseCase
 import com.wakeagenda.app.ui.components.BigButton
 import com.wakeagenda.app.ui.components.ButtonStyle
@@ -91,7 +95,29 @@ class AlarmListViewModel @Inject constructor(
     repository: AlarmRepository,
     private val setEnabled: SetAlarmEnabledUseCase,
     private val deleteAlarm: DeleteAlarmUseCase,
+    private val saveAlarm: SaveAlarmUseCase,
+    private val timer: TimerManager,
 ) : ViewModel() {
+
+    /** Instante en que sonará el temporizador en marcha, o null. */
+    val timerEndAt: StateFlow<Long?> = timer.endAt
+
+    fun startTimer(minutes: Int) = timer.start(minutes)
+    fun cancelTimer() = timer.cancel()
+
+    /** Alarma rápida: guarda una alarma de una sola vez que suena dentro de [minutes] y devuelve el aviso «Sonará en…». */
+    fun quickAlarm(minutes: Int, label: String, onSaved: (Alarm) -> Unit) {
+        val at = QuickTime.alarmTime(java.time.ZonedDateTime.now(), minutes)
+        val alarm = Alarm(
+            hour = at.hour, minute = at.minute, label = label,
+            repeatMode = com.wakeagenda.app.domain.model.RepeatMode.ONCE,
+            dateEpochDay = at.toLocalDate().toEpochDay(),
+        )
+        viewModelScope.launch {
+            val id = saveAlarm(alarm)
+            onSaved(alarm.copy(id = id))
+        }
+    }
 
     val alarms: StateFlow<List<Alarm>> = repository.observeAlarms()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -131,6 +157,8 @@ fun AlarmListScreen(
     val selecting = selected.isNotEmpty()
     val haptic = LocalHapticFeedback.current
     var confirmDelete by remember { mutableStateOf(false) }
+    var sheet by remember { mutableStateOf<QuickMode?>(null) }
+    val timerEnd by viewModel.timerEndAt.collectAsStateWithLifecycle()
     // Aviso temporal «Sonará en…» al activar una alarma desde el interruptor.
     var ringToast by remember { mutableStateOf<Pair<Int, String>?>(null) }
     var lastToastText by remember { mutableStateOf("") }
@@ -243,6 +271,7 @@ fun AlarmListScreen(
                 )
             }
         } else {
+            timerEnd?.let { end -> TimerRunningCard(end, onCancel = viewModel::cancelTimer) }
             BigButton(
                 text = tr("Nueva alarma", "New alarm", "Nouvelle alarme", "Neuer Wecker", "Nuova sveglia"),
                 onClick = { onEdit(-1L) },
@@ -250,8 +279,27 @@ fun AlarmListScreen(
                 style = ButtonStyle.Orange,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 12.dp),
+                    .padding(top = 12.dp),
             )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 12.dp),
+            ) {
+                BigButton(
+                    text = tr("Alarma rápida", "Quick alarm", "Alarme rapide", "Schnellwecker", "Sveglia rapida"),
+                    onClick = { sheet = QuickMode.ALARM },
+                    icon = Icons.Rounded.Alarm,
+                    style = ButtonStyle.Blue,
+                    modifier = Modifier.weight(1f),
+                )
+                BigButton(
+                    text = tr("Temporizador", "Timer", "Minuteur", "Timer", "Timer"),
+                    onClick = { sheet = QuickMode.TIMER },
+                    icon = Icons.Rounded.Timer,
+                    style = ButtonStyle.Green,
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
     }
     androidx.compose.animation.AnimatedVisibility(
@@ -271,6 +319,26 @@ fun AlarmListScreen(
                 .padding(horizontal = 22.dp, vertical = 14.dp),
         )
     }
+    }
+
+    sheet?.let { mode ->
+        QuickSheet(
+            mode = mode,
+            onDismiss = { sheet = null },
+            onStart = { minutes ->
+                sheet = null
+                if (mode == QuickMode.ALARM) {
+                    viewModel.quickAlarm(minutes, tr("Alarma rápida", "Quick alarm", "Alarme rapide", "Schnellwecker", "Sveglia rapida")) { saved ->
+                        lastToastText = saved.nextRingText()
+                        ringToast = ((ringToast?.first ?: 0) + 1) to lastToastText
+                    }
+                } else {
+                    viewModel.startTimer(minutes)
+                    lastToastText = tr("Temporizador en marcha: ${QuickTime.describe(minutes)}", "Timer started: ${QuickTime.describe(minutes)}", "Minuteur lancé : ${QuickTime.describe(minutes)}", "Timer läuft: ${QuickTime.describe(minutes)}", "Timer avviato: ${QuickTime.describe(minutes)}")
+                    ringToast = ((ringToast?.first ?: 0) + 1) to lastToastText
+                }
+            },
+        )
     }
 
     if (confirmDelete) {
@@ -586,6 +654,30 @@ private fun OverlayBanner() {
                     compact = true,
                     modifier = Modifier.weight(1f),
                 )
+            }
+        }
+    }
+}
+
+/** Cuenta atrás del temporizador en marcha, con botón para cancelarlo. */
+@Composable
+private fun TimerRunningCard(endAt: Long, onCancel: () -> Unit) {
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(endAt) {
+        while (true) {
+            now = System.currentTimeMillis()
+            kotlinx.coroutines.delay(250)
+        }
+    }
+    SoftCard(Modifier.padding(top = 8.dp), container = OrangeSoft) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            IconBadge(Icons.Rounded.Timer, tint = Color.White, background = com.wakeagenda.app.ui.theme.Orange)
+            Column(Modifier.weight(1f)) {
+                Text(tr("Temporizador", "Timer", "Minuteur", "Timer", "Timer"), style = MaterialTheme.typography.titleSmall)
+                Text(QuickTime.clock(endAt - now), style = MaterialTheme.typography.headlineMedium)
+            }
+            IconButton(onClick = onCancel) {
+                Icon(Icons.Rounded.Close, contentDescription = tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla"), modifier = Modifier.size(32.dp))
             }
         }
     }
