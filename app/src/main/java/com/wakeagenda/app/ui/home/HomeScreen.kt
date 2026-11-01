@@ -27,6 +27,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -40,8 +47,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material3.Surface
@@ -156,7 +161,11 @@ class HomeViewModel @Inject constructor(
     @dagger.hilt.android.qualifiers.ApplicationContext private val appContext: android.content.Context,
     private val radioPlayer: com.wakeagenda.app.morning.RadioPlayer,
     private val tvChannelsService: com.wakeagenda.app.tv.TvChannelsService,
+    timer: com.wakeagenda.app.alarm.TimerManager,
 ) : ViewModel() {
+
+    /** Instante en que sonará el temporizador en marcha, o null. */
+    val timerEndAt: StateFlow<Long?> = timer.endAt
 
     private val _tvChannels = MutableStateFlow<com.wakeagenda.app.tv.TvChannelsResult?>(null)
     val tvChannels: StateFlow<com.wakeagenda.app.tv.TvChannelsResult?> = _tvChannels
@@ -519,6 +528,8 @@ fun HomeScreen(
                             softWrap = false,
                             modifier = Modifier.padding(top = 4.dp),
                         )
+                        val timerEnd by viewModel.timerEndAt.collectAsStateWithLifecycle()
+                        timerEnd?.let { HomeTimerClock(it, Modifier.padding(top = 6.dp)) }
                     }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -947,5 +958,52 @@ private fun HeaderRoundButton(
         ) {
             Icon(icon, contentDescription = description, tint = Color.White, modifier = Modifier.size(size * 0.56f))
         }
+    }
+}
+
+
+/** Reloj digital del temporizador en marcha: píldora oscura con los dígitos en naranja que cuentan hacia atrás. */
+@Composable
+private fun HomeTimerClock(endAt: Long, modifier: Modifier = Modifier) {
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(endAt) {
+        while (true) {
+            now = System.currentTimeMillis()
+            // Se actualiza justo al cambiar de segundo, para que no salte ni se retrase.
+            delay(1000 - (now % 1000) + 5)
+        }
+    }
+    val remaining = (endAt - now).coerceAtLeast(0L)
+    val urgent = remaining in 1..10_000
+    val pulse = androidx.compose.animation.core.rememberInfiniteTransition(label = "timerPulse")
+    val beat by pulse.animateFloat(
+        initialValue = 1f,
+        targetValue = if (urgent) 1.08f else 1f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            androidx.compose.animation.core.tween(500),
+            androidx.compose.animation.core.RepeatMode.Reverse,
+        ),
+        label = "timerBeat",
+    )
+    Row(
+        modifier
+            .graphicsLayer { scaleX = beat; scaleY = beat }
+            .shadow(6.dp, RoundedCornerShape(50))
+            .clip(RoundedCornerShape(50))
+            .background(Brush.verticalGradient(listOf(Color(0xFF2A2F45), Color(0xFF14172A))))
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        Icon(Icons.Rounded.Timer, contentDescription = null, tint = Color(0xFFFFB066), modifier = Modifier.size(16.dp))
+        Text(
+            com.wakeagenda.app.alarm.QuickTime.clock(remaining),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+            color = if (urgent) Color(0xFFFF6B5E) else Color(0xFFFFB066),
+            maxLines = 1,
+            softWrap = false,
+        )
     }
 }
