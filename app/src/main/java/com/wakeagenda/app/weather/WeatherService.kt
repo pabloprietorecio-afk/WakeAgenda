@@ -38,6 +38,7 @@ sealed interface WeatherResult {
 @Singleton
 class WeatherService @Inject constructor(
     private val places: PlaceService,
+    private val addresses: AddressSearchService,
 ) {
     private val cache = HashMap<String, Pair<Long, ForecastData>>()
 
@@ -69,10 +70,16 @@ class WeatherService @Inject constructor(
                 lat = place.latitude
                 lon = place.longitude
             } else {
-                val found = places.search(location.substringBefore(",").trim()).firstOrNull()
+                // Dirección completa escrita a mano («Calle Mayor, 5, Madrid»): se busca entera; si no aparece,
+                // se prueba solo con la población (lo de antes de la primera coma). Un texto suelto sin números ni
+                // comas («Casa», «Oficina») no se geocodifica entero: podría dar un sitio homónimo en otro país.
+                val looksLikeAddress = location.any { it.isDigit() } || location.contains(',')
+                val exact = if (looksLikeAddress) addresses.geocode(location) else null
+                val found = exact?.let { it.latitude to it.longitude }
+                    ?: places.search(location.substringBefore(",").trim()).firstOrNull()?.let { it.latitude to it.longitude }
                     ?: return@withContext WeatherResult.LocationNotFound(location)
-                lat = found.latitude
-                lon = found.longitude
+                lat = found.first
+                lon = found.second
             }
             val data = load(lat, lon) ?: return@withContext WeatherResult.NetworkError
             val day = data.day(date) ?: return@withContext WeatherResult.OutOfRange

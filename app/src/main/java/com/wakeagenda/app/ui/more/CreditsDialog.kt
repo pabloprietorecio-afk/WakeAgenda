@@ -68,6 +68,17 @@ private val CREDITS: List<Credit> get() = listOf(
         listOf("openstreetmap.org/copyright" to "https://www.openstreetmap.org/copyright"),
     ),
     Credit(
+        "Photon (komoot)",
+        tr(
+            "Sugerencias de direcciones mientras escribes, con datos de OpenStreetMap.",
+            "Address suggestions as you type, with OpenStreetMap data.",
+            "Suggestions d’adresses pendant la saisie, avec les données d’OpenStreetMap.",
+            "Adressvorschläge beim Tippen, mit Daten von OpenStreetMap.",
+            "Suggerimenti di indirizzi mentre scrivi, con dati di OpenStreetMap.",
+        ),
+        listOf("photon.komoot.io" to "https://photon.komoot.io/"),
+    ),
+    Credit(
         "MET Norway",
         tr(
             "Datos meteorológicos del Instituto Meteorológico de Noruega (MET Norway), bajo licencia CC BY 4.0.",

@@ -39,6 +39,8 @@ import com.wakeagenda.app.ui.components.AppBackground
 import com.wakeagenda.app.ui.components.BigButton
 import com.wakeagenda.app.ui.components.ButtonStyle
 import com.wakeagenda.app.ui.components.IconBadge
+import com.wakeagenda.app.ui.components.NavDestination
+import com.wakeagenda.app.ui.components.NavigateButton
 import com.wakeagenda.app.ui.components.SoftCard
 import com.wakeagenda.app.ui.components.style
 import com.wakeagenda.app.ui.theme.Amber
@@ -129,8 +131,23 @@ fun EventPopupScreen(event: Event?, onDismiss: () -> Unit, onOpen: () -> Unit, o
                     Spacer(Modifier.height(14.dp))
                     InfoLine(Icons.Rounded.Schedule, whenText, style.accent)
                     if (event.location.isNotBlank()) {
-                        Spacer(Modifier.height(6.dp))
-                        InfoLine(Icons.Rounded.LocationOn, event.location, style.accent)
+                        Spacer(Modifier.height(10.dp))
+                        // Dirección y, al lado, la brújula para ir con Google Maps, Waze u otra app.
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.LocationOn, contentDescription = null, tint = style.accent)
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                event.location,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
+                            Spacer(Modifier.width(12.dp))
+                            NavigateButton(
+                                destination = NavDestination(event.location, event.latitude, event.longitude),
+                                size = 56.dp,
+                            )
+                        }
                     }
                 }
             }
