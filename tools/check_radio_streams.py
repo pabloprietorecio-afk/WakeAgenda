@@ -16,7 +16,8 @@ def stream_urls(text: str) -> list[str]:
     urls = []
     for aac, mp3 in re.findall(r'streamTheWorld\("([A-Z0-9_]+)",\s*"([A-Z0-9_]+)"\)', text):
         urls += [f"{STW}{aac}.aac", f"{STW}{mp3}.mp3"]
-    urls += re.findall(r'"(https://[^"]+\.(?:mp3|aac|m3u8)[^"]*)"', text)
+    # Direcciones escritas tal cual (no la plantilla con «$» de streamTheWorld).
+    urls += [u for u in re.findall(r'"(https://[^"]+\.(?:mp3|aac|m3u8)[^"]*)"', text) if "$" not in u]
     return list(dict.fromkeys(urls))
 
 
