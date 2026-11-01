@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -253,28 +252,17 @@ fun SoftCard(
     ) { content() }
 }
 
-/**
- * Fondo de pantalla: degradado muy suave del azul cielo a un blanco cálido y, encima, las escenas pastel animadas de
- * la bienvenida (más tenues para no estorbar a la lectura). [animated] = false deja solo el degradado.
- */
+/** Fondo de pantalla: degradado muy suave del azul cielo a un blanco cálido. */
 @Composable
-fun AppBackground(modifier: Modifier = Modifier, animated: Boolean = true, content: @Composable () -> Unit) {
+fun AppBackground(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val tint = if (LocalDarkTheme.current) Color(0xFF16101F) else Color(0xFFFFF4EA)
     Box(
         modifier = modifier.background(
             Brush.verticalGradient(listOf(colors.background, lerp(colors.background, tint, 0.55f))),
         ),
-    ) {
-        if (animated) {
-            com.wakeagenda.app.ui.welcome.WelcomeBackground(Modifier.fillMaxSize(), intensity = BACKGROUND_INTENSITY)
-        }
-        content()
-    }
+    ) { content() }
 }
-
-/** Cuánto se ve el fondo animado en las pantallas de uso diario (1 = como en la bienvenida). */
-private const val BACKGROUND_INTENSITY = 0.55f
 
 /** Icono dentro de un círculo de color suave. */
 @Composable

@@ -58,7 +58,7 @@ private const val SCENE_VISIBLE = SCENE_SECONDS * 1.4f
  * Es discreto a propósito: casi transparente y sin contrastes fuertes, para no molestar a la lectura.
  */
 @Composable
-fun WelcomeBackground(modifier: Modifier = Modifier, intensity: Float = 1f) {
+fun WelcomeBackground(modifier: Modifier = Modifier) {
     val dark = LocalDarkTheme.current
     val transition = rememberInfiniteTransition(label = "welcomeBackground")
     val time = transition.animateFloat(
@@ -71,7 +71,7 @@ fun WelcomeBackground(modifier: Modifier = Modifier, intensity: Float = 1f) {
         label = "welcomeTime",
     )
     // En oscuro se baja la intensidad para que los pasteles brillen sin deslumbrar.
-    val strength = (if (dark) 0.34f else 0.95f) * intensity
+    val strength = if (dark) 0.34f else 0.95f
 
     Canvas(modifier) {
         val t = time.value
