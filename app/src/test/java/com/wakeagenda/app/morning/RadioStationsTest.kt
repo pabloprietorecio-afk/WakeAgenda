@@ -40,4 +40,27 @@ class RadioStationsTest {
             }
         }
     }
+
+    @Test
+    fun los40FamilyHasItsOwnOfficialStreams() {
+        val spain = RadioStations.forCountry("ES")!!
+        val names = listOf("LOS40", "LOS40 Classic", "LOS40 Dance", "LOS40 Urban")
+        names.forEach { name ->
+            val station = spain.singleOrNull { it.name == name }
+            assertTrue("Falta $name", station != null)
+            assertTrue("$name sin emisión oficial", station!!.streams.isNotEmpty())
+            assertTrue(station.streams.all { it.startsWith("https://") })
+        }
+        // Cada una con su propia emisión: «LOS40» no puede compartir dirección con «LOS40 Classic».
+        val all = names.flatMap { n -> spain.first { it.name == n }.streams }
+        assertEquals(all.size, all.toSet().size)
+    }
+
+    @Test
+    fun stationNamesMatchOnlyTheSameStation() {
+        assertTrue(sameStationName("LOS40", "Los 40"))
+        assertTrue(sameStationName("Radio Clásica", "radio clasica"))
+        assertTrue(!sameStationName("LOS40 Classic", "LOS40"))
+        assertTrue(!sameStationName("LOS40 Dance", "LOS40"))
+    }
 }

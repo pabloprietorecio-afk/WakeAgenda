@@ -14,6 +14,26 @@ data class RadioStation(
     val kind: RadioKind = RadioKind.Music,
     /** País (ISO) en cuyo directorio se busca la emisión. */
     val country: String = "ES",
+    /**
+     * Emisiones oficiales conocidas (https), que se prueban antes de buscar en el directorio. Sirven para emisoras con
+     * nombres parecidos («LOS40» y «LOS40 Classic»), donde el directorio podría devolver la que no es.
+     */
+    val streams: List<String> = emptyList(),
+)
+
+/** Mismo nombre sin contar mayúsculas, tildes, espacios ni signos («Los 40» = «LOS40», pero no «LOS40 Classic»). */
+internal fun sameStationName(a: String, b: String): Boolean = stationKey(a) == stationKey(b)
+
+private fun stationKey(text: String): String =
+    java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD)
+        .replace(Regex("\\p{M}"), "")
+        .lowercase(java.util.Locale.ROOT)
+        .filter { it.isLetterOrDigit() }
+
+/** Emisión de StreamTheWorld (PRISA): AAC y MP3 de un mismo indicativo, según la lista de TDTChannels. */
+private fun streamTheWorld(aac: String, mp3: String) = listOf(
+    "https://playerservices.streamtheworld.com/api/livestream-redirect/$aac.aac",
+    "https://playerservices.streamtheworld.com/api/livestream-redirect/$mp3.mp3",
 )
 
 /** Emisoras principales por país: España, Francia, Alemania e Italia. Para el resto devuelve null. */
@@ -74,7 +94,31 @@ object RadioStations {
             "Musique\u00A0: les tubes du moment",
             "Musik: aktuelle Hits",
             "Musica: i successi del momento",
-        ), "https://los40.com/", "LOS40", RadioKind.Music),
+        ), "https://los40.com/", "LOS40", RadioKind.Music, streams = streamTheWorld("LOS40AAC", "LOS40")),
+        RadioStation("LOS40 Classic", tr(
+            "Éxitos de LOS40 de otras décadas",
+            "LOS40 hits from past decades",
+            "Les tubes de LOS40 des décennies passées",
+            "LOS40-Hits vergangener Jahrzehnte",
+            "Successi di LOS40 dei decenni passati",
+        ), "https://los40.com/los40_classic/", "LOS40 Classic", RadioKind.Music,
+            streams = streamTheWorld("LOS40_CLASSICAAC", "LOS40_CLASSIC")),
+        RadioStation("LOS40 Dance", tr(
+            "Música dance y electrónica",
+            "Dance and electronic music",
+            "Musique dance et électronique",
+            "Dance- und elektronische Musik",
+            "Musica dance ed elettronica",
+        ), "https://los40.com/los40_dance/", "LOS40 Dance", RadioKind.Music,
+            streams = streamTheWorld("LOS40_DANCEAAC", "LOS40_DANCE")),
+        RadioStation("LOS40 Urban", tr(
+            "Música urbana: reguetón, hip hop y R&B",
+            "Urban music: reggaeton, hip hop and R&B",
+            "Musique urbaine\u00A0: reggaeton, hip-hop et R&B",
+            "Urban Music: Reggaeton, Hip-Hop und R&B",
+            "Musica urban: reggaeton, hip hop e R&B",
+        ), "https://los40.com/los40_urban/", "LOS40 Urban", RadioKind.Music,
+            streams = streamTheWorld("LOS40_URBANAAC", "LOS40_URBAN")),
         RadioStation("Cadena 100", tr(
             "Música en español",
             "Spanish-language music",

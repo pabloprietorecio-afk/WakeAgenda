@@ -1,0 +1,23 @@
+name: Comprobar emisiones de radio
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - 'fase-*'
+    paths:
+      - 'app/src/main/java/com/wakeagenda/app/morning/RadioStations.kt'
+      - 'tools/check_radio_streams.py'
+      - '.github/workflows/check-radio-streams.yml'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Comprobar que las emisiones oficiales responden con audio por https
+        run: python tools/check_radio_streams.py

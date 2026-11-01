@@ -92,7 +92,9 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
         // Servicio en primer plano: la radio sigue con el móvil bloqueado o en otra app.
         RadioService.start(context)
         job = scope.launch {
-            val urls = cache["${station.country}:${station.search}"] ?: withContext(Dispatchers.IO) { findStreams(station.search, station.country) }
+            // Primero las emisiones oficiales conocidas; después, como respaldo, las del directorio.
+            val urls = cache["${station.country}:${station.search}"]
+                ?: (station.streams + withContext(Dispatchers.IO) { findStreams(station.search, station.country) }).distinct()
             if (urls.isEmpty()) {
                 _state.value = RadioState(station.name, RadioStatus.Error, tr(
                     "No he encontrado la emisión de esta emisora.",
@@ -173,15 +175,18 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
                 conn.setRequestProperty("User-Agent", "WakeAgenda/1.0")
                 if (conn.responseCode != 200) continue
                 val arr = JSONArray(conn.inputStream.bufferedReader().use { it.readText() })
-                val out = ArrayList<String>()
+                val exact = ArrayList<String>()
+                val partial = ArrayList<String>()
                 for (i in 0 until arr.length()) {
                     val o = arr.getJSONObject(i)
                     val url = o.optString("url_resolved").ifBlank { o.optString("url") }
                     val name = o.optString("name")
                     val nameMatches = name.contains(query, ignoreCase = true) || name.contains(wanted, ignoreCase = true)
-                    if (o.optInt("lastcheckok", 0) == 1 && url.startsWith("https://") && nameMatches) out += url
+                    if (o.optInt("lastcheckok", 0) != 1 || !url.startsWith("https://") || !nameMatches) continue
+                    if (sameStationName(name, wanted)) exact += url else partial += url
                 }
-                return out
+                // Si hay emisoras con el nombre exacto, solo esas: «LOS40» no debe sonar como «LOS40 Classic».
+                return exact.ifEmpty { partial }
             } catch (_: Exception) {
                 // se prueba el siguiente servidor
             }

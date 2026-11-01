@@ -32,11 +32,11 @@ private val CREDITS: List<Credit> get() = listOf(
     Credit(
         "TDTChannels",
         tr(
-            "Lista de canales de TV y guía de programación.\n© 2023-2026 TDTChannels. Licencia Apache 2.0.",
-            "TV channel list and programme guide.\n© 2023-2026 TDTChannels. Apache 2.0 licence.",
-            "Liste des chaînes et guide des programmes.\n© 2023-2026 TDTChannels. Licence Apache 2.0.",
-            "TV-Senderliste und Programmführer.\n© 2023-2026 TDTChannels. Apache-2.0-Lizenz.",
-            "Elenco dei canali TV e guida ai programmi.\n© 2023-2026 TDTChannels. Licenza Apache 2.0.",
+            "Lista de canales de TV, guía de programación y emisiones de radio.\n© 2023-2026 TDTChannels. Licencia Apache 2.0.",
+            "TV channel list, programme guide and radio streams.\n© 2023-2026 TDTChannels. Apache 2.0 licence.",
+            "Liste des chaînes, guide des programmes et flux radio.\n© 2023-2026 TDTChannels. Licence Apache 2.0.",
+            "TV-Senderliste, Programmführer und Radio-Streams.\n© 2023-2026 TDTChannels. Apache-2.0-Lizenz.",
+            "Elenco dei canali TV, guida ai programmi e stream radio.\n© 2023-2026 TDTChannels. Licenza Apache 2.0.",
         ),
         listOf(
             "tdtchannels.com" to "https://www.tdtchannels.com/",
