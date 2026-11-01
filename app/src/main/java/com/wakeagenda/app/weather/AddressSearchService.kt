@@ -10,6 +10,8 @@ import com.wakeagenda.app.i18n.AppLanguage
 import com.wakeagenda.app.i18n.LanguageManager
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -73,6 +75,7 @@ class AddressSearchService @Inject constructor(
     @ApplicationContext private val context: Context,
     private val prefs: UserPrefs,
 ) {
+    private val localityCache = HashMap<String, Pair<Double, Double>>()
     private val cache = object : LinkedHashMap<String, List<AddressSuggestion>>(32, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<AddressSuggestion>>?): Boolean = size > 30
     }
@@ -83,22 +86,89 @@ class AddressSearchService @Inject constructor(
         val key = LanguageManager.currentOrDefault().name + "|" + searchKey(q)
         synchronized(cache) { cache[key] }?.let { return@withContext AddressSearchResult(it) }
 
-        val osm = try {
-            photonSearch(q)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            null
-        }
-        val wantsNumber = q.any { it.isDigit() }
-        val osmHasNumber = osm.orEmpty().any { it.kind == AddressKind.ADDRESS }
-        val device = if (osm.isNullOrEmpty() || (wantsNumber && !osmHasNumber)) geocoder(q, 5) else emptyList()
+        val parsed = AddressQueries.parse(q)
+        val variants = AddressQueries.variants(q, parsed)
+        val wantsNumber = parsed.number.isNotBlank()
 
-        // Con número de portal, primero las direcciones exactas del Geocoder si OpenStreetMap no las tiene.
-        val merged = if (wantsNumber && !osmHasNumber) device + osm.orEmpty() else osm.orEmpty() + device
-        val items = merged.distinctBy { searchKey(it.fullAddress) }.take(MAX_RESULTS)
-        if (items.isNotEmpty()) synchronized(cache) { cache[key] = items }
-        AddressSearchResult(items, offline = osm == null && device.isEmpty())
+        coroutineScope {
+            // La localidad escrita («…, Córdoba») sitúa la búsqueda allí en vez de en la ciudad del usuario.
+            val bias = async { if (parsed.locality.isNotBlank()) localityCenter(parsed.locality) else null }
+            // El Geocoder del sistema (datos de Google) entiende bien «Nogal 8, Córdoba»; con número se consulta siempre.
+            val device = async { if (wantsNumber) variants.flatMap { geocoder(it, 4) } else emptyList() }
+
+            val center = bias.await()
+            var osm: List<AddressSuggestion>? = try {
+                photonSearch(variants.first(), center = center)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+            // Si no sale ninguna calle con ese nombre, se prueba con «Calle …» delante.
+            val key1 = parsed.keyWord
+            fun hasStreet(list: List<AddressSuggestion>?) = key1.isEmpty() || list.orEmpty().any {
+                (it.kind == AddressKind.ADDRESS || it.kind == AddressKind.STREET) && AddressQueries.fold(it.title).contains(key1)
+            }
+            if (!hasStreet(osm) && variants.size > 1) {
+                val extra = try {
+                    photonSearch(variants[1], center = center)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    emptyList()
+                }
+                osm = osm.orEmpty() + extra
+            }
+            val deviceItems = device.await()
+            val items = rank(osm.orEmpty(), deviceItems, parsed, center)
+            if (items.isNotEmpty()) synchronized(cache) { cache[key] = items }
+            AddressSearchResult(items, offline = osm == null && deviceItems.isEmpty())
+        }
+    }
+
+    /**
+     * Orden final: con número de portal, primero las direcciones exactas (Google, luego OpenStreetMap), después las
+     * calles con el número añadido («Calle El Nogal, 8») y el resto; las de la localidad escrita van antes.
+     */
+    private fun rank(
+        osm: List<AddressSuggestion>,
+        device: List<AddressSuggestion>,
+        parsed: ParsedAddress,
+        center: Pair<Double, Double>?,
+    ): List<AddressSuggestion> {
+        val wantsNumber = parsed.number.isNotBlank()
+        val streets = if (wantsNumber) (osm + device).filter { it.kind == AddressKind.STREET }.map { withNumber(it, parsed.number) } else emptyList()
+        val exact = (device + osm).filter { it.kind == AddressKind.ADDRESS }
+        val rest = (osm + device).filter { it.kind != AddressKind.ADDRESS }
+        val ordered = if (wantsNumber) exact + streets + rest else osm + device
+        val locality = AddressQueries.fold(parsed.locality)
+        val inLocality = { s: AddressSuggestion ->
+            locality.isNotEmpty() && (AddressQueries.fold(s.city).contains(locality) || AddressQueries.fold(s.fullAddress).contains(locality))
+        }
+        val distinct = ordered.distinctBy { searchKey(it.title) + "|" + searchKey(it.city) }
+        // Estable: las de la localidad escrita primero; si no se escribió, las más cercanas al centro de búsqueda.
+        val sorted = if (locality.isNotEmpty()) distinct.sortedBy { if (inLocality(it)) 0 else 1 } else distinct
+        return sorted.take(MAX_RESULTS)
+    }
+
+    /** Una calle sin número de portal en OpenStreetMap se ofrece igualmente con el número que escribió el usuario. */
+    private fun withNumber(street: AddressSuggestion, number: String): AddressSuggestion {
+        val cc = street.countryCode
+        val title = formatStreet(street.title, number, cc)
+        val full = street.fullAddress.replaceFirst(street.title, title)
+        return street.copy(title = title, fullAddress = full, kind = AddressKind.ADDRESS)
+    }
+
+    /** Centro de una población (para sesgar la búsqueda de calles hacia ella). */
+    private suspend fun localityCenter(name: String): Pair<Double, Double>? {
+        val k = searchKey(name)
+        synchronized(localityCache) { localityCache[k] }?.let { return it.takeIf { c -> c.first != 0.0 || c.second != 0.0 } }
+        val found = runCatching { photonSearch(name, limit = 3, center = null, bias = false) }.getOrNull()
+            ?.firstOrNull { it.kind == AddressKind.CITY }
+            ?.let { it.latitude to it.longitude }
+            ?: geocoder(name, 1).firstOrNull()?.let { it.latitude to it.longitude }
+        synchronized(localityCache) { localityCache[k] = found ?: (0.0 to 0.0) }
+        return found
     }
 
     /** Coordenadas de un texto libre (lo que el usuario escribió tal cual): primero el Geocoder, luego Photon. */
@@ -127,11 +197,19 @@ class AddressSearchService @Inject constructor(
 
     // ---------------------------------------------------------------- Photon (OpenStreetMap)
 
-    private fun photonSearch(q: String, limit: Int = 10): List<AddressSuggestion> {
-        val bias = prefs.homePlace.value?.let {
-            "&lat=" + String.format(Locale.US, "%.4f", it.latitude) + "&lon=" + String.format(Locale.US, "%.4f", it.longitude)
+    private fun photonSearch(
+        q: String,
+        limit: Int = 10,
+        center: Pair<Double, Double>? = null,
+        /** false: sin sesgo de cercanía (para buscar una población por su nombre). */
+        bias: Boolean = true,
+    ): List<AddressSuggestion> {
+        // Sesgo: la localidad escrita si hay; si no, la ciudad del usuario.
+        val point = center ?: if (bias) prefs.homePlace.value?.let { it.latitude to it.longitude } else null
+        val biasParams = point?.let {
+            "&lat=" + String.format(Locale.US, "%.4f", it.first) + "&lon=" + String.format(Locale.US, "%.4f", it.second)
         }.orEmpty()
-        val base = "$PHOTON/api/?q=" + URLEncoder.encode(q, "UTF-8") + "&limit=$limit" + bias
+        val base = "$PHOTON/api/?q=" + URLEncoder.encode(q, "UTF-8") + "&limit=$limit" + biasParams
         val lang = photonLanguage()
         val json = if (lang != null) {
             // Si el servidor no admite el idioma, se repite sin él (devuelve los nombres locales).

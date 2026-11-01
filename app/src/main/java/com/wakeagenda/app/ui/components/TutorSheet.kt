@@ -1,5 +1,8 @@
 package com.wakeagenda.app.ui.components
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -32,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -42,6 +47,7 @@ import com.wakeagenda.app.i18n.tr
 import com.wakeagenda.app.tutor.TutorResult
 import com.wakeagenda.app.tutor.TutorService
 import com.wakeagenda.app.tutor.TutorTopics
+import kotlinx.coroutines.delay
 
 /**
  * Icono de tutor: abre una ficha con quién o qué es el tema de la pregunta (personaje, hecho, libro, película…).
@@ -60,13 +66,29 @@ fun TutorButton(
 ) {
     if (TutorTopics.candidates(question).isEmpty()) return
     var open by remember(question.text) { mutableStateOf(false) }
+    // Un temblor suave y breve, repetido cada pocos segundos, para llamar la atención hasta que se abre la ficha.
+    var seen by remember(question.text) { mutableStateOf(false) }
+    val shake = remember(question.text) { Animatable(0f) }
+    LaunchedEffect(question.text, seen) {
+        if (seen) {
+            shake.snapTo(0f)
+            return@LaunchedEffect
+        }
+        delay(900)
+        while (true) {
+            for (target in listOf(-9f, 9f, -7f, 7f, -4f, 4f, 0f)) shake.animateTo(target, tween(55, easing = LinearEasing))
+            delay(3_500)
+        }
+    }
     IconButton(
         onClick = {
             open = true
+            seen = true
             onOpenChange(true)
         },
         modifier = modifier
             .size(52.dp)
+            .graphicsLayer { rotationZ = shake.value }
             .semantics { contentDescription = tr(
                 "Tutor: qué o quién es el tema de la pregunta",
                 "Tutor: who or what the question is about",

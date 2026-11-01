@@ -17,10 +17,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.TextButton
 import com.wakeagenda.app.ui.alarms.SelectionMark
 import com.wakeagenda.app.ui.components.IconActionButton
+import com.wakeagenda.app.ui.components.NavDestination
+import com.wakeagenda.app.ui.components.NavigateButton
 import com.wakeagenda.app.ui.theme.ErrorRed
 import com.wakeagenda.app.ui.theme.Orange
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -191,7 +194,17 @@ private fun EventDetailBody(event: Event) {
         }
         Text(event.title, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
         DetailLine(Icons.Rounded.AccessTime, "${date.longLabel()} · ${event.timeRange()}", accent)
-        if (event.location.isNotBlank()) DetailLine(Icons.Rounded.Place, event.location, accent)
+        if (event.location.isNotBlank()) {
+            // Dirección y, al lado, la brújula para ir con Google Maps, Waze u otra app.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { DetailLine(Icons.Rounded.Place, event.location, accent) }
+                Spacer(Modifier.width(10.dp))
+                NavigateButton(
+                    destination = NavDestination(event.location, event.latitude, event.longitude),
+                    size = 56.dp,
+                )
+            }
+        }
         Recurrence.describe(event.repeat, event.repeatEvery, firstDate(event), event.repeatUntilEpochDay)
             ?.let { DetailLine(Icons.Rounded.Repeat, it, accent) }
         DetailLine(
