@@ -27,7 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.Attractions
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material3.Icon
@@ -105,7 +105,7 @@ private val tabs: List<Tab> get() = listOf(
     Tab(Routes.HOME, tr("Inicio", "Home", "Accueil", "Start", "Home"), Icons.Rounded.Home) { Orange },
     Tab(Routes.ALARMS, tr("Alarmas", "Alarms", "Alarmes", "Wecker", "Sveglie"), Icons.Rounded.Alarm) { Orange },
     Tab(Routes.AGENDA, tr("Agenda", "Agenda", "Agenda", "Agenda", "Agenda"), Icons.Rounded.CalendarMonth) { Blue },
-    Tab(Routes.IDEAS, tr("Ideas", "Ideas", "Idées", "Ideen", "Idee"), Icons.Rounded.Lightbulb) { Amber },
+    Tab(Routes.IDEAS, tr("Ocio", "Leisure", "Loisirs", "Freizeit", "Svago"), Icons.Rounded.Attractions) { Amber },
     Tab(Routes.TRIVIA, tr("Trivial", "Trivia", "Quiz", "Quiz", "Quiz"), Icons.Rounded.SportsEsports) { Violet },
     Tab(Routes.MORE, tr("Ajustes", "Settings", "Réglages", "Optionen", "Opzioni"), Icons.Rounded.Settings) { Orange },
 )

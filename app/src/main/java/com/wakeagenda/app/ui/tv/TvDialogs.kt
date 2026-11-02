@@ -2,7 +2,44 @@ package com.wakeagenda.app.ui.tv
 
 import com.wakeagenda.app.i18n.tr
 import com.wakeagenda.app.ui.components.scrollWithBar
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.rounded.AspectRatio
+import androidx.compose.material.icons.rounded.ZoomOutMap
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCompositionContext
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.activity.ComponentDialog
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.media3.ui.AspectRatioFrameLayout
+import android.content.Context
+import android.content.res.Configuration
+import android.graphics.drawable.ColorDrawable
+import android.os.Handler
+import android.os.Looper
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
+import com.wakeagenda.app.ui.premium.findActivity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,7 +51,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -27,7 +63,6 @@ import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,7 +80,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import android.content.Intent
 import android.net.Uri
 import androidx.media3.common.AudioAttributes
@@ -221,31 +255,95 @@ fun TvDialog(
     }
 }
 
-/** Reproductor de un canal a pantalla completa; si una emisión falla prueba la siguiente del canal. */
-@Composable
-private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: () -> Unit, onClose: () -> Unit) {
-    val context = LocalContext.current
-    val landscape = androidx.compose.ui.platform.LocalConfiguration.current.orientation ==
-        android.content.res.Configuration.ORIENTATION_LANDSCAPE
-    val player = remember(channel.name) {
-        ExoPlayer.Builder(context)
+/**
+ * Mantiene vivo el reproductor mientras se gira el móvil: al girar, Android recrea la pantalla y, sin esto,
+ * el canal se cortaba y volvía a «Conectando…». Se crea con el contexto de la aplicación (no retiene ninguna
+ * pantalla) y se libera al cerrar el canal; si tras un giro nadie lo recoge en unos segundos, se libera solo.
+ */
+private object TvPlayerHolder {
+    private var channelName: String? = null
+    private var player: ExoPlayer? = null
+
+    /** Emisiones del canal que quedan por probar si la actual falla. */
+    val pending = ArrayDeque<String>()
+
+    /** Aviso cuando ya no queda ninguna emisión que probar (sobrevive al giro). */
+    var failure: String? = null
+
+    private val handler = Handler(Looper.getMainLooper())
+    private val releaseIfOrphan = Runnable { release() }
+
+    /** El reproductor del canal y si es nuevo (hay que empezar a reproducir) o sigue del giro anterior. */
+    fun acquire(context: Context, channel: TvChannel): Pair<ExoPlayer, Boolean> {
+        handler.removeCallbacks(releaseIfOrphan)
+        val current = player
+        if (current != null && channelName == channel.name) return current to false
+        release()
+        val created = ExoPlayer.Builder(context.applicationContext)
             .setAudioAttributes(
                 AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(),
                 true,
             )
             .setHandleAudioBecomingNoisy(true)
             .build()
+        player = created
+        channelName = channel.name
+        pending.addAll(channel.urls)
+        return created to true
     }
-    var message by remember(channel.name) { mutableStateOf<String?>(tr("Conectando…", "Connecting…", "Connexion…", "Verbinde …", "Connessione…")) }
-    var failed by remember(channel.name) { mutableStateOf(false) }
+
+    /** La pantalla se está recreando por un giro: se conserva el canal para la nueva. */
+    fun keepForRotation() {
+        handler.removeCallbacks(releaseIfOrphan)
+        handler.postDelayed(releaseIfOrphan, 5_000)
+    }
+
+    fun release() {
+        handler.removeCallbacks(releaseIfOrphan)
+        player?.release()
+        player = null
+        channelName = null
+        pending.clear()
+        failure = null
+    }
+}
+
+/**
+ * Reproductor de un canal en una ventana propia que ocupa TODA la pantalla del móvil (también la zona de la
+ * cámara y las barras del sistema). En horizontal es inmersivo: se ocultan las barras y el vídeo llega a los
+ * bordes; deslizando desde el borde vuelven a aparecer. Si una emisión falla prueba la siguiente del canal.
+ *
+ * No usa el Dialog de Compose: su ventana se dimensiona como un diálogo flotante y, en horizontal con Android 15
+ * o posterior, quedaba más alta que la zona visible, de modo que se perdía la parte de abajo del vídeo.
+ */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+@Composable
+private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: () -> Unit, onClose: () -> Unit) {
+    val context = LocalContext.current
+    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val (player, isNew) = remember(channel.name) { TvPlayerHolder.acquire(context, channel) }
+    val connecting = tr("Conectando…", "Connecting…", "Connexion…", "Verbinde …", "Connessione…")
+    var failed by remember(channel.name) { mutableStateOf(TvPlayerHolder.failure != null) }
+    var message by remember(channel.name) {
+        mutableStateOf(TvPlayerHolder.failure ?: if (!isNew && player.playbackState == Player.STATE_READY) null else connecting)
+    }
+    // Los controles propios (nombre, llenar pantalla, cerrar) aparecen y se ocultan a la vez que los del vídeo.
+    var controlsVisible by remember { mutableStateOf(true) }
+    // En horizontal: ver la imagen entera (con franjas negras si hace falta) o llenar toda la pantalla recortando bordes.
+    var fillScreen by rememberSaveable { mutableStateOf(false) }
+
     DisposableEffect(player) {
-        val queue = ArrayDeque(channel.urls)
         fun next(): Boolean {
-            val url = queue.removeFirstOrNull() ?: return false
+            val url = TvPlayerHolder.pending.removeFirstOrNull() ?: return false
             player.setMediaItem(MediaItem.fromUri(url))
             player.playWhenReady = true
             player.prepare()
             return true
+        }
+        fun fail(text: String) {
+            failed = true
+            message = text
+            TvPlayerHolder.failure = text
         }
         val listener = object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
@@ -258,45 +356,53 @@ private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: 
 
             override fun onPlayerError(error: PlaybackException) {
                 if (next()) return
-                failed = true
-                message = tr(
+                fail(tr(
                     "No he podido reproducir este canal ahora mismo. (${error.errorCodeName})",
                     "Could not play this channel right now. (${error.errorCodeName})",
                     "Impossible de lire cette chaîne pour le moment. (${error.errorCodeName})",
                     "Dieser Sender kann gerade nicht abgespielt werden. (${error.errorCodeName})",
                     "Impossibile riprodurre questo canale al momento. (${error.errorCodeName})",
-                )
+                ))
             }
         }
         player.addListener(listener)
-        if (!next()) {
-            failed = true
-            message = tr(
+        if (isNew && !next()) {
+            fail(tr(
                 "Este canal no tiene emisión disponible.",
                 "This channel has no stream available.",
                 "Aucun flux n’est disponible pour cette chaîne.",
                 "Für diesen Sender ist kein Stream verfügbar.",
                 "Questo canale non ha uno stream disponibile.",
-            )
+            ))
         }
         onDispose {
             player.removeListener(listener)
-            player.release()
+            // Al girar el móvil la pantalla se recrea: el canal sigue sonando y la nueva ventana lo retoma.
+            if (context.findActivity()?.isChangingConfigurations == true) TvPlayerHolder.keepForRotation() else TvPlayerHolder.release()
         }
     }
-    val exo = player
-    Dialog(
-        onDismissRequest = onClose,
-        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false),
-    ) {
+
+    FullScreenWindow(immersive = landscape, onClose = onClose) {
         Box(Modifier.fillMaxSize().background(Color.Black)) {
             AndroidView(
-                modifier = Modifier.fillMaxSize(),
+                // En vertical el vídeo y su barra de control no se meten bajo las barras del sistema;
+                // en horizontal (inmersivo) el vídeo llega hasta los bordes.
+                modifier = if (landscape) Modifier.fillMaxSize() else Modifier.fillMaxSize().safeDrawingPadding(),
                 factory = { ctx ->
                     PlayerView(ctx).apply {
-                        this.player = exo
+                        this.player = player
                         useController = true
                         keepScreenOn = true
+                        setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { visibility ->
+                            controlsVisible = visibility == View.VISIBLE
+                        })
+                    }
+                },
+                update = { view ->
+                    view.resizeMode = if (landscape && fillScreen) {
+                        AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                    } else {
+                        AspectRatioFrameLayout.RESIZE_MODE_FIT
                     }
                 },
             )
@@ -307,10 +413,11 @@ private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: 
                 }
             }
             // En horizontal (pantalla completa) la TV es Premium: el canal sigue sonando detrás del aviso.
-            if (landscape && !isPremium) {
+            val premiumGate = landscape && !isPremium
+            if (premiumGate) {
                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.6f)), contentAlignment = Alignment.Center) {
                     Column(
-                        Modifier.padding(horizontal = 32.dp),
+                        Modifier.safeDrawingPadding().padding(horizontal = 32.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
@@ -348,17 +455,135 @@ private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: 
                     }
                 }
             }
-            Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(channel.name, color = Color.White, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).padding(start = 8.dp))
-                IconButton(onClick = onClose) {
-                    Icon(Icons.Rounded.Close, tr(
-                        "Cerrar el canal",
-                        "Close the channel",
-                        "Fermer la chaîne",
-                        "Sender schließen",
-                        "Chiudi il canale",
-                    ), tint = Color.White, modifier = Modifier.size(30.dp))
+            AnimatedVisibility(
+                visible = controlsVisible || message != null || premiumGate,
+                enter = fadeIn(),
+                exit = fadeOut(),
+                modifier = Modifier.align(Alignment.TopCenter),
+            ) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.7f), Color.Transparent)))
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+                        .padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 20.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(
+                        channel.name,
+                        color = Color.White,
+                        style = MaterialTheme.typography.titleLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (landscape && isPremium) {
+                        OverlayPill(
+                            icon = if (fillScreen) Icons.Rounded.AspectRatio else Icons.Rounded.ZoomOutMap,
+                            label = if (fillScreen) {
+                                tr("Ver entera", "Show all", "Voir en entier", "Ganz zeigen", "Vedi intera")
+                            } else {
+                                tr("Llenar pantalla", "Fill screen", "Remplir l’écran", "Bild füllen", "Riempi schermo")
+                            },
+                            onClick = { fillScreen = !fillScreen },
+                        )
+                    }
+                    Surface(
+                        onClick = onClose,
+                        shape = CircleShape,
+                        color = Color.Black.copy(alpha = 0.5f),
+                        contentColor = Color.White,
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.35f)),
+                        modifier = Modifier.size(56.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Rounded.Close, tr(
+                                "Cerrar el canal",
+                                "Close the channel",
+                                "Fermer la chaîne",
+                                "Sender schließen",
+                                "Chiudi il canale",
+                            ), modifier = Modifier.size(32.dp))
+                        }
+                    }
                 }
+            }
+        }
+    }
+}
+
+/** Botón grande en forma de píldora para los controles sobre el vídeo. */
+@Composable
+private fun OverlayPill(icon: ImageVector, label: String, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(50),
+        color = Color.Black.copy(alpha = 0.5f),
+        contentColor = Color.White,
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.35f)),
+        modifier = Modifier.heightIn(min = 56.dp),
+    ) {
+        Row(
+            Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(icon, null, modifier = Modifier.size(26.dp))
+            Text(label, style = MaterialTheme.typography.titleSmall)
+        }
+    }
+}
+
+/**
+ * Ventana a pantalla completa de verdad, encima de la app: ocupa todo el móvil, dibuja también bajo las barras y la
+ * cámara, y con [immersive] oculta las barras del sistema (vuelven deslizando desde el borde). Atrás llama a [onClose].
+ * Hereda tema, idioma y demás del árbol de Compose que la abre.
+ */
+@Composable
+private fun FullScreenWindow(immersive: Boolean, onClose: () -> Unit, content: @Composable () -> Unit) {
+    val context = LocalContext.current
+    val parentComposition = rememberCompositionContext()
+    val currentContent by rememberUpdatedState(content)
+    val currentOnClose by rememberUpdatedState(onClose)
+    val dialog = remember(context) {
+        ComponentDialog(context, android.R.style.Theme_Black_NoTitleBar).apply {
+            val window = window!!
+            WindowCompat.setDecorFitsSystemWindows(window, false)
+            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            window.setBackgroundDrawable(ColorDrawable(android.graphics.Color.BLACK))
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            }
+            window.isNavigationBarContrastEnforced = false
+            setContentView(
+                ComposeView(context).apply {
+                    setParentCompositionContext(parentComposition)
+                    setContent { currentContent() }
+                },
+            )
+        }
+    }
+    DisposableEffect(dialog) {
+        dialog.setOnDismissListener { currentOnClose() }
+        dialog.show()
+        onDispose {
+            // Se cierra por código (giro del móvil o canal cerrado): no es el usuario quien lo cierra.
+            dialog.setOnDismissListener(null)
+            dialog.dismiss()
+        }
+    }
+    LaunchedEffect(dialog, immersive) {
+        val window = dialog.window ?: return@LaunchedEffect
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            // Iconos claros sobre el fondo negro del vídeo.
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+            if (immersive) {
+                systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                hide(WindowInsetsCompat.Type.systemBars())
+            } else {
+                show(WindowInsetsCompat.Type.systemBars())
             }
         }
     }

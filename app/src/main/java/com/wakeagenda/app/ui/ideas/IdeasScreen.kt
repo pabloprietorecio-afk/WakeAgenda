@@ -65,6 +65,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -127,6 +132,63 @@ private enum class IdeaCategory(
     private val suggestionFn: () -> String,
     private val ideasFn: () -> List<IdeaItem>,
 ) {
+    // La tele va la primera: es lo que más se consulta desde Ocio.
+    TV(
+        { tr(
+            "Televisión",
+            "Television",
+            "Télévision",
+            "Fernsehen",
+            "Televisione",
+        ) }, Icons.Rounded.Tv, null, { tr(
+            "para ver hoy en la tele",
+            "to watch on TV today",
+            "à regarder à la télé aujourd’hui",
+            "im Fernsehen heute zu sehen",
+            "da guardare in TV oggi",
+        ) },
+        { listOf(
+            IdeaItem(tr(
+                "Noche de peli",
+                "Movie night in",
+                "Soirée film à la maison",
+                "Filmabend zu Hause",
+                "Serata film a casa",
+            ), tr(
+                "Manta, palomitas y una película elegida entre todos.",
+                "Blanket, popcorn and a movie everyone picked.",
+                "Plaid, pop-corn et un film choisi par tout le monde.",
+                "Decke, Popcorn und ein Film, den alle ausgesucht haben.",
+                "Coperta, popcorn e un film scelto da tutti.",
+            )),
+            IdeaItem(tr(
+                "Serie para dos",
+                "Series for two",
+                "Série à deux",
+                "Serie für zwei",
+                "Serie per due",
+            ), tr(
+                "Un capítulo cada noche: un plan sencillo que se espera con ganas.",
+                "One episode a night: a simple plan you look forward to.",
+                "Un épisode par soir\u00A0: un plan simple dont tu te réjouis d’avance.",
+                "Eine Folge pro Abend: ein einfacher Plan, auf den man sich freut.",
+                "Un episodio a sera: un piano semplice da aspettare con piacere.",
+            )),
+            IdeaItem(tr(
+                "Documental",
+                "Documentary",
+                "Documentaire",
+                "Dokumentarfilm",
+                "Documentario",
+            ), tr(
+                "Aprender algo nuevo sin salir del sofá.",
+                "Learn something new without leaving the sofa.",
+                "Apprends quelque chose de nouveau sans quitter le canapé.",
+                "Lerne etwas Neues, ohne das Sofa zu verlassen.",
+                "Impara qualcosa di nuovo senza alzarti dal divano.",
+            )),
+        ) },
+    ),
     RESTAURANTS(
         { tr(
             "Restaurantes",
@@ -630,62 +692,6 @@ private enum class IdeaCategory(
                 "Natura, un camino e tempo senza schermi.",
             )),
         ) },
-    ),
-    TV(
-        { tr(
-            "Televisión",
-            "Television",
-            "Télévision",
-            "Fernsehen",
-            "Televisione",
-        ) }, Icons.Rounded.Tv, null, { tr(
-            "para ver hoy en la tele",
-            "to watch on TV today",
-            "à regarder à la télé aujourd’hui",
-            "im Fernsehen heute zu sehen",
-            "da guardare in TV oggi",
-        ) },
-        { listOf(
-            IdeaItem(tr(
-                "Noche de peli",
-                "Movie night in",
-                "Soirée film à la maison",
-                "Filmabend zu Hause",
-                "Serata film a casa",
-            ), tr(
-                "Manta, palomitas y una película elegida entre todos.",
-                "Blanket, popcorn and a movie everyone picked.",
-                "Plaid, pop-corn et un film choisi par tout le monde.",
-                "Decke, Popcorn und ein Film, den alle ausgesucht haben.",
-                "Coperta, popcorn e un film scelto da tutti.",
-            )),
-            IdeaItem(tr(
-                "Serie para dos",
-                "Series for two",
-                "Série à deux",
-                "Serie für zwei",
-                "Serie per due",
-            ), tr(
-                "Un capítulo cada noche: un plan sencillo que se espera con ganas.",
-                "One episode a night: a simple plan you look forward to.",
-                "Un épisode par soir\u00A0: un plan simple dont tu te réjouis d’avance.",
-                "Eine Folge pro Abend: ein einfacher Plan, auf den man sich freut.",
-                "Un episodio a sera: un piano semplice da aspettare con piacere.",
-            )),
-            IdeaItem(tr(
-                "Documental",
-                "Documentary",
-                "Documentaire",
-                "Dokumentarfilm",
-                "Documentario",
-            ), tr(
-                "Aprender algo nuevo sin salir del sofá.",
-                "Learn something new without leaving the sofa.",
-                "Apprends quelque chose de nouveau sans quitter le canapé.",
-                "Lerne etwas Neues, ohne das Sofa zu verlassen.",
-                "Impara qualcosa di nuovo senza alzarti dal divano.",
-            )),
-        ) },
     );
     val label: String get() = labelFn()
     val suggestion: String get() = suggestionFn()
@@ -896,11 +902,11 @@ fun IdeasScreen(onOpenPremium: () -> Unit = {}, viewModel: IdeasViewModel = hilt
             .padding(horizontal = 20.dp),
     ) {
         ScreenHeader(tr(
-            "Ideas",
-            "Ideas",
-            "Idées",
-            "Ideen",
-            "Idee",
+            "Ocio",
+            "Leisure",
+            "Loisirs",
+            "Freizeit",
+            "Svago",
         ), tr(
             "Regalos, celebraciones y planes cerca de ti",
             "Gifts, celebrations and plans near you",
@@ -976,7 +982,13 @@ private fun CategorySection(
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.weight(1f),
             )
-            SuggestButton(accent, loading = state is SuggestState.Loading, onClick = onSuggest)
+            SuggestButton(
+                accent,
+                loading = state is SuggestState.Loading,
+                // Escalonado: los botones que se ven a la vez no tiemblan todos al mismo tiempo.
+                wiggleDelayMs = (category.ordinal % 4) * 700L,
+                onClick = onSuggest,
+            )
         }
 
         category.ideas.forEach { idea ->
@@ -1035,12 +1047,31 @@ private fun SuggestionPopup(
 }
 
 @Composable
-private fun SuggestButton(accent: Color, loading: Boolean, onClick: () -> Unit) {
+private fun SuggestButton(accent: Color, loading: Boolean, wiggleDelayMs: Long, onClick: () -> Unit) {
+    // Un temblor ligero y suave cada pocos segundos para invitar a tocarlo (como el icono del tutor del Trivial).
+    // Se calma en cuanto se usa ese botón y mientras está buscando.
+    var used by rememberSaveable { mutableStateOf(false) }
+    val wiggle = remember { Animatable(0f) }
+    LaunchedEffect(used, loading) {
+        if (used || loading) {
+            wiggle.animateTo(0f, tween(80))
+            return@LaunchedEffect
+        }
+        delay(1_200 + wiggleDelayMs)
+        while (true) {
+            for (target in listOf(-3f, 3f, -2.5f, 2.5f, -1.5f, 1.5f, 0f)) wiggle.animateTo(target, tween(60, easing = LinearEasing))
+            delay(4_500)
+        }
+    }
     Row(
         Modifier
+            .graphicsLayer { rotationZ = wiggle.value }
             .clip(RoundedCornerShape(26.dp))
             .background(accent)
-            .clickable(enabled = !loading, onClick = onClick)
+            .clickable(enabled = !loading) {
+                used = true
+                onClick()
+            }
             .heightIn48()
             .padding(horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
