@@ -213,6 +213,16 @@ fun PremiumScreen(onBack: () -> Unit, viewModel: AdsViewModel = hiltViewModel())
                 "Se il prezzo non appare, controlla la connessione e che Google Play sia disponibile.",
             ) else null
         }
+        val diagnostic by viewModel.diagnostic.collectAsStateWithLifecycle()
+        if (!isPremium && price == null && diagnostic != null) {
+            Text(
+                tr("Detalle técnico: ", "Technical detail: ", "Détail technique : ", "Technische Details: ", "Dettaglio tecnico: ") + diagnostic,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
         if (message != null) {
             Text(
                 message,

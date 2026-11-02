@@ -56,6 +56,10 @@ class PremiumManager @Inject constructor(
 
     private var details: ProductDetails? = null
 
+    private val _diagnostic = MutableStateFlow<String?>(null)
+    /** Por qué no aparece el precio (código de Google Play), para poder localizar el fallo; null si todo va bien. */
+    val diagnostic: StateFlow<String?> = _diagnostic.asStateFlow()
+
     private val client: BillingClient = BillingClient.newBuilder(context)
         .setListener(this)
         .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
@@ -71,9 +75,11 @@ class PremiumManager @Inject constructor(
         client.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(result: BillingResult) {
                 if (result.responseCode == BillingClient.BillingResponseCode.OK) refresh()
+                else _diagnostic.value = "Google Play Billing: ${result.responseCode} ${result.debugMessage}".trim()
             }
 
             override fun onBillingServiceDisconnected() {
+                _diagnostic.value = "Google Play Billing desconectado"
                 // Se reconecta la próxima vez que se llame a connect() (al abrir Premium o la app).
             }
         })
@@ -103,6 +109,16 @@ class PremiumManager @Inject constructor(
             if (result.responseCode == BillingClient.BillingResponseCode.OK) {
                 details = queryResult.productDetailsList.firstOrNull()
                 _price.value = details?.oneTimePurchaseOfferDetails?.formattedPrice
+                _diagnostic.value = when {
+                    _price.value != null -> null
+                    details == null -> {
+                        val status = queryResult.unfetchedProductList.firstOrNull()?.statusCode
+                        "Producto «$PRODUCT_ID» no encontrado en Google Play" + (status?.let { " (estado $it)" } ?: "")
+                    }
+                    else -> "El producto «$PRODUCT_ID» no tiene precio de compra única"
+                }
+            } else {
+                _diagnostic.value = "Consulta del producto: ${result.responseCode} ${result.debugMessage}".trim()
             }
         }
     }

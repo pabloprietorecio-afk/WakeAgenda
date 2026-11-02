@@ -14,6 +14,7 @@ class AdsViewModel @Inject constructor(
     val isPremium: StateFlow<Boolean> = ads.premium.isPremium
     val price: StateFlow<String?> = ads.premium.price
     val status: StateFlow<PurchaseStatus> = ads.premium.status
+    val diagnostic: StateFlow<String?> = ads.premium.diagnostic
     val privacyOptionsRequired: StateFlow<Boolean> = ads.consent.privacyOptionsRequired
 
     fun refreshPremium() = ads.premium.refresh()
