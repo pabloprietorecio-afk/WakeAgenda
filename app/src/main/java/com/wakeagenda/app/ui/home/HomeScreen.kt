@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -685,35 +686,38 @@ fun HomeScreen(
             // Atajos bajo «Nueva alarma»: alarma rápida y temporizador.
             var quickSheet by remember { mutableStateOf<com.wakeagenda.app.ui.alarms.QuickMode?>(null) }
             val context = androidx.compose.ui.platform.LocalContext.current
+            // Mismo reparto que las tarjetas de arriba: mitad izquierda (los tres iconos, cuadrados, bajo «Próxima alarma»)
+            // y mitad derecha («Nuevo evento», bajo «Próximo evento»), con el mismo hueco entre ambas.
             Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                // Nueva alarma, alarma rápida y temporizador: solo iconos, para que quepan con «Nuevo evento» en una fila.
-                QuickActionIcon(
-                    Icons.Rounded.Alarm, Icons.Rounded.Add,
-                    tr("Nueva alarma", "New alarm", "Nouvelle alarme", "Neuer Wecker", "Nuova sveglia"),
-                    Modifier.size(58.dp),
-                    onClick = onNewAlarm,
-                )
-                QuickActionIcon(
-                    Icons.Rounded.Alarm, Icons.Rounded.Bolt,
-                    tr("Alarma rápida", "Quick alarm", "Alarme rapide", "Schnellwecker", "Sveglia rapida"),
-                    Modifier.size(58.dp),
-                ) { quickSheet = com.wakeagenda.app.ui.alarms.QuickMode.ALARM }
-                QuickActionIcon(
-                    Icons.Rounded.Timer, Icons.AutoMirrored.Rounded.Undo,
-                    tr("Temporizador", "Timer", "Minuteur", "Timer", "Timer"),
-                    Modifier.size(58.dp),
-                ) { quickSheet = com.wakeagenda.app.ui.alarms.QuickMode.TIMER }
+                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    QuickActionIcon(
+                        Icons.Rounded.Alarm, Icons.Rounded.Add,
+                        tr("Nueva alarma", "New alarm", "Nouvelle alarme", "Neuer Wecker", "Nuova sveglia"),
+                        Modifier.weight(1f).aspectRatio(1f),
+                        onClick = onNewAlarm,
+                    )
+                    QuickActionIcon(
+                        Icons.Rounded.Alarm, Icons.Rounded.Bolt,
+                        tr("Alarma rápida", "Quick alarm", "Alarme rapide", "Schnellwecker", "Sveglia rapida"),
+                        Modifier.weight(1f).aspectRatio(1f),
+                    ) { quickSheet = com.wakeagenda.app.ui.alarms.QuickMode.ALARM }
+                    QuickActionIcon(
+                        Icons.Rounded.Timer, Icons.AutoMirrored.Rounded.Undo,
+                        tr("Temporizador", "Timer", "Minuteur", "Timer", "Timer"),
+                        Modifier.weight(1f).aspectRatio(1f),
+                    ) { quickSheet = com.wakeagenda.app.ui.alarms.QuickMode.TIMER }
+                }
                 BigButton(
                     text = tr("Nuevo evento", "New event", "Nouvel événement", "Neuer Termin", "Nuovo evento"),
                     onClick = onNewEvent,
                     icon = Icons.Rounded.Add,
                     style = ButtonStyle.Blue,
                     compact = true,
-                    modifier = Modifier.weight(1f).height(58.dp),
+                    modifier = Modifier.weight(1f).height(54.dp),
                 )
             }
             quickSheet?.let { mode ->
