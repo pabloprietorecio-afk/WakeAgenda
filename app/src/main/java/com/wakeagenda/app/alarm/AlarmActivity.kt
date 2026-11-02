@@ -92,7 +92,11 @@ class AlarmActivity : ComponentActivity() {
                     })
                 } else if (state.briefing) {
                     val brief by briefViewModel.state.collectAsStateWithLifecycle()
-                    LaunchedEffect(Unit) { briefViewModel.start(lastAlarmId) }
+                    LaunchedEffect(Unit) {
+                        // Con el resumen en pantalla, los botones físicos de volumen controlan el volumen multimedia (la voz y la radio).
+                        volumeControlStream = android.media.AudioManager.STREAM_MUSIC
+                        briefViewModel.start(lastAlarmId)
+                    }
                     val briefTv by briefViewModel.tvChannels.collectAsStateWithLifecycle()
                     val briefPremium by briefViewModel.isPremium.collectAsStateWithLifecycle()
                     val briefRadio by briefViewModel.radioState.collectAsStateWithLifecycle()

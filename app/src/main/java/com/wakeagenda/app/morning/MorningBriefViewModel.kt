@@ -203,7 +203,8 @@ class MorningBriefViewModel @Inject constructor(
 
     private fun speakMorning(greeting: String, phrase: String, summary: String) {
         speechJob = viewModelScope.launch {
-            val voice = MorningSpeaker(context).also { speaker = it }
+            // Por el canal multimedia, como al leer las noticias desde Inicio: así los botones físicos de volumen la controlan.
+            val voice = MorningSpeaker(context, android.media.AudioAttributes.USAGE_MEDIA).also { speaker = it }
             _state.update { it.copy(speaking = true) }
             val spoke = voice.speak("$greeting $phrase") && voice.speak(summary)
             _state.update {

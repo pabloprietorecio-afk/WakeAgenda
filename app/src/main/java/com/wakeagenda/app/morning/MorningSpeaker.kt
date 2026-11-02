@@ -11,8 +11,8 @@ import java.util.UUID
 import kotlin.coroutines.resume
 
 /**
- * Lee textos en voz alta con el motor de voz del sistema, en el idioma de la app y por el canal de alarma
- * (suena aunque el volumen multimedia esté bajo). Si el móvil no tiene voz en ese idioma, [speak] devuelve false
+ * Lee textos en voz alta con el motor de voz del sistema, en el idioma de la app. Por defecto usa el canal de
+ * alarma; el resumen de la mañana y las noticias lo usan por el canal multimedia para que los botones de volumen la controlen. Si el móvil no tiene voz en ese idioma, [speak] devuelve false
  * y la pantalla sigue mostrando el texto.
  */
 class MorningSpeaker(context: Context, private val usage: Int = AudioAttributes.USAGE_ALARM) {
