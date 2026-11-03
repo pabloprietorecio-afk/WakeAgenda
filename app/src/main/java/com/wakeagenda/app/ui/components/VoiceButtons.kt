@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -34,6 +35,16 @@ import com.wakeagenda.app.i18n.tr
  */
 @Composable
 fun SilenceAlarmButton(muted: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    // Mientras suena la alarma, el altavoz «vibra» suavemente para que el usuario
+    // localice dónde puede quitar el sonido. Silenciada, deja de moverse.
+    val transition = rememberInfiniteTransition(label = "speakerVibration")
+    val sway by transition.animateFloat(
+        initialValue = -2.5f,
+        targetValue = 2.5f,
+        animationSpec = infiniteRepeatable(tween(300), RepeatMode.Reverse),
+        label = "speakerSway",
+    )
+    val amp = if (muted) 0f else 1f
     Surface(
         onClick = onClick,
         enabled = !muted,
@@ -59,7 +70,9 @@ fun SilenceAlarmButton(muted: Boolean, onClick: () -> Unit, modifier: Modifier =
                     "Silenzia la sveglia",
                 ),
                 tint = if (muted) MaterialTheme.colorScheme.onSurfaceVariant else Color.White,
-                modifier = Modifier.size(26.dp),
+                modifier = Modifier
+                    .size(26.dp)
+                    .graphicsLayer { translationX = (sway * amp).dp.toPx() },
             )
         }
     }
