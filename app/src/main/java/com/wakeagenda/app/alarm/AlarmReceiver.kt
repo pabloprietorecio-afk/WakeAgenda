@@ -36,7 +36,7 @@ class AlarmReceiver : BroadcastReceiver() {
 
         // El temporizador no tiene fila de alarma: solo hay que borrar la cuenta atrás.
         if (AlarmConstants.isTimerAlarm(alarmId)) {
-            if (!isSnooze) timer.onFired()
+            if (!isSnooze) timer.onFired(AlarmConstants.timerIdOf(alarmId))
             return
         }
 
