@@ -118,19 +118,6 @@ fun TvDialog(
     onWatching: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var playingName by rememberSaveable { mutableStateOf<String?>(null) }
-    val context = LocalContext.current
-    // Lo que dice «dónde estaba» en el menú vive aquí, fuera del diálogo de la lista: al abrir el
-    // reproductor esa lista deja de dibujarse y, si el estado viviera dentro, se perdería.
-    val listScroll = rememberScrollState()
-    var openChosen by rememberSaveable { mutableStateOf(false) }
-    var openName by rememberSaveable { mutableStateOf<String?>(null) }
-    var query by rememberSaveable { mutableStateOf("") }
-    val playing = (result as? TvChannelsResult.Ready)?.ambits?.flatMap { it.channels }?.firstOrNull { it.name == playingName }
-    if (playing != null) {
-        TvPlayerDialog(playing, isPremium, onGoPremium, onClose = { playingName = null })
-        return
-    }
     Dialog(onDismissRequest = onDismiss) {
         SoftCard {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -141,7 +128,45 @@ fun TvDialog(
                     "Fernsehen",
                     "Televisione",
                 ), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
-                when (result) {
+                TvContent(result, isPremium, favorites, onToggleFavorite, onGoPremium, onWatching)
+                BigButton(tr(
+                    "Cerrar",
+                    "Close",
+                    "Fermer",
+                    "Schließen",
+                    "Chiudi",
+                ), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
+            }
+        }
+    }
+}
+
+/**
+ * Vista de TV (búsqueda, favoritos y canales por ámbito) con el reproductor a pantalla completa
+ * al elegir un canal. Reutilizable dentro del diálogo [TvDialog] o embebida en una pantalla
+ * (pestaña «Ocio»).
+ */
+@Composable
+fun TvContent(
+    result: TvChannelsResult?,
+    isPremium: Boolean,
+    favorites: Set<String>,
+    onToggleFavorite: (String) -> Unit,
+    onGoPremium: () -> Unit,
+    onWatching: () -> Unit,
+) {
+    var playingName by rememberSaveable { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+    val listScroll = rememberScrollState()
+    var openChosen by rememberSaveable { mutableStateOf(false) }
+    var openName by rememberSaveable { mutableStateOf<String?>(null) }
+    var query by rememberSaveable { mutableStateOf("") }
+    val playing = (result as? TvChannelsResult.Ready)?.ambits?.flatMap { it.channels }?.firstOrNull { it.name == playingName }
+    if (playing != null) {
+        TvPlayerDialog(playing, isPremium, onGoPremium, onClose = { playingName = null })
+        return
+    }
+    when (result) {
                     null -> Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                     is TvChannelsResult.Error -> Text(
                         tr(
@@ -243,15 +268,6 @@ fun TvDialog(
                         )
                     }
                 }
-                BigButton(tr(
-                    "Cerrar",
-                    "Close",
-                    "Fermer",
-                    "Schließen",
-                    "Chiudi",
-                ), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
-            }
-        }
     }
 }
 
