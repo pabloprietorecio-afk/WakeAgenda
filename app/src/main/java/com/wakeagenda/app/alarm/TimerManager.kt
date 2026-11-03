@@ -10,13 +10,26 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import org.json.JSONArray
+import org.json.JSONObject
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Temporizador: una cuenta atrás que NO crea ninguna alarma. Guarda la hora de fin en preferencias (sobrevive al cierre
- * de la app) y programa un aviso exacto que entra por el mismo camino que una alarma (AlarmReceiver → AlarmService): mismo
- * sonido, reto de preguntas, suspensión y notificación, con el nombre «Temporizador».
+ * Un temporizador en curso: su [id] y, o bien el instante [endAt] en que sonará (en marcha) o bien los
+ * [remainingMs] restantes (pausado).
+ */
+data class RunningTimer(val id: Long, val endAt: Long? = null, val remainingMs: Long? = null) {
+    /** `true` cuando la cuenta atrás está pausada (sin instante de fin, solo ms restantes guardados). */
+    val paused: Boolean get() = endAt == null
+}
+
+/**
+ * Temporizadores: una o varias cuentas atrás que NO crean ninguna alarma. Se guardan en preferencias (sobreviven
+ * al cierre de la app) y cada una programa su aviso exacto por el mismo camino que una alarma
+ * (AlarmReceiver → AlarmService): mismo sonido, reto de preguntas, suspensión y notificación, con el nombre
+ * «Temporizador». Cada timer tiene su propio aviso e identificador, así pueden ir varios a la vez y el usuario
+ * puede pausar, reanudar o eliminar cada uno.
  */
 @Singleton
 class TimerManager @Inject constructor(
@@ -25,50 +38,129 @@ class TimerManager @Inject constructor(
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private val alarmManager: AlarmManager = context.getSystemService(AlarmManager::class.java)
 
-    private val _endAt = MutableStateFlow(prefs.getLong(KEY_END, 0L).takeIf { it > System.currentTimeMillis() })
-    /** Instante (ms) en que sonará el temporizador, o null si no hay ninguno en marcha. */
-    val endAt: StateFlow<Long?> = _endAt.asStateFlow()
+    private val _timers = MutableStateFlow(load())
+    /** Todos los temporizadores (en marcha y pausados). */
+    val timers: StateFlow<List<RunningTimer>> = _timers.asStateFlow()
 
-    fun start(minutes: Int) {
-        val end = System.currentTimeMillis() + minutes * 60_000L
-        prefs.edit().putLong(KEY_END, end).apply()
-        _endAt.value = end
-        try {
-            alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(end, openApp()), fire())
-        } catch (e: SecurityException) {
-            Log.e(TAG, "Sin permiso de alarma exacta; se usa un aviso aproximado", e)
-            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, end, fire())
-        }
+    /** Arranca un temporizador de [minutes] minutos y devuelve su id. */
+    fun start(minutes: Int): Long {
+        val now = System.currentTimeMillis()
+        val id = prefs.getLong(KEY_NEXT_ID, 1L)
+        prefs.edit().putLong(KEY_NEXT_ID, id + 1).apply()
+        val end = now + minutes * 60_000L
+        val list = _timers.value + RunningTimer(id, endAt = end)
+        save(list)
+        _timers.value = list
+        schedule(id, end)
+        return id
     }
 
-    fun cancel() {
-        alarmManager.cancel(fire())
-        prefs.edit().remove(KEY_END).apply()
-        _endAt.value = null
+    /** Pausa un temporizador en marcha: cancela su aviso y guarda los milisegundos restantes. */
+    fun pause(id: Long) {
+        val t = _timers.value.find { it.id == id } ?: return
+        val end = t.endAt ?: return
+        val remaining = (end - System.currentTimeMillis()).coerceAtLeast(0L)
+        alarmManager.cancel(fire(id))
+        replace(id) { it.copy(endAt = null, remainingMs = remaining) }
     }
 
-    /** El temporizador ya sonó: se borra para que no aparezca como pendiente. */
-    fun onFired() {
-        prefs.edit().remove(KEY_END).apply()
-        _endAt.value = null
+    /** Reanuda un temporizador pausado: programa su aviso con los milisegundos que faltaban. */
+    fun resume(id: Long) {
+        val t = _timers.value.find { it.id == id } ?: return
+        val remaining = t.remainingMs ?: return
+        val end = System.currentTimeMillis() + remaining
+        replace(id) { it.copy(endAt = end, remainingMs = null) }
+        schedule(id, end)
     }
 
-    /** Tras reiniciar el móvil hay que volver a programar el aviso. Devuelve si había uno pendiente. */
+    /** Elimina un temporizador (en marcha o pausado) y, si estaba en marcha, cancela su aviso. */
+    fun remove(id: Long) {
+        val t = _timers.value.find { it.id == id } ?: return
+        if (!t.paused) alarmManager.cancel(fire(id))
+        replace(id) { null }
+    }
+
+    /** El temporizador [id] ya ha sonado: desaparece. */
+    fun onFired(id: Long) {
+        replace(id) { null }
+    }
+
+    /** Tras reiniciar el móvil hay que volver a programar los avisos. Devuelve si había alguno pendiente. */
     fun restore(): Boolean {
-        val end = prefs.getLong(KEY_END, 0L)
-        if (end <= System.currentTimeMillis()) {
-            // Si pasó mientras el móvil estaba apagado, ya no tiene sentido sonar.
-            prefs.edit().remove(KEY_END).apply()
-            _endAt.value = null
-            return false
+        val now = System.currentTimeMillis()
+        var any = false
+        val list = _timers.value.filter { t ->
+            if (t.paused) return@filter true
+            val still = t.endAt!! > now
+            if (still) {
+                schedule(t.id, t.endAt!!)
+                any = true
+            }
+            still
         }
-        _endAt.value = end
+        if (list.size != _timers.value.size) save(list)
+        _timers.value = list
+        return any
+    }
+
+    // ---- Internos ----
+
+    /** Aplica [transform] al timer [id] (si devuelve null, se elimina) y persiste. */
+    private fun replace(id: Long, transform: (RunningTimer) -> RunningTimer?) {
+        val list = _timers.value.mapNotNull { if (it.id == id) transform(it) else it }
+        save(list)
+        _timers.value = list
+    }
+
+    private fun load(): List<RunningTimer> {
+        val raw = prefs.getString(KEY_LIST, null)
+        if (raw != null) {
+            return try {
+                val arr = JSONArray(raw)
+                (0 until arr.length()).mapNotNull { i ->
+                    val o = arr.getJSONObject(i)
+                    RunningTimer(
+                        id = o.getLong("id"),
+                        endAt = if (o.isNull("endAt")) null else o.getLong("endAt"),
+                        remainingMs = if (o.isNull("remainingMs")) null else o.getLong("remainingMs"),
+                    )
+                }
+            } catch (e: Exception) {
+                emptyList()
+            }
+        }
+        // Primera vez con la versión nueva: antes solo existía un temporizador, sin id, en la clave antigua.
+        val legacyEnd = prefs.getLong(KEY_END_LEGACY, 0L)
+        prefs.edit().remove(KEY_END_LEGACY).apply()
+        if (legacyEnd <= System.currentTimeMillis()) return emptyList()
+        // Se reprograma el aviso con el id nuevo (1): el código del PendingIntent es distinto.
+        alarmManager.cancel(legacyFire())
+        if (prefs.getLong(KEY_NEXT_ID, 1L) < 2L) prefs.edit().putLong(KEY_NEXT_ID, 2L).apply()
+        val list = listOf(RunningTimer(1L, endAt = legacyEnd))
+        save(list)
+        schedule(1L, legacyEnd)
+        return list
+    }
+
+    private fun save(list: List<RunningTimer>) {
+        val arr = JSONArray()
+        list.forEach { t ->
+            val o = JSONObject()
+            o.put("id", t.id)
+            o.put("endAt", t.endAt ?: JSONObject.NULL)
+            o.put("remainingMs", t.remainingMs ?: JSONObject.NULL)
+            arr.put(o)
+        }
+        prefs.edit().putString(KEY_LIST, arr.toString()).apply()
+    }
+
+    private fun schedule(id: Long, end: Long) {
         try {
-            alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(end, openApp()), fire())
+            alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(end, openApp()), fire(id))
         } catch (e: SecurityException) {
-            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, end, fire())
+            Log.e(TAG, "Sin permiso de alarma exacta; se usa un aviso aproximado (timer ${id})", e)
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, end, fire(id))
         }
-        return true
     }
 
     private fun openApp(): PendingIntent = PendingIntent.getActivity(
@@ -76,8 +168,18 @@ class TimerManager @Inject constructor(
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
-    /** Mismo aviso que usa una alarma normal (AlarmReceiver), con el identificador del temporizador. */
-    private fun fire(): PendingIntent = PendingIntent.getBroadcast(
+    /** Mismo aviso que usa una alarma normal (AlarmReceiver), con el identificador de este timer concreto. */
+    private fun fire(id: Long): PendingIntent = PendingIntent.getBroadcast(
+        context, (AlarmConstants.timerAlarmId(id) * 2).toInt(),
+        Intent(context, AlarmReceiver::class.java)
+            .setAction(AlarmConstants.ACTION_FIRE)
+            .putExtra(AlarmConstants.EXTRA_ALARM_ID, AlarmConstants.timerAlarmId(id))
+            .putExtra(AlarmConstants.EXTRA_IS_SNOOZE, false),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
+    /** Aviso del temporizador antiguo (sin id): se cancela al migrar a la versión nueva. */
+    private fun legacyFire(): PendingIntent = PendingIntent.getBroadcast(
         context, (AlarmConstants.TIMER_ALARM_ID * 2).toInt(),
         Intent(context, AlarmReceiver::class.java)
             .setAction(AlarmConstants.ACTION_FIRE)
@@ -89,7 +191,9 @@ class TimerManager @Inject constructor(
     companion object {
         private const val TAG = "TimerManager"
         private const val PREFS = "wakeagenda_timer"
-        private const val KEY_END = "end_at"
+        private const val KEY_LIST = "timers"
+        private const val KEY_NEXT_ID = "next_id"
+        private const val KEY_END_LEGACY = "end_at"
         /** Nombre con el que aparece al sonar. */
         fun title(): String = com.wakeagenda.app.i18n.tr("Temporizador", "Timer", "Minuteur", "Timer", "Timer")
     }
