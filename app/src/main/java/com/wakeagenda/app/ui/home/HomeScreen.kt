@@ -1,6 +1,7 @@
 package com.wakeagenda.app.ui.home
 
 import com.wakeagenda.app.i18n.tr
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.rounded.Newspaper
@@ -171,6 +172,9 @@ class HomeViewModel @Inject constructor(
 ) : ViewModel() {
 
     fun startTimer(minutes: Int) = timer.start(minutes)
+    fun pauseTimer(id: Long) = timer.pause(id)
+    fun resumeTimer(id: Long) = timer.resume(id)
+    fun removeTimer(id: Long) = timer.remove(id)
 
     /** Alarma rápida: guarda una alarma de una sola vez que suena dentro de [minutes] y avisa con el texto «Sonará en…». */
     fun quickAlarm(minutes: Int, label: String, onSaved: (com.wakeagenda.app.domain.model.Alarm) -> Unit) {
@@ -183,8 +187,8 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch { onSaved(alarm.copy(id = saveAlarm(alarm))) }
     }
 
-    /** Instante en que sonará el temporizador en marcha, o null. */
-    val timerEndAt: StateFlow<Long?> = timer.endAt
+    /** Todos los temporizadores (en marcha y pausados): las tarjetas de la pantalla principal. */
+    val timers: StateFlow<List<com.wakeagenda.app.alarm.RunningTimer>> = timer.timers
 
     private val _tvChannels = MutableStateFlow<com.wakeagenda.app.tv.TvChannelsResult?>(null)
     val tvChannels: StateFlow<com.wakeagenda.app.tv.TvChannelsResult?> = _tvChannels
@@ -441,6 +445,8 @@ fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val timers by viewModel.timers.collectAsStateWithLifecycle()
+    var showTimerList by remember { mutableStateOf(false) }
     var showTip by rememberSaveable { mutableStateOf(false) }
     var showForecast by rememberSaveable { mutableStateOf(false) }
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -547,8 +553,16 @@ fun HomeScreen(
                             softWrap = false,
                             modifier = Modifier.padding(top = 4.dp),
                         )
-                        val timerEnd by viewModel.timerEndAt.collectAsStateWithLifecycle()
-                        timerEnd?.let { HomeTimerClock(it, Modifier.padding(top = 6.dp)) }
+                        if (timers.isNotEmpty()) {
+                            Row(
+                                Modifier.padding(top = 6.dp),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                timers.take(2).forEach { t ->
+                                    HomeTimerChip(t, Modifier.weight(1f, fill = false)) { showTimerList = true }
+                                }
+                            }
+                        }
                     }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -724,6 +738,10 @@ fun HomeScreen(
                 com.wakeagenda.app.ui.alarms.QuickSheet(
                     mode = mode,
                     onDismiss = { quickSheet = null },
+                    timers = timers,
+                    onPause = { id -> viewModel.pauseTimer(id) },
+                    onResume = { id -> viewModel.resumeTimer(id) },
+                    onRemove = { id -> viewModel.removeTimer(id) },
                     onStart = { minutes ->
                         quickSheet = null
                         if (mode == com.wakeagenda.app.ui.alarms.QuickMode.ALARM) {
@@ -739,6 +757,16 @@ fun HomeScreen(
                             ).show()
                         }
                     },
+                )
+            }
+
+            if (showTimerList) {
+                com.wakeagenda.app.ui.alarms.TimerListSheet(
+                    timers = timers,
+                    onDismiss = { showTimerList = false },
+                    onPause = { id -> viewModel.pauseTimer(id) },
+                    onResume = { id -> viewModel.resumeTimer(id) },
+                    onRemove = { id -> viewModel.removeTimer(id) },
                 )
             }
 
@@ -1025,30 +1053,23 @@ private fun HeaderRoundButton(
 
 /** Reloj digital del temporizador en marcha: píldora oscura con los dígitos en naranja que cuentan hacia atrás. */
 @Composable
-private fun HomeTimerClock(endAt: Long, modifier: Modifier = Modifier) {
+private fun HomeTimerChip(
+    timer: com.wakeagenda.app.alarm.RunningTimer,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit = {},
+) {
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(endAt) {
+    LaunchedEffect(timer.id, timer.paused, timer.endAt) {
         while (true) {
             now = System.currentTimeMillis()
-            // Se actualiza justo al cambiar de segundo, para que no salte ni se retrase.
-            delay(1000 - (now % 1000) + 5)
+            delay(250)
         }
     }
-    val remaining = (endAt - now).coerceAtLeast(0L)
-    val urgent = remaining in 1..10_000
-    val pulse = androidx.compose.animation.core.rememberInfiniteTransition(label = "timerPulse")
-    val beat by pulse.animateFloat(
-        initialValue = 1f,
-        targetValue = if (urgent) 1.08f else 1f,
-        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
-            androidx.compose.animation.core.tween(500),
-            androidx.compose.animation.core.RepeatMode.Reverse,
-        ),
-        label = "timerBeat",
-    )
+    val remaining = if (timer.paused) (timer.remainingMs ?: 0L) else (timer.endAt!! - now).coerceAtLeast(0L)
+    val urgent = !timer.paused && remaining in 1..10_000
     Row(
         modifier
-            .graphicsLayer { scaleX = beat; scaleY = beat }
+            .clickable(onClick = onClick)
             .shadow(6.dp, RoundedCornerShape(50))
             .clip(RoundedCornerShape(50))
             .background(Brush.verticalGradient(listOf(Color(0xFF2A2F45), Color(0xFF14172A))))
@@ -1056,7 +1077,12 @@ private fun HomeTimerClock(endAt: Long, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Icon(Icons.Rounded.Timer, contentDescription = null, tint = Color(0xFFFFB066), modifier = Modifier.size(16.dp))
+        Icon(
+            if (timer.paused) Icons.Rounded.PlayArrow else Icons.Rounded.Timer,
+            contentDescription = null,
+            tint = Color(0xFFFFB066),
+            modifier = Modifier.size(16.dp),
+        )
         Text(
             com.wakeagenda.app.alarm.QuickTime.clock(remaining),
             style = MaterialTheme.typography.titleMedium,
