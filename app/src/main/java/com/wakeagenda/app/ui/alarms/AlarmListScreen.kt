@@ -102,11 +102,13 @@ class AlarmListViewModel @Inject constructor(
     private val timer: TimerManager,
 ) : ViewModel() {
 
-    /** Instante en que sonará el temporizador en marcha, o null. */
-    val timerEndAt: StateFlow<Long?> = timer.endAt
+    /** Todos los temporizadores (en marcha y pausados) para la lista. */
+    val timers: StateFlow<List<com.wakeagenda.app.alarm.RunningTimer>> = timer.timers
 
     fun startTimer(minutes: Int) = timer.start(minutes)
-    fun cancelTimer() = timer.cancel()
+    fun pauseTimer(id: Long) = timer.pause(id)
+    fun resumeTimer(id: Long) = timer.resume(id)
+    fun removeTimer(id: Long) = timer.remove(id)
 
     /** Alarma rápida: guarda una alarma de una sola vez que suena dentro de [minutes] y devuelve el aviso «Sonará en…». */
     fun quickAlarm(minutes: Int, label: String, onSaved: (Alarm) -> Unit) {
@@ -161,7 +163,7 @@ fun AlarmListScreen(
     val haptic = LocalHapticFeedback.current
     var confirmDelete by remember { mutableStateOf(false) }
     var sheet by remember { mutableStateOf<QuickMode?>(null) }
-    val timerEnd by viewModel.timerEndAt.collectAsStateWithLifecycle()
+    val timers by viewModel.timers.collectAsStateWithLifecycle()
     // Aviso temporal «Sonará en…» al activar una alarma desde el interruptor.
     var ringToast by remember { mutableStateOf<Pair<Int, String>?>(null) }
     var lastToastText by remember { mutableStateOf("") }
@@ -274,7 +276,7 @@ fun AlarmListScreen(
                 )
             }
         } else {
-            timerEnd?.let { end -> TimerRunningCard(end, onCancel = viewModel::cancelTimer) }
+            TimerListCard(timers, onPause = viewModel::pauseTimer, onResume = viewModel::resumeTimer, onRemove = viewModel::removeTimer)
             // Nueva alarma, alarma rápida y temporizador: los mismos iconos que en Inicio.
             Row(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -660,24 +662,16 @@ private fun OverlayBanner() {
 
 /** Cuenta atrás del temporizador en marcha, con botón para cancelarlo. */
 @Composable
-private fun TimerRunningCard(endAt: Long, onCancel: () -> Unit) {
-    var now by remember { mutableStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(endAt) {
-        while (true) {
-            now = System.currentTimeMillis()
-            kotlinx.coroutines.delay(250)
-        }
-    }
-    SoftCard(Modifier.padding(top = 8.dp), container = OrangeSoft) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            IconBadge(Icons.Rounded.Timer, tint = Color.White, background = com.wakeagenda.app.ui.theme.Orange)
-            Column(Modifier.weight(1f)) {
-                Text(tr("Temporizador", "Timer", "Minuteur", "Timer", "Timer"), style = MaterialTheme.typography.titleSmall)
-                Text(QuickTime.clock(endAt - now), style = MaterialTheme.typography.headlineMedium)
-            }
-            IconButton(onClick = onCancel) {
-                Icon(Icons.Rounded.Close, contentDescription = tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla"), modifier = Modifier.size(32.dp))
-            }
+private fun TimerListCard(
+    timers: List<com.wakeagenda.app.alarm.RunningTimer>,
+    onPause: (Long) -> Unit,
+    onResume: (Long) -> Unit,
+    onRemove: (Long) -> Unit,
+) {
+    if (timers.isEmpty()) return
+    Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        timers.forEach { t ->
+            TimerRow(t, onPause, onResume, onRemove)
         }
     }
 }
