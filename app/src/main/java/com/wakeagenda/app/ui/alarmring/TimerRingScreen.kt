@@ -231,6 +231,6 @@ private fun forecastDayName(day: com.wakeagenda.app.weather.DayForecast): String
     if (day.date == LocalDate.now().plusDays(1)) {
         return tr("Mañana", "Tomorrow", "Demain", "Morgen", "Domani")
     }
-    return day.date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ESPANOL)
+    return day.date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.SPANISH)
         .replaceFirstChar { if (it.isLowerCase()) it.uppercaseChar() else it }
 }
