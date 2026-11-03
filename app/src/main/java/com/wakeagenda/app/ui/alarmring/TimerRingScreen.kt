@@ -38,6 +38,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.wakeagenda.app.data.prefs.UserPrefs
+import com.wakeagenda.app.i18n.appLocale
 import com.wakeagenda.app.i18n.tr
 import com.wakeagenda.app.ui.components.BigButton
 import com.wakeagenda.app.ui.components.ButtonStyle
@@ -56,7 +57,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.TextStyle
-import java.util.Locale
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -226,11 +226,11 @@ fun TimerRingScreen(onStop: () -> Unit) {
     }
 }
 
-/** Nombre corto para la previsión: «Mañana» si es el siguiente día, si no el día de la semana. */
+/** Nombre corto para la previsión: «Mañana» si es el siguiente día, si no el día de la semana en el idioma de la app. */
 private fun forecastDayName(day: com.wakeagenda.app.weather.DayForecast): String {
     if (day.date == LocalDate.now().plusDays(1)) {
         return tr("Mañana", "Tomorrow", "Demain", "Morgen", "Domani")
     }
-    return day.date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.SPANISH)
+    return day.date.dayOfWeek.getDisplayName(TextStyle.SHORT, appLocale())
         .replaceFirstChar { if (it.isLowerCase()) it.uppercaseChar() else it }
 }
