@@ -13,6 +13,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -29,6 +30,7 @@ import com.wakeagenda.app.ui.components.scrollIndicator
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Cake
@@ -37,10 +39,14 @@ import androidx.compose.material.icons.rounded.Celebration
 import androidx.compose.material.icons.rounded.Directions
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Hotel
+import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.Podcasts
 import com.wakeagenda.app.ui.components.ButtonStyle
 import com.wakeagenda.app.ui.components.BigButton
 import androidx.compose.ui.window.Dialog
 import com.wakeagenda.app.tv.TvSelection
+import com.wakeagenda.app.ui.home.RadioContent
+import com.wakeagenda.app.ui.tv.TvContent
 import com.wakeagenda.app.tv.TvResult
 import com.wakeagenda.app.tv.TvProgram
 import com.wakeagenda.app.tv.TvGuideService
@@ -746,6 +752,9 @@ class IdeasViewModel @Inject constructor(
     private val nearby: NearbyPlacesService,
     private val placeInfo: PlaceInfoService,
     private val tvGuide: TvGuideService,
+    private val radioPlayer: com.wakeagenda.app.morning.RadioPlayer,
+    private val tvChannelsService: com.wakeagenda.app.tv.TvChannelsService,
+    private val userPrefs: com.wakeagenda.app.data.prefs.UserPrefs,
 ) : ViewModel() {
 
     suspend fun describe(place: NearbyPlace, kind: PlaceKind): PlaceInfo = placeInfo.describe(place, kind)
@@ -754,6 +763,30 @@ class IdeasViewModel @Inject constructor(
     val states: StateFlow<Map<String, SuggestState>> = _states.asStateFlow()
 
     val hasGoogleKey: Boolean get() = nearby.hasGoogleKey
+
+    // Radio: el reproductor es singleton, el mismo del Inicio (la RadioStrip de la portada
+    // sigue viva aunque se escuche desde la pestaña Ocio).
+    val radioState: StateFlow<com.wakeagenda.app.morning.RadioState> get() = radioPlayer.state
+    fun playRadio(station: com.wakeagenda.app.morning.RadioStation) = radioPlayer.play(station)
+    fun stopRadio() = radioPlayer.stop()
+
+    // TV: los canales se cargan una sola vez (la service los guarda 30 min en memoria).
+    private val _tvChannels = MutableStateFlow<com.wakeagenda.app.tv.TvChannelsResult?>(null)
+    val tvChannels: StateFlow<com.wakeagenda.app.tv.TvChannelsResult?> = _tvChannels.asStateFlow()
+    fun loadTvChannels() {
+        if (_tvChannels.value is com.wakeagenda.app.tv.TvChannelsResult.Ready) return
+        _tvChannels.value = null
+        viewModelScope.launch { _tvChannels.value = tvChannelsService.load() }
+    }
+
+    // Favoritos compartidos con el Inicio (mismas preferencias).
+    val favoriteRadio: StateFlow<Set<String>> = userPrefs.favoriteRadio
+    val favoriteTv: StateFlow<Set<String>> = userPrefs.favoriteTv
+    fun toggleFavoriteRadio(name: String) = userPrefs.toggleFavoriteRadio(name)
+    fun toggleFavoriteTv(name: String) = userPrefs.toggleFavoriteTv(name)
+
+    /** País de la ciudad de casa, para elegir las emisoras. */
+    fun homeCountry(): String? = userPrefs.homePlace.value?.countryCode
 
     fun permissionDenied(category: String) = set(category, SuggestState.Message(tr("Necesito el permiso de ubicación para buscar cerca de ti.", "I need location permission to search near you.", "J’ai besoin de l’autorisation de localisation pour chercher près de toi.", "Ich brauche die Standortberechtigung, um in deiner Nähe zu suchen.", "Ho bisogno dell’autorizzazione alla posizione per cercare vicino a te.")))
 
@@ -853,6 +886,13 @@ fun IdeasScreen(onOpenPremium: () -> Unit = {}, viewModel: IdeasViewModel = hilt
     var pending by rememberSaveable { mutableStateOf<String?>(null) }
     // Categoría cuya sugerencia se muestra en la ventana emergente (null = ninguna).
     var popup by rememberSaveable { mutableStateOf<String?>(null) }
+    // Vista de la pestaña: «sugerencias» (la actual), «radio» o «tv» (los accesos del Inicio).
+    var ocioView by rememberSaveable { mutableStateOf("sugerencias") }
+    val radioState by viewModel.radioState.collectAsStateWithLifecycle()
+    val favoriteRadio by viewModel.favoriteRadio.collectAsStateWithLifecycle()
+    val favoriteTv by viewModel.favoriteTv.collectAsStateWithLifecycle()
+    val tvChannels by viewModel.tvChannels.collectAsStateWithLifecycle()
+    val isPremium by adsViewModel.isPremium.collectAsStateWithLifecycle()
 
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         val category = pending
@@ -913,8 +953,38 @@ fun IdeasScreen(onOpenPremium: () -> Unit = {}, viewModel: IdeasViewModel = hilt
             "Cadeaux, fêtes et plans près de chez toi",
             "Geschenke, Feiern und Pläne in deiner Nähe",
             "Regali, feste e idee vicino a te",
-        ))
+        ),
+            trailing = {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OcioViewIcon(Icons.Rounded.Podcasts, tr("Radio", "Radio", "Radio", "Radio", "Radio"), ocioView == "radio") { ocioView = "radio" }
+                    OcioViewIcon(Icons.Rounded.Tv, "TV", ocioView == "tv") {
+                        viewModel.loadTvChannels()
+                        ocioView = "tv"
+                    }
+                    OcioViewIcon(Icons.Rounded.Lightbulb, tr("Sugerencias", "Suggestions", "Suggestions", "Vorschläge", "Suggerimenti"), ocioView == "sugerencias") { ocioView = "sugerencias" }
+                }
+            },
+        )
 
+        if (ocioView == "radio") {
+            RadioContent(
+                stations = com.wakeagenda.app.morning.RadioStations.forCountry(viewModel.homeCountry()),
+                state = radioState,
+                favorites = favoriteRadio,
+                onToggleFavorite = viewModel::toggleFavoriteRadio,
+                onPlay = viewModel::playRadio,
+                onStop = viewModel::stopRadio,
+            )
+        } else if (ocioView == "tv") {
+            TvContent(
+                result = tvChannels,
+                isPremium = isPremium,
+                favorites = favoriteTv,
+                onToggleFavorite = viewModel::toggleFavoriteTv,
+                onGoPremium = onOpenPremium,
+                onWatching = { viewModel.stopRadio() },
+            )
+        } else {
         Row(
             Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -945,6 +1015,7 @@ fun IdeasScreen(onOpenPremium: () -> Unit = {}, viewModel: IdeasViewModel = hilt
                 }
             }
         }
+        }
     }
 }
 
@@ -960,6 +1031,22 @@ private fun FilterChip(label: String, icon: ImageVector, selected: Boolean, onCl
             Icon(icon, contentDescription = null, tint = if (selected) Amber else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
             Text(label, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+        }
+    }
+}
+
+/** Botón circular de selector de vistas de la pestaña Ocio (radio / TV / sugerencias). */
+@Composable
+private fun OcioViewIcon(icon: ImageVector, label: String, selected: Boolean, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = if (selected) AmberSoft else MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, if (selected) Amber else MaterialTheme.colorScheme.outline),
+        modifier = Modifier.size(44.dp),
+    ) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = label, tint = if (selected) Amber else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
         }
     }
 }
