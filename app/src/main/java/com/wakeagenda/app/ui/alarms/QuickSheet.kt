@@ -42,6 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wakeagenda.app.alarm.QuickTime
+import com.wakeagenda.app.alarm.RunningTimer
 import com.wakeagenda.app.i18n.tr
 import com.wakeagenda.app.ui.components.BigButton
 import com.wakeagenda.app.ui.components.ButtonStyle
@@ -57,7 +58,15 @@ enum class QuickMode { ALARM, TIMER }
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun QuickSheet(mode: QuickMode, onDismiss: () -> Unit, onStart: (minutes: Int) -> Unit) {
+fun QuickSheet(
+    mode: QuickMode,
+    onDismiss: () -> Unit,
+    onStart: (minutes: Int) -> Unit,
+    timers: List<RunningTimer> = emptyList(),
+    onPause: (Long) -> Unit = {},
+    onResume: (Long) -> Unit = {},
+    onRemove: (Long) -> Unit = {},
+) {
     var value by remember { mutableIntStateOf(10) }
     var hours by remember { mutableStateOf(false) }
     val minutes = QuickTime.totalMinutes(if (hours) value else 0, if (hours) 0 else value)
@@ -97,6 +106,16 @@ fun QuickSheet(mode: QuickMode, onDismiss: () -> Unit, onStart: (minutes: Int) -
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(16.dp))
+
+            if (mode == QuickMode.TIMER && timers.isNotEmpty()) {
+                Text(
+                    tr("Temporizadores activos", "Active timers", "Minuteurs actifs", "Aktive Timer", "Timer attivi"),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Spacer(Modifier.height(8.dp))
+                TimerList(timers, onPause, onResume, onRemove)
+                Spacer(Modifier.height(16.dp))
+            }
 
             // Selector personalizado: [–] número [+]   minutos | horas
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
