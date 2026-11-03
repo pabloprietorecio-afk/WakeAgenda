@@ -168,7 +168,6 @@ fun RadioContent(
                     )
                 }
     }
-}
 
 @Composable
 private fun RadioSectionTitle(title: String, favorite: Boolean) {
