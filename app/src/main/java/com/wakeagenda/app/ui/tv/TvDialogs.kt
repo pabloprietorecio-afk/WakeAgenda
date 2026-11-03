@@ -269,7 +269,6 @@ fun TvContent(
                     }
                 }
     }
-}
 
 /**
  * Mantiene vivo el reproductor mientras se gira el móvil: al girar, Android recrea la pantalla y, sin esto,
