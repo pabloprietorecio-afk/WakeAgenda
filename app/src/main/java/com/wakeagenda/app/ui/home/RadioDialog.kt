@@ -67,12 +67,38 @@ fun RadioDialog(
     onStop: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val listScroll = rememberScrollState()
     Dialog(onDismissRequest = onDismiss) {
         SoftCard {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Radio", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
-                if (stations == null) {
+                RadioContent(stations, state, favorites, onToggleFavorite, onPlay, onStop)
+                BigButton(tr(
+                    "Cerrar",
+                    "Close",
+                    "Fermer",
+                    "Schließen",
+                    "Chiudi",
+                ), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
+            }
+        }
+    }
+}
+
+/**
+ * Vista de radio (búsqueda, favoritas y lista de emisoras), reutilizable dentro del diálogo
+ * [RadioDialog] o embebida en una pantalla (pestaña «Ocio»).
+ */
+@Composable
+fun RadioContent(
+    stations: List<RadioStation>?,
+    state: RadioState,
+    favorites: Set<String>,
+    onToggleFavorite: (String) -> Unit,
+    onPlay: (RadioStation) -> Unit,
+    onStop: () -> Unit,
+) {
+    val listScroll = rememberScrollState()
+    if (stations == null) {
                     Text(
                         tr(
                             "Por ahora solo tengo emisoras de España, Francia, Alemania e Italia.",
@@ -141,15 +167,6 @@ fun RadioDialog(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                BigButton(tr(
-                    "Cerrar",
-                    "Close",
-                    "Fermer",
-                    "Schließen",
-                    "Chiudi",
-                ), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
-            }
-        }
     }
 }
 
