@@ -65,7 +65,11 @@ object AlarmConstants {
      * identificador propio; no existe en la base de datos de alarmas.
      */
     const val TIMER_ALARM_ID = 2_000_000_000L
-    fun isTimerAlarm(alarmId: Long): Boolean = alarmId == TIMER_ALARM_ID
+    /** Identificador de alarma de un temporizador: [TIMER_ALARM_ID] más su [timerId] correlativo. */
+    fun timerAlarmId(timerId: Long): Long = TIMER_ALARM_ID + timerId
+    fun timerIdOf(alarmId: Long): Long = alarmId - TIMER_ALARM_ID
+    /** Cada temporizador usa su propio id a partir de [TIMER_ALARM_ID]; los eventos quedan por debajo. */
+    fun isTimerAlarm(alarmId: Long): Boolean = alarmId >= TIMER_ALARM_ID
     fun eventAlarmId(eventId: Long): Long = EVENT_ALARM_BASE + eventId
     fun isEventAlarm(alarmId: Long): Boolean = alarmId in EVENT_ALARM_BASE until TIMER_ALARM_ID
     fun eventIdOf(alarmId: Long): Long = alarmId - EVENT_ALARM_BASE
