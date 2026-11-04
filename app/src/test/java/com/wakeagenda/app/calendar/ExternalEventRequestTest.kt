@@ -52,11 +52,24 @@ class ExternalEventRequestTest {
     }
 
     @Test
-    fun eventsLongerThanADayAreCappedJustUnderADay() {
+    fun eventsLongerThanADayKeepTheirRealEndDateAndTime() {
+        // Ahora WakeAgenda admite eventos de varios días (p. ej. una reserva de hotel): se conserva el fin real.
         val begin = millis(LocalDateTime.of(2026, 11, 5, 10, 0))
-        val end = millis(LocalDateTime.of(2026, 11, 8, 10, 0))
+        val end = millis(LocalDateTime.of(2026, 11, 8, 12, 0))
+        val d = draft(begin = begin, end = end)
+        assertEquals(LocalDate.of(2026, 11, 8), d.endDate)
+        assertEquals(LocalTime.of(12, 0), d.end)
+        // La duración de un solo día sigue limitada para los cálculos que la usan.
         assertEquals(ExternalEventRequest.MAX_MINUTES, ExternalEventRequest.durationMinutes(begin, end))
-        assertEquals(LocalTime.of(9, 59), draft(begin = begin, end = end).end)
+    }
+
+    @Test
+    fun multiDayAllDayKeepsItsLastDay() {
+        val begin = LocalDate.of(2027, 8, 1).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+        val end = LocalDate.of(2027, 8, 4).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+        val d = draft(begin = begin, end = end, allDay = true)
+        assertEquals(LocalDate.of(2027, 8, 1), d.date)
+        assertEquals(LocalDate.of(2027, 8, 3), d.endDate)
     }
 
     @Test
