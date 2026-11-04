@@ -1,0 +1,25 @@
+name: Temporal - estructura de la lista de TV
+on:
+  push:
+    branches: [tmp-inspeccion-tv]
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Paises, ambitos y canales de tdtchannels tv.json
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request
+          req = urllib.request.Request("https://www.tdtchannels.com/lists/tv.json", headers={"User-Agent": "WakeAgenda-check/1.0"})
+          data = json.load(urllib.request.urlopen(req, timeout=30))
+          print("claves raiz:", list(data.keys()))
+          for c in data.get("countries", []):
+              print("PAIS", repr(c.get("name")), "claves:", list(c.keys()))
+              for a in c.get("ambits", []):
+                  chs = a.get("channels", [])
+                  https = sum(1 for ch in chs if any(str(o.get("url","")).startswith("https://") for o in ch.get("options", [])))
+                  print("  AMBITO", repr(a.get("name")), len(chs), "canales,", https, "con https")
+              if c.get("ambits"):
+                  ch = c["ambits"][-1]["channels"][0] if c["ambits"][-1].get("channels") else None
+                  print("  ejemplo canal:", json.dumps(ch, ensure_ascii=False)[:600])
+          PY
