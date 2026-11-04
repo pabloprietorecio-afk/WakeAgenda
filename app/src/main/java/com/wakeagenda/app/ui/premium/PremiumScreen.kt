@@ -25,6 +25,8 @@ import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Payments
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -149,6 +151,20 @@ fun PremiumScreen(onBack: () -> Unit, viewModel: AdsViewModel = hiltViewModel())
                     "Les alarmes n’affichent jamais de pub, même dans la version gratuite",
                     "Beim Wecker gibt es nie Werbung, auch nicht in der kostenlosen Version",
                     "Le sveglie non mostrano mai annunci, nemmeno nella versione gratuita",
+                ))
+                Benefit(Icons.Rounded.Radio, tr(
+                    "Radio internacional y las emisoras de cualquier país",
+                    "International radio and stations from any country",
+                    "Radio internationale et stations de n’importe quel pays",
+                    "Internationales Radio und Sender aus jedem Land",
+                    "Radio internazionale ed emittenti di qualsiasi paese",
+                ))
+                Benefit(Icons.Rounded.Public, tr(
+                    "Canales de TV internacionales (Europa, América, Asia, África…)",
+                    "International TV channels (Europe, America, Asia, Africa…)",
+                    "Chaînes de TV internationales (Europe, Amérique, Asie, Afrique…)",
+                    "Internationale TV-Sender (Europa, Amerika, Asien, Afrika …)",
+                    "Canali TV internazionali (Europa, America, Asia, Africa…)",
                 ))
                 Benefit(Icons.Rounded.Favorite, tr(
                     "Ayudas a que WakeAgenda siga mejorando",

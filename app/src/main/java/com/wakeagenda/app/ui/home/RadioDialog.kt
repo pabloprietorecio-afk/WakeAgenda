@@ -76,12 +76,14 @@ fun RadioDialog(
     onPlay: (RadioStation) -> Unit,
     onStop: () -> Unit,
     onDismiss: () -> Unit,
+    isPremium: Boolean = false,
+    onGoPremium: () -> Unit = {},
 ) {
     Dialog(onDismissRequest = onDismiss) {
         SoftCard {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Radio", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
-                RadioContent(stations, state, favorites, onToggleFavorite, onPlay, onStop)
+                RadioContent(stations, state, favorites, onToggleFavorite, onPlay, onStop, isPremium, onGoPremium = { onDismiss(); onGoPremium() })
                 BigButton(tr(
                     "Cerrar",
                     "Close",
@@ -106,6 +108,9 @@ fun RadioContent(
     onToggleFavorite: (String) -> Unit,
     onPlay: (RadioStation) -> Unit,
     onStop: () -> Unit,
+    /** Premium: emisoras internacionales y las de cualquier otro país. */
+    isPremium: Boolean = false,
+    onGoPremium: () -> Unit = {},
 ) {
     val listScroll = rememberScrollState()
     val context = LocalContext.current
@@ -128,7 +133,7 @@ fun RadioContent(
         )
     }
     @Composable
-    fun StationItem(station: RadioStation, isFavorite: Boolean) {
+    fun StationItem(station: RadioStation, isFavorite: Boolean, play: (RadioStation) -> Unit) {
         @Suppress("UNUSED_VARIABLE") val tick = editionTick
         val hasEditions = RadioEditions.brandOf(station) != null
         StationRow(
@@ -138,73 +143,171 @@ fun RadioContent(
             state = state,
             isFavorite = isFavorite,
             onToggleFavorite = { onToggleFavorite(station.name) },
-            onPlay = onPlay,
+            onPlay = play,
             onStop = onStop,
             onPickEdition = { picking = station },
         )
     }
-    // Sin lista (aún no hay ciudad, o su país no tiene emisoras): se puede elegir la ciudad aquí mismo y, en cuanto se
-    // guarda, aparecen las emisoras de su país sin salir de la pantalla.
+    // País de las emisoras: el de la lista recibida o, si no hay, el de la ciudad guardada (que se puede elegir aquí:
+    // en cuanto se guarda, aparecen sus emisoras sin salir de la pantalla).
     val cityVm: com.wakeagenda.app.ui.more.MoreViewModel? =
         if (stations == null) androidx.hilt.navigation.compose.hiltViewModel() else null
     val home = cityVm?.homePlace?.collectAsStateWithLifecycle()?.value
-    val list = stations ?: com.wakeagenda.app.morning.RadioStations.forCountry(home?.countryCode)
-    if (list == null) {
-                    if (cityVm != null) NoStationsPanel(home, cityVm)
-                } else {
-                    var query by rememberSaveable { mutableStateOf("") }
-                    com.wakeagenda.app.ui.components.SearchField(query, { query = it }, tr(
-                        "Buscar una emisora",
-                        "Search for a station",
-                        "Rechercher une station",
-                        "Sender suchen",
-                        "Cerca un’emittente",
-                    ))
-                    val shown = list.filter { com.wakeagenda.app.ui.components.matchesSearch(it.name + " " + it.tagline, query) }
-                    val favoriteStations = if (query.isBlank()) Favorites.pick(list, favorites) { it.name } else emptyList()
-                    if (shown.isEmpty()) {
-                        Text(
-                            tr(
-                                "Ninguna emisora coincide con «${query.trim()}».",
-                                "No station matches “${query.trim()}”.",
-                                "Aucune station ne correspond à «\u00A0${query.trim()}\u00A0».",
-                                "Kein Sender passt zu „${query.trim()}“.",
-                                "Nessuna emittente corrisponde a «${query.trim()}».",
-                            ),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Column(
-                        Modifier.heightIn(max = 380.dp).scrollWithBar(listScroll),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        if (favoriteStations.isNotEmpty()) {
-                            RadioSectionTitle(tr("Favoritas", "Favorites", "Favorites", "Favoriten", "Preferite"), favorite = true)
-                            favoriteStations.forEach { station -> StationItem(station, true) }
-                            RadioSectionTitle(tr(
-                                "Todas las emisoras",
-                                "All stations",
-                                "Toutes les stations",
-                                "Alle Sender",
-                                "Tutte le emittenti",
-                            ), favorite = false)
-                        }
-                        shown.forEach { station -> StationItem(station, station.name in favorites) }
-                    }
-                    Text(
-                        tr(
-                            "Toca una emisora para escucharla sin salir de la app. Toca la estrella para guardarla en Favoritas. En las que tienen edición local (SER, COPE, Onda Cero, RNE, esRadio), toca «Nacional» para elegir la de tu ciudad.",
-                            "Tap a station to listen without leaving the app. Tap the star to save it to Favorites. For stations with local editions (SER, COPE, Onda Cero, RNE, esRadio), tap “National” to choose your city’s.",
-                            "Touche une station pour l’écouter sans quitter l’appli. Touche l’étoile pour l’ajouter aux favoris. Pour les stations à éditions locales (SER, COPE, Onda Cero, RNE, esRadio), touche « Nationale » pour choisir celle de ta ville.",
-                            "Tippe auf einen Sender, um ihn zu hören, ohne die App zu verlassen. Tippe auf den Stern, um ihn zu den Favoriten hinzuzufügen. Bei Sendern mit Lokalausgaben (SER, COPE, Onda Cero, RNE, esRadio) tippe auf „National“, um die deiner Stadt zu wählen.",
-                            "Tocca un’emittente per ascoltarla senza uscire dall’app. Tocca la stella per salvarla tra i preferiti. Per le emittenti con edizioni locali (SER, COPE, Onda Cero, RNE, esRadio), tocca «Nazionale» per scegliere quella della tua città.",
-                        ),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+    val ownList = stations ?: com.wakeagenda.app.morning.RadioStations.forCountry(home?.countryCode)
+    // Otro país sin lista propia (Portugal, Reino Unido…): sus emisoras más escuchadas del directorio, con Premium.
+    val otherCountry = if (ownList == null) home?.countryCode?.takeIf { it.isNotBlank() } else null
+    val directory by androidx.compose.runtime.produceState<List<RadioStation>?>(null, otherCountry, isPremium) {
+        value = if (otherCountry != null && isPremium) com.wakeagenda.app.morning.RadioDirectory.topStations(otherCountry) else null
     }
+    val main: List<RadioStation> = ownList ?: directory.orEmpty()
+    val countryCode = ownList?.firstOrNull()?.country ?: otherCountry
+    val international = remember { com.wakeagenda.app.morning.RadioInternationalData.stations }
+    var premiumHint by remember { mutableStateOf(false) }
+    if (premiumHint) {
+        com.wakeagenda.app.ui.components.PremiumHintDialog(
+            title = tr("Emisoras internacionales", "International stations", "Stations internationales", "Internationale Sender", "Emittenti internazionali"),
+            text = tr(
+                "Las emisoras internacionales (Radio Exterior, Radio Francia Internacional, NPR, Portugal, México, Perú…) son una función Premium.",
+                "International stations (Radio Exterior, RFI, NPR, Portugal, Mexico, Peru…) are a Premium feature.",
+                "Les stations internationales (Radio Exterior, RFI, NPR, Portugal, Mexique, Pérou…) sont une fonction Premium.",
+                "Internationale Sender (Radio Exterior, RFI, NPR, Portugal, Mexiko, Peru …) sind eine Premium-Funktion.",
+                "Le emittenti internazionali (Radio Exterior, RFI, NPR, Portogallo, Messico, Perù…) sono una funzione Premium.",
+            ),
+            onGoPremium = { premiumHint = false; onGoPremium() },
+            onDismiss = { premiumHint = false },
+        )
+    }
+    // Las internacionales sin Premium no suenan: se explica qué son y se ofrece Premium.
+    val playOrHint: (RadioStation) -> Unit = { st ->
+        if (st.country == com.wakeagenda.app.morning.INTERNATIONAL && !isPremium) premiumHint = true else onPlay(st)
+    }
+    @Composable
+    fun Item(station: RadioStation, isFavorite: Boolean) = StationItem(station, isFavorite, playOrHint)
+
+    when {
+        ownList != null -> Unit
+        cityVm != null && (home == null || otherCountry == null) -> NoStationsPanel(home, cityVm)
+        otherCountry != null && !isPremium -> OtherCountryPanel(otherCountry, cityVm, onGoPremium)
+        otherCountry != null && directory == null -> Row(verticalAlignment = Alignment.CenterVertically) {
+            CircularProgressIndicator(Modifier.size(26.dp), strokeWidth = 3.dp)
+            Text(
+                tr("Buscando emisoras de ", "Finding stations in ", "Recherche des stations de ", "Suche Sender in ", "Cerco emittenti di ") +
+                    com.wakeagenda.app.morning.RadioDirectory.countryName(otherCountry) + "…",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 12.dp),
+            )
+        }
+        otherCountry != null && directory.isNullOrEmpty() -> Text(
+            tr(
+                "No he podido cargar las emisoras de ese país. Comprueba tu conexión e inténtalo de nuevo.",
+                "I couldn't load that country's stations. Check your connection and try again.",
+                "Je n’ai pas pu charger les stations de ce pays. Vérifie ta connexion et réessaie.",
+                "Die Sender dieses Landes konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+                "Non è stato possibile caricare le emittenti di quel paese. Controlla la connessione e riprova.",
+            ),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+
+    var query by rememberSaveable { mutableStateOf("") }
+    com.wakeagenda.app.ui.components.SearchField(query, { query = it }, tr(
+        "Buscar una emisora",
+        "Search for a station",
+        "Rechercher une station",
+        "Sender suchen",
+        "Cerca un’emittente",
+    ))
+    fun matches(st: RadioStation) = com.wakeagenda.app.ui.components.matchesSearch(st.name + " " + st.tagline, query)
+    val mainShown = main.filter(::matches)
+    val intlShown = international.filter(::matches)
+    val favoriteStations = if (query.isBlank()) Favorites.pick(main + international, favorites) { it.name } else emptyList()
+    if (mainShown.isEmpty() && intlShown.isEmpty()) {
+        Text(
+            tr(
+                "Ninguna emisora coincide con «${query.trim()}».",
+                "No station matches “${query.trim()}”.",
+                "Aucune station ne correspond à «\u00A0${query.trim()}\u00A0».",
+                "Kein Sender passt zu „${query.trim()}“.",
+                "Nessuna emittente corrisponde a «${query.trim()}».",
+            ),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    Column(
+        Modifier.heightIn(max = 380.dp).scrollWithBar(listScroll),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        if (favoriteStations.isNotEmpty()) {
+            RadioSectionTitle(tr("Favoritas", "Favorites", "Favorites", "Favoriten", "Preferite"), favorite = true)
+            favoriteStations.forEach { station -> Item(station, true) }
+        }
+        if (mainShown.isNotEmpty()) {
+            RadioSectionTitle(
+                countryCode?.let {
+                    tr("Emisoras de ", "Stations in ", "Stations de ", "Sender aus ", "Emittenti di ") +
+                        com.wakeagenda.app.morning.RadioDirectory.countryName(it)
+                } ?: tr("Todas las emisoras", "All stations", "Toutes les stations", "Alle Sender", "Tutte le emittenti"),
+                favorite = false,
+            )
+            mainShown.forEach { station -> Item(station, station.name in favorites) }
+        }
+        if (intlShown.isNotEmpty()) {
+            RadioSectionTitle(
+                tr("Internacionales", "International", "Internationales", "International", "Internazionali") +
+                    if (isPremium) "" else " · Premium",
+                favorite = false,
+            )
+            intlShown.forEach { station -> Item(station, station.name in favorites) }
+        }
+    }
+    Text(
+        tr(
+            "Toca una emisora para escucharla sin salir de la app. Toca la estrella para guardarla en Favoritas. En las que tienen edición local (SER, COPE, Onda Cero, RNE, esRadio), toca «Nacional» para elegir la de tu ciudad.",
+            "Tap a station to listen without leaving the app. Tap the star to save it to Favorites. For stations with local editions (SER, COPE, Onda Cero, RNE, esRadio), tap “National” to choose your city’s.",
+            "Touche une station pour l’écouter sans quitter l’appli. Touche l’étoile pour l’ajouter aux favoris. Pour les stations à éditions locales (SER, COPE, Onda Cero, RNE, esRadio), touche « Nationale » pour choisir celle de ta ville.",
+            "Tippe auf einen Sender, um ihn zu hören, ohne die App zu verlassen. Tippe auf den Stern, um ihn zu den Favoriten hinzuzufügen. Bei Sendern mit Lokalausgaben (SER, COPE, Onda Cero, RNE, esRadio) tippe auf „National“, um die deiner Stadt zu wählen.",
+            "Tocca un’emittente per ascoltarla senza uscire dall’app. Tocca la stella per salvarla tra i preferiti. Per le emittenti con edizioni locali (SER, COPE, Onda Cero, RNE, esRadio), tocca «Nazionale» per scegliere quella della tua città.",
+        ),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** Otro país sin lista propia y sin Premium: qué ofrece Premium y, si no, cambiar de ciudad. */
+@Composable
+private fun OtherCountryPanel(countryCode: String, cityVm: com.wakeagenda.app.ui.more.MoreViewModel?, onGoPremium: () -> Unit) {
+    var picking by remember { mutableStateOf(false) }
+    if (picking && cityVm != null) {
+        com.wakeagenda.app.ui.more.CityDialog(cityVm.homePlace.value?.name, cityVm) { picking = false }
+    }
+    val country = com.wakeagenda.app.morning.RadioDirectory.countryName(countryCode)
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(
+            tr(
+                "Las emisoras de $country (las más escuchadas del país) son una función Premium.",
+                "Stations from $country (the country's most listened to) are a Premium feature.",
+                "Les stations de $country (les plus écoutées du pays) sont une fonction Premium.",
+                "Sender aus $country (die meistgehörten des Landes) sind eine Premium-Funktion.",
+                "Le emittenti di $country (le più ascoltate del paese) sono una funzione Premium.",
+            ),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        BigButton(
+            tr("Ver Premium", "See Premium", "Voir Premium", "Premium ansehen", "Vedi Premium"),
+            onGoPremium, Modifier.fillMaxWidth(), ButtonStyle.Blue, Icons.Rounded.Star,
+        )
+        if (cityVm != null) {
+            BigButton(
+                tr("Cambiar mi ciudad", "Change my city", "Changer de ville", "Stadt ändern", "Cambia città"),
+                { picking = true }, Modifier.fillMaxWidth(), ButtonStyle.Soft, Icons.Rounded.LocationCity, compact = true,
+            )
+        }
+    }
+}
 
 @Composable
 private fun RadioSectionTitle(title: String, favorite: Boolean) {

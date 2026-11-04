@@ -2,6 +2,9 @@ package com.wakeagenda.app.morning
 
 import com.wakeagenda.app.i18n.tr
 
+/** «País» de las emisoras internacionales (no se buscan en el directorio de ningún país). */
+const val INTERNATIONAL = "INT"
+
 /** Tipo de cadena: decide el icono que se muestra junto a ella. */
 enum class RadioKind { News, Talk, Music, Public, Sports, Classical }
 

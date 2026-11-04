@@ -10,6 +10,7 @@ on:
       - 'app/src/main/java/com/wakeagenda/app/morning/RadioStations.kt'
       - 'app/src/main/java/com/wakeagenda/app/morning/RadioEditionsData.kt'
       - 'app/src/main/java/com/wakeagenda/app/morning/RadioStationsExtra.kt'
+      - 'app/src/main/java/com/wakeagenda/app/morning/RadioInternationalData.kt'
       - 'tools/check_radio_streams.py'
       - '.github/workflows/check-radio-streams.yml'
 

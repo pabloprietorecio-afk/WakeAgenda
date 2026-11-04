@@ -61,6 +61,7 @@ def report_main(failures: list[str]) -> None:
 
 
 EXTRA = Path("app/src/main/java/com/wakeagenda/app/morning/RadioStationsExtra.kt")
+INTERNATIONAL = Path("app/src/main/java/com/wakeagenda/app/morning/RadioInternationalData.kt")
 
 
 def extra_stream_urls(text: str) -> list[str]:
@@ -75,6 +76,8 @@ def main() -> int:
     urls = stream_urls(SOURCE.read_text(encoding="utf-8"))
     if EXTRA.exists():
         urls += [u for u in extra_stream_urls(EXTRA.read_text(encoding="utf-8")) if u not in urls]
+    if INTERNATIONAL.exists():
+        urls += [u for u in extra_stream_urls(INTERNATIONAL.read_text(encoding="utf-8")) if u not in urls]
     failures = run(urls) if urls else []
     print(f"\nEmisoras: {len(urls) - len(failures)}/{len(urls)} emisiones responden.")
     report_main(failures)
