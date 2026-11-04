@@ -71,6 +71,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.wakeagenda.app.ui.components.allSelected
+import com.wakeagenda.app.ui.components.selectAllOnDoubleTap
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
@@ -227,6 +229,8 @@ private fun SearchPanel(
         field = value
         if (value.text != ui.query) onQueryChange(value.text)
     }
+    // Lo que había antes de pulsar el micro, para devolverlo si el dictado se cancela.
+    var beforeDictation by remember { mutableStateOf<String?>(null) }
 
     val panelShape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)
     Column(
@@ -263,7 +267,9 @@ private fun SearchPanel(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 64.dp)
-                .focusRequester(focus),
+                .focusRequester(focus)
+                // Doble toque: todo el texto seleccionado, para borrarlo o sustituirlo de una vez.
+                .selectAllOnDoubleTap { if (field.text.isNotEmpty()) field = field.allSelected() },
             singleLine = true,
             shape = RoundedCornerShape(20.dp),
             textStyle = MaterialTheme.typography.titleMedium,
@@ -291,9 +297,15 @@ private fun SearchPanel(
                             )
                         }
                     }
-                    // Lo dictado sustituye al texto: una dirección se dicta entera («Calle Nogal 8, Córdoba»).
+                    // Al pulsar el micro se borra lo escrito y lo dictado lo sustituye: una dirección se dicta entera
+                    // («Calle Nogal 8, Córdoba»). Si se cancela, vuelve lo que había.
                     DictationButton(
-                        onResult = { spoken -> change(TextFieldValue(spoken, TextRange(spoken.length))) },
+                        onStart = { beforeDictation = field.text; change(TextFieldValue("")) },
+                        onResult = { spoken -> beforeDictation = null; change(TextFieldValue(spoken, TextRange(spoken.length))) },
+                        onCancel = {
+                            beforeDictation?.let { change(TextFieldValue(it, TextRange(it.length))) }
+                            beforeDictation = null
+                        },
                         size = 48.dp,
                     )
                     Spacer(Modifier.width(4.dp))

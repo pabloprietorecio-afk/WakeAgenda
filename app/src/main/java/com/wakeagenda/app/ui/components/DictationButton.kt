@@ -27,19 +27,25 @@ import com.wakeagenda.app.ui.theme.BlueSoft
  * Micrófono para dictar texto con el cuadro de voz del sistema (en el idioma de la app). No necesita permiso propio de
  * micrófono: lo gestiona la app de reconocimiento de voz del móvil, que es quien oye el audio.
  * [onResult] recibe lo dictado, ya sin espacios sobrantes.
+ *
+ * Al pulsarlo se llama a [onStart] (las cajas lo usan para vaciarse: lo dictado sustituye a lo escrito). Si el
+ * dictado se cierra sin texto (atrás, silencio, error) se llama a [onCancel], para devolver lo que había y no perder
+ * nada por un toque sin querer.
  */
 @Composable
 fun DictationButton(
     onResult: (String) -> Unit,
     modifier: Modifier = Modifier,
     size: Dp = 52.dp,
+    onStart: () -> Unit = {},
+    onCancel: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        if (result.resultCode == Activity.RESULT_OK) {
-            result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.trim()
-                ?.takeIf { it.isNotEmpty() }?.let(onResult)
-        }
+        val spoken = if (result.resultCode == Activity.RESULT_OK) {
+            result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.trim()?.takeIf { it.isNotEmpty() }
+        } else null
+        if (spoken != null) onResult(spoken) else onCancel()
     }
     val description = tr("Dictar por voz", "Dictate with your voice", "Dicter à la voix", "Per Sprache diktieren", "Detta a voce")
     IconButton(
@@ -53,9 +59,11 @@ fun DictationButton(
                     tr("Habla ahora", "Speak now", "Parle maintenant", "Sprich jetzt", "Parla ora"),
                 )
             }
+            onStart()
             try {
                 launcher.launch(intent)
             } catch (e: ActivityNotFoundException) {
+                onCancel()
                 Toast.makeText(
                     context,
                     tr(
@@ -75,6 +83,9 @@ fun DictationButton(
         Icon(Icons.Rounded.Mic, contentDescription = description, modifier = Modifier.size(size * 0.55f))
     }
 }
+
+/** Lo dictado como texto nuevo de la caja (sustituye a lo que hubiera), con la primera letra en mayúscula. */
+fun dictatedText(spoken: String): String = appendDictated("", spoken)
 
 /** Añade lo dictado al texto que ya hay (con un espacio) y, si el campo estaba vacío, pone la primera letra en mayúscula. */
 fun appendDictated(current: String, spoken: String): String {

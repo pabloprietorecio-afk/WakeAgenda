@@ -56,6 +56,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.wakeagenda.app.ui.components.DictationButton
+import com.wakeagenda.app.ui.components.selectAllOnDoubleTap
 import com.wakeagenda.app.ui.components.appendDictated
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -789,17 +790,32 @@ fun AlarmEditScreen(
 
     if (showLabel) {
         var text by remember { mutableStateOf(state.label) }
+        val labelField = com.wakeagenda.app.ui.components.rememberFieldValue(text)
+        // Lo que había antes de pulsar el micro, para devolverlo si el dictado se cancela.
+        var beforeDictation by remember { mutableStateOf<String?>(null) }
         AlertDialog(
             onDismissRequest = { showLabel = false },
             title = { Text(tr("Nombre de la alarma", "Alarm name", "Nom de l’alarme", "Name des Weckers", "Nome della sveglia")) },
             text = {
                 OutlinedTextField(
-                    value = text,
-                    onValueChange = { text = it.take(40) },
-                    trailingIcon = { DictationButton(onResult = { spoken -> text = appendDictated(text, spoken).take(40) }) },
+                    value = labelField.value,
+                    onValueChange = { v ->
+                        val cut = if (v.text.length > 40) v.copy(text = v.text.take(40), selection = androidx.compose.ui.text.TextRange(40)) else v
+                        labelField.value = cut
+                        text = cut.text
+                    },
+                    // Al pulsar el micro se borra lo escrito: lo dictado lo sustituye.
+                    trailingIcon = {
+                        DictationButton(
+                            onStart = { beforeDictation = text; text = "" },
+                            onResult = { spoken -> beforeDictation = null; text = com.wakeagenda.app.ui.components.dictatedText(spoken).take(40) },
+                            onCancel = { beforeDictation?.let { text = it }; beforeDictation = null },
+                        )
+                    },
                     singleLine = true,
                     shape = MaterialTheme.shapes.medium,
                     textStyle = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.selectAllOnDoubleTap(labelField),
                 )
             },
             confirmButton = {

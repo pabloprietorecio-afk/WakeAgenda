@@ -117,6 +117,10 @@ import com.wakeagenda.app.ui.components.BigMultiChoiceRow
 import com.wakeagenda.app.ui.components.ButtonStyle
 import com.wakeagenda.app.ui.components.DictationButton
 import com.wakeagenda.app.ui.components.appendDictated
+import com.wakeagenda.app.ui.components.dictatedText
+import com.wakeagenda.app.ui.components.rememberFieldValue
+import com.wakeagenda.app.ui.components.selectAllOnDoubleTap
+import com.wakeagenda.app.ui.components.allSelected
 import com.wakeagenda.app.ui.components.IconBadge
 import com.wakeagenda.app.ui.components.NavDestination
 import com.wakeagenda.app.ui.components.NavigateButton
@@ -761,28 +765,32 @@ fun EventEditScreen(
             header?.invoke()
 
             SoftCard {
+                // Mientras la descripción sea la sugerida, acompaña al título.
+                fun setTitle(v: String) = viewModel.update {
+                    if (it.descriptionAuto) it.copy(title = v, description = DescriptionSuggestion.suggest(v)) else it.copy(title = v)
+                }
+                val titleField = rememberFieldValue(state.title)
+                // Lo que había antes de pulsar el micro, para devolverlo si el dictado se cancela.
+                var titleBeforeDictation by remember { mutableStateOf<String?>(null) }
                 OutlinedTextField(
-                    value = state.title,
+                    value = titleField.value,
                     onValueChange = { v ->
-                        viewModel.update {
-                            // Mientras la descripción sea la sugerida, acompaña al título.
-                            if (it.descriptionAuto) it.copy(title = v, description = DescriptionSuggestion.suggest(v))
-                            else it.copy(title = v)
-                        }
+                        titleField.value = v
+                        if (v.text != state.title) setTitle(v.text)
                     },
                     label = { Text(tr("Título del evento", "Event title", "Titre de l’événement", "Titel des Termins", "Titolo dell’evento")) },
                     trailingIcon = {
-                        DictationButton(onResult = { spoken ->
-                            viewModel.update {
-                                val v = appendDictated(it.title, spoken)
-                                if (it.descriptionAuto) it.copy(title = v, description = DescriptionSuggestion.suggest(v)) else it.copy(title = v)
-                            }
-                        })
+                        // Al pulsar el micro se borra lo escrito: lo dictado lo sustituye.
+                        DictationButton(
+                            onStart = { titleBeforeDictation = state.title; setTitle("") },
+                            onResult = { spoken -> titleBeforeDictation = null; setTitle(dictatedText(spoken)) },
+                            onCancel = { titleBeforeDictation?.let(::setTitle); titleBeforeDictation = null },
+                        )
                     },
                     singleLine = true,
                     shape = MaterialTheme.shapes.medium,
                     textStyle = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().selectAllOnDoubleTap(titleField),
                 )
             }
 
@@ -1393,33 +1401,39 @@ private fun CalendarPickCard(pick: CalendarPickState, onToggle: (Long) -> Unit, 
  */
 @Composable
 private fun DescriptionField(text: String, auto: Boolean, onChange: (String) -> Unit) {
-    var field by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(text)) }
+    val field = rememberFieldValue(text)
     var focused by remember { mutableStateOf(false) }
-    // El texto cambia desde fuera (la sugerencia sigue al título): se refleja conservando el cursor al final.
-    if (field.text != text) {
-        field = androidx.compose.ui.text.input.TextFieldValue(text, androidx.compose.ui.text.TextRange(text.length))
-    }
+    // Lo que había antes de pulsar el micro, para devolverlo si el dictado se cancela.
+    var beforeDictation by remember { mutableStateOf<String?>(null) }
     // Al enfocar la sugerencia se selecciona todo. Se aplica tras el toque, que si no recoloca el cursor encima.
     androidx.compose.runtime.LaunchedEffect(focused) {
-        if (focused && auto && field.text.isNotEmpty()) {
+        if (focused && auto && field.value.text.isNotEmpty()) {
             kotlinx.coroutines.delay(60)
-            field = field.copy(selection = androidx.compose.ui.text.TextRange(0, field.text.length))
+            field.value = field.value.allSelected()
         }
     }
     OutlinedTextField(
-        value = field,
+        value = field.value,
         onValueChange = { v ->
-            field = v
+            field.value = v
             if (v.text != text) onChange(v.text)
         },
         label = { Text(tr("Descripción", "Description", "Description", "Beschreibung", "Descrizione")) },
-        trailingIcon = { DictationButton(onResult = { spoken -> onChange(appendDictated(text, spoken)) }) },
+        trailingIcon = {
+            // Al pulsar el micro se borra lo escrito: lo dictado lo sustituye.
+            DictationButton(
+                onStart = { beforeDictation = text; onChange("") },
+                onResult = { spoken -> beforeDictation = null; onChange(dictatedText(spoken)) },
+                onCancel = { beforeDictation?.let(onChange); beforeDictation = null },
+            )
+        },
         minLines = 2,
         shape = MaterialTheme.shapes.medium,
         textStyle = MaterialTheme.typography.titleMedium,
         modifier = Modifier
             .fillMaxWidth()
-            .onFocusChanged { focused = it.isFocused },
+            .onFocusChanged { focused = it.isFocused }
+            .selectAllOnDoubleTap(field),
     )
 }
 
