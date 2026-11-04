@@ -24,7 +24,21 @@ class EventOpenViewModel @Inject constructor(
     private val repository: EventRepository,
     private val scheduler: com.wakeagenda.app.domain.scheduling.EventReminderScheduler,
     @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
+    private val deleteEventUseCase: com.wakeagenda.app.domain.usecase.DeleteEventUseCase,
+    private val deleteOccurrenceUseCase: com.wakeagenda.app.domain.usecase.DeleteEventOccurrenceUseCase,
 ) : ViewModel() {
+
+    /** Borra desde la ficha: en una serie, [wholeSeries] decide entre toda la serie o solo la ocurrencia vista. */
+    fun delete(event: Event, wholeSeries: Boolean) {
+        viewModelScope.launch {
+            if (wholeSeries || event.repeat == com.wakeagenda.app.domain.model.EventRepeat.NONE) {
+                deleteEventUseCase(event.id)
+            } else {
+                val day = java.time.Instant.ofEpochMilli(event.startMillis).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toEpochDay()
+                deleteOccurrenceUseCase(event.id, day)
+            }
+        }
+    }
     private val _event = MutableStateFlow<Event?>(null)
     val event: StateFlow<Event?> = _event.asStateFlow()
 

@@ -84,6 +84,10 @@ import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.TextStyle
 import javax.inject.Inject
+import com.wakeagenda.app.domain.model.EventSpan
+import com.wakeagenda.app.domain.model.dayOrder
+import com.wakeagenda.app.domain.model.daysWithin
+import com.wakeagenda.app.domain.model.startDate
 
 enum class AgendaMode(private val es: String, private val en: String, private val fr: String, private val de: String, private val ita: String) {
     DAY("Día", "Day", "Jour", "Tag", "Giorno"), WEEK("Semana", "Week", "Semaine", "Woche", "Settimana"), MONTH("Mes", "Month", "Mois", "Monat", "Mese"), YEAR("Año", "Year", "Année", "Jahr", "Anno");
@@ -101,16 +105,25 @@ data class AgendaUiState(
     val monthDetail: Boolean = false,
 ) {
     val weekStart: LocalDate get() = selected.with(DayOfWeek.MONDAY)
-    val eventsByDate: Map<LocalDate, List<Event>>
-        get() = events.groupBy { it.date() }.mapValues { (_, list) -> list.sortedBy { it.startMillis } }
-    val datesWithEvents: Set<LocalDate>
-        get() = events.map { it.date() }.toSet()
-    val selectedEvents: List<Event>
-        get() = events.filter { it.date() == selected }.sortedBy { it.startMillis }
+
+    /**
+     * Eventos de cada día. Uno de varios días aparece en TODOS los días que ocupa (no solo en el de inicio); dentro de
+     * cada día van primero las franjas de todo el día / varios días y después los eventos con hora.
+     */
+    val eventsByDate: Map<LocalDate, List<Event>> by lazy {
+        val zone = ZoneId.systemDefault()
+        val map = HashMap<LocalDate, MutableList<Event>>()
+        for (e in events) {
+            val first = e.startDate(zone)
+            for (day in e.daysWithin(first, first.plusDays(EventSpan.MAX_DAYS.toLong()), zone)) map.getOrPut(day) { ArrayList() } += e
+        }
+        val order = dayOrder(zone)
+        map.mapValues { (_, list) -> list.sortedWith(order) }
+    }
+    val datesWithEvents: Set<LocalDate> get() = eventsByDate.keys
+    val selectedEvents: List<Event> get() = eventsByDate[selected].orEmpty()
 }
 
-private fun Event.date(): LocalDate =
-    Instant.ofEpochMilli(startMillis).atZone(ZoneId.systemDefault()).toLocalDate()
 
 @HiltViewModel
 class AgendaViewModel @Inject constructor(
@@ -219,6 +232,8 @@ fun AgendaScreen(
     // Calendario del mes a ventana completa (solo Premium) y aviso que se enseña a quien no lo es.
     var fullMonth by remember { mutableStateOf(false) }
     var fullHint by remember { mutableStateOf(false) }
+    /** Evento cuya ficha (detalle) está abierta; null = ninguna. */
+    var detail by remember { mutableStateOf<Event?>(null) }
     if (fullHint) {
         androidx.compose.ui.window.Dialog(onDismissRequest = { fullHint = false }) {
             SoftCard {
@@ -292,11 +307,22 @@ fun AgendaScreen(
                         onOpenDay = viewModel::openDay,
                         onEdit = { fullMonth = false; onEdit(it) },
                         onDelete = viewModel::deleteEvent,
+                        onOpen = { detail = it },
                         modifier = Modifier.weight(1f),
                     )
                 }
             }
         }
+    }
+    // Ficha del evento tocado (la misma que al tocar un día): primero se consulta y, si se quiere, «Editar».
+    detail?.let { shown ->
+        DayEventsDialog(
+            date = java.time.Instant.ofEpochMilli(shown.startMillis).atZone(ZoneId.systemDefault()).toLocalDate(),
+            events = listOf(shown),
+            onEdit = { detail = null; fullMonth = false; onEdit(it) },
+            onDelete = viewModel::deleteEvent,
+            onDismiss = { detail = null },
+        )
     }
     if (premiumHint) {
         androidx.compose.ui.window.Dialog(onDismissRequest = { premiumHint = false; viewModel.toggleMonthDetail() }) {
@@ -440,7 +466,7 @@ fun AgendaScreen(
                     if (state.selectedEvents.isEmpty()) {
                         EmptyDay(Modifier.padding(top = 24.dp))
                     } else {
-                        EventTimeline(events = state.selectedEvents, onEventClick = { onEdit(it) })
+                        EventTimeline(events = state.selectedEvents, onEventClick = { detail = it }, day = state.selected)
                     }
                     Spacer(Modifier.height(8.dp))
                 }
@@ -450,7 +476,7 @@ fun AgendaScreen(
                 onPrev = { viewModel.shift(-1) },
                 onNext = { viewModel.shift(1) },
                 onOpenDay = viewModel::openDay,
-                onEdit = onEdit,
+                onOpen = { detail = it },
                 modifier = Modifier.weight(1f),
             )
             AgendaMode.MONTH -> MonthView(
@@ -461,6 +487,7 @@ fun AgendaScreen(
                 onOpenDay = viewModel::openDay,
                 onEdit = onEdit,
                 onDelete = viewModel::deleteEvent,
+                onOpen = { detail = it },
                 modifier = Modifier.weight(1f),
             )
             AgendaMode.YEAR -> YearView(

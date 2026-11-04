@@ -60,6 +60,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.wakeagenda.app.domain.model.Event
 import com.wakeagenda.app.domain.model.endTimeMillis
+import com.wakeagenda.app.domain.model.dayCount
+import com.wakeagenda.app.domain.model.isMultiDay
+import com.wakeagenda.app.ui.components.accentColor
 import com.wakeagenda.app.domain.model.ReminderOptions
 import com.wakeagenda.app.ui.components.BigButton
 import com.wakeagenda.app.ui.components.ButtonStyle
@@ -88,6 +91,10 @@ private fun Event.time(): String = Instant.ofEpochMilli(startMillis).atZone(Zone
 
 /** «17:00 – 18:00» (sin hora de fin indicada, la duración por defecto es de una hora). */
 internal fun Event.timeRange(): String {
+    // Todo el día o de varios días: «Todo el día» o el rango completo con fechas.
+    if (allDay || isMultiDay()) {
+        return if (allDay && dayCount() == 1) tr("Todo el día", "All day", "Toute la journée", "Ganztägig", "Tutto il giorno") else whenLabel(this)
+    }
     val end = Instant.ofEpochMilli(endTimeMillis).atZone(ZoneId.systemDefault()).toLocalTime().format(timeFmt)
     return "${time()} – $end"
 }
@@ -145,7 +152,7 @@ fun DayEventsDialog(
                         verticalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
                         sorted.forEach { event ->
-                            val accent = event.category.style().accent
+                            val accent = event.accentColor()
                             Column(
                                 Modifier
                                     .fillMaxWidth()
@@ -181,7 +188,7 @@ private fun firstDate(event: Event): LocalDate = Instant.ofEpochMilli(event.seri
 /** Contenido de la ficha de un evento (categoría, título, cuándo, dónde, aviso y tiempo previsto). */
 @Composable
 private fun EventDetailBody(event: Event) {
-    val accent = event.category.style().accent
+    val accent = event.accentColor()
     val date = Instant.ofEpochMilli(event.startMillis).atZone(ZoneId.systemDefault()).toLocalDate()
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(
@@ -193,7 +200,7 @@ private fun EventDetailBody(event: Event) {
             Text(event.category.label, style = MaterialTheme.typography.labelLarge, color = accent)
         }
         Text(event.title, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
-        DetailLine(Icons.Rounded.AccessTime, "${date.longLabel()} · ${event.timeRange()}", accent)
+        DetailLine(Icons.Rounded.AccessTime, whenLabel(event), accent)
         if (event.location.isNotBlank()) {
             // Dirección y, al lado, la brújula para ir con Google Maps, Waze u otra app.
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -603,7 +610,7 @@ fun EventListDialog(
                         byDay.forEach { (day, items) ->
                             Text(day.longLabel(), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             items.forEach { ev ->
-                                val accent = ev.category.style().accent
+                                val accent = ev.accentColor()
                                 val isMarked = ev.id in marked
                                 Row(
                                     Modifier

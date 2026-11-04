@@ -38,8 +38,13 @@ object CalendarExport {
     const val MAX_DEVICE_REMINDER_MINUTES = 40_320
 
     /** Avisos de un evento que se pueden escribir en la copia del móvil (los más cercanos al inicio, sin repetidos). */
-    fun deviceReminders(minutes: List<Int>): List<Int> =
-        minutes.filter { it in 0..MAX_DEVICE_REMINDER_MINUTES }.distinct().sorted().take(MAX_DEVICE_REMINDERS)
+    fun deviceReminders(minutes: List<Int>, allDay: Boolean = false): List<Int> =
+        if (allDay) {
+            // En la copia de «todo el día» los avisos se cuentan desde la medianoche, no desde las 9:00 de la app:
+            // «a la hora del evento» (0) es -540 («el mismo día a las 9:00»), como los guarda Google Calendar.
+            minutes.map { it - com.wakeagenda.app.domain.model.ALL_DAY_START_HOUR * 60 }
+                .filter { it in -(24 * 60 - 1)..MAX_DEVICE_REMINDER_MINUTES }.distinct().sorted().take(MAX_DEVICE_REMINDERS)
+        } else minutes.filter { it in 0..MAX_DEVICE_REMINDER_MINUTES }.distinct().sorted().take(MAX_DEVICE_REMINDERS)
 
     /** Duración en formato RFC 2445, el que usa Android para eventos que se repiten (3600 s = 1 h). */
     const val DEFAULT_DURATION_RFC = "P3600S"
@@ -90,12 +95,13 @@ object CalendarExport {
 
     fun fingerprintV2(
         title: String?, startMillis: Long, endMillis: Long, location: String?, description: String?,
-        ruleKey: String, excludedDays: Set<Long>,
+        ruleKey: String, excludedDays: Set<Long>, allDay: Boolean = false,
     ): String {
-        val joined = listOf(
+        // «Todo el día» solo se añade cuando es cierto: así las huellas ya guardadas de los demás eventos no cambian.
+        val joined = (listOf(
             title.orEmpty().trim(), startMillis.toString(), endMillis.toString(), location.orEmpty().trim(),
             description.orEmpty().trim(), ruleKey, excludedDays.sorted().joinToString(","),
-        ).joinToString("\u0000")
+        ) + if (allDay) listOf("allday") else emptyList()).joinToString("\u0000")
         return V2 + "%08x".format(joined.hashCode())
     }
 
@@ -103,6 +109,7 @@ object CalendarExport {
         event.title, event.startMillis, event.endTimeMillis, event.location, event.description,
         ruleKey(event.repeat, event.repeatEvery, event.repeatUntilEpochDay),
         if (event.repeat == EventRepeat.NONE) emptySet() else event.excludedDays,
+        event.allDay,
     )
 
     /** La huella del formato en que está guardada la anterior ([stored]), para poder compararlas. */
@@ -121,7 +128,7 @@ object CalendarExport {
     }
 
     /** Regla de repetición (RFC 2445) equivalente a la del evento, o null si no se repite. */
-    fun rrule(repeat: EventRepeat, every: Int, untilEpochDay: Long?, zone: ZoneId): String? {
+    fun rrule(repeat: EventRepeat, every: Int, untilEpochDay: Long?, zone: ZoneId, allDay: Boolean = false): String? {
         val frequency = when (repeat) {
             EventRepeat.NONE -> return null
             EventRepeat.DAILY -> "DAILY"
@@ -130,7 +137,10 @@ object CalendarExport {
             EventRepeat.YEARLY -> "YEARLY"
         }
         val rule = StringBuilder("FREQ=$frequency;INTERVAL=${every.coerceAtLeast(1)}")
-        if (untilEpochDay != null) {
+        if (untilEpochDay != null && allDay) {
+            // En los de todo el día el fin de la regla es una fecha sin hora (RFC 2445: del mismo tipo que DTSTART).
+            rule.append(";UNTIL=").append(DateTimeFormatter.BASIC_ISO_DATE.format(LocalDate.ofEpochDay(untilEpochDay)))
+        } else if (untilEpochDay != null) {
             // Último segundo del último día, en la zona del usuario, expresado en UTC.
             val end = LocalDate.ofEpochDay(untilEpochDay).plusDays(1).atStartOfDay(zone).toInstant().minusSeconds(1)
             rule.append(";UNTIL=").append(untilFormat.format(end))

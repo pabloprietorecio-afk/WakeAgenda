@@ -94,6 +94,22 @@ object CalendarImport {
 
     fun externalId(raw: RawInstance): String = "cal:${raw.eventId}:${raw.beginMillis}"
 
+    /**
+     * Fin de un evento de todo el día del móvil tal como se guarda en la app: la medianoche, en tu zona, del día
+     * siguiente al último (Android lo da a medianoche UTC; sin fin ni duración se toma un solo día).
+     */
+    fun allDayEndMillis(beginMillis: Long, endMillis: Long, durationMillis: Long, zone: ZoneId): Long {
+        val first = Instant.ofEpochMilli(beginMillis).atZone(ZoneOffset.UTC).toLocalDate()
+        val after = when {
+            endMillis > beginMillis -> Instant.ofEpochMilli(endMillis).atZone(ZoneOffset.UTC).toLocalDate()
+            durationMillis > 0 -> first.plusDays(((durationMillis + DAY_MILLIS - 1) / DAY_MILLIS).coerceAtLeast(1))
+            else -> first.plusDays(1)
+        }
+        return maxOf(after, first.plusDays(1)).atStartOfDay(zone).toInstant().toEpochMilli()
+    }
+
+    private const val DAY_MILLIS = 86_400_000L
+
     // Palabras del título que delatan la categoría. «prefijos» admite plurales y derivados («reuniones», «viajar»);
     // «exactas» se usan para palabras cortas que, como prefijo, darían falsos positivos («tren», «papa»).
     private class Rule(val category: EventCategory, val prefixes: List<String>, val exact: List<String> = emptyList())
@@ -168,8 +184,13 @@ object CalendarImport {
         location = raw.location?.trim().orEmpty(),
         description = raw.description?.trim().orEmpty().take(500),
         reminders = remindersFor(raw),
-        // La hora de fin del original (sin ella todo duraba una hora). Los de «todo el día» se dejan en la hora por defecto.
-        endMillis = if (!raw.allDay && raw.endMillis > raw.beginMillis) raw.endMillis else 0L,
+        // La hora de fin del original (sin ella todo duraba una hora). Los de «todo el día» ocupan sus días enteros.
+        endMillis = when {
+            raw.allDay -> allDayEndMillis(raw.beginMillis, raw.endMillis, 0L, zone)
+            raw.endMillis > raw.beginMillis -> raw.endMillis
+            else -> 0L
+        },
+        allDay = raw.allDay,
         externalId = externalId(raw),
     )
 
@@ -287,7 +308,12 @@ object CalendarImport {
             location = raw.location?.trim().orEmpty(),
             description = raw.description?.trim().orEmpty().take(500),
             reminders = remindersFor(asInstance),
-            endMillis = if (!raw.allDay && raw.durationMillis > 0) start + raw.durationMillis else 0L,
+            endMillis = when {
+                raw.allDay -> allDayEndMillis(raw.beginMillis, 0L, raw.durationMillis, zone)
+                raw.durationMillis > 0 -> start + raw.durationMillis
+                else -> 0L
+            },
+            allDay = raw.allDay,
             repeat = rule.repeat,
             repeatEvery = rule.every,
             repeatUntilEpochDay = rule.untilEpochDay,
@@ -348,6 +374,7 @@ object CalendarImport {
                 description = new.description,
                 reminders = new.reminders,
                 endMillis = new.endMillis,
+                allDay = new.allDay,
                 repeat = new.repeat,
                 repeatEvery = new.repeatEvery,
                 repeatUntilEpochDay = new.repeatUntilEpochDay,

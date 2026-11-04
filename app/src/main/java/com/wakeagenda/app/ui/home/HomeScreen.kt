@@ -78,6 +78,8 @@ import com.wakeagenda.app.domain.repository.AlarmRepository
 import com.wakeagenda.app.domain.repository.EventRepository
 import com.wakeagenda.app.domain.usecase.SetAlarmEnabledUseCase
 import com.wakeagenda.app.ui.agenda.EventTimeline
+import com.wakeagenda.app.domain.model.isMultiDay
+import com.wakeagenda.app.domain.model.lastDate
 import com.wakeagenda.app.ui.alarms.repeatSummary
 import com.wakeagenda.app.ui.alarms.timeText
 import com.wakeagenda.app.ui.components.Avatar
@@ -447,6 +449,19 @@ fun HomeScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val timers by viewModel.timers.collectAsStateWithLifecycle()
     var showTimerList by remember { mutableStateOf(false) }
+    // Ficha de un evento (al tocar «Próximo evento» o uno de hoy): la misma vista que en la agenda, sin riesgo de
+    // cambiar nada sin querer; «Editar» lleva al formulario.
+    var eventDetail by remember { mutableStateOf<Event?>(null) }
+    val eventOpener: com.wakeagenda.app.ui.agenda.EventOpenViewModel = hiltViewModel()
+    eventDetail?.let { shown ->
+        com.wakeagenda.app.ui.agenda.DayEventsDialog(
+            date = Instant.ofEpochMilli(shown.startMillis).atZone(ZoneId.systemDefault()).toLocalDate(),
+            events = listOf(shown),
+            onEdit = { eventDetail = null; onEditEvent(it) },
+            onDelete = eventOpener::delete,
+            onDismiss = { eventDetail = null },
+        )
+    }
     var showTip by rememberSaveable { mutableStateOf(false) }
     var showForecast by rememberSaveable { mutableStateOf(false) }
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -690,7 +705,8 @@ fun HomeScreen(
                 )
                 NextEventCard(
                     event = state.nextEvent,
-                    onClick = { state.nextEvent?.let { onEditEvent(it) } ?: onNewEvent() },
+                    // Primero la ficha del evento (la misma que en la agenda); desde ella, «Editar».
+                    onClick = { state.nextEvent?.let { eventDetail = it } ?: onNewEvent() },
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight(),
@@ -836,7 +852,7 @@ fun HomeScreen(
                     else -> {
                         val shown = if (events.size <= slots) events.size else (slots - 1).coerceAtLeast(1)
                         Column {
-                            EventTimeline(events.take(shown), onEventClick = { onEditEvent(it) })
+                            EventTimeline(events.take(shown), onEventClick = { eventDetail = it }, day = java.time.LocalDate.now())
                             if (events.size > shown) {
                                 Text(
                                     tr(
@@ -971,7 +987,12 @@ private fun NextEventCard(event: Event?, onClick: () -> Unit, modifier: Modifier
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    "${start.toLocalDate().relativeLabel()} · ${"%02d:%02d".format(start.hour, start.minute)}",
+                    when {
+                        event.allDay && event.isMultiDay() -> "${start.toLocalDate().relativeLabel()} → ${event.lastDate().relativeLabel()}"
+                        event.allDay -> "${start.toLocalDate().relativeLabel()} · " + tr("Todo el día", "All day", "Toute la journée", "Ganztägig", "Tutto il giorno")
+                        event.isMultiDay() -> "${start.toLocalDate().relativeLabel()} ${"%02d:%02d".format(start.hour, start.minute)} → ${event.lastDate().relativeLabel()}"
+                        else -> "${start.toLocalDate().relativeLabel()} · ${"%02d:%02d".format(start.hour, start.minute)}"
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 2.dp),
