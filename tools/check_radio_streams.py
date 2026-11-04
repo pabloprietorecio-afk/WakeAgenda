@@ -30,7 +30,8 @@ def check(url: str) -> tuple[bool, str]:
             data = r.read(4096)
     except Exception as e:  # noqa: BLE001
         return False, f"error: {e}"
-    ok = final.startswith("https://") and len(data) > 0 and ("audio" in ctype or "mpegurl" in ctype or "octet" in ctype)
+    ctype_l = ctype.lower()
+    ok = final.startswith("https://") and len(data) > 0 and ("audio" in ctype_l or "mpegurl" in ctype_l or "octet" in ctype_l)
     return ok, f"{ctype or 'sin tipo'} · {len(data)} bytes · {final}"
 
 
