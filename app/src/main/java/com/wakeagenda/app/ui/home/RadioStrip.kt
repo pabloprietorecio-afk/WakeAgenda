@@ -71,6 +71,8 @@ fun RadioStrip(state: RadioState, onStop: () -> Unit, onRestart: () -> Unit) {
                 }
                 drawPath(path, color.copy(alpha = if (live) 0.8f else 0.35f), style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round))
             }
+            // Mientras suena: apagado automático (para dormirse con la radio).
+            if (live) SleepTimerButton(compact = true)
             IconButton(onClick = if (live) onStop else onRestart, modifier = Modifier.size(32.dp)) {
                 Icon(
                     if (live) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
