@@ -9,6 +9,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/**
+ * Nombre de la ciudad guardada, leído sin inyección (p. ej. para sugerir la edición local de una radio). Misma clave
+ * que KEY_HOME_NAME de [UserPrefs].
+ */
+fun storedHomeName(context: Context): String? =
+    context.getSharedPreferences("wakeagenda_prefs", Context.MODE_PRIVATE).getString("home_name", null)
+
 /** Ciudad elegida por el usuario. */
 data class HomePlace(
     val name: String,
