@@ -974,6 +974,8 @@ fun IdeasScreen(onOpenPremium: () -> Unit = {}, viewModel: IdeasViewModel = hilt
                 onToggleFavorite = viewModel::toggleFavoriteRadio,
                 onPlay = viewModel::playRadio,
                 onStop = viewModel::stopRadio,
+                isPremium = isPremium,
+                onGoPremium = onOpenPremium,
             )
         } else if (ocioView == "tv") {
             TvContent(

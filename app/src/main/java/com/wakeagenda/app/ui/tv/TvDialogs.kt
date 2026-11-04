@@ -161,6 +161,21 @@ fun TvContent(
     var openChosen by rememberSaveable { mutableStateOf(false) }
     var openName by rememberSaveable { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
+    var intlHint by remember { mutableStateOf(false) }
+    if (intlHint) {
+        com.wakeagenda.app.ui.components.PremiumHintDialog(
+            title = tr("TV internacional", "International TV", "TV internationale", "Internationales Fernsehen", "TV internazionale"),
+            text = tr(
+                "Los canales internacionales (Euronews, CNN, NHK World, Al Jazeera, TVE Internacional…) son una función Premium.",
+                "International channels (Euronews, CNN, NHK World, Al Jazeera, TVE Internacional…) are a Premium feature.",
+                "Les chaînes internationales (Euronews, CNN, NHK World, Al Jazeera, TVE Internacional…) sont une fonction Premium.",
+                "Internationale Sender (Euronews, CNN, NHK World, Al Jazeera, TVE Internacional …) sind eine Premium-Funktion.",
+                "I canali internazionali (Euronews, CNN, NHK World, Al Jazeera, TVE Internacional…) sono una funzione Premium.",
+            ),
+            onGoPremium = { intlHint = false; onGoPremium() },
+            onDismiss = { intlHint = false },
+        )
+    }
     val playing = (result as? TvChannelsResult.Ready)?.ambits?.flatMap { it.channels }?.firstOrNull { it.name == playingName }
     if (playing != null) {
         TvPlayerDialog(playing, isPremium, onGoPremium, onClose = { playingName = null })
@@ -200,10 +215,19 @@ fun TvContent(
                             "Sender suchen",
                             "Cerca un canale",
                         ))
+                        // Canales internacionales: Premium (los que también están en la lista de España siguen libres).
+                        val lockedNames = if (isPremium) emptySet() else {
+                            result.ambits.filter { it.international }.flatMap { it.channels }.map { it.name }.toSet() -
+                                result.ambits.filter { !it.international }.flatMap { it.channels }.map { it.name }.toSet()
+                        }
                         val startWatching = { channel: TvChannel ->
-                            onWatching()
-                            // Sin emisión directa (Mediaset): se abre su web fuera de la app; el visor integrado no pinta el vídeo.
-                            if (channel.webOnly) openInBrowser(context, channel.web) else playingName = channel.name
+                            if (channel.name in lockedNames) {
+                                intlHint = true
+                            } else {
+                                onWatching()
+                                // Sin emisión directa (Mediaset): se abre su web fuera de la app; el visor integrado no pinta el vídeo.
+                                if (channel.webOnly) openInBrowser(context, channel.web) else playingName = channel.name
+                            }
                         }
                         Column(
                             Modifier.heightIn(max = 400.dp).scrollWithBar(listScroll),
@@ -244,7 +268,17 @@ fun TvContent(
                                         }
                                     }
                                 }
-                                result.ambits.forEach { ambit ->
+                                result.ambits.forEachIndexed { index, ambit ->
+                                    // Antes del primer ámbito internacional, un título que separa los dos bloques.
+                                    if (ambit.international && result.ambits.getOrNull(index - 1)?.international != true) {
+                                        Text(
+                                            tr("Internacional", "International", "International", "International", "Internazionale") +
+                                                if (isPremium) "" else " · Premium",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.padding(top = 10.dp, bottom = 2.dp, start = 4.dp),
+                                        )
+                                    }
                                     val expanded = open == ambit.name
                                     SectionHeader("${ambit.name} (${ambit.channels.size})", expanded, favorite = false) { toggleSection(ambit.name) }
                                     if (expanded) {

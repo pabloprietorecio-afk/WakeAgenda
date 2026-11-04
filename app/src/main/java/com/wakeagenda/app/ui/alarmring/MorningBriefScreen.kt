@@ -85,6 +85,8 @@ fun MorningBriefScreen(
         com.wakeagenda.app.ui.home.RadioDialog(
             radioStations, radioState, favoriteRadio, onToggleFavoriteRadio, onPlayRadio, onStopRadio,
             onDismiss = { showRadio = false },
+            isPremium = isPremium,
+            onGoPremium = onGoPremium,
         )
     }
     AppBackground(Modifier.fillMaxSize()) {

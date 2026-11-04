@@ -84,6 +84,55 @@ def render(data: dict[str, list[tuple[str, str, list[str]]]]) -> str:
     return "\n".join(lines) + "\n"
 
 
+INTL_OUT = Path("app/src/main/java/com/wakeagenda/app/morning/RadioInternationalData.kt")
+NEWS_WORDS = ("Noticias", "News", "NPR", "Francia Internacional", "Exterior", "SER ")
+PUBLIC_WORDS = ("Radio Nacional", "RDP", "Nacional d'Andorra", "Radio San Marino")
+
+
+def parse_international(md: str, excluded: set[str]) -> list[tuple[str, str, list[str]]]:
+    """Emisoras de la sección «Internacionales»: nombre, web y emisiones https."""
+    out, section = [], None
+    for line in md.splitlines():
+        if line.startswith("## "):
+            section = line.strip("# ").strip()
+            continue
+        if section != "Internacionales" or not line.startswith("|") or "http" not in line:
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        urls = [u for u in re.findall(r"\((https?://[^)\s]+)\)", cells[1]) if u.startswith("https://") and u not in excluded]
+        webs = re.findall(r"\((https?://[^)\s]+)\)", cells[2]) if len(cells) > 2 else []
+        if urls:
+            out.append((cells[0], webs[0] if webs else "", list(dict.fromkeys(urls))[:MAX_STREAMS]))
+    return out
+
+
+def render_international(stations: list[tuple[str, str, list[str]]]) -> str:
+    lines = [
+        "// Generado por tools/build_radio_editions.py a partir de TDTChannels",
+        "// (https://github.com/LaQuay/TDTChannels, licencia Apache 2.0). No editar a mano: volver a generarlo.",
+        "package com.wakeagenda.app.morning",
+        "",
+        "import com.wakeagenda.app.i18n.tr",
+        "",
+        "/** Emisoras internacionales (Premium): solo sus emisiones oficiales, sin buscar en el directorio. */",
+        "internal object RadioInternationalData {",
+        "    private val tagline: String",
+        '        get() = tr("Emisora internacional", "International station", "Station internationale", "Internationaler Sender", "Emittente internazionale")',
+        "",
+        "    val stations: List<RadioStation>",
+        "        get() = listOf(",
+    ]
+    for name, web, urls in stations:
+        kind = "News" if any(w in name for w in NEWS_WORDS) else "Public" if any(w in name for w in PUBLIC_WORDS) else "Music"
+        streams = ", ".join(kt(u) for u in urls)
+        lines.append(
+            f"            RadioStation({kt(name)}, tagline, {kt(web)}, {kt(name)}, RadioKind.{kind}, country = INTERNATIONAL, "
+            f"streams = listOf({streams}), directory = false),"
+        )
+    lines += ["        )", "}", ""]
+    return "\n".join(lines)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("radio_md")
@@ -94,6 +143,10 @@ def main() -> int:
         excluded = {l.strip() for l in Path(args.exclude).read_text(encoding="utf-8").splitlines() if l.strip()}
     data = parse(Path(args.radio_md).read_text(encoding="utf-8"), excluded)
     OUT.write_text(render(data), encoding="utf-8")
+    md = Path(args.radio_md).read_text(encoding="utf-8")
+    intl = parse_international(md, excluded)
+    INTL_OUT.write_text(render_international(intl), encoding="utf-8")
+    print(f"Internacionales: {len(intl)} emisoras")
     for key, editions in data.items():
         print(f"{key}: {len(editions)} ediciones")
     return 0

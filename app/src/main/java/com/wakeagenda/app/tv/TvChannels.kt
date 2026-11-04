@@ -18,8 +18,8 @@ data class TvChannel(val name: String, val web: String?, val urls: List<String>)
     val webOnly: Boolean get() = urls.isEmpty() && web != null
 }
 
-/** Grupo de canales (Generalistas, Informativos, Deportivos…). */
-data class TvAmbit(val name: String, val channels: List<TvChannel>)
+/** Grupo de canales (Generalistas, Informativos, Deportivos…). [international]: de la parte internacional (Premium). */
+data class TvAmbit(val name: String, val channels: List<TvChannel>, val international: Boolean = false)
 
 sealed interface TvChannelsResult {
     data class Ready(val ambits: List<TvAmbit>) : TvChannelsResult
@@ -28,15 +28,27 @@ sealed interface TvChannelsResult {
 
 /** Lectura (pura y comprobable) de la lista de canales de TDTChannels: países → ámbitos → canales → opciones. */
 object TvChannelsParser {
+    /** Nombre del bloque internacional en la lista («International»). */
+    private fun isInternational(name: String) = name.startsWith("Internacional", ignoreCase = true) || name.startsWith("International", ignoreCase = true)
+
+    private fun isSpain(name: String) = name.startsWith("Spa", ignoreCase = true) || name.startsWith("Espa", ignoreCase = true)
+
+    /**
+     * Primero los canales de España («Spain»; si no, el primer país que no sea el bloque internacional) y, detrás,
+     * los del bloque internacional (Europa, América, Asia… marcados como [TvAmbit.international]).
+     */
     fun parse(text: String): List<TvAmbit> {
         val countries = JSONObject(text).optJSONArray("countries") ?: return emptyList()
-        // Solo hay España; si hubiera más, se prefiere la que se llame España.
-        var country = countries.optJSONObject(0)
-        for (i in 0 until countries.length()) {
-            val c = countries.optJSONObject(i) ?: continue
-            if (c.optString("name").startsWith("Espa", ignoreCase = true)) country = c
-        }
-        val ambits = country?.optJSONArray("ambits") ?: return emptyList()
+        val all = (0 until countries.length()).mapNotNull { countries.optJSONObject(it) }
+        val spain = all.firstOrNull { isSpain(it.optString("name")) } ?: all.firstOrNull { !isInternational(it.optString("name")) }
+        val result = ArrayList<TvAmbit>()
+        if (spain != null) result += parseCountry(spain, international = false)
+        all.filter { it !== spain && isInternational(it.optString("name")) }.forEach { result += parseCountry(it, international = true) }
+        return result
+    }
+
+    private fun parseCountry(country: JSONObject, international: Boolean): List<TvAmbit> {
+        val ambits = country.optJSONArray("ambits") ?: return emptyList()
         val result = ArrayList<TvAmbit>()
         for (i in 0 until ambits.length()) {
             val ambit = ambits.optJSONObject(i) ?: continue
@@ -71,7 +83,7 @@ object TvChannelsParser {
                 "Chaînes",
                 "Sender",
                 "Canali",
-            ) }, list)
+            ) }, list, international)
         }
         return result
     }

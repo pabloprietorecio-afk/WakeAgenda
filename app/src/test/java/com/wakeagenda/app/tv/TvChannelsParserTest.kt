@@ -52,4 +52,21 @@ class TvChannelsParserTest {
         assertEquals("https://www.mitele.es/directo/fdf", channels[0].web)
         assertTrue(channels[0].urls.isEmpty())
     }
+
+    @Test
+    fun internationalBlockComesAfterSpainAndIsMarked() {
+        val json = """
+            {"countries":[
+              {"name":"Spain","ambits":[{"name":"Generalistas","channels":[{"name":"La 1","options":[{"format":"m3u8","url":"https://a.example/la1.m3u8"}]}]}]},
+              {"name":"International","ambits":[{"name":"Int. Europa","channels":[
+                {"name":"Euronews","options":[{"format":"m3u8","url":"https://b.example/euronews.m3u8"}]},
+                {"name":"SoloYoutube","options":[{"format":"youtube","url":"https://youtube.com/x"}]}]}]}
+            ]}
+        """.trimIndent()
+        val ambits = TvChannelsParser.parse(json)
+        assertEquals(listOf("Generalistas", "Int. Europa"), ambits.map { it.name })
+        assertEquals(listOf(false, true), ambits.map { it.international })
+        // Solo los que tienen emisión m3u8 https.
+        assertEquals(listOf("Euronews"), ambits[1].channels.map { it.name })
+    }
 }
