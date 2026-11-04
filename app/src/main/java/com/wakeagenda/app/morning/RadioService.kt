@@ -48,7 +48,7 @@ class RadioService : Service() {
         startForeground(NOTIFICATION_ID, buildNotification(state), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
         if (watching?.isActive != true) {
             watching = scope.launch {
-                radioPlayer.state.collect { s ->
+                kotlinx.coroutines.flow.combine(radioPlayer.state, radioPlayer.sleepAt) { s, _ -> s }.collect { s ->
                     when (s.status) {
                         RadioStatus.Idle, RadioStatus.Stopped, RadioStatus.Error -> {
                             stopForeground(STOP_FOREGROUND_REMOVE)
@@ -80,7 +80,7 @@ class RadioService : Service() {
         return NotificationCompat.Builder(this, CHANNEL_RADIO)
             .setSmallIcon(android.R.drawable.ic_media_play)
             .setContentTitle(state.station ?: "Radio")
-            .setContentText(if (state.status == RadioStatus.Loading) tr(
+            .setContentText(sleepText() ?: if (state.status == RadioStatus.Loading) tr(
                 "Conectando…",
                 "Connecting…",
                 "Connexion…",
@@ -101,6 +101,15 @@ class RadioService : Service() {
             .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .build()
+    }
+
+    /** «Se apaga a las 23:45» si hay temporizador para dormir. */
+    private fun sleepText(): String? {
+        val at = radioPlayer.sleepAt.value
+        if (at <= 0L) return null
+        val time = java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneId.systemDefault()).toLocalTime()
+        val hm = "%02d:%02d".format(time.hour, time.minute)
+        return tr("Se apaga a las $hm", "Turns off at $hm", "S’éteint à $hm", "Schaltet sich um $hm aus", "Si spegne alle $hm")
     }
 
     companion object {

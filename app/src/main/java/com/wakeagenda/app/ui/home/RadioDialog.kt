@@ -184,6 +184,19 @@ fun RadioContent(
     @Composable
     fun Item(station: RadioStation, isFavorite: Boolean) = StationItem(station, isFavorite, playOrHint)
 
+    // Con la radio sonando: «Apagar en…» para dormirse escuchándola.
+    if (state.status == RadioStatus.Playing || state.status == RadioStatus.Loading) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Text(
+                state.station.orEmpty(),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
+            )
+            SleepTimerButton()
+        }
+    }
     when {
         ownList != null -> Unit
         cityVm != null && (home == null || otherCountry == null) -> NoStationsPanel(home, cityVm)

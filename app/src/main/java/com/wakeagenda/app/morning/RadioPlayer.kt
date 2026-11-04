@@ -28,6 +28,33 @@ import org.json.JSONArray
 /** Stopped: la emisora se paró a mano y se puede reiniciar. */
 enum class RadioStatus { Idle, Loading, Playing, Error, Stopped }
 
+/** Opciones y textos del apagado automático de la radio (lógica pura). */
+object SleepTimer {
+    /** Bajada de volumen al final, en milisegundos. */
+    const val FADE_MILLIS = 30_000L
+
+    /** Duraciones rápidas, en minutos. */
+    val PRESETS = listOf(15, 30, 45, 60, 90, 120)
+
+    /** Elegible en el selector propio: de 5 minutos a 8 horas. */
+    val RANGE = 5..480
+
+    /** «15 min», «1 h», «1 h 30 min». */
+    fun label(minutes: Int): String {
+        val h = minutes / 60
+        val m = minutes % 60
+        return when {
+            h == 0 -> "$m min"
+            m == 0 -> "$h h"
+            else -> "$h h $m min"
+        }
+    }
+
+    /** Minutos que faltan (redondeando hacia arriba) hasta [sleepAt]; 0 si no hay temporizador. */
+    fun minutesLeft(sleepAt: Long, now: Long): Int =
+        if (sleepAt <= 0L || sleepAt <= now) 0 else ((sleepAt - now + 59_999) / 60_000).toInt()
+}
+
 /** [station] es la emisora elegida (por su nombre en la lista); [message] explica un error. */
 data class RadioState(val station: String? = null, val status: RadioStatus = RadioStatus.Idle, val message: String? = null)
 
@@ -83,6 +110,43 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
         }
 
     private var last: RadioStation? = null
+
+    // --- Apagado automático (temporizador para dormir) ---
+    private val _sleepAt = MutableStateFlow(0L)
+    /** Hora (epoch ms) a la que se apagará la radio sola; 0 = sin temporizador. */
+    val sleepAt: StateFlow<Long> = _sleepAt
+    private var sleepJob: Job? = null
+
+    /**
+     * Apaga la radio dentro de [minutes] minutos (0 = quitar el temporizador). Los últimos segundos baja el volumen
+     * poco a poco, para no despertar a quien se ha dormido escuchándola. Sigue contando con el móvil bloqueado: la
+     * radio va en un servicio en primer plano que mantiene la CPU despierta mientras suena.
+     */
+    fun setSleepTimer(minutes: Int) {
+        sleepJob?.cancel()
+        player?.volume = 1f
+        if (minutes <= 0) {
+            _sleepAt.value = 0L
+            return
+        }
+        val deadline = android.os.SystemClock.elapsedRealtime() + minutes * 60_000L
+        _sleepAt.value = System.currentTimeMillis() + minutes * 60_000L
+        sleepJob = scope.launch {
+            // Se mira el reloj cada pocos segundos (no un único retardo largo), por si el sistema retrasa la espera.
+            while (true) {
+                val left = deadline - android.os.SystemClock.elapsedRealtime()
+                if (left <= SleepTimer.FADE_MILLIS) break
+                kotlinx.coroutines.delay(minOf(left - SleepTimer.FADE_MILLIS, 5_000L))
+            }
+            val steps = 30
+            for (i in steps downTo 1) {
+                player?.volume = i / steps.toFloat()
+                kotlinx.coroutines.delay(SleepTimer.FADE_MILLIS / steps)
+            }
+            stop()
+        }
+    }
+
     /** Nombre con el que sonó la última (con su edición local, si la tenía). */
     private var lastName: String? = null
 
@@ -142,6 +206,11 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
     fun stop() {
         job?.cancel()
         player?.stop()
+        // Al parar (a mano o por el temporizador) se quita el temporizador y el volumen vuelve a su sitio.
+        sleepJob?.cancel()
+        sleepJob = null
+        _sleepAt.value = 0L
+        player?.volume = 1f
         val name = lastName
         _state.value = if (name == null) RadioState() else RadioState(name, RadioStatus.Stopped)
     }
