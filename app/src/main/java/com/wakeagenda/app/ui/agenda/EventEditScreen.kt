@@ -1125,6 +1125,20 @@ fun EventEditScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        // Fecha y hora a pantalla completa, sobre el formulario (respeta la barra de navegación del móvil).
+        pickerSide?.let { side ->
+            com.wakeagenda.app.ui.components.DateTimeRangePicker(
+                initial = state.range,
+                endLinked = !state.endTouched,
+                side = side,
+                accent = state.colorArgb?.let { Color(it) } ?: state.category.style().accent,
+                onDismiss = { pickerSide = null },
+                onConfirm = { range, endTouched ->
+                    viewModel.setRange(range, endTouched)
+                    pickerSide = null
+                },
+            )
+        }
         // Ventana de búsqueda de direcciones: arriba, sobre el formulario, con el teclado debajo.
         AddressSearchOverlay(
             ui = addressSearch,
@@ -1138,20 +1152,6 @@ fun EventEditScreen(
                 requestCurrentLocation()
             },
             onRemoveAds = {},
-        )
-    }
-
-    pickerSide?.let { side ->
-        com.wakeagenda.app.ui.components.DateTimeRangePickerDialog(
-            initial = state.range,
-            endLinked = !state.endTouched,
-            side = side,
-            accent = state.colorArgb?.let { Color(it) } ?: state.category.style().accent,
-            onDismiss = { pickerSide = null },
-            onConfirm = { range, endTouched ->
-                viewModel.setRange(range, endTouched)
-                pickerSide = null
-            },
         )
     }
 

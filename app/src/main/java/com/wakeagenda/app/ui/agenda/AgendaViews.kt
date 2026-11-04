@@ -388,8 +388,9 @@ internal fun MonthView(
                                         date = date,
                                         selected = date == state.selected,
                                         isToday = date == today,
-                                        // Los puntos son los eventos con hora; las franjas se dibujan debajo, continuas.
-                                        eventCount = state.eventsByDate[date]?.count { !it.isBanner() } ?: 0,
+                                        // Un punto por evento con hora, del color de su categoría (o del suyo propio); las
+                                        // franjas de varios días se dibujan debajo, continuas.
+                                        dotColors = state.eventsByDate[date].orEmpty().filter { !it.isBanner() }.take(3).map { it.accentColor() },
                                         modifier = Modifier.weight(1f),
                                         onClick = {
                                             onSelect(date)
@@ -595,7 +596,7 @@ private fun DayCell(
     date: LocalDate,
     selected: Boolean,
     isToday: Boolean,
-    eventCount: Int,
+    dotColors: List<Color>,
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
@@ -621,13 +622,15 @@ private fun DayCell(
                 style = MaterialTheme.typography.titleMedium,
                 color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.height(6.dp)) {
-                repeat(minOf(eventCount, 3)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.height(7.dp)) {
+                dotColors.forEach { dot ->
                     Box(
                         Modifier
-                            .size(5.dp)
+                            .size(7.dp)
                             .clip(CircleShape)
-                            .background(if (selected) Color.White else Blue),
+                            .background(dot)
+                            // En el día elegido (fondo azul) cada punto lleva un borde blanco para que se distinga.
+                            .then(if (selected) Modifier.border(1.dp, Color.White, CircleShape) else Modifier),
                     )
                 }
             }
