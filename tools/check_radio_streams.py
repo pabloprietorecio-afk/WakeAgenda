@@ -55,10 +55,29 @@ def run(urls: list[str]) -> list[str]:
     return failing
 
 
+def report_main(failures: list[str]) -> None:
+    for url in failures:
+        print(f"PRINCIPAL_FALLA {url}")
+
+
+EXTRA = Path("app/src/main/java/com/wakeagenda/app/morning/RadioStationsExtra.kt")
+
+
+def extra_stream_urls(text: str) -> list[str]:
+    """Solo las emisiones (dentro de «streams = listOf(…)»), no la web de cada emisora."""
+    urls = []
+    for block in re.findall(r"streams = listOf\(([^)]*)\)", text):
+        urls += re.findall(r'"(https://[^"]+)"', block)
+    return list(dict.fromkeys(urls))
+
+
 def main() -> int:
     urls = stream_urls(SOURCE.read_text(encoding="utf-8"))
+    if EXTRA.exists():
+        urls += [u for u in extra_stream_urls(EXTRA.read_text(encoding="utf-8")) if u not in urls]
     failures = run(urls) if urls else []
-    print(f"\nEmisoras principales: {len(urls) - len(failures)}/{len(urls)} emisiones responden.")
+    print(f"\nEmisoras: {len(urls) - len(failures)}/{len(urls)} emisiones responden.")
+    report_main(failures)
     # Ediciones locales: se informa de las que fallan (en ediciones_que_fallan.txt) para regenerar la lista sin ellas
     # con tools/build_radio_editions.py --exclude, pero no hacen fallar la comprobación.
     if EDITIONS.exists():
