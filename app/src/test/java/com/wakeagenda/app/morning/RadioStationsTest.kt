@@ -64,6 +64,17 @@ class RadioStationsTest {
     }
 
     @Test
+    fun spainIncludesTheExtraStationsWithHttpsStreams() {
+        val spain = RadioStations.forCountry("ES")!!
+        listOf("Radio 5 (RNE)", "Onda Madrid", "Canal Sur Radio", "Loca FM Techno", "Babyradio Nanas", "Valencia CF Radio").forEach { name ->
+            assertTrue("Falta $name", spain.any { it.name == name })
+        }
+        assertTrue(RadioStationsExtra.spain.all { st -> st.streams.isNotEmpty() && st.streams.all { it.startsWith("https://") } })
+        // Los canales de una familia no se buscan en el directorio (podría sonar otro canal).
+        assertTrue(spain.filter { it.name.startsWith("Loca FM ") }.none { it.directory })
+    }
+
+    @Test
     fun stationNamesMatchOnlyTheSameStation() {
         assertTrue(sameStationName("LOS40", "Los 40"))
         assertTrue(sameStationName("Radio Clásica", "radio clasica"))
