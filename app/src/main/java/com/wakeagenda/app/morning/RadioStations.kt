@@ -90,6 +90,15 @@ object RadioStations {
             "Sport und Fußball",
             "Sport e calcio",
         ), "https://www.marca.com/radio.html", "Radio Marca", RadioKind.Sports),
+        // Emisión oficial según la lista de TDTChannels (emisora de Madrid del Grupo Vaughan).
+        RadioStation("Vaughan Radio", tr(
+            "Aprende inglés escuchando",
+            "Learn English by listening",
+            "Apprends l’anglais en écoutant",
+            "Englisch lernen beim Zuhören",
+            "Impara l’inglese ascoltando",
+        ), "https://grupovaughan.com/vaughan-radio/", "Vaughan Radio", RadioKind.Talk,
+            streams = listOf("https://vaughanradioweb.streaming-pro.com:8058/vaughanradio.mp3")),
         RadioStation("LOS40", tr(
             "Música: éxitos del momento",
             "Music: today's hits",

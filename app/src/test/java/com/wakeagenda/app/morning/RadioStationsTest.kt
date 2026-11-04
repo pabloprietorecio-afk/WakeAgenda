@@ -57,6 +57,13 @@ class RadioStationsTest {
     }
 
     @Test
+    fun vaughanRadioIsInTheSpanishList() {
+        val vaughan = RadioStations.forCountry("ES")!!.singleOrNull { it.name == "Vaughan Radio" }
+        assertTrue("Falta Vaughan Radio", vaughan != null)
+        assertTrue(vaughan!!.streams.isNotEmpty() && vaughan.streams.all { it.startsWith("https://") })
+    }
+
+    @Test
     fun stationNamesMatchOnlyTheSameStation() {
         assertTrue(sameStationName("LOS40", "Los 40"))
         assertTrue(sameStationName("Radio Clásica", "radio clasica"))
