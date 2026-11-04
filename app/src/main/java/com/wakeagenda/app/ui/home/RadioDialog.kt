@@ -34,6 +34,7 @@ import com.wakeagenda.app.morning.RadioStatus
 import com.wakeagenda.app.morning.RadioEdition
 import com.wakeagenda.app.morning.RadioEditions
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.rounded.AccountBalance
@@ -43,6 +44,7 @@ import androidx.compose.material.icons.rounded.Newspaper
 import androidx.compose.material.icons.rounded.SportsSoccer
 import androidx.compose.material.icons.rounded.Piano
 import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.LocationCity
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.foundation.background
@@ -141,18 +143,14 @@ fun RadioContent(
             onPickEdition = { picking = station },
         )
     }
-    if (stations == null) {
-                    Text(
-                        tr(
-                            "Por ahora solo tengo emisoras de España, Francia, Alemania e Italia.",
-                            "For now I only have stations from Spain, France, Germany and Italy.",
-                            "Pour l’instant, je n’ai que des stations d’Espagne, de France, d’Allemagne et d’Italie.",
-                            "Im Moment habe ich nur Sender aus Spanien, Frankreich, Deutschland und Italien.",
-                            "Per ora ho solo emittenti da Spagna, Francia, Germania e Italia.",
-                        ),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+    // Sin lista (aún no hay ciudad, o su país no tiene emisoras): se puede elegir la ciudad aquí mismo y, en cuanto se
+    // guarda, aparecen las emisoras de su país sin salir de la pantalla.
+    val cityVm: com.wakeagenda.app.ui.more.MoreViewModel? =
+        if (stations == null) androidx.hilt.navigation.compose.hiltViewModel() else null
+    val home = cityVm?.homePlace?.collectAsStateWithLifecycle()?.value
+    val list = stations ?: com.wakeagenda.app.morning.RadioStations.forCountry(home?.countryCode)
+    if (list == null) {
+                    if (cityVm != null) NoStationsPanel(home, cityVm)
                 } else {
                     var query by rememberSaveable { mutableStateOf("") }
                     com.wakeagenda.app.ui.components.SearchField(query, { query = it }, tr(
@@ -162,8 +160,8 @@ fun RadioContent(
                         "Sender suchen",
                         "Cerca un’emittente",
                     ))
-                    val shown = stations.filter { com.wakeagenda.app.ui.components.matchesSearch(it.name + " " + it.tagline, query) }
-                    val favoriteStations = if (query.isBlank()) Favorites.pick(stations, favorites) { it.name } else emptyList()
+                    val shown = list.filter { com.wakeagenda.app.ui.components.matchesSearch(it.name + " " + it.tagline, query) }
+                    val favoriteStations = if (query.isBlank()) Favorites.pick(list, favorites) { it.name } else emptyList()
                     if (shown.isEmpty()) {
                         Text(
                             tr(
@@ -432,5 +430,42 @@ private fun EditionRow(name: String, region: String?, selected: Boolean, onClick
             if (region != null) Text(region, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (selected) Icon(Icons.Rounded.Check, contentDescription = null, tint = com.wakeagenda.app.ui.theme.Blue, modifier = Modifier.size(26.dp))
+    }
+}
+
+/**
+ * Aviso cuando no hay emisoras: si aún no se sabe la ciudad, se invita a elegirla (o a usar el GPS) con un botón
+ * grande que abre la misma ventana que «Ajustes → Mi ciudad».
+ */
+@Composable
+private fun NoStationsPanel(home: com.wakeagenda.app.data.prefs.HomePlace?, cityVm: com.wakeagenda.app.ui.more.MoreViewModel) {
+    var picking by remember { mutableStateOf(false) }
+    if (picking) com.wakeagenda.app.ui.more.CityDialog(home?.name, cityVm) { picking = false }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            if (home == null) tr(
+                "Aún no sé en qué país estás. Elige tu ciudad (o usa el GPS) y te muestro las emisoras de tu zona.",
+                "I don't know which country you're in yet. Choose your city (or use GPS) and I'll show you the stations in your area.",
+                "Je ne sais pas encore dans quel pays tu es. Choisis ta ville (ou utilise le GPS) et je te montre les stations de ta région.",
+                "Ich weiß noch nicht, in welchem Land du bist. Wähle deine Stadt (oder nutze GPS), dann zeige ich dir die Sender deiner Gegend.",
+                "Non so ancora in che paese sei. Scegli la tua città (o usa il GPS) e ti mostro le emittenti della tua zona.",
+            ) else tr(
+                "Por ahora solo tengo emisoras de España, Francia, Alemania e Italia (tu ciudad: ${home.name}).",
+                "For now I only have stations from Spain, France, Germany and Italy (your city: ${home.name}).",
+                "Pour l’instant, je n’ai que des stations d’Espagne, de France, d’Allemagne et d’Italie (ta ville\u00A0: ${home.name}).",
+                "Im Moment habe ich nur Sender aus Spanien, Frankreich, Deutschland und Italien (deine Stadt: ${home.name}).",
+                "Per ora ho solo emittenti da Spagna, Francia, Germania e Italia (la tua città: ${home.name}).",
+            ),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        BigButton(
+            text = if (home == null) tr("Elegir mi ciudad", "Choose my city", "Choisir ma ville", "Meine Stadt wählen", "Scegli la mia città")
+            else tr("Cambiar mi ciudad", "Change my city", "Changer de ville", "Stadt ändern", "Cambia città"),
+            onClick = { picking = true },
+            icon = Icons.Rounded.LocationCity,
+            style = ButtonStyle.Blue,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }

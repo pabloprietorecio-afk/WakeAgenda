@@ -40,7 +40,9 @@ private fun streamTheWorld(aac: String, mp3: String) = listOf(
 
 /** Emisoras principales por país: España, Francia, Alemania e Italia. Para el resto devuelve null. */
 object RadioStations {
-    private val spain get() = listOf(
+    // Las principales y, detrás, el resto de emisoras de España (ver [RadioStationsExtra]); el buscador las encuentra.
+    private val spain get() = spainMain + RadioStationsExtra.spain
+    private val spainMain get() = listOf(
         RadioStation("Cadena SER", tr(
             "Información y tertulias",
             "News and talk shows",
