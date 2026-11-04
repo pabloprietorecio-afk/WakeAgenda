@@ -59,6 +59,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wakeagenda.app.ui.components.SoftCard
+import com.wakeagenda.app.ui.components.accentColor
+import com.wakeagenda.app.domain.model.BannerLanes
+import com.wakeagenda.app.domain.model.isBanner
 import com.wakeagenda.app.ui.theme.Blue
 import com.wakeagenda.app.ui.theme.BlueSoft
 import com.wakeagenda.app.ui.theme.Orange
@@ -177,10 +180,13 @@ internal fun WeekView(
     onPrev: () -> Unit,
     onNext: () -> Unit,
     onOpenDay: (LocalDate) -> Unit,
-    onEdit: (Event) -> Unit,
+    /** Tocar un evento abre su ficha (detalle); desde ella se puede editar. */
+    onOpen: (Event) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val today = LocalDate.now()
+    val weekEvents = (0L..6L).flatMap { state.eventsByDate[state.weekStart.plusDays(it)].orEmpty() }
+    val lanes = BannerLanes.layout(weekEvents, state.weekStart)
     Column(modifier.swipeToNavigate(onPrev, onNext)) {
         NavRow(state.headerSubtitle(), onPrev, onNext, tr(
             "Semana anterior",
@@ -201,6 +207,29 @@ internal fun WeekView(
                 .fillMaxWidth()
                 .scrollWithBar(),
         ) {
+            // Franjas de la semana (todo el día / varios días): una barra continua por evento, como en Google Calendar.
+            if (lanes.isNotEmpty()) {
+                SoftCard(contentPadding = 8.dp, modifier = Modifier.padding(top = 6.dp)) {
+                    Column {
+                        Row(Modifier.fillMaxWidth()) {
+                            (0L..6L).forEach { i ->
+                                val d = state.weekStart.plusDays(i)
+                                Column(Modifier.weight(1f).clickable { onOpenDay(d) }, horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(weekLetters[i.toInt()], style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Box(
+                                        Modifier.size(32.dp).clip(CircleShape).background(if (d == today) Orange else Color.Transparent),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Text(d.dayOfMonth.toString(), style = MaterialTheme.typography.titleMedium, color = if (d == today) Color.White else MaterialTheme.colorScheme.onSurface)
+                                    }
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        BannerLanesView(lanes, maxLanes = 4, barHeight = 24.dp, onOpen = onOpen)
+                    }
+                }
+            }
             (0L..6L).map { state.weekStart.plusDays(it) }.forEach { date ->
                 val events = state.eventsByDate[date].orEmpty()
                 val isToday = date == today
@@ -257,7 +286,7 @@ internal fun WeekView(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                if (events.isNotEmpty()) EventTimeline(events = events, onEventClick = { onEdit(it) })
+                if (events.isNotEmpty()) EventTimeline(events = events, onEventClick = onOpen, day = date)
             }
             Spacer(Modifier.height(8.dp))
         }
@@ -277,6 +306,8 @@ internal fun MonthView(
     onOpenDay: (LocalDate) -> Unit,
     onEdit: (Event) -> Unit,
     onDelete: (Event, Boolean) -> Unit,
+    /** Tocar un evento (una franja o una tarjeta) abre su ficha. */
+    onOpen: (Event) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val month = YearMonth.from(state.selected)
@@ -318,6 +349,7 @@ internal fun MonthView(
                     onSelect(date)
                     openDay = date.toEpochDay()
                 },
+                onOpen = onOpen,
                 modifier = Modifier.weight(1f),
             )
             return@Column
@@ -344,6 +376,7 @@ internal fun MonthView(
                     val cells = leadingBlanks(month) + month.lengthOfMonth()
                     val rows = (cells + 6) / 7
                     repeat(rows) { row ->
+                        val weekStart = month.atDay(1).minusDays(leadingBlanks(month).toLong()).plusDays(row * 7L)
                         Row(Modifier.fillMaxWidth()) {
                             repeat(7) { col ->
                                 val day = row * 7 + col - leadingBlanks(month) + 1
@@ -355,7 +388,8 @@ internal fun MonthView(
                                         date = date,
                                         selected = date == state.selected,
                                         isToday = date == today,
-                                        eventCount = state.eventsByDate[date]?.size ?: 0,
+                                        // Los puntos son los eventos con hora; las franjas se dibujan debajo, continuas.
+                                        eventCount = state.eventsByDate[date]?.count { !it.isBanner() } ?: 0,
                                         modifier = Modifier.weight(1f),
                                         onClick = {
                                             onSelect(date)
@@ -365,6 +399,13 @@ internal fun MonthView(
                                 }
                             }
                         }
+                        val weekEvents = (0L..6L).flatMap { state.eventsByDate[weekStart.plusDays(it)].orEmpty() }
+                        BannerLanesView(
+                            BannerLanes.layout(weekEvents, weekStart, month.atDay(1), month.atEndOfMonth()),
+                            maxLanes = 2,
+                            barHeight = 16.dp,
+                            onOpen = onOpen,
+                        )
                     }
                 }
             }
@@ -388,7 +429,7 @@ internal fun MonthView(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
-                EventTimeline(events = state.selectedEvents, onEventClick = { onEdit(it) })
+                EventTimeline(events = state.selectedEvents, onEventClick = onOpen, day = state.selected)
             }
             Spacer(Modifier.height(8.dp))
         }
@@ -403,6 +444,7 @@ internal fun MonthView(
 private fun DetailMonthGrid(
     state: AgendaUiState,
     onPickDay: (LocalDate) -> Unit,
+    onOpen: (Event) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val month = YearMonth.from(state.selected)
@@ -429,21 +471,35 @@ private fun DetailMonthGrid(
         }
         Column(Modifier.weight(1f, fill = false).scrollWithBar()) {
             repeat(rows) { row ->
-                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-                    repeat(7) { col ->
-                        val day = row * 7 + col - blanks + 1
-                        if (day < 1 || day > month.lengthOfMonth()) {
-                            Box(Modifier.weight(1f).fillMaxHeight())
-                        } else {
-                            val date = month.atDay(day)
-                            DetailCell(
-                                date = date,
-                                events = (state.eventsByDate[date] ?: emptyList()).sortedBy { it.startMillis },
-                                selected = date == state.selected,
-                                isToday = date == today,
-                                modifier = Modifier.weight(1f).fillMaxHeight(),
-                                onClick = { onPickDay(date) },
-                            )
+                val weekStart = month.atDay(1).minusDays(blanks.toLong()).plusDays(row * 7L)
+                // 1) números del día; 2) franjas continuas de varios días; 3) eventos con hora de cada día.
+                for (part in 0..1) {
+                    if (part == 1) {
+                        val weekEvents = (0L..6L).flatMap { state.eventsByDate[weekStart.plusDays(it)].orEmpty() }
+                        BannerLanesView(
+                            BannerLanes.layout(weekEvents, weekStart, month.atDay(1), month.atEndOfMonth()),
+                            maxLanes = 3,
+                            barHeight = 18.dp,
+                            onOpen = onOpen,
+                        )
+                    }
+                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                        repeat(7) { col ->
+                            val day = row * 7 + col - blanks + 1
+                            if (day < 1 || day > month.lengthOfMonth()) {
+                                Box(Modifier.weight(1f).fillMaxHeight())
+                            } else {
+                                val date = month.atDay(day)
+                                DetailCell(
+                                    date = date,
+                                    events = state.eventsByDate[date].orEmpty().filter { !it.isBanner() },
+                                    selected = date == state.selected,
+                                    isToday = date == today,
+                                    showNumber = part == 0,
+                                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                                    onClick = { onPickDay(date) },
+                                )
+                            }
                         }
                     }
                 }
@@ -462,19 +518,21 @@ private fun DetailCell(
     selected: Boolean,
     isToday: Boolean,
     modifier: Modifier,
+    /** true: solo el número del día; false: solo sus eventos con hora (las franjas van aparte, entre medias). */
+    showNumber: Boolean,
     onClick: () -> Unit,
 ) {
     val zone = java.time.ZoneId.systemDefault()
-    val shown = events.take(DETAIL_MAX_EVENTS)
+    val shown = if (showNumber) emptyList() else events.take(DETAIL_MAX_EVENTS)
     Column(
         modifier
-            .heightIn(min = 46.dp)
+            .heightIn(min = if (showNumber) 38.dp else 0.dp)
             .clickable(onClick = onClick)
-            .padding(vertical = 2.dp, horizontal = 1.dp),
+            .padding(vertical = if (showNumber) 2.dp else 0.dp, horizontal = 1.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // El mismo número que en el mes normal.
-        Box(
+        if (showNumber) Box(
             Modifier
                 .size(34.dp)
                 .clip(CircleShape)
@@ -495,7 +553,7 @@ private fun DetailCell(
             )
         }
         shown.forEach { event ->
-            val accent = event.category.style().accent
+            val accent = event.accentColor()
             val time = java.time.Instant.ofEpochMilli(event.startMillis).atZone(zone).toLocalTime().format(detailTime)
             Row(
                 Modifier
@@ -519,7 +577,7 @@ private fun DetailCell(
                 }
             }
         }
-        val hidden = events.size - shown.size
+        val hidden = if (showNumber) 0 else events.size - shown.size
         if (hidden > 0) {
             Text(tr(
                 "+$hidden más",

@@ -2,6 +2,7 @@ package com.wakeagenda.app.calendar
 
 import com.wakeagenda.app.domain.model.Event
 import com.wakeagenda.app.domain.model.EventRepeat
+import com.wakeagenda.app.domain.model.lastDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -123,11 +124,17 @@ class CalendarSeriesTest {
         assertNull(CalendarImport.seriesToEvent(raw, madrid))
     }
 
-    @Test fun instanceKeepsItsEndTimeButAllDayDoesNot() {
+    @Test fun instanceKeepsItsEndTimeAndAllDayKeepsItsWholeDays() {
         val timed = RawInstance(1, "Reunión", 1_800_000_000_000L, false, null, null, endMillis = 1_800_000_000_000L + 2 * 3_600_000L)
         assertEquals(1_800_000_000_000L + 2 * 3_600_000L, CalendarImport.toEvent(timed, madrid).endMillis)
-        val allDay = RawInstance(2, "Festivo", 1_800_000_000_000L, true, null, null, endMillis = 1_800_000_000_000L + 86_400_000L)
-        assertEquals(0L, CalendarImport.toEvent(allDay, madrid).endMillis)
+        assertEquals(false, CalendarImport.toEvent(timed, madrid).allDay)
+        // Todo el día del 1 al 3 de agosto de 2027 (Android: medianoche UTC del 1 a medianoche UTC del 4).
+        val begin = java.time.LocalDate.of(2027, 8, 1).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+        val allDay = RawInstance(2, "Vacaciones", begin, true, null, null, endMillis = begin + 3 * 86_400_000L)
+        val e = CalendarImport.toEvent(allDay, madrid)
+        assertEquals(true, e.allDay)
+        assertEquals(java.time.LocalDate.of(2027, 8, 4).atStartOfDay(madrid).toInstant().toEpochMilli(), e.endMillis)
+        assertEquals(java.time.LocalDate.of(2027, 8, 3), e.lastDate(madrid))
     }
 
     @Test fun staleSeriesAndTheirOldLooseOccurrencesAreRemoved() {

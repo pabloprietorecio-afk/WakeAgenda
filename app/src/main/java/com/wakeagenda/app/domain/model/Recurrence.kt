@@ -13,13 +13,27 @@ import java.time.format.TextStyle
 val Event.isRecurring: Boolean get() = repeat != EventRepeat.NONE
 
 /** El mismo evento situado en la ocurrencia que empieza en [startMillis] (para avisos y ventanas emergentes). Sin datos del tiempo: son de la primera. */
-fun Event.atOccurrence(startMillis: Long): Event =
+fun Event.atOccurrence(startMillis: Long, zone: ZoneId = ZoneId.systemDefault()): Event =
     if (startMillis <= 0L || startMillis == this.startMillis) this
     else copy(
         startMillis = startMillis, seriesStartMillis = this.startMillis,
-        endMillis = if (endMillis > this.startMillis) startMillis + (endMillis - this.startMillis) else 0L,
+        endMillis = occurrenceEnd(startMillis, zone),
         weatherAdvice = null, weatherCode = null, weatherTempC = null, weatherUpdatedAt = 0L,
     )
+
+/**
+ * Fin de la ocurrencia que empieza en [occurrenceStart]. En los de todo el día o de varios días se conserva la hora
+ * de reloj del fin (p. ej. «salida a las 12:00», «hasta medianoche») aunque entre medias cambie el horario de verano;
+ * en los demás, la misma duración en milisegundos (como hasta ahora).
+ */
+private fun Event.occurrenceEnd(occurrenceStart: Long, zone: ZoneId): Long {
+    if (endMillis <= this.startMillis) return 0L
+    if (!allDay && !isMultiDay(zone)) return occurrenceStart + (endMillis - this.startMillis)
+    val from = Instant.ofEpochMilli(this.startMillis).atZone(zone).toLocalDateTime()
+    val to = Instant.ofEpochMilli(endMillis).atZone(zone).toLocalDateTime()
+    val wall = java.time.Duration.between(from, to)
+    return Instant.ofEpochMilli(occurrenceStart).atZone(zone).toLocalDateTime().plus(wall).atZone(zone).toInstant().toEpochMilli()
+}
 
 /**
  * Cálculo de las repeticiones de un evento (lógica pura, sin Android).
@@ -59,22 +73,24 @@ object Recurrence {
     private fun occurrence(event: Event, date: LocalDate, zone: ZoneId, k: Long): Event {
         if (k == 0L) return event
         val time = Instant.ofEpochMilli(event.startMillis).atZone(zone).toLocalTime()
-        return event.atOccurrence(date.atTime(time).atZone(zone).toInstant().toEpochMilli())
+        return event.atOccurrence(date.atTime(time).atZone(zone).toInstant().toEpochMilli(), zone)
     }
 
     /** Ocurrencias de [event] cuya fecha cae entre [from] y [to] (ambas incluidas), en orden. */
     fun occurrencesBetween(event: Event, from: LocalDate, to: LocalDate, zone: ZoneId): List<Event> {
         val baseDate = Instant.ofEpochMilli(event.startMillis).atZone(zone).toLocalDate()
-        if (!event.isRecurring) return if (baseDate in from..to) listOf(event) else emptyList()
+        // Un evento de varios días cuenta en todo el rango que toca, aunque haya empezado antes de [from].
+        val extraDays = (event.dayCount(zone) - 1).toLong()
+        if (!event.isRecurring) return if (!baseDate.isAfter(to) && !baseDate.plusDays(extraDays).isBefore(from)) listOf(event) else emptyList()
         val every = event.repeatEvery.coerceIn(1, MAX_EVERY)
         val until = event.repeatUntilEpochDay?.let(LocalDate::ofEpochDay)
         val out = ArrayList<Event>()
-        var k = startIndex(baseDate, event.repeat, every, from)
+        var k = startIndex(baseDate, event.repeat, every, from.minusDays(extraDays))
         var steps = 0
         while (steps++ < MAX_STEPS) {
             val date = dateOf(baseDate, event.repeat, every, k)
             if (date.isAfter(to) || (until != null && date.isAfter(until))) break
-            if (!date.isBefore(from) && date.toEpochDay() !in event.excludedDays) out += occurrence(event, date, zone, k)
+            if (!date.plusDays(extraDays).isBefore(from) && date.toEpochDay() !in event.excludedDays) out += occurrence(event, date, zone, k)
             k++
         }
         return out
@@ -105,7 +121,7 @@ object Recurrence {
 
     /** Eventos de [events] que ocurren el día [date] (las repeticiones ya convertidas en su ocurrencia), por hora. */
     fun occurrencesOn(events: List<Event>, date: LocalDate, zone: ZoneId): List<Event> =
-        events.flatMap { occurrencesBetween(it, date, date, zone) }.sortedBy { it.startMillis }
+        events.flatMap { occurrencesBetween(it, date, date, zone) }.sortedWith(dayOrder(zone))
 
     /** Lo próximo que ocurre desde [nowMillis] entre todos los eventos. */
     fun next(events: List<Event>, nowMillis: Long, zone: ZoneId): Event? =

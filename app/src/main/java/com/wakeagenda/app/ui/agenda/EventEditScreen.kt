@@ -8,6 +8,7 @@ import com.wakeagenda.app.calendar.DeviceCalendar
 import com.wakeagenda.app.calendar.DeviceCalendarSource
 import com.wakeagenda.app.calendar.DeviceCalendarWriter
 import com.wakeagenda.app.ui.components.scrollWithBar
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.CompositionLocalProvider
@@ -99,6 +100,10 @@ import com.wakeagenda.app.domain.model.Event
 import com.wakeagenda.app.domain.model.EventCategory
 import com.wakeagenda.app.domain.model.EventRepeat
 import com.wakeagenda.app.domain.model.endTimeMillis
+import com.wakeagenda.app.domain.model.EventRange
+import com.wakeagenda.app.domain.model.EventRangeRules
+import com.wakeagenda.app.domain.model.EventStorage
+import com.wakeagenda.app.domain.model.QuickRange
 import com.wakeagenda.app.domain.model.Recurrence
 import com.wakeagenda.app.domain.model.ReminderOptions
 import com.wakeagenda.app.domain.model.DescriptionSuggestion
@@ -118,6 +123,7 @@ import com.wakeagenda.app.ui.components.NavigateButton
 import com.wakeagenda.app.ui.components.SectionTitle
 import com.wakeagenda.app.ui.components.SoftCard
 import com.wakeagenda.app.ui.components.WeatherBadge
+import com.wakeagenda.app.ui.components.style
 import com.wakeagenda.app.ui.theme.Blue
 import com.wakeagenda.app.ui.theme.BlueSoft
 import com.wakeagenda.app.ui.theme.Amber
@@ -166,10 +172,14 @@ data class EventEditState(
     val loaded: Boolean = false,
     val id: Long = 0,
     val title: String = "",
-    val date: LocalDate = LocalDate.now(),
-    val time: LocalTime = LocalTime.of(LocalTime.now().hour, 0).plusHours(1),
-    /** Hora de fin (el mismo día, o el siguiente si es anterior o igual a la de inicio). Por defecto, una hora después. */
-    val endTime: LocalTime = LocalTime.of(LocalTime.now().hour, 0).plusHours(2), // inicio por defecto (+1 h) más una hora
+    /** Desde/Hasta (fecha y hora) y si es de todo el día. Nuevo: próxima hora en punto, una hora, mismo día. */
+    val range: EventRange = EventRangeRules.newEvent(LocalDate.now(), LocalTime.now()),
+    /** El usuario ya eligió «Hasta»: al mover el inicio, el fin solo se corrige si quedaría antes de él. */
+    val endTouched: Boolean = false,
+    /** Color propio del evento (ARGB); null = el de la categoría. */
+    val colorArgb: Int? = null,
+    /** «Más opciones» (lugar, tiempo, avisos, repetición y calendarios) desplegado. */
+    val moreOpen: Boolean = false,
     val location: String = "",
     val description: String = "",
     /** La descripción es la sugerida a partir del título (se sigue actualizando con él hasta que el usuario la toque). */
@@ -202,21 +212,22 @@ data class EventEditState(
 ) {
     val isNew: Boolean get() = id == 0L
 
-    /** Duración entre el inicio y el fin (si el fin no es posterior, acaba al día siguiente). */
-    val durationMinutes: Long
-        get() {
-            val d = java.time.Duration.between(time, endTime).toMinutes()
-            return if (d > 0) d else d + 24 * 60
-        }
+    /** Día de inicio (para el tiempo previsto y la repetición). */
+    val date: LocalDate get() = range.startDate
 
-    /** Cambia la hora de inicio y mueve el fin igual, para conservar la duración (una hora por defecto). */
-    fun withStart(newStart: LocalTime): EventEditState = copy(time = newStart, endTime = newStart.plusMinutes(durationMinutes))
+    /** Hora de referencia para el tiempo previsto: la de inicio o, en los de todo el día, mediodía. */
+    val time: LocalTime get() = if (range.allDay) LocalTime.NOON else range.start.toLocalTime()
 }
 
 /** Formulario de un evento nuevo relleno con lo que manda otra app («Añadir al calendario»). */
 private fun com.wakeagenda.app.calendar.ExternalEventDraft.toEditState(): EventEditState {
     val base = EventEditState(loaded = true)
-    val timed = if (date != null && start != null && end != null) base.copy(date = date, time = start, endTime = end) else base
+    val timed = if (date != null && start != null && end != null) {
+        val from = date.atTime(start)
+        // Sin fecha de fin, el fin es el mismo día (o el siguiente si la hora de fin es anterior: pasa de medianoche).
+        val to = endDate?.atTime(end) ?: date.atTime(end).let { if (it.isAfter(from)) it else it.plusDays(1) }
+        base.copy(range = EventRange(from, to, allDay = allDay), endTouched = true)
+    } else base
     val guests = if (attendees.isEmpty()) "" else tr(
         "Invitados: ",
         "Guests: ",
@@ -483,12 +494,13 @@ class EventEditViewModel @Inject constructor(
         viewModelScope.launch {
             val event = if (id > 0) repository.getEvent(id) else null
             _state.value = if (event != null) {
-                val start = Instant.ofEpochMilli(event.startMillis).atZone(ZoneId.systemDefault())
-                val end = Instant.ofEpochMilli(event.endTimeMillis).atZone(ZoneId.systemDefault())
                 EventEditState(
                     loaded = true, id = event.id, title = event.title,
-                    date = start.toLocalDate(), time = start.toLocalTime().withSecond(0).withNano(0),
-                    endTime = end.toLocalTime().withSecond(0).withNano(0),
+                    range = EventStorage.rangeOf(event, ZoneId.systemDefault()),
+                    endTouched = true,
+                    colorArgb = event.colorArgb,
+                    // Al editar se ve todo: lugar, avisos, repetición…
+                    moreOpen = true,
                     location = event.location, description = event.description, category = event.category,
                     reminders = event.reminders.toSet(),
                     alarmReminder = event.alarmReminder,
@@ -509,7 +521,8 @@ class EventEditViewModel @Inject constructor(
             } else {
                 // Un evento nuevo arranca en el día elegido en la agenda (si no se indica, hoy).
                 val picked = savedStateHandle.get<Long>("date")?.takeIf { it >= 0 }?.let(LocalDate::ofEpochDay)
-                if (picked != null) EventEditState(loaded = true, date = picked, descriptionAuto = true)
+                // Fecha fin = fecha inicio y hora fin = inicio + 1 hora.
+                if (picked != null) EventEditState(loaded = true, range = EventRangeRules.newEvent(picked, LocalTime.now()), descriptionAuto = true)
                 else EventEditState(loaded = true, descriptionAuto = true)
             }
             linkedCalendarIds = event?.let { CalendarExport.parseLinks(it.calendarLinks).map { l -> l.calendarId }.toSet() }.orEmpty()
@@ -520,6 +533,17 @@ class EventEditViewModel @Inject constructor(
     }
 
     fun update(transform: (EventEditState) -> EventEditState) = _state.update(transform)
+
+    /** Nuevo rango desde la ventana de fecha y hora (o un atajo). Si cambió el día o la hora, se renueva el tiempo. */
+    fun setRange(range: EventRange, endTouched: Boolean = false) {
+        val before = _state.value
+        _state.update { it.copy(range = range, endTouched = it.endTouched || endTouched) }
+        if (before.location.isNotBlank() && (before.date != range.startDate || before.time != _state.value.time)) refreshWeather()
+    }
+
+    fun setAllDay(allDay: Boolean) = setRange(EventRangeRules.withAllDay(_state.value.range, allDay))
+
+    fun applyQuick(kind: QuickRange) = setRange(EventRangeRules.quick(kind, LocalDate.now(), _state.value.range), endTouched = true)
 
     /** Consulta la previsión de la fecha y ubicación actuales. */
     fun refreshWeather() {
@@ -601,9 +625,8 @@ class EventEditViewModel @Inject constructor(
         if (pick.loaded && !s.imported) prefs.setLastEventCalendarIds(pick.selected)
         viewModelScope.launch {
             val zone = ZoneId.systemDefault()
-            val startDateTime = LocalDateTime.of(s.date, s.time)
-            val start = startDateTime.atZone(zone).toInstant().toEpochMilli()
-            val end = startDateTime.plusMinutes(s.durationMinutes).atZone(zone).toInstant().toEpochMilli()
+            val start = EventStorage.startMillis(s.range, zone)
+            val end = EventStorage.endMillis(s.range, zone)
             saveEvent(
                 Event(
                     id = s.id,
@@ -615,6 +638,8 @@ class EventEditViewModel @Inject constructor(
                     reminders = s.reminders.sorted(),
                     alarmReminder = s.alarmReminder,
                     endMillis = end,
+                    allDay = s.range.allDay,
+                    colorArgb = s.colorArgb,
                     weatherAdvice = s.weatherAdvice,
                     latitude = s.place?.latitude ?: s.latitude,
                     longitude = s.place?.longitude ?: s.longitude,
@@ -670,11 +695,10 @@ fun EventEditScreen(
     viewModel: EventEditViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var showDate by remember { mutableStateOf(false) }
+    /** Extremo que se está eligiendo en la ventana de fecha y hora (null = cerrada). */
+    var pickerSide by remember { mutableStateOf<com.wakeagenda.app.ui.components.RangeSide?>(null) }
     var showUntil by remember { mutableStateOf(false) }
     var showRepeatMenu by remember { mutableStateOf(false) }
-    var showTime by remember { mutableStateOf(false) }
-    var showEndTime by remember { mutableStateOf(false) }
     var showDeleteChoice by remember { mutableStateOf(false) }
     val addressSearch by viewModel.addressSearch.collectAsStateWithLifecycle()
     val calendarPick by viewModel.calendarPick.collectAsStateWithLifecycle()
@@ -762,180 +786,24 @@ fun EventEditScreen(
                 )
             }
 
-            SoftCard {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SectionTitle(tr("Cuándo", "When", "Quand", "Wann", "Quando"))
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                        BigButton(
-                            text = state.date.format(dateFormatter()),
-                            onClick = { showDate = true },
-                            icon = Icons.Rounded.Event,
-                            style = ButtonStyle.Soft,
-                            modifier = Modifier.weight(1.4f),
-                        )
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                        BigButton(
-                            text = tr("Desde ", "From ", "De ", "Von ", "Dalle ") + state.time.format(timeFormatter),
-                            onClick = { showTime = true },
-                            icon = Icons.Rounded.Schedule,
-                            style = ButtonStyle.Soft,
-                            modifier = Modifier.weight(1f),
-                        )
-                        BigButton(
-                            text = tr("Hasta ", "To ", "À ", "Bis ", "Alle ") + state.endTime.format(timeFormatter),
-                            onClick = { showEndTime = true },
-                            icon = Icons.Rounded.Schedule,
-                            style = ButtonStyle.Soft,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                }
-            }
+            CategoryPicker(
+                selected = state.category,
+                onSelect = { c -> viewModel.update { it.copy(category = c) } },
+            )
 
-            SoftCard {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconBadge(Icons.Rounded.Repeat, tint = Blue, background = BlueSoft, size = 40.dp)
-                        Spacer(Modifier.width(10.dp))
-                        SectionTitle(tr("Repetir", "Repeat", "Répéter", "Wiederholen", "Ripeti"))
-                    }
-                    Box(Modifier.fillMaxWidth()) {
-                        BigButton(
-                            text = if (state.repeat == EventRepeat.NONE) EventRepeat.NONE.label else Recurrence.everyLabel(state.repeat, state.repeatEvery),
-                            onClick = { showRepeatMenu = true },
-                            icon = Icons.Rounded.Repeat,
-                            style = ButtonStyle.Soft,
-                            modifier = Modifier.fillMaxWidth(),
-                            dropdown = true,
-                        )
-                        DropdownMenu(expanded = showRepeatMenu, onDismissRequest = { showRepeatMenu = false }) {
-                            EventRepeat.entries.forEach { option ->
-                                DropdownMenuItem(
-                                    text = { Text(option.label, style = MaterialTheme.typography.titleMedium) },
-                                    onClick = {
-                                        showRepeatMenu = false
-                                        viewModel.update { it.copy(repeat = option) }
-                                    },
-                                    modifier = Modifier.heightIn(min = 52.dp),
-                                )
-                            }
-                        }
-                    }
-                    if (state.repeat != EventRepeat.NONE) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                            BigButton(
-                                text = "−",
-                                onClick = { viewModel.update { it.copy(repeatEvery = (it.repeatEvery - 1).coerceAtLeast(1)) } },
-                                style = ButtonStyle.Soft,
-                                enabled = state.repeatEvery > 1,
-                                modifier = Modifier.weight(1f),
-                            )
-                            Text(
-                                state.repeatEvery.toString(),
-                                style = MaterialTheme.typography.headlineMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.weight(1f),
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                            )
-                            BigButton(
-                                text = "+",
-                                onClick = { viewModel.update { it.copy(repeatEvery = (it.repeatEvery + 1).coerceAtMost(Recurrence.MAX_EVERY)) } },
-                                style = ButtonStyle.Soft,
-                                enabled = state.repeatEvery < Recurrence.MAX_EVERY,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                        Recurrence.describe(state.repeat, state.repeatEvery, state.date, state.repeatUntil?.toEpochDay())?.let {
-                            Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        BigButton(
-                            text = state.repeatUntil?.let { tr("Hasta el ", "Until ", "Jusqu’au ", "Bis ", "Fino al ") + it.format(dateFormatter()) }
-                                ?: tr("Sin fecha de fin", "No end date", "Sans date de fin", "Kein Enddatum", "Senza data di fine"),
-                            onClick = { showUntil = true },
-                            icon = Icons.Rounded.Event,
-                            style = ButtonStyle.Soft,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        if (state.repeatUntil != null) {
-                            TextButton(onClick = { viewModel.update { it.copy(repeatUntil = null) } }) {
-                                Text(tr(
-                                    "Quitar fecha de fin",
-                                    "Remove end date",
-                                    "Supprimer la date de fin",
-                                    "Enddatum entfernen",
-                                    "Rimuovi la data di fine",
-                                ))
-                            }
-                        }
-                        if (!state.isNew) {
-                            Text(
-                                tr(
-                                    "Los cambios y el borrado afectan a toda la serie.",
-                                    "Changes and deletion apply to the whole series.",
-                                    "Les modifications et la suppression s’appliquent à toute la série.",
-                                    "Änderungen und Löschen gelten für die gesamte Serie.",
-                                    "Le modifiche e l’eliminazione si applicano a tutta la serie.",
-                                ),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-            }
+            WhenCard(
+                range = state.range,
+                accent = state.colorArgb?.let { Color(it) } ?: state.category.style().accent,
+                onQuick = viewModel::applyQuick,
+                onAllDay = viewModel::setAllDay,
+                onOpen = { side -> pickerSide = side },
+            )
 
-            SoftCard {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconBadge(Icons.Rounded.LocationOn, tint = Blue, background = BlueSoft, size = 40.dp)
-                        Spacer(Modifier.width(10.dp))
-                        SectionTitle(tr("Dónde", "Where", "Où", "Wo", "Dove"))
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        // Al tocarlo se abre la ventana de búsqueda arriba (las sugerencias no quedan bajo el teclado).
-                        AddressFieldButton(
-                            value = state.location,
-                            onClick = viewModel::openAddressSearch,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Spacer(Modifier.width(10.dp))
-                        NavigateButton(
-                            destination = NavDestination(
-                                label = state.location.trim(),
-                                latitude = state.place?.latitude ?: state.latitude,
-                                longitude = state.place?.longitude ?: state.longitude,
-                            ),
-                        )
-                    }
-                    BigButton(
-                        text = if (state.locating) tr(
-                            "Buscando tu ubicación…",
-                            "Finding your location…",
-                            "Recherche de ta position…",
-                            "Standort wird ermittelt …",
-                            "Ricerca della tua posizione…",
-                        ) else tr(
-                            "Usar mi ubicación (GPS)",
-                            "Use my location (GPS)",
-                            "Utiliser ma position (GPS)",
-                            "Meinen Standort verwenden (GPS)",
-                            "Usa la mia posizione (GPS)",
-                        ),
-                        onClick = { requestCurrentLocation() },
-                        icon = Icons.Rounded.MyLocation,
-                        style = ButtonStyle.Soft,
-                        enabled = !state.locating,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    state.locationMessage?.let {
-                        Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-                    }
-                }
-            }
-
-            WeatherCard(state)
+            ColorPicker(
+                categoryColor = state.category.style().accent,
+                selected = state.colorArgb,
+                onSelect = { argb -> viewModel.update { it.copy(colorArgb = argb) } },
+            )
 
             SoftCard {
                 DescriptionField(
@@ -945,128 +813,294 @@ fun EventEditScreen(
                 )
             }
 
-            SoftCard {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SectionTitle(tr("Categoría", "Category", "Catégorie", "Kategorie", "Categoria"))
-                    BigChoiceRow(
-                        options = EventCategory.entries.map { it to it.label },
-                        selected = state.category,
-                        onSelect = { c -> viewModel.update { it.copy(category = c) } },
-                        accent = Blue,
-                    )
-                }
-            }
-
-            SoftCard {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconBadge(Icons.Rounded.Notifications, tint = Amber, background = AmberSoft, size = 40.dp)
-                        Spacer(Modifier.width(10.dp))
-                        SectionTitle(tr("Recordatorio", "Reminder", "Rappel", "Erinnerung", "Promemoria"))
-                    }
-                    // Se pueden marcar varios avisos a la vez (p. ej. 5 minutos antes y 1 día antes).
-                    val customValues = state.reminders.filter { m -> ReminderOptions.presets.none { it.first == m } }.sorted()
-                    BigMultiChoiceRow(
-                        options = ReminderOptions.presets + customValues.map { it to ReminderOptions.label(it) } +
-                            (CUSTOM_REMINDER to tr("Personalizado", "Custom", "Personnalisé", "Benutzerdefiniert", "Personalizzato")),
-                        selected = state.reminders + (if (state.customReminderOpen) setOf(CUSTOM_REMINDER) else emptySet()),
-                        onToggle = { m ->
-                            viewModel.update {
-                                when {
-                                    m == CUSTOM_REMINDER -> it.copy(customReminderOpen = !it.customReminderOpen)
-                                    m in it.reminders -> it.copy(reminders = it.reminders - m)
-                                    else -> it.copy(reminders = it.reminders + m)
-                                }
+            MoreOptionsHeader(
+                open = state.moreOpen,
+                summary = moreSummary(state, calendarPick),
+                onToggle = { viewModel.update { it.copy(moreOpen = !it.moreOpen) } },
+            )
+            AnimatedVisibility(visible = state.moreOpen) {
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    SoftCard {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconBadge(Icons.Rounded.LocationOn, tint = Blue, background = BlueSoft, size = 40.dp)
+                                Spacer(Modifier.width(10.dp))
+                                SectionTitle(tr("Dónde", "Where", "Où", "Wo", "Dove"))
                             }
-                        },
-                        accent = Blue,
-                    )
-                    if (state.customReminderOpen) {
-                        var unitMenu by remember { mutableStateOf(false) }
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            // Menos · cantidad · Más
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(28.dp))
-                                    .background(BlueSoft)
-                                    .padding(horizontal = 4.dp, vertical = 4.dp),
-                            ) {
-                                IconButton(
-                                    onClick = { viewModel.update { it.copy(customReminderCount = (it.customReminderCount - 1).coerceAtLeast(1)) } },
-                                    enabled = state.customReminderCount > 1,
-                                ) { Icon(Icons.Rounded.Remove, contentDescription = tr("Menos", "Less", "Moins", "Weniger", "Meno"), tint = Blue) }
-                                Text(
-                                    state.customReminderCount.toString(),
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    color = MaterialTheme.colorScheme.onSurface,
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                // Al tocarlo se abre la ventana de búsqueda arriba (las sugerencias no quedan bajo el teclado).
+                                AddressFieldButton(
+                                    value = state.location,
+                                    onClick = viewModel::openAddressSearch,
+                                    modifier = Modifier.weight(1f),
                                 )
-                                IconButton(
-                                    onClick = { viewModel.update { it.copy(customReminderCount = (it.customReminderCount + 1).coerceAtMost(99)) } },
-                                    enabled = state.customReminderCount < 99,
-                                ) { Icon(Icons.Rounded.Add, contentDescription = tr("Más", "More", "Plus", "Mehr", "Più"), tint = Blue) }
+                                Spacer(Modifier.width(10.dp))
+                                NavigateButton(
+                                    destination = NavDestination(
+                                        label = state.location.trim(),
+                                        latitude = state.place?.latitude ?: state.latitude,
+                                        longitude = state.place?.longitude ?: state.longitude,
+                                    ),
+                                )
                             }
-                            Box(Modifier.weight(1f)) {
+                            BigButton(
+                                text = if (state.locating) tr(
+                                    "Buscando tu ubicación…",
+                                    "Finding your location…",
+                                    "Recherche de ta position…",
+                                    "Standort wird ermittelt …",
+                                    "Ricerca della tua posizione…",
+                                ) else tr(
+                                    "Usar mi ubicación (GPS)",
+                                    "Use my location (GPS)",
+                                    "Utiliser ma position (GPS)",
+                                    "Meinen Standort verwenden (GPS)",
+                                    "Usa la mia posizione (GPS)",
+                                ),
+                                onClick = { requestCurrentLocation() },
+                                icon = Icons.Rounded.MyLocation,
+                                style = ButtonStyle.Soft,
+                                enabled = !state.locating,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            state.locationMessage?.let {
+                                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                            }
+                        }
+                    }
+
+                    WeatherCard(state)
+
+                    SoftCard {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconBadge(Icons.Rounded.Notifications, tint = Amber, background = AmberSoft, size = 40.dp)
+                                Spacer(Modifier.width(10.dp))
+                                SectionTitle(tr("Recordatorio", "Reminder", "Rappel", "Erinnerung", "Promemoria"))
+                            }
+                            // Se pueden marcar varios avisos a la vez (p. ej. 5 minutos antes y 1 día antes).
+                            val customValues = state.reminders.filter { m -> ReminderOptions.presets.none { it.first == m } }.sorted()
+                            BigMultiChoiceRow(
+                                options = ReminderOptions.presets + customValues.map { it to ReminderOptions.label(it) } +
+                                    (CUSTOM_REMINDER to tr("Personalizado", "Custom", "Personnalisé", "Benutzerdefiniert", "Personalizzato")),
+                                selected = state.reminders + (if (state.customReminderOpen) setOf(CUSTOM_REMINDER) else emptySet()),
+                                onToggle = { m ->
+                                    viewModel.update {
+                                        when {
+                                            m == CUSTOM_REMINDER -> it.copy(customReminderOpen = !it.customReminderOpen)
+                                            m in it.reminders -> it.copy(reminders = it.reminders - m)
+                                            else -> it.copy(reminders = it.reminders + m)
+                                        }
+                                    }
+                                },
+                                accent = Blue,
+                            )
+                            if (state.customReminderOpen) {
+                                var unitMenu by remember { mutableStateOf(false) }
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    // Menos · cantidad · Más
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .clip(RoundedCornerShape(28.dp))
+                                            .background(BlueSoft)
+                                            .padding(horizontal = 4.dp, vertical = 4.dp),
+                                    ) {
+                                        IconButton(
+                                            onClick = { viewModel.update { it.copy(customReminderCount = (it.customReminderCount - 1).coerceAtLeast(1)) } },
+                                            enabled = state.customReminderCount > 1,
+                                        ) { Icon(Icons.Rounded.Remove, contentDescription = tr("Menos", "Less", "Moins", "Weniger", "Meno"), tint = Blue) }
+                                        Text(
+                                            state.customReminderCount.toString(),
+                                            style = MaterialTheme.typography.headlineSmall,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                        IconButton(
+                                            onClick = { viewModel.update { it.copy(customReminderCount = (it.customReminderCount + 1).coerceAtMost(99)) } },
+                                            enabled = state.customReminderCount < 99,
+                                        ) { Icon(Icons.Rounded.Add, contentDescription = tr("Más", "More", "Plus", "Mehr", "Più"), tint = Blue) }
+                                    }
+                                    Box(Modifier.weight(1f)) {
+                                        BigButton(
+                                            text = state.customReminderUnit.label,
+                                            onClick = { unitMenu = true },
+                                            style = ButtonStyle.Soft,
+                                            compact = true,
+                                            dropdown = true,
+                                            modifier = Modifier.fillMaxWidth(),
+                                        )
+                                        DropdownMenu(expanded = unitMenu, onDismissRequest = { unitMenu = false }) {
+                                            com.wakeagenda.app.domain.model.ReminderUnit.entries.forEach { unit ->
+                                                DropdownMenuItem(
+                                                    text = { Text(unit.label) },
+                                                    onClick = { viewModel.update { it.copy(customReminderUnit = unit) }; unitMenu = false },
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                                val customMinutes = ReminderOptions.minutesOf(state.customReminderCount, state.customReminderUnit)
                                 BigButton(
-                                    text = state.customReminderUnit.label,
-                                    onClick = { unitMenu = true },
+                                    text = tr("Añadir aviso", "Add reminder", "Ajouter le rappel", "Erinnerung hinzufügen", "Aggiungi promemoria") +
+                                        " · " + ReminderOptions.label(customMinutes),
+                                    onClick = {
+                                        viewModel.update { it.copy(reminders = it.reminders + customMinutes, customReminderCount = 1) }
+                                    },
+                                    icon = Icons.Rounded.Add,
                                     style = ButtonStyle.Soft,
-                                    compact = true,
-                                    dropdown = true,
+                                    enabled = customMinutes > 0 && customMinutes !in state.reminders,
                                     modifier = Modifier.fillMaxWidth(),
                                 )
-                                DropdownMenu(expanded = unitMenu, onDismissRequest = { unitMenu = false }) {
-                                    com.wakeagenda.app.domain.model.ReminderUnit.entries.forEach { unit ->
+                            }
+                            Text(
+                                ReminderOptions.summary(state.reminders.toList()),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            AlarmReminderRow(
+                                checked = state.alarmReminder,
+                                onChange = { v -> viewModel.update { it.copy(alarmReminder = v) } },
+                            )
+                        }
+                    }
+
+                    SoftCard {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconBadge(Icons.Rounded.Repeat, tint = Blue, background = BlueSoft, size = 40.dp)
+                                Spacer(Modifier.width(10.dp))
+                                SectionTitle(tr("Repetir", "Repeat", "Répéter", "Wiederholen", "Ripeti"))
+                            }
+                            Box(Modifier.fillMaxWidth()) {
+                                BigButton(
+                                    text = if (state.repeat == EventRepeat.NONE) EventRepeat.NONE.label else Recurrence.everyLabel(state.repeat, state.repeatEvery),
+                                    onClick = { showRepeatMenu = true },
+                                    icon = Icons.Rounded.Repeat,
+                                    style = ButtonStyle.Soft,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    dropdown = true,
+                                )
+                                DropdownMenu(expanded = showRepeatMenu, onDismissRequest = { showRepeatMenu = false }) {
+                                    EventRepeat.entries.forEach { option ->
                                         DropdownMenuItem(
-                                            text = { Text(unit.label) },
-                                            onClick = { viewModel.update { it.copy(customReminderUnit = unit) }; unitMenu = false },
+                                            text = { Text(option.label, style = MaterialTheme.typography.titleMedium) },
+                                            onClick = {
+                                                showRepeatMenu = false
+                                                viewModel.update { it.copy(repeat = option) }
+                                            },
+                                            modifier = Modifier.heightIn(min = 52.dp),
                                         )
                                     }
                                 }
                             }
+                            if (state.repeat != EventRepeat.NONE) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                                    BigButton(
+                                        text = "−",
+                                        onClick = { viewModel.update { it.copy(repeatEvery = (it.repeatEvery - 1).coerceAtLeast(1)) } },
+                                        style = ButtonStyle.Soft,
+                                        enabled = state.repeatEvery > 1,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    Text(
+                                        state.repeatEvery.toString(),
+                                        style = MaterialTheme.typography.headlineMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        modifier = Modifier.weight(1f),
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                    )
+                                    BigButton(
+                                        text = "+",
+                                        onClick = { viewModel.update { it.copy(repeatEvery = (it.repeatEvery + 1).coerceAtMost(Recurrence.MAX_EVERY)) } },
+                                        style = ButtonStyle.Soft,
+                                        enabled = state.repeatEvery < Recurrence.MAX_EVERY,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
+                                Recurrence.describe(state.repeat, state.repeatEvery, state.date, state.repeatUntil?.toEpochDay())?.let {
+                                    Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                BigButton(
+                                    text = state.repeatUntil?.let { tr("Hasta el ", "Until ", "Jusqu’au ", "Bis ", "Fino al ") + it.format(dateFormatter()) }
+                                        ?: tr("Sin fecha de fin", "No end date", "Sans date de fin", "Kein Enddatum", "Senza data di fine"),
+                                    onClick = { showUntil = true },
+                                    icon = Icons.Rounded.Event,
+                                    style = ButtonStyle.Soft,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                                if (state.repeatUntil != null) {
+                                    TextButton(onClick = { viewModel.update { it.copy(repeatUntil = null) } }) {
+                                        Text(tr(
+                                            "Quitar fecha de fin",
+                                            "Remove end date",
+                                            "Supprimer la date de fin",
+                                            "Enddatum entfernen",
+                                            "Rimuovi la data di fine",
+                                        ))
+                                    }
+                                }
+                                if (!state.isNew) {
+                                    Text(
+                                        tr(
+                                            "Los cambios y el borrado afectan a toda la serie.",
+                                            "Changes and deletion apply to the whole series.",
+                                            "Les modifications et la suppression s’appliquent à toute la série.",
+                                            "Änderungen und Löschen gelten für die gesamte Serie.",
+                                            "Le modifiche e l’eliminazione si applicano a tutta la serie.",
+                                        ),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
                         }
-                        val customMinutes = ReminderOptions.minutesOf(state.customReminderCount, state.customReminderUnit)
-                        BigButton(
-                            text = tr("Añadir aviso", "Add reminder", "Ajouter le rappel", "Erinnerung hinzufügen", "Aggiungi promemoria") +
-                                " · " + ReminderOptions.label(customMinutes),
-                            onClick = {
-                                viewModel.update { it.copy(reminders = it.reminders + customMinutes, customReminderCount = 1) }
-                            },
-                            icon = Icons.Rounded.Add,
-                            style = ButtonStyle.Soft,
-                            enabled = customMinutes > 0 && customMinutes !in state.reminders,
-                            modifier = Modifier.fillMaxWidth(),
+                    }
+
+                    if (!state.imported) {
+                        CalendarPickCard(
+                            pick = calendarPick,
+                            onToggle = viewModel::toggleCalendar,
+                            onRequestPermission = { calendarPermission.launch(arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)) },
                         )
                     }
-                    Text(
-                        ReminderOptions.summary(state.reminders.toList()),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    AlarmReminderRow(
-                        checked = state.alarmReminder,
-                        onChange = { v -> viewModel.update { it.copy(alarmReminder = v) } },
-                    )
+
                 }
             }
 
-            if (!state.imported) {
-                CalendarPickCard(
-                    pick = calendarPick,
-                    onToggle = viewModel::toggleCalendar,
-                    onRequestPermission = { calendarPermission.launch(arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)) },
+            if (!state.isNew) {
+                BigButton(
+                    text = tr("Eliminar evento", "Delete event", "Supprimer l’événement", "Termin löschen", "Elimina evento"),
+                    onClick = { if (state.repeat != EventRepeat.NONE) showDeleteChoice = true else viewModel.delete(onClose) },
+                    icon = Icons.Rounded.Delete,
+                    style = ButtonStyle.Danger,
+                    compact = true,
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
-
-            Spacer(Modifier.height(4.dp))
+            // Hueco para que el botón fijo de «Guardar» no tape lo último.
+            Spacer(Modifier.height(96.dp))
+        }
+        // «Guardar» siempre a la vista, abajo (encima del teclado si está abierto).
+        Box(
+            Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .background(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(
+                        listOf(Color.Transparent, MaterialTheme.colorScheme.background.copy(alpha = 0.92f), MaterialTheme.colorScheme.background),
+                    ),
+                )
+                .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 12.dp),
+        ) {
             BigButton(
-                text = tr("Guardar evento", "Save event", "Enregistrer l’événement", "Termin speichern", "Salva evento"),
+                text = tr("Guardar", "Save", "Enregistrer", "Speichern", "Salva"),
                 onClick = {
                     val noReminders = state.reminders.isEmpty()
                     viewModel.save {
@@ -1090,16 +1124,6 @@ fun EventEditScreen(
                 style = ButtonStyle.Blue,
                 modifier = Modifier.fillMaxWidth(),
             )
-            if (!state.isNew) {
-                BigButton(
-                    text = tr("Eliminar evento", "Delete event", "Supprimer l’événement", "Termin löschen", "Elimina evento"),
-                    onClick = { if (state.repeat != EventRepeat.NONE) showDeleteChoice = true else viewModel.delete(onClose) },
-                    icon = Icons.Rounded.Delete,
-                    style = ButtonStyle.Danger,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-            Spacer(Modifier.height(24.dp))
         }
         // Ventana de búsqueda de direcciones: arriba, sobre el formulario, con el teclado debajo.
         AddressSearchOverlay(
@@ -1117,24 +1141,18 @@ fun EventEditScreen(
         )
     }
 
-    if (showDate) {
-        val pickerState = rememberDatePickerState(
-            initialSelectedDateMillis = state.date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
-        )
-        DatePickerDialog(
-            onDismissRequest = { showDate = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    pickerState.selectedDateMillis?.let { millis ->
-                        val picked = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
-                        viewModel.update { it.copy(date = picked) }
-                        if (state.location.isNotBlank()) viewModel.refreshWeather()
-                    }
-                    showDate = false
-                }) { Text(tr("Aceptar", "OK", "OK", "OK", "OK")) }
+    pickerSide?.let { side ->
+        com.wakeagenda.app.ui.components.DateTimeRangePickerDialog(
+            initial = state.range,
+            endLinked = !state.endTouched,
+            side = side,
+            accent = state.colorArgb?.let { Color(it) } ?: state.category.style().accent,
+            onDismiss = { pickerSide = null },
+            onConfirm = { range, endTouched ->
+                viewModel.setRange(range, endTouched)
+                pickerSide = null
             },
-            dismissButton = { TextButton(onClick = { showDate = false }) { Text(tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla")) } },
-        ) { DatePicker(state = pickerState) }
+        )
     }
 
     if (showUntil) {
@@ -1156,28 +1174,6 @@ fun EventEditScreen(
         ) { DatePicker(state = pickerState) }
     }
 
-    if (showTime) {
-        ClockTimePickerDialog(
-            initial = state.time,
-            onDismiss = { showTime = false },
-            onConfirm = { picked ->
-                // El fin se mueve con el inicio para conservar la duración (una hora al empezar).
-                viewModel.update { it.withStart(picked) }
-                if (state.location.isNotBlank()) viewModel.refreshWeather()
-                showTime = false
-            },
-        )
-    }
-    if (showEndTime) {
-        ClockTimePickerDialog(
-            initial = state.endTime,
-            onDismiss = { showEndTime = false },
-            onConfirm = { picked ->
-                viewModel.update { it.copy(endTime = picked) }
-                showEndTime = false
-            },
-        )
-    }
     if (showDeleteChoice) {
         DeleteSeriesDialog(
             date = viewModel.occurrenceDate,

@@ -118,7 +118,18 @@ data class Event(
     val excludedDays: Set<Long> = emptySet(),
     /** «Recordatorio con alarma»: los avisos suenan como una alarma (con el reto de preguntas) en vez de como notificación. */
     val alarmReminder: Boolean = false,
+    /**
+     * Evento de todo el día. Se guarda con inicio a las [ALL_DAY_START_HOUR]:00 del primer día (así los avisos «x antes»
+     * suenan a una hora razonable, igual que los importados del calendario del móvil) y con fin a la medianoche que
+     * cierra el último día (exclusivo). Puede abarcar varios días.
+     */
+    val allDay: Boolean = false,
+    /** Color elegido para el evento (ARGB); null = el de su categoría. */
+    val colorArgb: Int? = null,
 )
+
+/** Hora a la que se coloca el inicio de un evento de todo el día (y los avisos se cuentan desde ella). */
+const val ALL_DAY_START_HOUR = 9
 
 /** Duración que se da a un evento sin hora de fin. */
 const val DEFAULT_EVENT_DURATION_MILLIS = 60L * 60 * 1000

@@ -10,6 +10,8 @@ import androidx.core.content.ContextCompat
 import com.wakeagenda.app.domain.model.Event
 import com.wakeagenda.app.domain.model.durationMillis
 import com.wakeagenda.app.domain.model.endTimeMillis
+import com.wakeagenda.app.domain.model.dayCount
+import com.wakeagenda.app.domain.model.startDate
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -80,7 +82,7 @@ class DeviceCalendarWriter @Inject constructor(@ApplicationContext private val c
     private fun writeReminders(deviceEventId: Long, event: Event) {
         val resolver = context.contentResolver
         resolver.delete(CalendarContract.Reminders.CONTENT_URI, "${CalendarContract.Reminders.EVENT_ID} = ?", arrayOf(deviceEventId.toString()))
-        for (minutes in CalendarExport.deviceReminders(event.reminders)) {
+        for (minutes in CalendarExport.deviceReminders(event.reminders, event.allDay)) {
             resolver.insert(
                 CalendarContract.Reminders.CONTENT_URI,
                 ContentValues().apply {
@@ -159,12 +161,36 @@ class DeviceCalendarWriter @Inject constructor(@ApplicationContext private val c
     private fun values(event: Event, calendarId: Long?): ContentValues = ContentValues().apply {
         if (calendarId != null) put(CalendarContract.Events.CALENDAR_ID, calendarId)
         put(CalendarContract.Events.TITLE, event.title)
-        put(CalendarContract.Events.DTSTART, event.startMillis)
-        put(CalendarContract.Events.EVENT_TIMEZONE, TimeZone.getDefault().id)
         put(CalendarContract.Events.EVENT_LOCATION, event.location)
         put(CalendarContract.Events.DESCRIPTION, event.description)
+        val zone = ZoneId.systemDefault()
+        if (event.allDay) {
+            // Android exige que los de todo el día vayan a medianoche UTC y con zona UTC (de su primer día al siguiente
+            // del último, que no se incluye).
+            val first = event.startDate(zone)
+            val days = event.dayCount(zone).toLong()
+            val startUtc = first.atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+            put(CalendarContract.Events.DTSTART, startUtc)
+            put(CalendarContract.Events.EVENT_TIMEZONE, "UTC")
+            put(CalendarContract.Events.ALL_DAY, 1)
+            val rule = CalendarExport.rrule(event.repeat, event.repeatEvery, event.repeatUntilEpochDay, zone, allDay = true)
+            if (rule == null) {
+                put(CalendarContract.Events.DTEND, first.plusDays(days).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli())
+                putNull(CalendarContract.Events.DURATION)
+                putNull(CalendarContract.Events.RRULE)
+            } else {
+                putNull(CalendarContract.Events.DTEND)
+                put(CalendarContract.Events.DURATION, "P${days}D")
+                put(CalendarContract.Events.RRULE, rule)
+            }
+            val exdate = if (rule == null) null else CalendarExport.exdate(event.excludedDays, startUtc, java.time.ZoneOffset.UTC)
+            if (exdate != null) put(CalendarContract.Events.EXDATE, exdate) else putNull(CalendarContract.Events.EXDATE)
+            return@apply
+        }
+        put(CalendarContract.Events.DTSTART, event.startMillis)
+        put(CalendarContract.Events.EVENT_TIMEZONE, TimeZone.getDefault().id)
         put(CalendarContract.Events.ALL_DAY, 0)
-        val rule = CalendarExport.rrule(event.repeat, event.repeatEvery, event.repeatUntilEpochDay, ZoneId.systemDefault())
+        val rule = CalendarExport.rrule(event.repeat, event.repeatEvery, event.repeatUntilEpochDay, zone)
         if (rule == null) {
             put(CalendarContract.Events.DTEND, event.endTimeMillis)
             putNull(CalendarContract.Events.DURATION)
@@ -176,7 +202,7 @@ class DeviceCalendarWriter @Inject constructor(@ApplicationContext private val c
             put(CalendarContract.Events.RRULE, rule)
         }
         // Las ocurrencias borradas de la serie en WakeAgenda también desaparecen de la copia.
-        val exdate = if (rule == null) null else CalendarExport.exdate(event.excludedDays, event.startMillis, ZoneId.systemDefault())
+        val exdate = if (rule == null) null else CalendarExport.exdate(event.excludedDays, event.startMillis, zone)
         if (exdate != null) put(CalendarContract.Events.EXDATE, exdate) else putNull(CalendarContract.Events.EXDATE)
     }
 }

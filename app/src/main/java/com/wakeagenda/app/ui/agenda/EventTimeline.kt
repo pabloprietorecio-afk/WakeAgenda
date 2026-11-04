@@ -33,6 +33,8 @@ import com.wakeagenda.app.ui.components.IconBadge
 import com.wakeagenda.app.ui.components.WeatherBadge
 import com.wakeagenda.app.ui.components.weatherVisual
 import com.wakeagenda.app.ui.components.style
+import com.wakeagenda.app.ui.components.eventStyle
+import com.wakeagenda.app.domain.model.isMultiDay
 import com.wakeagenda.app.domain.model.endTimeMillis
 import java.time.Instant
 import java.time.ZoneId
@@ -46,12 +48,14 @@ fun EventTimeline(
     events: List<Event>,
     onEventClick: (Event) -> Unit,
     modifier: Modifier = Modifier,
+    /** Día que se está viendo: en los de varios días se indica «Día 3 de 10», la entrada o la salida. */
+    day: java.time.LocalDate? = null,
 ) {
     val zone = ZoneId.systemDefault()
     Column(modifier.fillMaxWidth()) {
         events.forEachIndexed { index, event ->
-            val style = event.category.style()
-            val time = Instant.ofEpochMilli(event.startMillis).atZone(zone).format(timeFormatter)
+            val style = event.eventStyle()
+            val (time, endLabel) = timelineLabels(event, day, zone)
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                 // Hora en una sola línea, con columna más ancha y más contraste.
                 Column(Modifier.width(66.dp).padding(top = 20.dp)) {
@@ -64,7 +68,7 @@ fun EventTimeline(
                         softWrap = false,
                     )
                     Text(
-                        Instant.ofEpochMilli(event.endTimeMillis).atZone(zone).format(timeFormatter),
+                        endLabel,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -105,7 +109,8 @@ fun EventTimeline(
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            val sub = event.location.ifBlank { event.category.label }
+                            // En los de varios días, el rango completo (entrada y salida); en los demás, el lugar o la categoría.
+                            val sub = if (event.isMultiDay(zone)) whenLabel(event, zone) else event.location.ifBlank { event.category.label }
                             Text(
                                 sub,
                                 style = MaterialTheme.typography.bodyMedium,

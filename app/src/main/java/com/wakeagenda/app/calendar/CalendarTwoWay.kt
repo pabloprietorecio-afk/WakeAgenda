@@ -136,7 +136,7 @@ class CalendarTwoWay @Inject constructor(
                 val deviceFingerprint = if (legacy) {
                     CalendarExport.fingerprint(device.title, device.startMillis, device.location, device.description)
                 } else {
-                    CalendarExport.fingerprintV2(device.title, device.startMillis, device.endMillis, device.location, device.description, device.ruleKey, device.excluded)
+                    CalendarExport.fingerprintV2(device.title, device.startMillis, device.endMillis, device.location, device.description, device.ruleKey, device.excluded, device.allDay)
                 }
                 val appFingerprint = CalendarExport.fingerprintLike(link.fingerprint, current)
                 var action = CalendarExport.decide(link.fingerprint, deviceFingerprint, appFingerprint)
@@ -162,7 +162,7 @@ class CalendarTwoWay @Inject constructor(
                         // Con la huella ampliada también se traen la hora de fin y la repetición (si la regla del móvil
                         // no se puede representar aquí, se conserva la de la app).
                         if (!legacy) {
-                            current = current.copy(endMillis = device.pulledEndMillis(current))
+                            current = current.copy(endMillis = device.pulledEndMillis(current), allDay = device.allDay)
                             if (device.rule != null || device.ruleKey.isEmpty()) {
                                 val rule = device.rule
                                 current = current.copy(
@@ -212,7 +212,7 @@ class CalendarTwoWay @Inject constructor(
      */
     private class DeviceFields(
         val title: String, val startMillis: Long, val endMillis: Long, val location: String, val description: String,
-        val rule: SeriesRule?, val ruleKey: String, val excluded: Set<Long>,
+        val rule: SeriesRule?, val ruleKey: String, val excluded: Set<Long>, val allDay: Boolean = false,
     ) {
         /** Fin que se guarda en el evento: 0 si es la duración por defecto de una hora. */
         fun pulledEndMillis(current: Event): Long =
@@ -223,7 +223,8 @@ class CalendarTwoWay @Inject constructor(
         val start = CalendarImport.startMillis(RawInstance(row.id, row.title, row.beginMillis, row.allDay, row.location, row.description), zone)
         val durationMillis = CalendarImport.parseDurationMillis(row.duration)
         val end = when {
-            row.allDay -> start + com.wakeagenda.app.domain.model.DEFAULT_EVENT_DURATION_MILLIS
+            // Todo el día: hasta la medianoche (en tu zona) tras su último día, igual que se guarda en la app.
+            row.allDay -> CalendarImport.allDayEndMillis(row.beginMillis, row.endMillis, durationMillis, zone)
             row.endMillis > row.beginMillis -> start + (row.endMillis - row.beginMillis)
             durationMillis > 0 -> start + durationMillis
             else -> start + com.wakeagenda.app.domain.model.DEFAULT_EVENT_DURATION_MILLIS
@@ -237,7 +238,7 @@ class CalendarTwoWay @Inject constructor(
             else -> "raw:$rrule"
         }
         val excluded = if (rule == null) emptySet() else CalendarImport.parseExdates(row.exdate, zone, row.allDay)
-        return DeviceFields(row.title.orEmpty().trim(), start, end, row.location.orEmpty().trim(), row.description.orEmpty().trim(), rule, ruleKey, excluded)
+        return DeviceFields(row.title.orEmpty().trim(), start, end, row.location.orEmpty().trim(), row.description.orEmpty().trim(), rule, ruleKey, excluded, row.allDay)
     }
 
     private suspend fun DeviceCalendarWriter.readSafely(ids: List<Long>): Set<Long> =

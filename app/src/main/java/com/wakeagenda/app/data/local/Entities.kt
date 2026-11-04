@@ -58,6 +58,10 @@ data class EventEntity(
     val excludedDays: String = "",
     /** «Recordatorio con alarma»: los avisos suenan como una alarma. */
     val alarmReminder: Boolean = false,
+    /** Evento de todo el día (puede abarcar varios días). */
+    val allDay: Boolean = false,
+    /** Color propio del evento (ARGB); null = el de la categoría. */
+    val colorArgb: Int? = null,
 )
 
 fun parseMinutesList(text: String): List<Int> =
@@ -105,6 +109,7 @@ fun EventEntity.toDomain() = Event(
     repeat = runCatching { EventRepeat.valueOf(repeatUnit) }.getOrDefault(EventRepeat.NONE),
     repeatEvery = repeatEvery.coerceAtLeast(1), repeatUntilEpochDay = repeatUntilEpochDay,
     endMillis = endMillis, excludedDays = parseDaysSet(excludedDays), alarmReminder = alarmReminder,
+    allDay = allDay, colorArgb = colorArgb,
 )
 
 fun Event.toEntity() = EventEntity(
@@ -120,4 +125,6 @@ fun Event.toEntity() = EventEntity(
     reminders = reminders.distinct().sorted().joinToString(","),
     excludedDays = excludedDays.sorted().joinToString(","),
     alarmReminder = alarmReminder,
+    allDay = allDay,
+    colorArgb = colorArgb,
 )

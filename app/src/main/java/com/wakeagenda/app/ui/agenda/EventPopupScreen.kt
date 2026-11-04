@@ -43,6 +43,7 @@ import com.wakeagenda.app.ui.components.NavDestination
 import com.wakeagenda.app.ui.components.NavigateButton
 import com.wakeagenda.app.ui.components.SoftCard
 import com.wakeagenda.app.ui.components.style
+import com.wakeagenda.app.ui.components.eventStyle
 import com.wakeagenda.app.ui.theme.Amber
 import com.wakeagenda.app.ui.theme.AmberSoft
 import com.wakeagenda.app.ui.util.relativeLabel
@@ -84,7 +85,7 @@ fun EventPopupScreen(event: Event?, onDismiss: () -> Unit, onOpen: () -> Unit, o
                 ), style = MaterialTheme.typography.titleLarge)
                 return@Column
             }
-            val style = event.category.style()
+            val style = event.eventStyle()
             val zone = ZoneId.systemDefault()
             val start = Instant.ofEpochMilli(event.startMillis).atZone(zone)
             val minutes = Duration.between(Instant.now(), start.toInstant()).toMinutes()

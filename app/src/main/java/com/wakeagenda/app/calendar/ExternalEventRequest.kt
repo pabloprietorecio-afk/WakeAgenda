@@ -22,8 +22,10 @@ data class ExternalEventDraft(
     val date: LocalDate? = null,
     val start: LocalTime? = null,
     val end: LocalTime? = null,
-    /** Era de «todo el día»: como en la importación, se coloca a las 9:00 durante una hora. */
+    /** Era de «todo el día» (en el formulario se marca así; [date]..[endDate] son sus días). */
     val allDay: Boolean = false,
+    /** Último día del evento (los de varios días); null = el mismo que [date]. */
+    val endDate: LocalDate? = null,
     val category: EventCategory = EventCategory.PERSONAL,
     val repeat: EventRepeat = EventRepeat.NONE,
     val repeatEvery: Int = 1,
@@ -43,6 +45,8 @@ object ExternalEventRequest {
     /** Un evento de WakeAgenda dura menos de un día (el fin es el mismo día o el siguiente). */
     const val MAX_MINUTES = 24 * 60L - 1
     private const val DAY_MILLIS = 86_400_000L
+    /** Un evento de varios días que manda otra app puede durar como mucho un año. */
+    private const val MAX_SPAN_DAYS = 366L
 
     fun draft(
         title: String?,
@@ -62,18 +66,33 @@ object ExternalEventRequest {
         var date: LocalDate? = null
         var start: LocalTime? = null
         var end: LocalTime? = null
+        var endDate: LocalDate? = null
         if (begin != null) {
             if (allDay) {
                 // Android pide la medianoche UTC para los de todo el día, pero hay apps que mandan la medianoche local.
-                date = if (begin % DAY_MILLIS == 0L) Instant.ofEpochMilli(begin).atZone(ZoneOffset.UTC).toLocalDate()
+                val utc = begin % DAY_MILLIS == 0L
+                date = if (utc) Instant.ofEpochMilli(begin).atZone(ZoneOffset.UTC).toLocalDate()
                 else Instant.ofEpochMilli(begin).atZone(zone).toLocalDate()
                 start = LocalTime.of(CalendarImport.ALL_DAY_HOUR, 0)
                 end = start.plusMinutes(DEFAULT_MINUTES)
+                // El fin de los de todo el día es la medianoche tras el último día (no se incluye).
+                if (endMillis != null && endMillis > begin && plausible(endMillis)) {
+                    val after = Instant.ofEpochMilli(endMillis).atZone(if (utc) ZoneOffset.UTC else zone).toLocalDate()
+                    endDate = after.minusDays(1).takeIf { it.isAfter(date) && ChronoUnit.DAYS.between(date, it) <= MAX_SPAN_DAYS }
+                }
             } else {
                 val at = Instant.ofEpochMilli(begin).atZone(zone)
                 date = at.toLocalDate()
                 start = at.toLocalTime().truncatedTo(ChronoUnit.MINUTES)
                 end = start.plusMinutes(durationMinutes(begin, endMillis))
+                // De varios días (p. ej. una reserva de hotel): el fin real, con su fecha.
+                if (endMillis != null && endMillis - begin > MAX_MINUTES * 60_000L && plausible(endMillis)) {
+                    val until = Instant.ofEpochMilli(endMillis).atZone(zone)
+                    if (ChronoUnit.DAYS.between(date, until.toLocalDate()) <= MAX_SPAN_DAYS) {
+                        endDate = until.toLocalDate()
+                        end = until.toLocalTime().truncatedTo(ChronoUnit.MINUTES)
+                    }
+                }
             }
         }
 
@@ -101,6 +120,7 @@ object ExternalEventRequest {
             start = start,
             end = end,
             allDay = allDay && begin != null,
+            endDate = endDate,
             category = CalendarImport.categoryFor(cleanTitle),
             repeat = repeat,
             repeatEvery = every,
