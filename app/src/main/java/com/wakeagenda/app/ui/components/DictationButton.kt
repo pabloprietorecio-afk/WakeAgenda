@@ -45,7 +45,8 @@ fun DictationButton(
         val spoken = if (result.resultCode == Activity.RESULT_OK) {
             result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.trim()?.takeIf { it.isNotEmpty() }
         } else null
-        if (spoken != null) onResult(spoken) else onCancel()
+        // Los números dictados en palabras pasan a cifras («cuarenta y cinco» → «45»): así se buscan bien las direcciones.
+        if (spoken != null) onResult(SpokenNumbers.toDigits(spoken)) else onCancel()
     }
     val description = tr("Dictar por voz", "Dictate with your voice", "Dicter à la voix", "Per Sprache diktieren", "Detta a voce")
     IconButton(
