@@ -34,17 +34,40 @@ def check(url: str) -> tuple[bool, str]:
     return ok, f"{ctype or 'sin tipo'} · {len(data)} bytes · {final}"
 
 
+EDITIONS = Path("app/src/main/java/com/wakeagenda/app/morning/RadioEditionsData.kt")
+
+
+def edition_urls(text: str) -> list[str]:
+    return list(dict.fromkeys(re.findall(r'"(https://[^"]+)"', text)))
+
+
+def run(urls: list[str]) -> list[str]:
+    """Comprueba en paralelo; devuelve las que fallan (y las imprime todas)."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        results = list(pool.map(check, urls))
+    failing = []
+    for url, (ok, detail) in zip(urls, results):
+        if not ok:
+            failing.append(url)
+        print(("OK   " if ok else "FALLA") + f" {url}\n      {detail}")
+    return failing
+
+
 def main() -> int:
     urls = stream_urls(SOURCE.read_text(encoding="utf-8"))
-    if not urls:
-        print("No hay emisiones fijadas.")
-        return 0
-    failures = 0
-    for url in urls:
-        ok, detail = check(url)
-        failures += 0 if ok else 1
-        print(("OK   " if ok else "FALLA") + f" {url}\n      {detail}")
-    print(f"\n{len(urls) - failures}/{len(urls)} emisiones responden.")
+    failures = run(urls) if urls else []
+    print(f"\nEmisoras principales: {len(urls) - len(failures)}/{len(urls)} emisiones responden.")
+    # Ediciones locales: se informa de las que fallan (en ediciones_que_fallan.txt) para regenerar la lista sin ellas
+    # con tools/build_radio_editions.py --exclude, pero no hacen fallar la comprobación.
+    if EDITIONS.exists():
+        local = edition_urls(EDITIONS.read_text(encoding="utf-8"))
+        bad = run(local)
+        Path("ediciones_que_fallan.txt").write_text("\n".join(bad) + ("\n" if bad else ""), encoding="utf-8")
+        print(f"\nEdiciones locales: {len(local) - len(bad)}/{len(local)} emisiones responden.")
+        for url in bad:
+            print(f"EDICION_FALLA {url}")
     return 1 if failures else 0
 
 

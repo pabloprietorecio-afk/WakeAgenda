@@ -83,9 +83,14 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
         }
 
     private var last: RadioStation? = null
+    /** Nombre con el que sonó la última (con su edición local, si la tenía). */
+    private var lastName: String? = null
 
-    fun play(station: RadioStation) {
-        last = station
+    fun play(base: RadioStation) {
+        // Si para esta emisora se eligió una edición local (SER Córdoba, COPE Sevilla…), suena esa.
+        val station = RadioEditions.resolve(base, RadioEditions.chosen(context, base))
+        last = base
+        lastName = station.name
         job?.cancel()
         player?.stop()
         _state.value = RadioState(station.name, RadioStatus.Loading)
@@ -94,7 +99,7 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
         job = scope.launch {
             // Primero las emisiones oficiales conocidas; después, como respaldo, las del directorio.
             val urls = cache["${station.country}:${station.search}"]
-                ?: (station.streams + withContext(Dispatchers.IO) { findStreams(station.search, station.country) }).distinct()
+                ?: (station.streams + if (station.directory) withContext(Dispatchers.IO) { findStreams(station.search, station.country) } else emptyList()).distinct()
             if (urls.isEmpty()) {
                 _state.value = RadioState(station.name, RadioStatus.Error, tr(
                     "No he encontrado la emisión de esta emisora.",
@@ -137,7 +142,7 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
     fun stop() {
         job?.cancel()
         player?.stop()
-        val name = last?.name
+        val name = lastName
         _state.value = if (name == null) RadioState() else RadioState(name, RadioStatus.Stopped)
     }
 

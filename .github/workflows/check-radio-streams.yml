@@ -8,6 +8,7 @@ on:
       - 'fase-*'
     paths:
       - 'app/src/main/java/com/wakeagenda/app/morning/RadioStations.kt'
+      - 'app/src/main/java/com/wakeagenda/app/morning/RadioEditionsData.kt'
       - 'tools/check_radio_streams.py'
       - '.github/workflows/check-radio-streams.yml'
 
