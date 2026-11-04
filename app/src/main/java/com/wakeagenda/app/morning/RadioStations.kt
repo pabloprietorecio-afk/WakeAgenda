@@ -19,6 +19,8 @@ data class RadioStation(
      * nombres parecidos («LOS40» y «LOS40 Classic»), donde el directorio podría devolver la que no es.
      */
     val streams: List<String> = emptyList(),
+    /** Buscar también en el directorio si las emisiones fijadas fallan (no en las ediciones locales: daría otra ciudad). */
+    val directory: Boolean = true,
 )
 
 /** Mismo nombre sin contar mayúsculas, tildes, espacios ni signos («Los 40» = «LOS40», pero no «LOS40 Classic»). */

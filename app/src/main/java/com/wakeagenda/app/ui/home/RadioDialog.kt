@@ -31,6 +31,10 @@ import androidx.compose.ui.window.Dialog
 import com.wakeagenda.app.morning.RadioState
 import com.wakeagenda.app.morning.RadioStation
 import com.wakeagenda.app.morning.RadioStatus
+import com.wakeagenda.app.morning.RadioEdition
+import com.wakeagenda.app.morning.RadioEditions
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.Mic
@@ -38,6 +42,10 @@ import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Newspaper
 import androidx.compose.material.icons.rounded.SportsSoccer
 import androidx.compose.material.icons.rounded.Piano
+import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.wakeagenda.app.morning.RadioKind
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -98,6 +106,41 @@ fun RadioContent(
     onStop: () -> Unit,
 ) {
     val listScroll = rememberScrollState()
+    val context = LocalContext.current
+    // Edición local elegida en cada emisora (se vuelve a leer al cambiarla) y emisora cuya edición se está eligiendo.
+    var editionTick by remember { mutableIntStateOf(0) }
+    var picking by remember { mutableStateOf<RadioStation?>(null) }
+    picking?.let { st ->
+        EditionPickerDialog(
+            station = st,
+            current = RadioEditions.chosen(context, st),
+            homeName = com.wakeagenda.app.data.prefs.storedHomeName(context),
+            onPick = { edition ->
+                RadioEditions.choose(context, st, edition)
+                editionTick++
+                picking = null
+                // Elegir la edición ya la pone a sonar: un toque menos.
+                onPlay(st)
+            },
+            onDismiss = { picking = null },
+        )
+    }
+    @Composable
+    fun StationItem(station: RadioStation, isFavorite: Boolean) {
+        @Suppress("UNUSED_VARIABLE") val tick = editionTick
+        val hasEditions = RadioEditions.brandOf(station) != null
+        StationRow(
+            station = station,
+            edition = if (hasEditions) RadioEditions.chosen(context, station) else null,
+            hasEditions = hasEditions,
+            state = state,
+            isFavorite = isFavorite,
+            onToggleFavorite = { onToggleFavorite(station.name) },
+            onPlay = onPlay,
+            onStop = onStop,
+            onPickEdition = { picking = station },
+        )
+    }
     if (stations == null) {
                     Text(
                         tr(
@@ -140,9 +183,7 @@ fun RadioContent(
                     ) {
                         if (favoriteStations.isNotEmpty()) {
                             RadioSectionTitle(tr("Favoritas", "Favorites", "Favorites", "Favoriten", "Preferite"), favorite = true)
-                            favoriteStations.forEach { station ->
-                                StationRow(station, state, true, { onToggleFavorite(station.name) }, onPlay, onStop)
-                            }
+                            favoriteStations.forEach { station -> StationItem(station, true) }
                             RadioSectionTitle(tr(
                                 "Todas las emisoras",
                                 "All stations",
@@ -151,17 +192,15 @@ fun RadioContent(
                                 "Tutte le emittenti",
                             ), favorite = false)
                         }
-                        shown.forEach { station ->
-                            StationRow(station, state, station.name in favorites, { onToggleFavorite(station.name) }, onPlay, onStop)
-                        }
+                        shown.forEach { station -> StationItem(station, station.name in favorites) }
                     }
                     Text(
                         tr(
-                            "Toca una emisora para escucharla sin salir de la app. Toca la estrella para guardarla en Favoritas.",
-                            "Tap a station to listen without leaving the app. Tap the star to save it to Favorites.",
-                            "Touche une station pour l’écouter sans quitter l’appli. Touche l’étoile pour l’ajouter aux favoris.",
-                            "Tippe auf einen Sender, um ihn zu hören, ohne die App zu verlassen. Tippe auf den Stern, um ihn zu den Favoriten hinzuzufügen.",
-                            "Tocca un’emittente per ascoltarla senza uscire dall’app. Tocca la stella per salvarla tra i preferiti.",
+                            "Toca una emisora para escucharla sin salir de la app. Toca la estrella para guardarla en Favoritas. En las que tienen edición local (SER, COPE, Onda Cero, RNE, esRadio), toca «Nacional» para elegir la de tu ciudad.",
+                            "Tap a station to listen without leaving the app. Tap the star to save it to Favorites. For stations with local editions (SER, COPE, Onda Cero, RNE, esRadio), tap “National” to choose your city’s.",
+                            "Touche une station pour l’écouter sans quitter l’appli. Touche l’étoile pour l’ajouter aux favoris. Pour les stations à éditions locales (SER, COPE, Onda Cero, RNE, esRadio), touche « Nationale » pour choisir celle de ta ville.",
+                            "Tippe auf einen Sender, um ihn zu hören, ohne die App zu verlassen. Tippe auf den Stern, um ihn zu den Favoriten hinzuzufügen. Bei Sendern mit Lokalausgaben (SER, COPE, Onda Cero, RNE, esRadio) tippe auf „National“, um die deiner Stadt zu wählen.",
+                            "Tocca un’emittente per ascoltarla senza uscire dall’app. Tocca la stella per salvarla tra i preferiti. Per le emittenti con edizioni locali (SER, COPE, Onda Cero, RNE, esRadio), tocca «Nazionale» per scegliere quella della tua città.",
                         ),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -183,13 +222,18 @@ private fun RadioSectionTitle(title: String, favorite: Boolean) {
 @Composable
 private fun StationRow(
     station: RadioStation,
+    edition: RadioEdition?,
+    hasEditions: Boolean,
     state: RadioState,
     isFavorite: Boolean,
     onToggleFavorite: () -> Unit,
     onPlay: (RadioStation) -> Unit,
     onStop: () -> Unit,
+    onPickEdition: () -> Unit,
 ) {
-    val current = state.station == station.name && state.status != RadioStatus.Idle && state.status != RadioStatus.Stopped
+    // Suena con su edición local, si la tiene: «Cadena SER · Córdoba».
+    val shownName = RadioEditions.displayName(station, edition)
+    val current = state.station == shownName && state.status != RadioStatus.Idle && state.status != RadioStatus.Stopped
     val status = if (current) state.status else RadioStatus.Idle
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Row(
@@ -238,6 +282,7 @@ private fun StationRow(
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (status == RadioStatus.Error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (hasEditions) EditionChip(edition, onPickEdition)
             }
             Icon(
                 kindIcon(station.kind), null,
@@ -257,4 +302,135 @@ private fun kindIcon(kind: RadioKind): ImageVector = when (kind) {
     RadioKind.Sports -> Icons.Rounded.SportsSoccer
     RadioKind.Public -> Icons.Rounded.AccountBalance
     RadioKind.Classical -> Icons.Rounded.Piano
+}
+
+/** Botón «📍 Nacional ▾» / «📍 Córdoba ▾» bajo la emisora: abre la lista de ediciones locales. */
+@Composable
+private fun EditionChip(edition: RadioEdition?, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .padding(top = 6.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(com.wakeagenda.app.ui.theme.BlueSoft)
+            .clickable(role = androidx.compose.ui.semantics.Role.DropdownList, onClick = onClick)
+            .heightIn(min = 40.dp)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Rounded.Place, contentDescription = null, tint = com.wakeagenda.app.ui.theme.Blue, modifier = Modifier.size(20.dp))
+        Text(
+            RadioEditions.label(edition),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(horizontal = 6.dp),
+        )
+        Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = tr(
+            "Elegir edición local", "Choose local edition", "Choisir l’édition locale", "Lokalausgabe wählen", "Scegli l’edizione locale",
+        ), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp))
+    }
+}
+
+/**
+ * Lista de ediciones de una emisora: la nacional, las que coinciden con tu ciudad («Cerca de ti») y todas las demás por
+ * comunidad, con buscador. Elegir una la guarda para esa emisora y la pone a sonar.
+ */
+@Composable
+private fun EditionPickerDialog(
+    station: RadioStation,
+    current: RadioEdition?,
+    homeName: String?,
+    onPick: (RadioEdition?) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val all = remember(station) { RadioEditions.editionsOf(station) }
+    val nearby = remember(all, homeName) { RadioEditions.nearby(all, homeName) }
+    var query by rememberSaveable { mutableStateOf("") }
+    Dialog(onDismissRequest = onDismiss) {
+        SoftCard {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(station.name, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                Text(
+                    tr(
+                        "Elige la edición: la local emite sus propios informativos y programas.",
+                        "Choose the edition: the local one airs its own news and shows.",
+                        "Choisis l’édition : la locale diffuse ses propres infos et émissions.",
+                        "Wähle die Ausgabe: Die lokale sendet eigene Nachrichten und Sendungen.",
+                        "Scegli l’edizione: quella locale trasmette notiziari e programmi propri.",
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                com.wakeagenda.app.ui.components.SearchField(query, { query = it }, tr(
+                    "Buscar ciudad o comunidad",
+                    "Search city or region",
+                    "Rechercher une ville ou une région",
+                    "Stadt oder Region suchen",
+                    "Cerca città o regione",
+                ))
+                val shown = all.filter { RadioEditions.matches(it, query) }
+                androidx.compose.foundation.lazy.LazyColumn(
+                    Modifier.fillMaxWidth().heightIn(max = 420.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    if (query.isBlank()) {
+                        item { EditionRow(RadioEditions.label(null), null, current == null) { onPick(null) } }
+                        if (nearby.isNotEmpty()) {
+                            item { EditionSection(tr("Cerca de ti", "Near you", "Près de chez toi", "In deiner Nähe", "Vicino a te")) }
+                            nearby.forEach { e -> item { EditionRow(e.name, e.region, current == e) { onPick(e) } } }
+                        }
+                    }
+                    shown.groupBy { it.region }.forEach { (region, editions) ->
+                        item { EditionSection(region) }
+                        editions.forEach { e -> item { EditionRow(e.name, null, current == e) { onPick(e) } } }
+                    }
+                    if (shown.isEmpty()) {
+                        item {
+                            Text(
+                                tr(
+                                    "Ninguna edición coincide con «${query.trim()}».",
+                                    "No edition matches “${query.trim()}”.",
+                                    "Aucune édition ne correspond à «\u00A0${query.trim()}\u00A0».",
+                                    "Keine Ausgabe passt zu „${query.trim()}“.",
+                                    "Nessuna edizione corrisponde a «${query.trim()}».",
+                                ),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+                BigButton(tr("Cerrar", "Close", "Fermer", "Schließen", "Chiudi"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
+            }
+        }
+    }
+}
+
+@Composable
+private fun EditionSection(title: String) {
+    Text(
+        title,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(top = 8.dp, bottom = 2.dp, start = 4.dp),
+    )
+}
+
+@Composable
+private fun EditionRow(name: String, region: String?, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (selected) com.wakeagenda.app.ui.theme.BlueSoft else androidx.compose.ui.graphics.Color.Transparent)
+            .clickable(onClick = onClick)
+            .heightIn(min = 52.dp)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            if (region != null) Text(region, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (selected) Icon(Icons.Rounded.Check, contentDescription = null, tint = com.wakeagenda.app.ui.theme.Blue, modifier = Modifier.size(26.dp))
+    }
 }
