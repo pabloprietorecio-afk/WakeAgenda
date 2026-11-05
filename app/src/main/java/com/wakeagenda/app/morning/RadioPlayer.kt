@@ -130,7 +130,7 @@ class RadioPlayer @Inject constructor(
                 }
             })
             player = p
-            sessionPlayer = LivePlayer(p, onStop = { stop() }, canSkip = ::canSkip, onSkip = ::skip)
+            sessionPlayer = LivePlayer(p, onStop = { stop() }, canSkip = ::canSkip, onSkip = ::skip, onSelect = ::playFromCar)
         }
 
     private var last: RadioStation? = null
@@ -203,6 +203,33 @@ class RadioPlayer @Inject constructor(
         return queue
     }
 
+    /** Emisoras de todas las listas propias y las que han sonado, para encontrar una por su nombre. */
+    private fun catalog(): List<RadioStation> {
+        val country = prefs.homePlace.value?.countryCode
+        return favoriteQueue() + RadioStations.forCountry(country).orEmpty() + RadioStations.everywhere() + known.values
+    }
+
+    /** La emisora llamada [name] entre las conocidas, o null. */
+    fun findStation(name: String): RadioStation? = catalog().firstOrNull { it.name == name }
+
+    /** Favoritas que se pueden poner, en el orden de la lista (también las ve el coche). */
+    fun favoriteStations(): List<RadioStation> = favoriteQueue()
+
+    /**
+     * El reproductor que ve el sistema aunque no suene nada: el coche (Android Auto) necesita una sesión para explorar
+     * las emisoras antes de poner ninguna. Sin emisión, el sistema no muestra aviso.
+     */
+    fun idleSessionPlayer(): Player {
+        exo()
+        return checkNotNull(sessionPlayer)
+    }
+
+    /** Elección de una emisora desde el coche: [mediaId] es el de [RadioLibrary.stationId]. */
+    private fun playFromCar(mediaId: String) {
+        val name = RadioLibrary.stationName(mediaId) ?: return
+        findStation(name)?.let { play(it) }
+    }
+
     private fun canSkip(): Boolean = RadioQueue.canStep(favoriteQueue().map { it.name }, last?.name)
 
     /** Pasa a la favorita anterior (-1) o siguiente (+1). */
@@ -220,6 +247,8 @@ class RadioPlayer @Inject constructor(
         lastName = station.name
         job?.cancel()
         player?.stop()
+        // Sin la emisora anterior: si el sistema o el coche piden «preparar» antes de que llegue la nueva, no suena la vieja.
+        player?.clearMediaItems()
         _state.value = RadioState(station.name, RadioStatus.Loading)
         // Sesión multimedia: la radio sigue con el móvil bloqueado o en otra app, con su aviso y sus botones.
         exo()

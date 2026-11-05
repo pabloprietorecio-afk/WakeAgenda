@@ -1,6 +1,7 @@
 package com.wakeagenda.app.morning
 
 import androidx.media3.common.ForwardingPlayer
+import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,13 +33,47 @@ object PlaybackHub {
  * Al reanudar tras una pausa vuelve al directo, no a donde se quedó. «Parar» lo resuelve [onStop] (deja de sonar y
  * se quita el aviso). Las flechas anterior/siguiente solo aparecen si [canSkip] (en la radio: hay otra emisora
  * favorita a la que pasar) y las resuelve [onSkip] con -1 o +1.
+ *
+ * [onSelect] (solo la radio): el coche (Android Auto) elige una emisora poniendo un elemento multimedia sin dirección;
+ * en vez de pasárselo al reproductor, se avisa con su identificador y la radio busca la emisión.
  */
 class LivePlayer(
     player: Player,
     private val onStop: () -> Unit,
     private val canSkip: () -> Boolean = { false },
     private val onSkip: (Int) -> Unit = {},
+    private val onSelect: ((String) -> Unit)? = null,
 ) : ForwardingPlayer(player) {
+    private fun select(items: List<MediaItem>): Boolean {
+        val handler = onSelect ?: return false
+        items.firstOrNull()?.let { handler(it.mediaId) }
+        return true
+    }
+
+    override fun setMediaItem(mediaItem: MediaItem) {
+        if (!select(listOf(mediaItem))) super.setMediaItem(mediaItem)
+    }
+
+    override fun setMediaItem(mediaItem: MediaItem, startPositionMs: Long) {
+        if (!select(listOf(mediaItem))) super.setMediaItem(mediaItem, startPositionMs)
+    }
+
+    override fun setMediaItem(mediaItem: MediaItem, resetPosition: Boolean) {
+        if (!select(listOf(mediaItem))) super.setMediaItem(mediaItem, resetPosition)
+    }
+
+    override fun setMediaItems(mediaItems: MutableList<MediaItem>) {
+        if (!select(mediaItems)) super.setMediaItems(mediaItems)
+    }
+
+    override fun setMediaItems(mediaItems: MutableList<MediaItem>, resetPosition: Boolean) {
+        if (!select(mediaItems)) super.setMediaItems(mediaItems, resetPosition)
+    }
+
+    override fun setMediaItems(mediaItems: MutableList<MediaItem>, startIndex: Int, startPositionMs: Long) {
+        if (!select(mediaItems)) super.setMediaItems(mediaItems, startIndex, startPositionMs)
+    }
+
     override fun getAvailableCommands(): Player.Commands {
         val commands = super.getAvailableCommands().buildUpon()
             .removeAll(
@@ -70,7 +105,7 @@ class LivePlayer(
 
     override fun play() {
         if (!playWhenReady && playbackState != Player.STATE_IDLE) seekToDefaultPosition()
-        if (playbackState == Player.STATE_IDLE) prepare()
+        if (playbackState == Player.STATE_IDLE && mediaItemCount > 0) prepare()
         super.play()
     }
 

@@ -115,15 +115,23 @@
             android:foregroundServiceType="mediaPlayback" />
 
         <!-- Radio y TV en segundo plano: sesión multimedia estándar (aviso con controles, pantalla de bloqueo,
-             ajustes rápidos, auriculares y la «isla» de algunos móviles). -->
+             ajustes rápidos, auriculares y la «isla» de algunos móviles). Es también la biblioteca que explora
+             Android Auto (solo la radio). -->
         <service
             android:name=".morning.PlaybackService"
             android:exported="true"
             android:foregroundServiceType="mediaPlayback">
             <intent-filter>
+                <action android:name="androidx.media3.session.MediaLibraryService" />
                 <action android:name="androidx.media3.session.MediaSessionService" />
+                <action android:name="android.media.browse.MediaBrowserService" />
             </intent-filter>
         </service>
+
+        <!-- Android Auto: la radio aparece como app de medios en la pantalla del coche. -->
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
 
         <receiver
             android:name=".alarm.AlarmReceiver"
