@@ -107,7 +107,12 @@ class MoreViewModel @Inject constructor(
     private val prefs: UserPrefs,
     private val places: PlaceService,
     private val homeLocator: com.wakeagenda.app.weather.HomeLocator,
+    private val scenery: com.wakeagenda.app.scenery.SceneryRepository,
 ) : ViewModel() {
+    /** Paisaje de fondo: el elegido a mano (null = automático) y el detectado para «Mi ciudad». */
+    val sceneryManual = scenery.manual
+    val sceneryDetected = scenery.detected
+    fun setScenery(value: com.wakeagenda.app.scenery.Scenery?) = scenery.setManual(value)
     val name = prefs.name
     fun setName(value: String) = prefs.setName(value)
     val themeMode = prefs.themeMode

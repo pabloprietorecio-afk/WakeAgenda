@@ -1,0 +1,44 @@
+name: Generar datos de paisaje
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'fase-*'
+    paths:
+      - 'tools/build_scenery_data.py'
+      - '.github/workflows/build-scenery-data.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependencias
+        run: pip install numpy scipy pillow
+
+      - name: Prueba sin red del generador
+        run: python tools/build_scenery_data.py --selftest
+
+      - name: Descargar GeoNames, Natural Earth y relieve, y generar los datos
+        shell: bash
+        run: python tools/build_scenery_data.py 2>&1 | tee tools/scenery_build.log
+
+      - name: Guardar resultado en la rama
+        if: always()
+        run: |
+          git config user.name "wakeagenda-bot"
+          git config user.email "wakeagenda-bot@users.noreply.github.com"
+          git add -f $(ls app/src/main/assets/scenery/*.bin tools/scenery_report.txt tools/scenery_build.log 2>/dev/null)
+          git diff --cached --quiet || git commit -m "Datos del paisaje de fondo generados (GeoNames, Natural Earth, Terrain Tiles)"
+          git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}"

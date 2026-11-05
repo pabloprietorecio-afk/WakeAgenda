@@ -149,8 +149,18 @@ fun AppNav() {
         }
     }
 
+    val sceneryViewModel: com.wakeagenda.app.ui.components.SceneryViewModel = hiltViewModel()
+    val scene by sceneryViewModel.scene.collectAsStateWithLifecycle()
+    val skyNow by sceneryViewModel.sky.collectAsStateWithLifecycle()
+
+    androidx.compose.runtime.CompositionLocalProvider(
+        com.wakeagenda.app.ui.components.LocalScenery provides scene,
+        com.wakeagenda.app.ui.components.LocalSkyNow provides skyNow,
+    ) {
     AppBackground(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize()) {
+            // Paisaje discreto detrás de la cabecera de cada pestaña (Inicio ya tiene el suyo, grande).
+            com.wakeagenda.app.ui.components.SceneryBand(visible = showBar && route != Routes.HOME)
             NavHost(
                 navController = nav,
                 startDestination = Routes.HOME,
@@ -264,6 +274,7 @@ fun AppNav() {
                 )
             }
         }
+    }
     }
 }
 
