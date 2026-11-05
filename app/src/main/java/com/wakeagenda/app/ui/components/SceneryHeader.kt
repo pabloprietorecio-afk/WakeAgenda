@@ -192,7 +192,7 @@ fun SunriseHeader(
     Spacer(
         modifier.drawWithCache {
             val layout = SceneLayout.build(scene, size.width, size.height)
-            val colors = SceneColors(palette, dark)
+            val colors = LandscapeColors(palette, dark)
             onDrawBehind {
                 val w = size.width
                 val h = size.height
@@ -279,7 +279,7 @@ fun SceneryPreview(scene: SceneSpec, modifier: Modifier = Modifier) {
 
 // ───────────────────────────── Dibujo de las escenas ─────────────────────────────
 
-private class SceneColors(palette: HeaderPalette, dark: Boolean) {
+private class LandscapeColors(palette: HeaderPalette, dark: Boolean) {
     val back = palette.backRange
     val front = palette.frontRange
     val far = lerp(palette.backRange, palette.frontRange, 0.45f)
@@ -627,7 +627,7 @@ private class SceneLayout(
 }
 
 /** Dibuja el paisaje (fondo, mar, primer plano, ventanas, faro y velero). */
-private fun DrawScope.drawScene(layout: SceneLayout, colors: SceneColors, clock: SkyClock, lit: Boolean, sun: Offset) {
+private fun DrawScope.drawScene(layout: SceneLayout, colors: LandscapeColors, clock: SkyClock, lit: Boolean, sun: Offset) {
     val w = size.width
     val h = size.height
     layout.seaHorizon?.let { horizon ->
