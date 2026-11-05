@@ -8,6 +8,10 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import android.provider.Settings
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -46,8 +50,23 @@ class SkyClock(
     val rotate: State<Float>,
 )
 
+/**
+ * Reloj de las animaciones del cielo. Con [animate] = false (vistas previas) o si el móvil tiene las animaciones
+ * desactivadas (Accesibilidad › Quitar animaciones), se queda quieto en un instante agradable.
+ */
 @Composable
-fun rememberSkyClock(): SkyClock {
+fun rememberSkyClock(animate: Boolean = true): SkyClock {
+    val context = LocalContext.current
+    val systemOff = remember {
+        runCatching {
+            Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+        }.getOrDefault(false)
+    }
+    if (!animate || systemOff) {
+        return remember {
+            SkyClock(mutableFloatStateOf(0.35f), mutableFloatStateOf(0.5f), mutableFloatStateOf(0.4f), mutableFloatStateOf(0.1f))
+        }
+    }
     val t = rememberInfiniteTransition(label = "sky")
     @Composable fun phase(millis: Int, label: String) = t.animateFloat(
         initialValue = 0f,

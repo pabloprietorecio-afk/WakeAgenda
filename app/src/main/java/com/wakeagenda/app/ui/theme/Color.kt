@@ -33,6 +33,10 @@ data class AccentPalette(
         val Forest = AccentPalette(Color(0xFF2E9E5B), Color(0xFF4CBF7A), Color(0xFF1F7A44), Color(0xFFDDF3E4), Color(0xFF173528))
         val Sunset = AccentPalette(Color(0xFFE8467C), Color(0xFFF06D97), Color(0xFFC92F63), Color(0xFFFFE1EA), Color(0xFF3E2030))
         val Midnight = AccentPalette(Color(0xFF8B5CF6), Color(0xFFA78BFA), Color(0xFF6D3FD9), Color(0xFFEDE7FF), Color(0xFF241B45))
+        // Arena: terracota sobre tonos de papel cálido (el texto blanco de los botones sigue leyéndose bien).
+        val Sand = AccentPalette(Color(0xFFA4492A), Color(0xFFC0643C), Color(0xFF833A20), Color(0xFFF5E2D4), Color(0xFF3A2016))
+        // Dorado: oro viejo sobre negro cálido; lo bastante oscuro para que el texto blanco contraste.
+        val Gold = AccentPalette(Color(0xFFA0731F), Color(0xFFB98A2C), Color(0xFF85601A), Color(0xFFF6EBD0), Color(0xFF3A2E14))
     }
 }
 

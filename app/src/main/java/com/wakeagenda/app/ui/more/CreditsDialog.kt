@@ -68,6 +68,34 @@ private val CREDITS: List<Credit> get() = listOf(
         listOf("openstreetmap.org/copyright" to "https://www.openstreetmap.org/copyright"),
     ),
     Credit(
+        "GeoNames",
+        tr(
+            "Población de ciudades y pueblos para elegir el paisaje de fondo. Licencia CC BY 4.0.",
+            "Population of cities and towns used to pick the background scenery. CC BY 4.0 licence.",
+            "Population des villes et villages pour choisir le paysage de fond. Licence CC BY 4.0.",
+            "Einwohnerzahlen von Städten und Orten für die Hintergrundlandschaft. Lizenz CC BY 4.0.",
+            "Popolazione di città e paesi per scegliere il paesaggio di sfondo. Licenza CC BY 4.0.",
+        ),
+        listOf(
+            "geonames.org" to "https://www.geonames.org/",
+            "CC BY 4.0" to "https://creativecommons.org/licenses/by/4.0/",
+        ),
+    ),
+    Credit(
+        "Natural Earth · Terrain Tiles",
+        tr(
+            "Costas (Natural Earth, dominio público) y relieve (Terrain Tiles de Mapzen en AWS Open Data, con datos de Copernicus EU-DEM, NOAA ETOPO1, USGS SRTM y GMTED2010, entre otros) para saber si estás junto al mar o en la montaña.",
+            "Coastlines (Natural Earth, public domain) and relief (Mapzen Terrain Tiles on AWS Open Data, with Copernicus EU-DEM, NOAA ETOPO1, USGS SRTM and GMTED2010 data, among others) to tell whether you're by the sea or in the mountains.",
+            "Côtes (Natural Earth, domaine public) et relief (Terrain Tiles de Mapzen sur AWS Open Data, avec des données Copernicus EU-DEM, NOAA ETOPO1, USGS SRTM et GMTED2010, entre autres) pour savoir si tu es au bord de la mer ou à la montagne.",
+            "Küstenlinien (Natural Earth, gemeinfrei) und Relief (Mapzen Terrain Tiles auf AWS Open Data, u. a. mit Daten von Copernicus EU-DEM, NOAA ETOPO1, USGS SRTM und GMTED2010), um zu erkennen, ob du am Meer oder in den Bergen bist.",
+            "Coste (Natural Earth, pubblico dominio) e rilievo (Terrain Tiles di Mapzen su AWS Open Data, con dati Copernicus EU-DEM, NOAA ETOPO1, USGS SRTM e GMTED2010, tra gli altri) per capire se sei al mare o in montagna.",
+        ),
+        listOf(
+            "naturalearthdata.com" to "https://www.naturalearthdata.com/",
+            tr("Atribución del relieve", "Relief attribution", "Attribution du relief", "Quellen des Reliefs", "Attribuzione del rilievo") to "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+        ),
+    ),
+    Credit(
         "Photon (komoot)",
         tr(
             "Sugerencias de direcciones mientras escribes, con datos de OpenStreetMap.",

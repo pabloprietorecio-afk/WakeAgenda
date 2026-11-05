@@ -170,6 +170,7 @@ class HomeViewModel @Inject constructor(
     private val tvChannelsService: com.wakeagenda.app.tv.TvChannelsService,
     private val timer: com.wakeagenda.app.alarm.TimerManager,
     private val saveAlarm: com.wakeagenda.app.domain.usecase.SaveAlarmUseCase,
+    skyNow: com.wakeagenda.app.scenery.SkyNow,
 ) : ViewModel() {
 
     fun startTimer(minutes: Int) = timer.start(minutes)
@@ -276,7 +277,8 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    private val skyState = MutableStateFlow(SkyKind.CLEAR to false)
+    // Compartido con el paisaje de las demás pestañas.
+    private val skyState = skyNow.state
 
     /** Tiempo de ahora en la ciudad elegida (para el icono del botón); null si aún no se conoce. */
     private val _current = MutableStateFlow<com.wakeagenda.app.weather.CurrentWeather?>(null)

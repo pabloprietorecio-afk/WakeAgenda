@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Fullscreen
+import androidx.compose.material.icons.rounded.Landscape
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.LocationCity
@@ -47,15 +48,24 @@ import com.wakeagenda.app.ui.theme.ThemeMode
  *
  * Con [includeLanguage] = false se omite la fila del idioma (la bienvenida lo muestra aparte, lo primero).
  * Con [includeMaps] = false, la de la app de mapas (en la bienvenida sobra: se pregunta al pulsar «Mapas» en Ocio).
+ * Con [includeScenery] = false, la del paisaje de fondo (en la bienvenida sobra: de serie es automático).
  */
 @Composable
-fun SettingsRows(viewModel: MoreViewModel, includeLanguage: Boolean = true, includeMaps: Boolean = true) {
+fun SettingsRows(
+    viewModel: MoreViewModel,
+    includeLanguage: Boolean = true,
+    includeMaps: Boolean = true,
+    includeScenery: Boolean = true,
+) {
     val context = LocalContext.current
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val homePlace by viewModel.homePlace.collectAsStateWithLifecycle()
     val morningVoice by viewModel.morningVoice.collectAsStateWithLifecycle()
     val watchAlerts by viewModel.watchAlerts.collectAsStateWithLifecycle()
     val ringLimit by viewModel.ringLimit.collectAsStateWithLifecycle()
+    val sceneryManual by viewModel.sceneryManual.collectAsStateWithLifecycle()
+    val sceneryDetected by viewModel.sceneryDetected.collectAsStateWithLifecycle()
+    var pickingScenery by remember { mutableStateOf(false) }
     var pickingTheme by remember { mutableStateOf(false) }
     var pickingCity by remember { mutableStateOf(false) }
     var pickingLanguage by remember { mutableStateOf(false) }
@@ -177,10 +187,18 @@ fun SettingsRows(viewModel: MoreViewModel, includeLanguage: Boolean = true, incl
             value = if (watchAlerts) on else off,
         ) { viewModel.setWatchAlerts(!watchAlerts) }
         MoreRow(
-            if (themeMode == ThemeMode.DARK || themeMode == ThemeMode.MIDNIGHT) Icons.Rounded.DarkMode else Icons.Rounded.LightMode,
+            if (themeMode == ThemeMode.DARK || themeMode == ThemeMode.MIDNIGHT || themeMode == ThemeMode.GOLD) Icons.Rounded.DarkMode else Icons.Rounded.LightMode,
             tr("Tema", "Theme", "Thème", "Design", "Tema"),
             value = themeMode.label.substringBefore(" ("),
         ) { pickingTheme = true }
+        if (includeScenery) MoreRow(
+            Icons.Rounded.Landscape,
+            tr("Paisaje de fondo", "Background scenery", "Paysage de fond", "Hintergrundlandschaft", "Paesaggio di sfondo"),
+            value = sceneryManual?.label ?: (
+                tr("Automático", "Automatic", "Automatique", "Automatisch", "Automatico") +
+                    (sceneryDetected?.let { " · " + it.scenery.label } ?: "")
+                ),
+        ) { pickingScenery = true }
         if (includeLanguage) {
             MoreRow(
                 Icons.Rounded.Language, tr("Idioma", "Language", "Langue", "Sprache", "Lingua"),
@@ -197,6 +215,14 @@ fun SettingsRows(viewModel: MoreViewModel, includeLanguage: Boolean = true, incl
         )
     }
     if (pickingLanguage) LanguagePickerDialog(onDismiss = { pickingLanguage = false })
+    if (pickingScenery) {
+        SceneryPickerDialog(
+            detected = sceneryDetected,
+            manual = sceneryManual,
+            onPick = { viewModel.setScenery(it); pickingScenery = false },
+            onDismiss = { pickingScenery = false },
+        )
+    }
     if (pickingMaps) {
         MapsAppChooserSheet(
             onDismiss = { pickingMaps = false },
