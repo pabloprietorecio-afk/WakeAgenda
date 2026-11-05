@@ -58,6 +58,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Star
@@ -160,6 +161,9 @@ fun TvContent(
     val listScroll = rememberScrollState()
     var openChosen by rememberSaveable { mutableStateOf(false) }
     var openName by rememberSaveable { mutableStateOf<String?>(null) }
+    // Grupos Nacional e Internacional: plegados al abrir la TV.
+    var nationalOpen by rememberSaveable { mutableStateOf(false) }
+    var intlOpen by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     var intlHint by remember { mutableStateOf(false) }
     if (intlHint) {
@@ -268,22 +272,35 @@ fun TvContent(
                                         }
                                     }
                                 }
-                                result.ambits.forEachIndexed { index, ambit ->
-                                    // Antes del primer ámbito internacional, un título que separa los dos bloques.
-                                    if (ambit.international && result.ambits.getOrNull(index - 1)?.international != true) {
-                                        Text(
-                                            tr("Internacional", "International", "International", "International", "Internazionale") +
-                                                if (isPremium) "" else " · Premium",
-                                            style = MaterialTheme.typography.titleMedium,
-                                            color = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.padding(top = 10.dp, bottom = 2.dp, start = 4.dp),
-                                        )
-                                    }
-                                    val expanded = open == ambit.name
-                                    SectionHeader("${ambit.name} (${ambit.channels.size})", expanded, favorite = false) { toggleSection(ambit.name) }
-                                    if (expanded) {
-                                        ambit.channels.forEach { channel ->
-                                            ChannelRow(channel, channel.name in favorites, { onToggleFavorite(channel.name) }) { startWatching(channel) }
+                                // Dos grupos plegables (plegados al abrir): Nacional e Internacional; dentro, sus secciones.
+                                val groups = listOf(
+                                    Triple(false, result.ambits.filter { !it.international }, Icons.Rounded.Flag),
+                                    Triple(true, result.ambits.filter { it.international }, Icons.Rounded.Public),
+                                )
+                                groups.forEach { (international, ambits, icon) ->
+                                    if (ambits.isEmpty()) return@forEach
+                                    val groupOpen = if (international) intlOpen else nationalOpen
+                                    val count = ambits.flatMap { it.channels }.distinctBy { it.name }.size
+                                    com.wakeagenda.app.ui.components.CollapsibleGroupHeader(
+                                        title = if (international) tr("Internacional", "International", "International", "International", "Internazionale")
+                                        else tr("Nacional", "Spain", "Espagne", "Spanien", "Spagna"),
+                                        subtitle = tr("$count canales", "$count channels", "$count chaînes", "$count Sender", "$count canali") +
+                                            if (international && !isPremium) " · Premium" else "",
+                                        expanded = groupOpen,
+                                        icon = icon,
+                                        onClick = { if (international) intlOpen = !intlOpen else nationalOpen = !nationalOpen },
+                                    )
+                                    if (groupOpen) {
+                                        Column(Modifier.padding(start = 10.dp)) {
+                                            ambits.forEach { ambit ->
+                                                val expanded = open == ambit.name
+                                                SectionHeader("${ambit.name} (${ambit.channels.size})", expanded, favorite = false) { toggleSection(ambit.name) }
+                                                if (expanded) {
+                                                    ambit.channels.forEach { channel ->
+                                                        ChannelRow(channel, channel.name in favorites, { onToggleFavorite(channel.name) }) { startWatching(channel) }
+                                                    }
+                                                }
+                                            }
                                         }
                                     }
                                 }
