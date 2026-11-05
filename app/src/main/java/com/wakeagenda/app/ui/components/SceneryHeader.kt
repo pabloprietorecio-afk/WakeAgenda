@@ -12,6 +12,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -727,3 +734,74 @@ private const val TAU = (2 * PI).toFloat()
 
 /** Altura del horizonte del mar (fracción de la altura). */
 private const val HORIZON = 0.66f
+
+
+// ───────────────────────────── Carátula del aviso de radio y TV ─────────────────────────────
+
+/**
+ * Carátula cuadrada para el aviso multimedia del sistema (y la «isla» de algunos móviles): el paisaje de «Mi ciudad»
+ * en colores claros de WakeAgenda, con el sol o la luna según la hora y, delante, una tarjeta blanca con el icono de
+ * la radio o de la tele en naranja.
+ */
+fun renderMediaArtwork(scene: SceneSpec, tv: Boolean, hour: Int, size: Int = 512): ImageBitmap {
+    val image = ImageBitmap(size, size)
+    val palette = paletteFor(dayPeriodFor(hour), hour, dark = false)
+    val still = SkyClock(mutableFloatStateOf(0.35f), mutableFloatStateOf(0.5f), mutableFloatStateOf(0.4f), mutableFloatStateOf(0.1f))
+    val area = Size(size.toFloat(), size.toFloat())
+    CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(image), area) {
+        val w = area.width
+        val h = area.height
+        drawRect(Brush.verticalGradient(palette.sky))
+        val sun = Offset(w * 0.80f, h * 0.20f)
+        drawCircle(
+            Brush.radialGradient(listOf(palette.sunGlow.copy(alpha = 0.8f), palette.sunGlow.copy(alpha = 0f)), center = sun, radius = h * 0.45f),
+            radius = h * 0.45f,
+            center = sun,
+        )
+        val r = h * 0.07f
+        if (palette.isNight) {
+            val moon = Path().apply { addOval(Rect(sun, r)) }
+            val cut = Path().apply { addOval(Rect(Offset(sun.x + r * 0.55f, sun.y - r * 0.2f), r * 0.9f)) }
+            drawPath(Path.combine(PathOperation.Difference, moon, cut), palette.sunColor)
+        } else {
+            drawCircle(palette.sunColor, radius = r, center = sun)
+        }
+        drawScene(SceneLayout.build(scene, w, h), LandscapeColors(palette, dark = false), still, lit = palette.isNight, sun = sun)
+
+        // Tarjeta blanca con sombra suave y el icono en naranja WakeAgenda.
+        val card = w * 0.46f
+        val topLeft = Offset((w - card) / 2f, h * 0.17f)
+        val corner = CornerRadius(card * 0.24f)
+        drawRoundRect(Color.Black.copy(alpha = 0.10f), topLeft + Offset(0f, card * 0.05f), Size(card, card), corner)
+        drawRoundRect(Color.White.copy(alpha = 0.95f), topLeft, Size(card, card), corner)
+        val c = topLeft + Offset(card / 2f, card / 2f)
+        val ink = Brush.linearGradient(listOf(Color(0xFFFFA24D), Color(0xFFFF6A1A)), start = topLeft, end = topLeft + Offset(card, card))
+        val stroke = Stroke(width = card * 0.075f, cap = StrokeCap.Round)
+        if (tv) {
+            val sw = card * 0.58f
+            val sh = card * 0.40f
+            val screenTop = Offset(c.x - sw / 2f, c.y - sh / 2f + card * 0.06f)
+            drawRoundRect(ink, screenTop, Size(sw, sh), CornerRadius(card * 0.08f), style = stroke)
+            drawLine(ink, Offset(c.x, screenTop.y), Offset(c.x - card * 0.13f, screenTop.y - card * 0.15f), strokeWidth = stroke.width, cap = StrokeCap.Round)
+            drawLine(ink, Offset(c.x, screenTop.y), Offset(c.x + card * 0.13f, screenTop.y - card * 0.15f), strokeWidth = stroke.width, cap = StrokeCap.Round)
+            val play = Path().apply {
+                val pc = Offset(c.x + card * 0.015f, screenTop.y + sh / 2f)
+                moveTo(pc.x - card * 0.06f, pc.y - card * 0.075f)
+                lineTo(pc.x + card * 0.08f, pc.y)
+                lineTo(pc.x - card * 0.06f, pc.y + card * 0.075f)
+                close()
+            }
+            drawPath(play, ink)
+        } else {
+            // Antena que emite: punto y dos ondas a cada lado.
+            drawCircle(ink, radius = card * 0.07f, center = c)
+            for (k in 1..2) {
+                val rr = card * (0.11f + 0.11f * k)
+                val box = Rect(c, rr)
+                drawArc(ink, startAngle = -40f, sweepAngle = 80f, useCenter = false, topLeft = box.topLeft, size = box.size, style = stroke)
+                drawArc(ink, startAngle = 140f, sweepAngle = 80f, useCenter = false, topLeft = box.topLeft, size = box.size, style = stroke)
+            }
+        }
+    }
+    return image
+}

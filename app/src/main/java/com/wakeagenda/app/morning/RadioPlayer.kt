@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
@@ -63,11 +64,18 @@ data class RadioState(val station: String? = null, val status: RadioStatus = Rad
  * directorio comunitario Radio Browser (radio-browser.info) porque cambian con el tiempo y no se fijan en el código.
  */
 @Singleton
-class RadioPlayer @Inject constructor(@ApplicationContext private val context: Context) {
+class RadioPlayer @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val artwork: MediaArtwork,
+) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val _state = MutableStateFlow(RadioState())
     val state: StateFlow<RadioState> = _state
     private var player: ExoPlayer? = null
+    /** Lo que ve el aviso multimedia del sistema (reproducir, pausar y parar). */
+    private var sessionPlayer: LivePlayer? = null
+    /** Carátula del aviso (paisaje de WakeAgenda con el icono de la radio), en PNG. */
+    private var artworkPng: ByteArray? = null
     private var job: Job? = null
     private val cache = HashMap<String, List<String>>()
     private var queue: ArrayDeque<String> = ArrayDeque()
@@ -86,9 +94,22 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
                 override fun onPlaybackStateChanged(playbackState: Int) {
                     val name = _state.value.station ?: return
                     when (playbackState) {
-                        Player.STATE_BUFFERING -> _state.value = RadioState(name, RadioStatus.Loading)
+                        Player.STATE_BUFFERING -> if (p.playWhenReady) _state.value = RadioState(name, RadioStatus.Loading)
                         Player.STATE_READY -> if (p.playWhenReady) _state.value = RadioState(name, RadioStatus.Playing)
                         else -> Unit
+                    }
+                }
+
+                // Pausa desde el aviso, los auriculares u otra app que se queda el sonido: en la lista se ve parada
+                // (con su botón para volver a sonar) y el aviso sigue ahí, con «reproducir».
+                override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                    val name = _state.value.station ?: return
+                    val live = p.playbackState == Player.STATE_READY || p.playbackState == Player.STATE_BUFFERING
+                    if (!live) return
+                    _state.value = when {
+                        !playWhenReady -> RadioState(name, RadioStatus.Stopped)
+                        p.playbackState == Player.STATE_READY -> RadioState(name, RadioStatus.Playing)
+                        else -> RadioState(name, RadioStatus.Loading)
                     }
                 }
 
@@ -97,6 +118,7 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
                     // Si hay otra emisión alternativa de la misma emisora, se prueba antes de dar error.
                     if (tryNext()) return
                     p.stop()
+                    PlaybackHub.setRadio(null)
                     _state.value = RadioState(name, RadioStatus.Error, tr(
                         "No he podido reproducir esta emisora ahora mismo. (${error.errorCodeName})",
                         "I couldn't play this station right now. (${error.errorCodeName})",
@@ -107,6 +129,7 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
                 }
             })
             player = p
+            sessionPlayer = LivePlayer(p, onStop = { stop() })
         }
 
     private var last: RadioStation? = null
@@ -127,10 +150,12 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
         player?.volume = 1f
         if (minutes <= 0) {
             _sleepAt.value = 0L
+            refreshMetadata()
             return
         }
         val deadline = android.os.SystemClock.elapsedRealtime() + minutes * 60_000L
         _sleepAt.value = System.currentTimeMillis() + minutes * 60_000L
+        refreshMetadata()
         sleepJob = scope.launch {
             // Se mira el reloj cada pocos segundos (no un único retardo largo), por si el sistema retrasa la espera.
             while (true) {
@@ -158,13 +183,17 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
         job?.cancel()
         player?.stop()
         _state.value = RadioState(station.name, RadioStatus.Loading)
-        // Servicio en primer plano: la radio sigue con el móvil bloqueado o en otra app.
-        RadioService.start(context)
+        // Sesión multimedia: la radio sigue con el móvil bloqueado o en otra app, con su aviso y sus botones.
+        exo()
+        PlaybackHub.setRadio(sessionPlayer)
+        PlaybackService.start(context)
         job = scope.launch {
+            artworkPng = runCatching { withContext(Dispatchers.Default) { artwork.png(tv = false) } }.getOrNull()
             // Primero las emisiones oficiales conocidas; después, como respaldo, las del directorio.
             val urls = cache["${station.country}:${station.search}"]
                 ?: (station.streams + if (station.directory) withContext(Dispatchers.IO) { findStreams(station.search, station.country) } else emptyList()).distinct()
             if (urls.isEmpty()) {
+                PlaybackHub.setRadio(null)
                 _state.value = RadioState(station.name, RadioStatus.Error, tr(
                     "No he encontrado la emisión de esta emisora.",
                     "I couldn't find this station's stream.",
@@ -177,6 +206,7 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
             cache["${station.country}:${station.search}"] = urls
             queue = ArrayDeque(urls)
             if (!tryNext()) {
+                PlaybackHub.setRadio(null)
                 _state.value = RadioState(station.name, RadioStatus.Error, tr(
                     "No he podido reproducir esta emisora ahora mismo.",
                     "I couldn't play this station right now.",
@@ -193,7 +223,7 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
         val url = queue.removeFirstOrNull() ?: return false
         return try {
             val p = exo()
-            p.setMediaItem(MediaItem.fromUri(Uri.parse(url)))
+            p.setMediaItem(MediaItem.Builder().setUri(Uri.parse(url)).setMediaMetadata(metadata()).build())
             p.playWhenReady = true
             p.prepare()
             true
@@ -202,10 +232,34 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
         }
     }
 
+    /** Título, línea de debajo y carátula del aviso multimedia. */
+    private fun metadata(): MediaMetadata = MediaMetadata.Builder()
+        .setTitle(lastName ?: "Radio")
+        .setArtist(sleepText() ?: "Radio · WakeAgenda")
+        .apply { artworkPng?.let { setArtworkData(it, MediaMetadata.PICTURE_TYPE_FRONT_COVER) } }
+        .build()
+
+    /** «Se apaga a las 23:45» si hay temporizador para dormir. */
+    private fun sleepText(): String? {
+        val at = _sleepAt.value
+        if (at <= 0L) return null
+        val time = java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneId.systemDefault()).toLocalTime()
+        val hm = "%02d:%02d".format(time.hour, time.minute)
+        return tr("Se apaga a las $hm", "Turns off at $hm", "S’éteint à $hm", "Schaltet sich um $hm aus", "Si spegne alle $hm")
+    }
+
+    /** Actualiza el aviso (p. ej. al poner el temporizador) sin cortar la emisión: solo cambian los datos. */
+    private fun refreshMetadata() {
+        val p = player ?: return
+        val item = p.currentMediaItem ?: return
+        runCatching { p.replaceMediaItem(p.currentMediaItemIndex, item.buildUpon().setMediaMetadata(metadata()).build()) }
+    }
+
     /** Para la emisión pero recuerda la emisora para poder reiniciarla. */
     fun stop() {
         job?.cancel()
         player?.stop()
+        PlaybackHub.setRadio(null)
         // Al parar (a mano o por el temporizador) se quita el temporizador y el volumen vuelve a su sitio.
         sleepJob?.cancel()
         sleepJob = null
@@ -222,8 +276,10 @@ class RadioPlayer @Inject constructor(@ApplicationContext private val context: C
 
     fun release() {
         job?.cancel()
+        PlaybackHub.setRadio(null)
         player?.release()
         player = null
+        sessionPlayer = null
     }
 
     /** Emisiones https que funcionan para [query] en el país [country], de más a menos populares (hasta 6). */

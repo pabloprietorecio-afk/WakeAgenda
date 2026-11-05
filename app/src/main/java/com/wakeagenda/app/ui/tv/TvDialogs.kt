@@ -68,6 +68,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -339,6 +340,23 @@ private object TvPlayerHolder {
     private val handler = Handler(Looper.getMainLooper())
     private val releaseIfOrphan = Runnable { release() }
 
+    /** Sube cada vez que se para la tele desde el aviso del sistema: la ventana del canal se cierra sola. */
+    val closeRequests = kotlinx.coroutines.flow.MutableStateFlow(0)
+
+    /** Datos del canal para el aviso multimedia (título, línea de debajo y carátula). */
+    private var metadata: androidx.media3.common.MediaMetadata? = null
+
+    /** Emisión [url] del canal actual, con sus datos para el aviso. */
+    fun item(url: String): MediaItem =
+        MediaItem.Builder().setUri(url).apply { metadata?.let { setMediaMetadata(it) } }.build()
+
+    /** «Parar» desde el aviso, los auriculares o la pantalla de bloqueo. */
+    private fun stopFromNotification() {
+        player?.stop()
+        com.wakeagenda.app.morning.PlaybackHub.setTv(null)
+        closeRequests.value = closeRequests.value + 1
+    }
+
     /** El reproductor del canal y si es nuevo (hay que empezar a reproducir) o sigue del giro anterior. */
     fun acquire(context: Context, channel: TvChannel): Pair<ExoPlayer, Boolean> {
         handler.removeCallbacks(releaseIfOrphan)
@@ -351,10 +369,21 @@ private object TvPlayerHolder {
                 true,
             )
             .setHandleAudioBecomingNoisy(true)
+            // Con la app minimizada o la pantalla apagada sigue sonando sin que se corte la red.
+            .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
         player = created
         channelName = channel.name
         pending.addAll(channel.urls)
+        val art = runCatching { com.wakeagenda.app.morning.MediaArtwork.from(context).png(tv = true) }.getOrNull()
+        metadata = androidx.media3.common.MediaMetadata.Builder()
+            .setTitle(channel.name)
+            .setArtist("TV · WakeAgenda")
+            .apply { art?.let { setArtworkData(it, androidx.media3.common.MediaMetadata.PICTURE_TYPE_FRONT_COVER) } }
+            .build()
+        // Aviso del sistema con reproducir/pausar y parar mientras la tele está puesta (también con la app minimizada).
+        com.wakeagenda.app.morning.PlaybackHub.setTv(com.wakeagenda.app.morning.LivePlayer(created, onStop = { stopFromNotification() }))
+        com.wakeagenda.app.morning.PlaybackService.start(context)
         return created to true
     }
 
@@ -366,8 +395,10 @@ private object TvPlayerHolder {
 
     fun release() {
         handler.removeCallbacks(releaseIfOrphan)
+        com.wakeagenda.app.morning.PlaybackHub.setTv(null)
         player?.release()
         player = null
+        metadata = null
         channelName = null
         pending.clear()
         failure = null
@@ -398,10 +429,17 @@ private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: 
     // En horizontal: ver la imagen entera (con franjas negras si hace falta) o llenar toda la pantalla recortando bordes.
     var fillScreen by rememberSaveable { mutableStateOf(false) }
 
+    // Si se para desde el aviso del sistema, se cierra el canal (al volver a la app ya no está abierto).
+    LaunchedEffect(channel.name) {
+        val start = TvPlayerHolder.closeRequests.value
+        TvPlayerHolder.closeRequests.first { it != start }
+        onClose()
+    }
+
     DisposableEffect(player) {
         fun next(): Boolean {
             val url = TvPlayerHolder.pending.removeFirstOrNull() ?: return false
-            player.setMediaItem(MediaItem.fromUri(url))
+            player.setMediaItem(TvPlayerHolder.item(url))
             player.playWhenReady = true
             player.prepare()
             return true
