@@ -1,0 +1,64 @@
+Poblaciones (GeoNames)…
+  41935 poblaciones ≥ 10000, 327 KB
+Tierra y mar (Natural Earth)…
+  6838 anillos; tierra 31.6 % de la rejilla
+Relieve (Terrain Tiles)…
+  2048 teselas de relieve (zoom 6)
+    500/2048
+    1000/2048
+    1500/2048
+    2000/2048
+Clasificando el terreno…
+  terrain.bin 223 KB (a 1/32° serían 539 KB); {'mar': 8032494, 'llano': 2723695, 'montaña': 887026, 'costa': 153265}
+Informe del paisaje de fondo (tools/build_scenery_data.py)
+
+poblaciones: 41935
+places.bin (KB): 327
+terrain.bin a 1/16° (KB): 223
+terrain.bin a 1/32° (KB, no se usa): 539
+celdas: {'mar': 8032494, 'llano': 2723695, 'montaña': 887026, 'costa': 153265}
+
+OK  Madrid                           → gran ciudad  (terreno: llano; esperado: gran ciudad)
+OK  Barcelona                        → gran ciudad  (terreno: costa; esperado: gran ciudad)
+OK  Valencia                         → gran ciudad  (terreno: costa; esperado: gran ciudad)
+OK  Sevilla                          → gran ciudad  (terreno: llano; esperado: gran ciudad)
+OK  Málaga                           → gran ciudad  (terreno: costa; esperado: gran ciudad)
+OK  Córdoba                          → ciudad       (terreno: montaña; esperado: ciudad)
+OK  Granada                          → ciudad       (terreno: montaña; esperado: ciudad)
+OK  Toledo                           → ciudad       (terreno: llano; esperado: ciudad)
+OK  Soria                            → ciudad       (terreno: llano; esperado: ciudad)
+OK  Pozuelo de Alarcón               → ciudad       (terreno: llano; esperado: ciudad)
+OK  Getafe                           → ciudad       (terreno: llano; esperado: ciudad)
+OK  Tres Cantos                      → ciudad       (terreno: llano; esperado: ciudad)
+OK  Benidorm                         → pueblo       (terreno: costa; esperado: pueblo)
+OK  Ronda                            → pueblo       (terreno: montaña; esperado: pueblo)
+OK  Medina del Campo                 → pueblo       (terreno: llano; esperado: pueblo)
+OK  Sanxenxo                         → pueblo       (terreno: costa; esperado: pueblo)
+OK  Navacerrada                      → montaña      (terreno: montaña; esperado: montaña)
+OK  Cercedilla                       → montaña      (terreno: montaña; esperado: montaña)
+OK  Benasque                         → montaña      (terreno: montaña; esperado: montaña)
+OK  Cangas de Onís                   → montaña      (terreno: montaña; esperado: montaña)
+OK  Ansó                             → montaña      (terreno: montaña; esperado: montaña)
+OK  Trevélez                         → montaña      (terreno: montaña; esperado: montaña)
+OK  Tembleque                        → campo        (terreno: llano; esperado: campo)
+OK  Almagro                          → campo        (terreno: llano; esperado: campo)
+OK  Peñafiel                         → campo        (terreno: llano; esperado: campo)
+OK  Écija (campiña, alrededores)     → campo        (terreno: llano; esperado: campo)
+OK  Cadaqués                         → costa        (terreno: costa; esperado: costa)
+OK  Zahara de los Atunes             → costa        (terreno: costa; esperado: costa)
+OK  Mojácar                          → costa        (terreno: costa; esperado: costa)
+OK  Cudillero                        → costa        (terreno: costa; esperado: costa)
+OK  París                            → gran ciudad  (terreno: llano; esperado: gran ciudad)
+OK  Niza                             → ciudad       (terreno: costa; esperado: ciudad)
+XX  Chamonix                         → pueblo       (terreno: montaña; esperado: montaña)
+OK  Zermatt                          → montaña      (terreno: montaña; esperado: montaña)
+OK  Pienza (Toscana)                 → campo        (terreno: llano; esperado: campo)
+OK  Cimarron (Kansas)                → campo        (terreno: llano; esperado: campo)
+OK  Aspen                            → montaña      (terreno: montaña; esperado: montaña)
+OK  Carmel-by-the-Sea                → costa        (terreno: costa; esperado: costa)
+OK  Nueva York                       → gran ciudad  (terreno: llano; esperado: gran ciudad)
+OK  Ciudad de México                 → gran ciudad  (terreno: montaña; esperado: gran ciudad)
+OK  Cusco                            → ciudad       (terreno: montaña; esperado: ciudad)
+
+Aciertos: 40/41
+
