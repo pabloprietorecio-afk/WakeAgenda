@@ -226,7 +226,14 @@ private fun EventDetailBody(event: Event) {
                 if (event.alarmReminder) " · " + tr("con alarma", "with alarm", "avec alarme", "mit Wecker", "con sveglia") else "",
             accent,
         )
-        if (event.description.isNotBlank()) DetailLine(Icons.Rounded.Subject, event.description, accent)
+        if (com.wakeagenda.app.calendar.GmailEvents.isFromGmail(event.description)) {
+            // Evento creado por Google desde un correo: sin su texto automático, con acceso a Google Calendar.
+            val notes = com.wakeagenda.app.calendar.GmailEvents.userNotes(event.description)
+            if (notes.isNotBlank()) DetailLine(Icons.Rounded.Subject, notes, accent)
+            GmailEventCard(event, accent)
+        } else if (event.description.isNotBlank()) {
+            DetailLine(Icons.Rounded.Subject, event.description, accent)
+        }
         event.weatherCode?.let { code ->
             // Misma escena animada que en la ficha de edición: según el tiempo y la hora del evento.
             val visual = weatherVisual(code)
