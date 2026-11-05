@@ -420,6 +420,9 @@ object RadioStations {
         ), "https://www.virginradio.it/", "Virgin Radio", RadioKind.Music, "IT"),
     )
 
+    /** Todas las emisoras de las listas propias (España, Francia, Alemania, Italia e internacionales). */
+    fun everywhere(): List<RadioStation> = spain + france + germany + italy + RadioInternationalData.stations
+
     fun forCountry(countryCode: String?): List<RadioStation>? = when (countryCode?.uppercase()) {
         "ES" -> spain
         "FR" -> france
@@ -427,4 +430,22 @@ object RadioStations {
         "IT" -> italy
         else -> null
     }
+}
+
+/** Paso a la emisora anterior o siguiente (flechas del aviso y de los auriculares). Lógica pura. */
+object RadioQueue {
+    /**
+     * Nombre de la emisora a [step] posiciones (+1 siguiente, -1 anterior) de [current] en [queue], dando la vuelta al
+     * llegar al final. Si [current] no está en la cola, la primera (hacia delante) o la última (hacia atrás).
+     */
+    fun step(queue: List<String>, current: String?, step: Int): String? {
+        if (queue.isEmpty()) return null
+        val i = queue.indexOf(current)
+        if (i < 0) return if (step >= 0) queue.first() else queue.last()
+        return queue[Math.floorMod(i + step, queue.size)]
+    }
+
+    /** Si tiene sentido mostrar las flechas: hay al menos otra emisora a la que pasar. */
+    fun canStep(queue: List<String>, current: String?): Boolean =
+        queue.size >= 2 || (queue.size == 1 && queue[0] != current)
 }
