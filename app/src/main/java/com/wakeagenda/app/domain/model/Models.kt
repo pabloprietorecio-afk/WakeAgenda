@@ -134,25 +134,30 @@ const val ALL_DAY_START_HOUR = 9
 /** Duración que se da a un evento sin hora de fin. */
 const val DEFAULT_EVENT_DURATION_MILLIS = 60L * 60 * 1000
 
-/** Lo mínimo que tarda un evento en repetirse (un mes cuenta como 28 días); sin repetición, sin límite. */
-private fun repeatIntervalMillis(repeat: EventRepeat, every: Int): Long {
-    val days = when (repeat) {
-        EventRepeat.NONE -> return Long.MAX_VALUE
-        EventRepeat.DAILY -> 1L
-        EventRepeat.WEEKLY -> 7L
-        EventRepeat.MONTHLY -> 28L
-        EventRepeat.YEARLY -> 365L
-    }
-    return days * every.coerceAtLeast(1) * 24 * 60 * 60 * 1000
-}
-
 /**
- * Un evento que se repite no puede durar lo mismo o más que lo que tarda en repetirse (p. ej. un cumpleaños anual
- * que «dura» dos años): son datos imposibles que llegan así de algunos calendarios del móvil. Se tratan como si no
- * tuvieran fin (un día si es de todo el día; una hora si no), para que no llenen todos los días de la agenda.
+ * Un evento que se repite no puede ocupar tanto como lo que tarda en repetirse: son datos imposibles que llegan así
+ * de algunos calendarios del móvil (un cumpleaños anual que empieza en 1906 y «acaba» en 1907, o que dura dos años).
+ * Se tratan como si no tuvieran fin (un día si es de todo el día; una hora si no), para que no llenen la agenda.
+ *
+ * Límites, en días de calendario que ocupa: anual, medio año o más; mensual, 28 días o más; semanal, la semana
+ * entera o más; diario, más de 24 horas.
  */
 val Event.hasImpossibleSpan: Boolean
-    get() = repeat != EventRepeat.NONE && endMillis > startMillis && endMillis - startMillis >= repeatIntervalMillis(repeat, repeatEvery)
+    get() {
+        if (repeat == EventRepeat.NONE || endMillis <= startMillis) return false
+        val every = repeatEvery.coerceAtLeast(1).toLong()
+        if (repeat == EventRepeat.DAILY) return endMillis - startMillis > every * 24 * 60 * 60 * 1000
+        val zone = java.time.ZoneId.systemDefault()
+        val first = java.time.Instant.ofEpochMilli(startMillis).atZone(zone).toLocalDate()
+        val last = java.time.Instant.ofEpochMilli(endMillis - 1).atZone(zone).toLocalDate()
+        val days = java.time.temporal.ChronoUnit.DAYS.between(first, last) + 1
+        val limit = when (repeat) {
+            EventRepeat.WEEKLY -> 7L * every
+            EventRepeat.MONTHLY -> 28L * every
+            else -> 183L * every
+        }
+        return days >= limit
+    }
 
 /** El mismo evento sin un fin imposible (ver [hasImpossibleSpan]); si no lo tiene, el mismo. */
 fun Event.withSaneEnd(): Event = if (hasImpossibleSpan) copy(endMillis = 0L) else this
