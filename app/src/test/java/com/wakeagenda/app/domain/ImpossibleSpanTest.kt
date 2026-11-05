@@ -47,6 +47,28 @@ class ImpossibleSpanTest {
         assertEquals(listOf(LocalDate.of(2026, 12, 27)), shown.map { it.startDate(zone) })
     }
 
+    @Test fun birthdayFrom1906EndingOneYearLaterIsOneDay() {
+        // Así llegan algunos cumpleaños de contactos: empiezan el año de nacimiento y «acaban» un año después.
+        val contact = birthday.copy(
+            startMillis = at(LocalDate.of(1906, 5, 10)),
+            endMillis = midnight(LocalDate.of(1907, 5, 10)),
+        )
+        assertTrue(contact.hasImpossibleSpan)
+        assertEquals(1, contact.dayCount(zone))
+        val shown = Recurrence.occurrencesBetween(contact, LocalDate.of(2026, 5, 1), LocalDate.of(2026, 5, 31), zone)
+        assertEquals(listOf(LocalDate.of(2026, 5, 10)), shown.map { it.startDate(zone) })
+    }
+
+    @Test fun shortRepeatsAreUntouched() {
+        val daily = Event(title = "Pastilla", startMillis = at(LocalDate.of(2026, 11, 5), 8), endMillis = at(LocalDate.of(2026, 11, 5), 8) + 30 * 60_000L, repeat = EventRepeat.DAILY)
+        assertFalse(daily.hasImpossibleSpan)
+        val dailyAllDay = Event(title = "Dieta", startMillis = at(LocalDate.of(2026, 11, 5)), endMillis = midnight(LocalDate.of(2026, 11, 6)), allDay = true, repeat = EventRepeat.DAILY)
+        assertFalse(dailyAllDay.hasImpossibleSpan)
+        val yearlyTrip = Event(title = "Vacaciones", startMillis = at(LocalDate.of(2026, 8, 1)), endMillis = midnight(LocalDate.of(2026, 9, 1)), allDay = true, repeat = EventRepeat.YEARLY)
+        assertFalse(yearlyTrip.hasImpossibleSpan)
+        assertEquals(31, yearlyTrip.dayCount(zone))
+    }
+
     @Test fun realMultiDayRepeatsAreKept() {
         val weekend = Event(
             title = "Escapada",

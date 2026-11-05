@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
@@ -210,6 +211,7 @@ fun DateTimeRangePicker(
             accent = accent,
             onPrev = { month = month.minusMonths(1) },
             onNext = { month = month.plusMonths(1) },
+            onJump = { month = it },
             onPick = ::pickDate,
             modifier = Modifier.weight(1f),
         )
@@ -290,10 +292,20 @@ private fun MonthGrid(
     accent: Color,
     onPrev: () -> Unit,
     onNext: () -> Unit,
+    onJump: (YearMonth) -> Unit,
     onPick: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val today = LocalDate.now()
+    var choosingMonth by remember { mutableStateOf(false) }
+    if (choosingMonth) {
+        MonthYearDialog(
+            current = month,
+            accent = accent,
+            onPick = { onJump(it); choosingMonth = false },
+            onDismiss = { choosingMonth = false },
+        )
+    }
     val band = softOf(accent)
     val shape = RoundedCornerShape(24.dp)
     Column(
@@ -309,14 +321,25 @@ private fun MonthGrid(
             IconButton(onClick = onPrev, modifier = Modifier.size(48.dp)) {
                 Icon(Icons.Rounded.ChevronLeft, contentDescription = tr("Mes anterior", "Previous month", "Mois précédent", "Vorheriger Monat", "Mese precedente"), modifier = Modifier.size(30.dp))
             }
-            Text(
-                month.month.getDisplayName(TextStyle.FULL_STANDALONE, appLocale()).replaceFirstChar { it.titlecase(appLocale()) } + " " + month.year,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.weight(1f),
-            )
+            // Mes y año: al tocarlo se elige otro mes u otro año de golpe (con flechas, ir de 1906 a hoy era eterno).
+            Row(
+                Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(14.dp))
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button) { choosingMonth = true }
+                    .padding(vertical = 4.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    month.month.getDisplayName(TextStyle.FULL_STANDALONE, appLocale()).replaceFirstChar { it.titlecase(appLocale()) } + " " + month.year,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                )
+                DropdownBadge(accent, size = 24.dp, modifier = Modifier.padding(start = 6.dp))
+            }
             IconButton(onClick = onNext, modifier = Modifier.size(48.dp)) {
                 Icon(Icons.Rounded.ChevronRight, contentDescription = tr("Mes siguiente", "Next month", "Mois suivant", "Nächster Monat", "Mese successivo"), modifier = Modifier.size(30.dp))
             }
@@ -483,4 +506,97 @@ private fun <T> ChipRow(
             }
         }
     }
+}
+
+/**
+ * Elegir mes y año de golpe: el año con botones grandes (de uno en uno y de diez en diez, y «Este año») y los doce
+ * meses en una rejilla. Para fechas lejanas, como un cumpleaños guardado en el año de nacimiento.
+ */
+@Composable
+private fun MonthYearDialog(current: YearMonth, accent: Color, onPick: (YearMonth) -> Unit, onDismiss: () -> Unit) {
+    var year by remember { mutableStateOf(current.year) }
+    val thisYear = LocalDate.now().year
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+        SoftCard {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    tr("Ir a…", "Go to…", "Aller à…", "Gehe zu …", "Vai a…"),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    YearStep("−10", tr("10 años antes", "10 years back", "10 ans avant", "10 Jahre zurück", "10 anni prima")) { year -= 10 }
+                    YearStep("−1", tr("Año anterior", "Previous year", "Année précédente", "Vorheriges Jahr", "Anno precedente")) { year -= 1 }
+                    Text(
+                        year.toString(),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.weight(1f),
+                    )
+                    YearStep("+1", tr("Año siguiente", "Next year", "Année suivante", "Nächstes Jahr", "Anno successivo")) { year += 1 }
+                    YearStep("+10", tr("10 años después", "10 years ahead", "10 ans après", "10 Jahre vor", "10 anni dopo")) { year += 10 }
+                }
+                if (year != thisYear) {
+                    Text(
+                        tr("Este año", "This year", "Cette année", "Dieses Jahr", "Quest’anno") + " ($thisYear)",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = accent,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(softOf(accent))
+                            .clickable(role = androidx.compose.ui.semantics.Role.Button) { year = thisYear }
+                            .padding(vertical = 12.dp),
+                    )
+                }
+                (1..12).chunked(3).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        row.forEach { m ->
+                            val selected = year == current.year && m == current.monthValue
+                            Text(
+                                java.time.Month.of(m).getDisplayName(TextStyle.SHORT_STANDALONE, appLocale()).replaceFirstChar { it.titlecase(appLocale()) }.trimEnd('.'),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(if (selected) accent else MaterialTheme.colorScheme.surfaceVariant)
+                                    .clickable(role = androidx.compose.ui.semantics.Role.Button) { onPick(YearMonth.of(year, m)) }
+                                    .padding(vertical = 14.dp),
+                            )
+                        }
+                    }
+                }
+                BigButton(
+                    text = tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla"),
+                    onClick = onDismiss,
+                    style = ButtonStyle.Soft,
+                    compact = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun YearStep(label: String, description: String, onClick: () -> Unit) {
+    Text(
+        label,
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.onSurface,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .size(width = 52.dp, height = 48.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = description, onClick = onClick)
+            .wrapContentHeight(Alignment.CenterVertically),
+    )
 }
