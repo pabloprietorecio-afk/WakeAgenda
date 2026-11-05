@@ -135,28 +135,35 @@ const val ALL_DAY_START_HOUR = 9
 const val DEFAULT_EVENT_DURATION_MILLIS = 60L * 60 * 1000
 
 /**
- * Un evento que se repite no puede ocupar tanto como lo que tarda en repetirse: son datos imposibles que llegan así
- * de algunos calendarios del móvil (un cumpleaños anual que empieza en 1906 y «acaba» en 1907, o que dura dos años).
- * Se tratan como si no tuvieran fin (un día si es de todo el día; una hora si no), para que no llenen la agenda.
+ * Fines imposibles que llegan de algunos calendarios del móvil: cumpleaños de contactos que empiezan el día del
+ * cumpleaños y «acaban» el 1 de enero siguiente (o años después). Pintados tal cual, llenan días o meses de la agenda.
+ * Se tratan como si no tuvieran fin (un día si es de todo el día; una hora si no):
  *
- * Límites, en días de calendario que ocupa: anual, medio año o más; mensual, 28 días o más; semanal, la semana
- * entera o más; diario, más de 24 horas.
+ * - Cumpleaños y aniversarios importados del móvil de todo el día (o de 24 h o más) que ocupan más de un día.
+ * - Repetidos que ocupan tanto como lo que tardan en repetirse, o casi: diario, más de 24 horas; semanal, la semana
+ *   entera; mensual, 28 días; anual, más de un mes (32 días o más).
  */
 val Event.hasImpossibleSpan: Boolean
     get() {
-        if (repeat == EventRepeat.NONE || endMillis <= startMillis) return false
+        if (endMillis <= startMillis) return false
+        val span = endMillis - startMillis
+        val dayMillis = 24L * 60 * 60 * 1000
         val every = repeatEvery.coerceAtLeast(1).toLong()
-        if (repeat == EventRepeat.DAILY) return endMillis - startMillis > every * 24 * 60 * 60 * 1000
+        if (repeat == EventRepeat.DAILY) return span > every * dayMillis
+        val imported = externalId?.startsWith("cal:") == true
+        val birthdayLike = imported && (category == EventCategory.BIRTHDAY || category == EventCategory.ANNIVERSARY)
+        if (repeat == EventRepeat.NONE && !birthdayLike) return false
         val zone = java.time.ZoneId.systemDefault()
         val first = java.time.Instant.ofEpochMilli(startMillis).atZone(zone).toLocalDate()
         val last = java.time.Instant.ofEpochMilli(endMillis - 1).atZone(zone).toLocalDate()
         val days = java.time.temporal.ChronoUnit.DAYS.between(first, last) + 1
-        val limit = when (repeat) {
-            EventRepeat.WEEKLY -> 7L * every
-            EventRepeat.MONTHLY -> 28L * every
-            else -> 183L * every
+        if (birthdayLike && (allDay || span >= dayMillis) && days >= 2) return true
+        return when (repeat) {
+            EventRepeat.WEEKLY -> days >= 7L * every
+            EventRepeat.MONTHLY -> days >= 28L * every
+            EventRepeat.YEARLY -> days >= 32L
+            else -> false
         }
-        return days >= limit
     }
 
 /** El mismo evento sin un fin imposible (ver [hasImpossibleSpan]); si no lo tiene, el mismo. */

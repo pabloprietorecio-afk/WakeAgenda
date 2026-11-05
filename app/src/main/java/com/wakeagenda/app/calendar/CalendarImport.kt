@@ -117,7 +117,7 @@ object CalendarImport {
 
     // El orden importa: gana la primera categoría que coincide.
     private val rules = listOf(
-        Rule(EventCategory.BIRTHDAY, listOf("cumple", "birthday", "bday")),
+        Rule(EventCategory.BIRTHDAY, listOf("cumple", "birthday", "bday", "geburtstag", "compleanno", "anniversaire")),
         Rule(EventCategory.ANNIVERSARY, listOf("aniversario", "anniversary")),
         Rule(
             EventCategory.HEALTH,
