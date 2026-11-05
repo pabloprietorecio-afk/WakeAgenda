@@ -40,7 +40,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.Newspaper
 import androidx.compose.material.icons.rounded.SportsSoccer
 import androidx.compose.material.icons.rounded.Piano
 import androidx.compose.material.icons.rounded.Place
@@ -424,7 +423,7 @@ private fun StationRow(
 /** Icono según el tipo de cadena: música, información, tertulia, deporte, radio pública o clásica. */
 private fun kindIcon(kind: RadioKind): ImageVector = when (kind) {
     RadioKind.Music -> Icons.Rounded.MusicNote
-    RadioKind.News -> Icons.Rounded.Newspaper
+    RadioKind.News -> com.wakeagenda.app.ui.icons.NewsIcon
     RadioKind.Talk -> Icons.Rounded.Mic
     RadioKind.Sports -> Icons.Rounded.SportsSoccer
     RadioKind.Public -> Icons.Rounded.AccountBalance

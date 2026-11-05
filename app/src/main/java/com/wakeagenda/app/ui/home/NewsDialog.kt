@@ -9,6 +9,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Tv
+import androidx.compose.material.icons.rounded.Podcasts
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.shape.CircleShape
@@ -146,11 +149,11 @@ fun NewsDialog(
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    BigButton("Radio", { showRadio = true }, Modifier.weight(1f), ButtonStyle.Blue, compact = true)
+                    BigButton("Radio", { showRadio = true }, Modifier.weight(1f), ButtonStyle.Blue, Icons.Rounded.Podcasts, compact = true)
                     BigButton("TV", {
                         onLoadTv()
                         showTv = true
-                    }, Modifier.weight(1f), ButtonStyle.Green, compact = true)
+                    }, Modifier.weight(1f), ButtonStyle.Green, Icons.Rounded.Tv, compact = true)
                 }
                 BigButton(tr(
                     "Cerrar",
@@ -158,7 +161,7 @@ fun NewsDialog(
                     "Fermer",
                     "Schließen",
                     "Chiudi",
-                ), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
+                ), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, Icons.Rounded.Close, compact = true)
             }
         }
     }

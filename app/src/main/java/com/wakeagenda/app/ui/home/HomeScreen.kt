@@ -4,7 +4,6 @@ import com.wakeagenda.app.i18n.tr
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.rounded.Newspaper
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
@@ -628,7 +627,7 @@ fun HomeScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         HeaderRoundButton(
-                            icon = Icons.Rounded.Newspaper,
+                            icon = com.wakeagenda.app.ui.icons.NewsIcon,
                             description = tr("Noticias", "News", "Actualités", "Nachrichten", "Notizie"),
                             colors = listOf(Color(0xFF5B8DEF), Color(0xFF3A57D6)),
                             size = PanelButtonSize,

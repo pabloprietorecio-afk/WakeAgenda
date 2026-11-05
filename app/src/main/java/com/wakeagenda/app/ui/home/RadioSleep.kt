@@ -50,6 +50,11 @@ import com.wakeagenda.app.ui.theme.BlueSoft
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.delay
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.graphics.graphicsLayer
 
 /** Acceso al temporizador de la radio desde cualquier pantalla (Inicio, Ocio, resumen de la mañana). */
 @HiltViewModel
@@ -80,15 +85,31 @@ fun SleepTimerButton(compact: Boolean = false, viewModel: RadioSleepViewModel = 
     val sleepAt by viewModel.sleepAt.collectAsStateWithLifecycle()
     val left = rememberMinutesLeft(sleepAt)
     var open by remember { mutableStateOf(false) }
+    // En la lista de radio (no en la franja discreta) tiembla suavemente cada pocos segundos para que se vea, como
+    // el botón «Sugerir» de Ocio. Se calma en cuanto se toca o hay un temporizador puesto.
+    var used by rememberSaveable { mutableStateOf(false) }
+    val wiggle = remember { Animatable(0f) }
+    LaunchedEffect(compact, used, sleepAt > 0L) {
+        if (compact || used || sleepAt > 0L) {
+            wiggle.animateTo(0f, tween(80))
+            return@LaunchedEffect
+        }
+        delay(1_500)
+        while (true) {
+            for (target in listOf(-3f, 3f, -2.5f, 2.5f, -1.5f, 1.5f, 0f)) wiggle.animateTo(target, tween(60, easing = LinearEasing))
+            delay(4_500)
+        }
+    }
     if (open) SleepTimerDialog(active = sleepAt > 0L, minutesLeft = left, onPick = { viewModel.set(it); open = false }, onDismiss = { open = false })
     val label = if (sleepAt > 0L) {
         if (compact) SleepTimer.label(left) else tr("Se apaga en ", "Turns off in ", "S’éteint dans ", "Aus in ", "Si spegne tra ") + SleepTimer.label(left)
     } else if (compact) null else tr("Apagar en…", "Turn off in…", "Éteindre dans…", "Ausschalten in …", "Spegni tra…")
     Row(
         Modifier
+            .graphicsLayer { rotationZ = wiggle.value }
             .clip(RoundedCornerShape(16.dp))
             .background(if (sleepAt > 0L) BlueSoft else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
-            .clickable(role = Role.Button) { open = true }
+            .clickable(role = Role.Button) { used = true; open = true }
             .heightIn(min = if (compact) 32.dp else 44.dp)
             .padding(horizontal = if (compact) 8.dp else 12.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,

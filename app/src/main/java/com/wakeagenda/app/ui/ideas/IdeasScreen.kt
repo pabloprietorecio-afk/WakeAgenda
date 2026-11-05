@@ -40,6 +40,10 @@ import androidx.compose.material.icons.rounded.Directions
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Hotel
 import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.rounded.Podcasts
 import com.wakeagenda.app.ui.components.ButtonStyle
 import com.wakeagenda.app.ui.components.BigButton
@@ -955,13 +959,23 @@ fun IdeasScreen(onOpenPremium: () -> Unit = {}, viewModel: IdeasViewModel = hilt
             "Regali, feste e idee vicino a te",
         ),
             trailing = {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OcioViewIcon(Icons.Rounded.Podcasts, tr("Radio", "Radio", "Radio", "Radio", "Radio"), ocioView == "radio") { ocioView = "radio" }
-                    OcioViewIcon(Icons.Rounded.Tv, "TV", ocioView == "tv") {
+                // Botonera (como la de Inicio): cada botón con su nombre debajo; el elegido, resaltado.
+                Row(
+                    Modifier
+                        .clip(RoundedCornerShape(26.dp))
+                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f))
+                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f), RoundedCornerShape(26.dp))
+                        .padding(5.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    OcioViewButton(Icons.Rounded.Podcasts, tr("Radio", "Radio", "Radio", "Radio", "Radio"),
+                        listOf(Color(0xFF5B8DEF), Color(0xFF3A57D6)), ocioView == "radio") { ocioView = "radio" }
+                    OcioViewButton(Icons.Rounded.Tv, "TV", listOf(Color(0xFF4CC38A), Color(0xFF239B63)), ocioView == "tv") {
                         viewModel.loadTvChannels()
                         ocioView = "tv"
                     }
-                    OcioViewIcon(Icons.Rounded.Lightbulb, tr("Sugerencias", "Suggestions", "Suggestions", "Vorschläge", "Suggerimenti"), ocioView == "sugerencias") { ocioView = "sugerencias" }
+                    OcioViewButton(Icons.Rounded.Lightbulb, tr("Ideas", "Ideas", "Idées", "Ideen", "Idee"),
+                        listOf(Color(0xFFFFC53D), Color(0xFFF08A24)), ocioView == "sugerencias") { ocioView = "sugerencias" }
                 }
             },
         )
@@ -1037,19 +1051,36 @@ private fun FilterChip(label: String, icon: ImageVector, selected: Boolean, onCl
     }
 }
 
-/** Botón circular de selector de vistas de la pestaña Ocio (radio / TV / sugerencias). */
+/** Botón de la botonera de Ocio: círculo con degradado e icono blanco y, debajo, su nombre. */
 @Composable
-private fun OcioViewIcon(icon: ImageVector, label: String, selected: Boolean, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        shape = CircleShape,
-        color = if (selected) AmberSoft else MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, if (selected) Amber else MaterialTheme.colorScheme.outline),
-        modifier = Modifier.size(44.dp),
+private fun OcioViewButton(icon: ImageVector, label: String, colors: List<Color>, selected: Boolean, onClick: () -> Unit) {
+    Column(
+        Modifier
+            .clip(RoundedCornerShape(20.dp))
+            .background(if (selected) colors.last().copy(alpha = 0.16f) else Color.Transparent)
+            .selectable(selected = selected, role = androidx.compose.ui.semantics.Role.Tab, onClick = onClick)
+            .padding(horizontal = 6.dp, vertical = 4.dp)
+            .widthIn(min = 50.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = label, tint = if (selected) Amber else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
+        Box(
+            Modifier
+                .size(44.dp)
+                .shadow(if (selected) 4.dp else 2.dp, CircleShape)
+                .clip(CircleShape)
+                .background(androidx.compose.ui.graphics.Brush.linearGradient(colors)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
         }
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (selected) androidx.compose.ui.text.font.FontWeight.Bold else androidx.compose.ui.text.font.FontWeight.Medium,
+            color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            modifier = Modifier.padding(top = 3.dp),
+        )
     }
 }
 
