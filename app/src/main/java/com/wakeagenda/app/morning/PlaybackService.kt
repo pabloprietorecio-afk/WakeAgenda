@@ -202,11 +202,15 @@ class PlaybackService : MediaLibraryService() {
             DefaultMediaNotificationProvider.Builder(this).build().apply { setSmallIcon(R.drawable.ic_stat_wakeagenda) },
         )
         // La sesión se crea ya, con la tele o la radio si suena, o con la radio en reposo: el coche explora sin que suene nada.
-        session = MediaLibrarySession.Builder(this, PlaybackHub.current.value ?: radio.idleSessionPlayer(), callback)
+        val created = MediaLibrarySession.Builder(this, PlaybackHub.current.value ?: radio.idleSessionPlayer(), callback)
             .setId("wakeagenda")
             .setCustomLayout(listOf(stopButton()))
             .apply { openApp()?.let { setSessionActivity(it) } }
             .build()
+        session = created
+        // Imprescindible: construir la sesión no la añade al servicio. Sin esto Media3 no muestra el aviso ni pasa a
+        // primer plano al sonar (sin icono arriba, y la radio se corta al salir de la app o bloquear el móvil).
+        addSession(created)
         scope.launch {
             PlaybackHub.current.collect { player ->
                 val current = session ?: return@collect
