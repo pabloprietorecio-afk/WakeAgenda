@@ -44,9 +44,13 @@ import androidx.compose.material.icons.rounded.Newspaper
 import androidx.compose.material.icons.rounded.SportsSoccer
 import androidx.compose.material.icons.rounded.Piano
 import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.foundation.border
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material.icons.rounded.LocationCity
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.wakeagenda.app.morning.RadioKind
@@ -225,6 +229,8 @@ fun RadioContent(
     }
 
     var query by rememberSaveable { mutableStateOf("") }
+    var mainOpen by rememberSaveable { mutableStateOf(false) }
+    var intlOpen by rememberSaveable { mutableStateOf(false) }
     com.wakeagenda.app.ui.components.SearchField(query, { query = it }, tr(
         "Buscar una emisora",
         "Search for a station",
@@ -257,23 +263,30 @@ fun RadioContent(
             RadioSectionTitle(tr("Favoritas", "Favorites", "Favorites", "Favoriten", "Preferite"), favorite = true)
             favoriteStations.forEach { station -> Item(station, true) }
         }
+        // Grupos plegables (plegados al abrir); al buscar se muestran abiertos con lo que coincide.
+        val searching = query.isNotBlank()
         if (mainShown.isNotEmpty()) {
-            RadioSectionTitle(
-                countryCode?.let {
+            com.wakeagenda.app.ui.components.CollapsibleGroupHeader(
+                title = countryCode?.let {
                     tr("Emisoras de ", "Stations in ", "Stations de ", "Sender aus ", "Emittenti di ") +
                         com.wakeagenda.app.morning.RadioDirectory.countryName(it)
                 } ?: tr("Todas las emisoras", "All stations", "Toutes les stations", "Alle Sender", "Tutte le emittenti"),
-                favorite = false,
+                subtitle = stationCount(mainShown.size),
+                expanded = searching || mainOpen,
+                icon = Icons.Rounded.Flag,
+                onClick = { mainOpen = !mainOpen },
             )
-            mainShown.forEach { station -> Item(station, station.name in favorites) }
+            if (searching || mainOpen) mainShown.forEach { station -> Item(station, station.name in favorites) }
         }
         if (intlShown.isNotEmpty()) {
-            RadioSectionTitle(
-                tr("Internacionales", "International", "Internationales", "International", "Internazionali") +
-                    if (isPremium) "" else " · Premium",
-                favorite = false,
+            com.wakeagenda.app.ui.components.CollapsibleGroupHeader(
+                title = tr("Internacionales", "International", "Internationales", "International", "Internazionali"),
+                subtitle = stationCount(intlShown.size) + if (isPremium) "" else " · Premium",
+                expanded = searching || intlOpen,
+                icon = Icons.Rounded.Public,
+                onClick = { intlOpen = !intlOpen },
             )
-            intlShown.forEach { station -> Item(station, station.name in favorites) }
+            if (searching || intlOpen) intlShown.forEach { station -> Item(station, station.name in favorites) }
         }
     }
     Text(
@@ -418,31 +431,45 @@ private fun kindIcon(kind: RadioKind): ImageVector = when (kind) {
     RadioKind.Classical -> Icons.Rounded.Piano
 }
 
-/** Botón «📍 Nacional ▾» / «📍 Córdoba ▾» bajo la emisora: abre la lista de ediciones locales. */
+/**
+ * Selector de edición bajo la emisora, con aspecto de desplegable: «📍 Nacional ▼» con borde y el triángulo ▼ en un
+ * círculo azul, para que se vea que abre una lista (la de ediciones locales).
+ */
 @Composable
 private fun EditionChip(edition: RadioEdition?, onClick: () -> Unit) {
+    val blue = com.wakeagenda.app.ui.theme.Blue
+    val shape = RoundedCornerShape(22.dp)
     Row(
         Modifier
             .padding(top = 6.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(shape)
             .background(com.wakeagenda.app.ui.theme.BlueSoft)
+            .border(1.5.dp, blue.copy(alpha = 0.55f), shape)
             .clickable(role = androidx.compose.ui.semantics.Role.DropdownList, onClick = onClick)
-            .heightIn(min = 40.dp)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .semantics {
+                contentDescription = tr("Edición: ", "Edition: ", "Édition : ", "Ausgabe: ", "Edizione: ") + RadioEditions.label(edition) +
+                    ". " + tr("Toca para elegir la edición local", "Tap to choose the local edition", "Touche pour choisir l’édition locale", "Tippe, um die Lokalausgabe zu wählen", "Tocca per scegliere l’edizione locale")
+            }
+            .heightIn(min = 44.dp)
+            .padding(start = 10.dp, end = 5.dp, top = 5.dp, bottom = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Rounded.Place, contentDescription = null, tint = com.wakeagenda.app.ui.theme.Blue, modifier = Modifier.size(20.dp))
+        Icon(Icons.Rounded.Place, contentDescription = null, tint = blue, modifier = Modifier.size(20.dp))
         Text(
             RadioEditions.label(edition),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(horizontal = 6.dp),
+            maxLines = 1,
+            modifier = Modifier.padding(start = 6.dp, end = 8.dp),
         )
-        Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = tr(
-            "Elegir edición local", "Choose local edition", "Choisir l’édition locale", "Lokalausgabe wählen", "Scegli l’edizione locale",
-        ), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp))
+        com.wakeagenda.app.ui.components.DropdownBadge(blue, size = 30.dp)
     }
 }
+
+/** «79 emisoras». */
+private fun stationCount(n: Int): String =
+    if (n == 1) tr("1 emisora", "1 station", "1 station", "1 Sender", "1 emittente")
+    else tr("$n emisoras", "$n stations", "$n stations", "$n Sender", "$n emittenti")
 
 /**
  * Lista de ediciones de una emisora: la nacional, las que coinciden con tu ciudad («Cerca de ti») y todas las demás por
