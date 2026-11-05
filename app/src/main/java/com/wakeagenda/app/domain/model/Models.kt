@@ -134,8 +134,32 @@ const val ALL_DAY_START_HOUR = 9
 /** Duración que se da a un evento sin hora de fin. */
 const val DEFAULT_EVENT_DURATION_MILLIS = 60L * 60 * 1000
 
-/** Duración del evento: de la hora de inicio a la de fin, o una hora si no se indicó fin. */
-val Event.durationMillis: Long get() = if (endMillis > startMillis) endMillis - startMillis else DEFAULT_EVENT_DURATION_MILLIS
+/** Lo mínimo que tarda un evento en repetirse (un mes cuenta como 28 días); sin repetición, sin límite. */
+private fun repeatIntervalMillis(repeat: EventRepeat, every: Int): Long {
+    val days = when (repeat) {
+        EventRepeat.NONE -> return Long.MAX_VALUE
+        EventRepeat.DAILY -> 1L
+        EventRepeat.WEEKLY -> 7L
+        EventRepeat.MONTHLY -> 28L
+        EventRepeat.YEARLY -> 365L
+    }
+    return days * every.coerceAtLeast(1) * 24 * 60 * 60 * 1000
+}
+
+/**
+ * Un evento que se repite no puede durar lo mismo o más que lo que tarda en repetirse (p. ej. un cumpleaños anual
+ * que «dura» dos años): son datos imposibles que llegan así de algunos calendarios del móvil. Se tratan como si no
+ * tuvieran fin (un día si es de todo el día; una hora si no), para que no llenen todos los días de la agenda.
+ */
+val Event.hasImpossibleSpan: Boolean
+    get() = repeat != EventRepeat.NONE && endMillis > startMillis && endMillis - startMillis >= repeatIntervalMillis(repeat, repeatEvery)
+
+/** El mismo evento sin un fin imposible (ver [hasImpossibleSpan]); si no lo tiene, el mismo. */
+fun Event.withSaneEnd(): Event = if (hasImpossibleSpan) copy(endMillis = 0L) else this
+
+/** Duración del evento: de la hora de inicio a la de fin, o una hora si no se indicó fin (o el fin es imposible). */
+val Event.durationMillis: Long
+    get() = if (endMillis > startMillis && !hasImpossibleSpan) endMillis - startMillis else DEFAULT_EVENT_DURATION_MILLIS
 
 /** Hora de fin efectiva (la indicada o una hora después del inicio). */
 val Event.endTimeMillis: Long get() = startMillis + durationMillis

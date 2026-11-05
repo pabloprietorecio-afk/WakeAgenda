@@ -27,7 +27,7 @@ fun Event.atOccurrence(startMillis: Long, zone: ZoneId = ZoneId.systemDefault())
  * en los demás, la misma duración en milisegundos (como hasta ahora).
  */
 private fun Event.occurrenceEnd(occurrenceStart: Long, zone: ZoneId): Long {
-    if (endMillis <= this.startMillis) return 0L
+    if (endMillis <= this.startMillis || hasImpossibleSpan) return 0L
     if (!allDay && !isMultiDay(zone)) return occurrenceStart + (endMillis - this.startMillis)
     val from = Instant.ofEpochMilli(this.startMillis).atZone(zone).toLocalDateTime()
     val to = Instant.ofEpochMilli(endMillis).atZone(zone).toLocalDateTime()

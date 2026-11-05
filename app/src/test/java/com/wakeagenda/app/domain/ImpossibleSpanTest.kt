@@ -1,0 +1,63 @@
+package com.wakeagenda.app.domain
+
+import com.wakeagenda.app.domain.model.Event
+import com.wakeagenda.app.domain.model.EventRepeat
+import com.wakeagenda.app.domain.model.Recurrence
+import com.wakeagenda.app.domain.model.atOccurrence
+import com.wakeagenda.app.domain.model.covers
+import com.wakeagenda.app.domain.model.dayCount
+import com.wakeagenda.app.domain.model.hasImpossibleSpan
+import com.wakeagenda.app.domain.model.startDate
+import com.wakeagenda.app.domain.model.withSaneEnd
+import java.time.LocalDate
+import java.time.ZoneId
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * Cumpleaños anuales que llegaban de un calendario del móvil «durando» años: aparecían todos los días de la agenda
+ * («+37 más», «Día 679 de 733»). Un evento que se repite no puede durar lo que tarda en repetirse.
+ */
+class ImpossibleSpanTest {
+    private val zone = ZoneId.of("Europe/Madrid")
+    private fun at(date: LocalDate, hour: Int = 9) = date.atTime(hour, 0).atZone(zone).toInstant().toEpochMilli()
+    private fun midnight(date: LocalDate) = date.atStartOfDay(zone).toInstant().toEpochMilli()
+
+    private val birthday = Event(
+        title = "José Luque - Cumpleaños",
+        startMillis = at(LocalDate.of(2024, 12, 27)),
+        endMillis = midnight(LocalDate.of(2027, 1, 5)),
+        allDay = true,
+        repeat = EventRepeat.YEARLY,
+    )
+
+    @Test fun yearlyBirthdayLastingYearsIsOneDay() {
+        assertTrue(birthday.hasImpossibleSpan)
+        assertEquals(1, birthday.dayCount(zone))
+        assertFalse(birthday.covers(LocalDate.of(2024, 12, 28), zone))
+        assertEquals(0L, birthday.withSaneEnd().endMillis)
+    }
+
+    @Test fun itsOccurrencesAreOneDayToo() {
+        val occurrence = birthday.atOccurrence(at(LocalDate.of(2026, 12, 27)), zone)
+        assertEquals(1, occurrence.dayCount(zone))
+        val shown = Recurrence.occurrencesBetween(birthday, LocalDate.of(2026, 11, 1), LocalDate.of(2026, 12, 31), zone)
+        assertEquals(listOf(LocalDate.of(2026, 12, 27)), shown.map { it.startDate(zone) })
+    }
+
+    @Test fun realMultiDayRepeatsAreKept() {
+        val weekend = Event(
+            title = "Escapada",
+            startMillis = at(LocalDate.of(2026, 11, 6)),
+            endMillis = midnight(LocalDate.of(2026, 11, 9)),
+            allDay = true,
+            repeat = EventRepeat.WEEKLY,
+            repeatEvery = 2,
+        )
+        assertFalse(weekend.hasImpossibleSpan)
+        assertEquals(3, weekend.dayCount(zone))
+        assertFalse(birthday.copy(repeat = EventRepeat.NONE).hasImpossibleSpan)
+    }
+}
