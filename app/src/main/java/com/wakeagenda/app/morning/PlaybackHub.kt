@@ -28,13 +28,19 @@ object PlaybackHub {
 }
 
 /**
- * Lo que ve el sistema de una emisión en directo (radio o TV): solo reproducir, pausar y parar; sin saltos ni barra
- * de progreso. Al reanudar tras una pausa vuelve al directo, no a donde se quedó. «Parar» lo resuelve [onStop]
- * (deja de sonar y se quita el aviso).
+ * Lo que ve el sistema de una emisión en directo (radio o TV): reproducir, pausar y parar, sin barra de progreso.
+ * Al reanudar tras una pausa vuelve al directo, no a donde se quedó. «Parar» lo resuelve [onStop] (deja de sonar y
+ * se quita el aviso). Las flechas anterior/siguiente solo aparecen si [canSkip] (en la radio: hay otra emisora
+ * favorita a la que pasar) y las resuelve [onSkip] con -1 o +1.
  */
-class LivePlayer(player: Player, private val onStop: () -> Unit) : ForwardingPlayer(player) {
-    override fun getAvailableCommands(): Player.Commands =
-        super.getAvailableCommands().buildUpon()
+class LivePlayer(
+    player: Player,
+    private val onStop: () -> Unit,
+    private val canSkip: () -> Boolean = { false },
+    private val onSkip: (Int) -> Unit = {},
+) : ForwardingPlayer(player) {
+    override fun getAvailableCommands(): Player.Commands {
+        val commands = super.getAvailableCommands().buildUpon()
             .removeAll(
                 Player.COMMAND_SEEK_TO_PREVIOUS,
                 Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
@@ -44,7 +50,21 @@ class LivePlayer(player: Player, private val onStop: () -> Unit) : ForwardingPla
                 Player.COMMAND_SEEK_FORWARD,
                 Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM,
             )
-            .build()
+        if (canSkip()) {
+            commands.addAll(
+                Player.COMMAND_SEEK_TO_PREVIOUS,
+                Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
+                Player.COMMAND_SEEK_TO_NEXT,
+                Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
+            )
+        }
+        return commands.build()
+    }
+
+    override fun seekToNext() = onSkip(1)
+    override fun seekToNextMediaItem() = onSkip(1)
+    override fun seekToPrevious() = onSkip(-1)
+    override fun seekToPreviousMediaItem() = onSkip(-1)
 
     override fun isCommandAvailable(command: Int): Boolean = availableCommands.contains(command)
 

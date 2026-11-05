@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.Flight
 import androidx.compose.material.icons.rounded.MarkEmailRead
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +32,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.wakeagenda.app.calendar.CalendarImport
+import com.wakeagenda.app.calendar.FlightInfo
+import com.wakeagenda.app.calendar.Flights
 import com.wakeagenda.app.calendar.GmailEvents
 import com.wakeagenda.app.domain.model.Event
 import com.wakeagenda.app.domain.model.durationMillis
@@ -49,6 +52,7 @@ import java.time.ZoneId
 fun GmailEventCard(event: Event, accent: Color) {
     val context = LocalContext.current
     val mailUrl = GmailEvents.gmailUrl(event.description)
+    Flights.parse(event.title, event.location)?.let { FlightSummary(event, it, accent) }
     Column(
         Modifier
             .fillMaxWidth()
@@ -145,5 +149,73 @@ object GoogleCalendarLink {
                 // Idem.
             }
         }
+    }
+}
+
+/**
+ * Resumen de un vuelo creado desde Gmail con lo que sí llega al móvil: compañía y número, origen → destino, salida,
+ * llegada y duración. La llegada va en la hora del móvil (el evento no dice la zona horaria del destino).
+ */
+@Composable
+private fun FlightSummary(event: Event, flight: FlightInfo, accent: Color) {
+    val zone = ZoneId.systemDefault()
+    val start = Instant.ofEpochMilli(event.startMillis).atZone(zone)
+    val end = Instant.ofEpochMilli(event.startMillis + event.durationMillis).atZone(zone)
+    val minutes = ((event.durationMillis + 30_000) / 60_000).toInt()
+    val zoneCity = zone.id.substringAfterLast('/').replace('_', ' ')
+    val hm = { t: java.time.ZonedDateTime -> "%02d:%02d".format(t.hour, t.minute) }
+    val nextDay = end.toLocalDate().isAfter(start.toLocalDate())
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(accent.copy(alpha = 0.10f))
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Flight, contentDescription = null, tint = accent, modifier = Modifier.size(30.dp))
+            Text(
+                listOfNotNull(flight.airline, flight.flightNumber).joinToString(" · "),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(start = 12.dp),
+            )
+        }
+        val origin = when {
+            flight.originCity != null && flight.originCode != null -> "${flight.originCity} (${flight.originCode})"
+            else -> flight.originCity ?: flight.originCode
+        }
+        if (origin != null || flight.destination != null) {
+            Text(
+                "${origin ?: "…"}  →  ${flight.destination ?: "…"}",
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+        Text(
+            tr("Sale ", "Departs ", "Départ ", "Abflug ", "Partenza ") + hm(start) + " · " +
+                tr("llega ", "arrives ", "arrivée ", "Ankunft ", "arrivo ") + hm(end) +
+                (if (nextDay) tr(" (+1 día)", " (+1 day)", " (+1 jour)", " (+1 Tag)", " (+1 giorno)") else "") +
+                " " + tr("hora de $zoneCity", "$zoneCity time", "heure de $zoneCity", "Zeit $zoneCity", "ora di $zoneCity"),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            tr("Duración: ", "Duration: ", "Durée : ", "Dauer: ", "Durata: ") + durationLabel(minutes),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** «2 h 55 min», «45 min», «3 h». */
+private fun durationLabel(minutes: Int): String {
+    val h = minutes / 60
+    val m = minutes % 60
+    return when {
+        h == 0 -> "$m min"
+        m == 0 -> "$h h"
+        else -> "$h h $m min"
     }
 }

@@ -67,6 +67,7 @@ data class RadioState(val station: String? = null, val status: RadioStatus = Rad
 class RadioPlayer @Inject constructor(
     @ApplicationContext private val context: Context,
     private val artwork: MediaArtwork,
+    private val prefs: com.wakeagenda.app.data.prefs.UserPrefs,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val _state = MutableStateFlow(RadioState())
@@ -129,7 +130,7 @@ class RadioPlayer @Inject constructor(
                 }
             })
             player = p
-            sessionPlayer = LivePlayer(p, onStop = { stop() })
+            sessionPlayer = LivePlayer(p, onStop = { stop() }, canSkip = ::canSkip, onSkip = ::skip)
         }
 
     private var last: RadioStation? = null
@@ -175,10 +176,47 @@ class RadioPlayer @Inject constructor(
     /** Nombre con el que sonó la última (con su edición local, si la tenía). */
     private var lastName: String? = null
 
+    // --- Flechas del aviso: emisora favorita anterior o siguiente ---
+    /** Emisoras que han sonado (incluidas las del directorio de otros países), para poder volver a ellas por nombre. */
+    private val known = LinkedHashMap<String, RadioStation>()
+
+    private var queueKey: Any? = null
+    private var queueCache: List<RadioStation> = emptyList()
+
+    /**
+     * Favoritas que se pueden poner, en el mismo orden que la sección «Favoritas» de la lista. Se recalcula solo si
+     * cambian las favoritas, el país o las emisoras conocidas (el sistema lo consulta a menudo).
+     */
+    private fun favoriteQueue(): List<RadioStation> {
+        val favorites = prefs.favoriteRadio.value
+        val country = prefs.homePlace.value?.countryCode
+        val key = Triple(favorites, country, known.size)
+        if (key == queueKey) return queueCache
+        val queue = if (favorites.isEmpty()) {
+            emptyList()
+        } else {
+            val catalog = RadioStations.forCountry(country).orEmpty() + RadioStations.everywhere() + known.values
+            catalog.filter { it.name in favorites }.distinctBy { it.name }
+        }
+        queueKey = key
+        queueCache = queue
+        return queue
+    }
+
+    private fun canSkip(): Boolean = RadioQueue.canStep(favoriteQueue().map { it.name }, last?.name)
+
+    /** Pasa a la favorita anterior (-1) o siguiente (+1). */
+    private fun skip(step: Int) {
+        val queue = favoriteQueue()
+        val name = RadioQueue.step(queue.map { it.name }, last?.name, step) ?: return
+        queue.firstOrNull { it.name == name }?.let { play(it) }
+    }
+
     fun play(base: RadioStation) {
         // Si para esta emisora se eligió una edición local (SER Córdoba, COPE Sevilla…), suena esa.
         val station = RadioEditions.resolve(base, RadioEditions.chosen(context, base))
         last = base
+        known[base.name] = base
         lastName = station.name
         job?.cancel()
         player?.stop()
