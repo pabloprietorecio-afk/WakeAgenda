@@ -2,6 +2,7 @@ package com.wakeagenda.app.calendar
 
 import com.wakeagenda.app.i18n.tr
 import com.wakeagenda.app.domain.model.Event
+import com.wakeagenda.app.domain.model.withSaneEnd
 import com.wakeagenda.app.domain.model.EventCategory
 import com.wakeagenda.app.domain.model.EventRepeat
 import com.wakeagenda.app.domain.model.Recurrence
@@ -319,7 +320,7 @@ object CalendarImport {
             repeatUntilEpochDay = rule.untilEpochDay,
             excludedDays = parseExdates(raw.exdate, zone, raw.allDay) + exceptionDays,
             externalId = seriesExternalId(raw.eventId),
-        )
+        ).withSaneEnd()
     }
 
     /**
@@ -383,7 +384,7 @@ object CalendarImport {
                 category = if (old.category == EventCategory.PERSONAL) new.category else old.category,
                 // Si cambió de hora o de lugar, la previsión guardada ya no vale.
                 weatherUpdatedAt = if (old.startMillis != new.startMillis || old.location != new.location) 0L else old.weatherUpdatedAt,
-            )
+            ).withSaneEnd()
         }
     }
 }

@@ -1,5 +1,7 @@
 package com.wakeagenda.app.calendar
 
+import com.wakeagenda.app.domain.model.withSaneEnd
+
 import android.content.Context
 import com.wakeagenda.app.domain.model.Event
 import com.wakeagenda.app.domain.model.EventRepeat
@@ -173,6 +175,7 @@ class CalendarTwoWay @Inject constructor(
                                 )
                             }
                         }
+                        current = current.withSaneEnd()
                         pulled++
                         newLinks += link.copy(fingerprint = CalendarExport.fingerprintLike(link.fingerprint, current))
                     }
@@ -222,15 +225,18 @@ class CalendarTwoWay @Inject constructor(
     private fun deviceFields(row: DeviceEventRow, zone: ZoneId): DeviceFields {
         val start = CalendarImport.startMillis(RawInstance(row.id, row.title, row.beginMillis, row.allDay, row.location, row.description), zone)
         val durationMillis = CalendarImport.parseDurationMillis(row.duration)
+        val rrule = row.rrule?.takeIf { it.isNotBlank() }
+        // En los que se repiten, la duración la da DURATION: el DTEND que traen algunos calendarios no es el fin de cada
+        // ocurrencia (con él, un cumpleaños anual «duraba» años y llenaba todos los días de la agenda).
+        val deviceEnd = if (rrule != null) 0L else row.endMillis
         val end = when {
             // Todo el día: hasta la medianoche (en tu zona) tras su último día, igual que se guarda en la app.
-            row.allDay -> CalendarImport.allDayEndMillis(row.beginMillis, row.endMillis, durationMillis, zone)
-            row.endMillis > row.beginMillis -> start + (row.endMillis - row.beginMillis)
+            row.allDay -> CalendarImport.allDayEndMillis(row.beginMillis, deviceEnd, durationMillis, zone)
+            deviceEnd > row.beginMillis -> start + (deviceEnd - row.beginMillis)
             durationMillis > 0 -> start + durationMillis
             else -> start + com.wakeagenda.app.domain.model.DEFAULT_EVENT_DURATION_MILLIS
         }
         val startDate = java.time.Instant.ofEpochMilli(start).atZone(zone).toLocalDate()
-        val rrule = row.rrule?.takeIf { it.isNotBlank() }
         val rule = rrule?.let { CalendarImport.parseRule(it, startDate, zone, row.allDay) }
         val ruleKey = when {
             rrule == null -> ""

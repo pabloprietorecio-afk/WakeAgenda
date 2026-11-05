@@ -99,13 +99,7 @@ fun SettingsRows(
             MoreRow(
                 Icons.Rounded.Map,
                 tr("App de mapas", "Maps app", "Appli de cartes", "Karten-App", "App di mappe"),
-                value = mapsLabel ?: tr(
-                    "Se elige al pulsar «Mapas»",
-                    "Chosen when you tap «Maps»",
-                    "Choisie en touchant « Cartes »",
-                    "Wird beim Tippen auf „Karten“ gewählt",
-                    "Si sceglie toccando «Mappe»",
-                ),
+                value = mapsLabel ?: tr("Sin elegir", "Not chosen", "Non choisie", "Nicht gewählt", "Non scelta"),
             ) { pickingMaps = true }
         }
         MoreRow(
