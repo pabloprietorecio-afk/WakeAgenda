@@ -97,7 +97,7 @@ fun WelcomeScreen(
 
                 SectionTitle(tr("Ajustes", "Settings", "Réglages", "Einstellungen", "Impostazioni"))
                 SoftCard(container = card, contentPadding = 6.dp) {
-                    SettingsRows(viewModel, includeLanguage = false)
+                    SettingsRows(viewModel, includeLanguage = false, includeMaps = false)
                 }
                 Spacer(Modifier.height(8.dp))
             }
