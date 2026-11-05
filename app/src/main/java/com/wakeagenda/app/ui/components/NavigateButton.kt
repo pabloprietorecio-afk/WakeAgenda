@@ -14,6 +14,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -32,6 +33,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Public
@@ -184,6 +186,27 @@ object NavigationApps {
             return
         }
         launch(context, packageName, d)
+    }
+
+    /**
+     * Abre la app de mapas tal cual, en su pantalla principal (sin destino): es lo que hace el botón «Mapas» de Ocio.
+     * Con [packageName] null, o si esa app ya no se puede abrir, Google Maps en el navegador.
+     */
+    fun openApp(context: Context, packageName: String?) {
+        val attempts = listOfNotNull(
+            packageName?.let { runCatching { context.packageManager.getLaunchIntentForPackage(it) }.getOrNull() },
+            Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps")),
+        )
+        for (intent in attempts) {
+            try {
+                context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                return
+            } catch (e: ActivityNotFoundException) {
+                // Se prueba la siguiente forma de abrirlo.
+            } catch (e: SecurityException) {
+                // Idem.
+            }
+        }
     }
 
     private fun Context.unwrapActivity(): Activity? {
@@ -361,14 +384,16 @@ private fun NavigationChooserSheet(destination: NavDestination, onDismiss: () ->
     }
 }
 
+/** Fila grande de una app de mapas: icono, nombre y una flecha (o una marca si es la elegida, [selected]). */
 @Composable
-private fun AppRow(label: String, icon: ImageBitmap?, onClick: () -> Unit) {
+internal fun AppRow(label: String, icon: ImageBitmap?, selected: Boolean = false, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 72.dp)
             .clip(RoundedCornerShape(22.dp))
             .background(BlueSoft)
+            .then(if (selected) Modifier.border(2.dp, BlueLight, RoundedCornerShape(22.dp)) else Modifier)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -387,6 +412,15 @@ private fun AppRow(label: String, icon: ImageBitmap?, onClick: () -> Unit) {
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (selected) {
+            Icon(
+                Icons.Rounded.CheckCircle,
+                contentDescription = tr("Elegida", "Selected", "Choisie", "Ausgewählt", "Scelta"),
+                tint = BlueLight,
+                modifier = Modifier.size(28.dp),
+            )
+        } else {
+            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }

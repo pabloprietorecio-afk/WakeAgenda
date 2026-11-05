@@ -11,6 +11,7 @@ import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.LocationCity
+import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.AlarmOff
 import androidx.compose.material.icons.rounded.RecordVoiceOver
@@ -33,6 +34,8 @@ import com.wakeagenda.app.i18n.LanguageManager
 import com.wakeagenda.app.i18n.tr
 import com.wakeagenda.app.ui.components.BigChoiceRow
 import com.wakeagenda.app.ui.components.LanguagePickerDialog
+import com.wakeagenda.app.ui.components.MapsAppChooserSheet
+import com.wakeagenda.app.ui.components.MapsAppPreference
 import com.wakeagenda.app.ui.components.scrollWithBar
 import com.wakeagenda.app.ui.theme.ThemeMode
 
@@ -43,9 +46,10 @@ import com.wakeagenda.app.ui.theme.ThemeMode
  * no son ajustes y quedan fuera.
  *
  * Con [includeLanguage] = false se omite la fila del idioma (la bienvenida lo muestra aparte, lo primero).
+ * Con [includeMaps] = false, la de la app de mapas (en la bienvenida sobra: se pregunta al pulsar «Mapas» en Ocio).
  */
 @Composable
-fun SettingsRows(viewModel: MoreViewModel, includeLanguage: Boolean = true) {
+fun SettingsRows(viewModel: MoreViewModel, includeLanguage: Boolean = true, includeMaps: Boolean = true) {
     val context = LocalContext.current
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val homePlace by viewModel.homePlace.collectAsStateWithLifecycle()
@@ -55,6 +59,8 @@ fun SettingsRows(viewModel: MoreViewModel, includeLanguage: Boolean = true) {
     var pickingTheme by remember { mutableStateOf(false) }
     var pickingCity by remember { mutableStateOf(false) }
     var pickingLanguage by remember { mutableStateOf(false) }
+    var pickingMaps by remember { mutableStateOf(false) }
+    var mapsLabel by remember { mutableStateOf(MapsAppPreference.label(context)) }
     // Se vuelve a leer el permiso cada vez que la app regresa de los ajustes del sistema.
     var overlayEnabled by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { overlayEnabled = Settings.canDrawOverlays(context) }
@@ -79,6 +85,19 @@ fun SettingsRows(viewModel: MoreViewModel, includeLanguage: Boolean = true) {
                 }
             } ?: tr("Sin elegir", "Not set", "Non définie", "Nicht festgelegt", "Non impostata"),
         ) { pickingCity = true }
+        if (includeMaps) {
+            MoreRow(
+                Icons.Rounded.Map,
+                tr("App de mapas", "Maps app", "Appli de cartes", "Karten-App", "App di mappe"),
+                value = mapsLabel ?: tr(
+                    "Se elige al pulsar «Mapas»",
+                    "Chosen when you tap «Maps»",
+                    "Choisie en touchant « Cartes »",
+                    "Wird beim Tippen auf „Karten“ gewählt",
+                    "Si sceglie toccando «Mappe»",
+                ),
+            ) { pickingMaps = true }
+        }
         MoreRow(
             Icons.Rounded.Notifications,
             tr(
@@ -178,6 +197,13 @@ fun SettingsRows(viewModel: MoreViewModel, includeLanguage: Boolean = true) {
         )
     }
     if (pickingLanguage) LanguagePickerDialog(onDismiss = { pickingLanguage = false })
+    if (pickingMaps) {
+        MapsAppChooserSheet(
+            onDismiss = { pickingMaps = false },
+            openAfterPick = false,
+            onPicked = { mapsLabel = MapsAppPreference.label(context) },
+        )
+    }
     if (pickingTheme) {
         AlertDialog(
             onDismissRequest = { pickingTheme = false },

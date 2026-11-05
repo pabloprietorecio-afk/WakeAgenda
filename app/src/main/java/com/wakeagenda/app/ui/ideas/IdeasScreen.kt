@@ -44,6 +44,13 @@ import androidx.compose.foundation.border
 import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
+import com.wakeagenda.app.ui.components.MapsAppPreference
+import com.wakeagenda.app.ui.components.MapsAppChooserSheet
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Map
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.rounded.Podcasts
 import com.wakeagenda.app.ui.components.ButtonStyle
 import com.wakeagenda.app.ui.components.BigButton
@@ -897,6 +904,9 @@ fun IdeasScreen(onOpenPremium: () -> Unit = {}, viewModel: IdeasViewModel = hilt
     val favoriteTv by viewModel.favoriteTv.collectAsStateWithLifecycle()
     val tvChannels by viewModel.tvChannels.collectAsStateWithLifecycle()
     val isPremium by adsViewModel.isPremium.collectAsStateWithLifecycle()
+    // Hoja para elegir la app de mapas (la primera vez con varias instaladas, o al mantener pulsado «Mapas»).
+    var mapsChooser by rememberSaveable { mutableStateOf(false) }
+    if (mapsChooser) MapsAppChooserSheet(onDismiss = { mapsChooser = false })
 
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         val category = pending
@@ -945,40 +955,40 @@ fun IdeasScreen(onOpenPremium: () -> Unit = {}, viewModel: IdeasViewModel = hilt
             .statusBarsPadding()
             .padding(horizontal = 20.dp),
     ) {
-        ScreenHeader(tr(
-            "Ocio",
-            "Leisure",
-            "Loisirs",
-            "Freizeit",
-            "Svago",
-        ), tr(
+        val title = tr("Ocio", "Leisure", "Loisirs", "Freizeit", "Svago")
+        val subtitle = tr(
             "Regalos, celebraciones y planes cerca de ti",
             "Gifts, celebrations and plans near you",
             "Cadeaux, fêtes et plans près de chez toi",
             "Geschenke, Feiern und Pläne in deiner Nähe",
             "Regali, feste e idee vicino a te",
-        ),
-            trailing = {
-                // Botonera (como la de Inicio): cada botón con su nombre debajo; el elegido, resaltado.
-                Row(
-                    Modifier
-                        .clip(RoundedCornerShape(26.dp))
-                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f))
-                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f), RoundedCornerShape(26.dp))
-                        .padding(5.dp),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    OcioViewButton(Icons.Rounded.Podcasts, tr("Radio", "Radio", "Radio", "Radio", "Radio"),
-                        listOf(Color(0xFF5B8DEF), Color(0xFF3A57D6)), ocioView == "radio") { ocioView = "radio" }
-                    OcioViewButton(Icons.Rounded.Tv, "TV", listOf(Color(0xFF4CC38A), Color(0xFF239B63)), ocioView == "tv") {
-                        viewModel.loadTvChannels()
-                        ocioView = "tv"
-                    }
-                    OcioViewButton(Icons.Rounded.Lightbulb, tr("Ideas", "Ideas", "Idées", "Ideen", "Idee"),
-                        listOf(Color(0xFFFFC53D), Color(0xFFF08A24)), ocioView == "sugerencias") { ocioView = "sugerencias" }
-                }
-            },
         )
+        // Botonera (como la de Inicio): Radio · TV · Ideas · Mapas, cada botón con su nombre debajo.
+        val bar: @Composable (Boolean, Modifier) -> Unit = { fill, modifier ->
+            OcioBar(
+                ocioView = ocioView,
+                fill = fill,
+                onSelect = { view ->
+                    if (view == "tv") viewModel.loadTvChannels()
+                    ocioView = view
+                },
+                onMaps = { if (!MapsAppPreference.openPreferred(context)) mapsChooser = true },
+                onChangeMaps = { mapsChooser = true },
+                modifier = modifier,
+            )
+        }
+        // Con cuatro botones la botonera mide unos 265 dp: al lado del título solo cabe en pantallas anchas (tableta,
+        // plegable abierto). En un móvil va justo debajo, a todo el ancho y con botones más grandes, en el mismo orden.
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            if (maxWidth >= 480.dp) {
+                ScreenHeader(title, subtitle, trailing = { bar(false, Modifier) })
+            } else {
+                Column {
+                    ScreenHeader(title, subtitle)
+                    bar(true, Modifier.fillMaxWidth().padding(bottom = 14.dp))
+                }
+            }
+        }
 
         if (ocioView == "radio") {
             RadioContent(
@@ -1051,27 +1061,104 @@ private fun FilterChip(label: String, icon: ImageVector, selected: Boolean, onCl
     }
 }
 
-/** Botón de la botonera de Ocio: círculo con degradado e icono blanco y, debajo, su nombre. */
+/**
+ * Botonera de Ocio. Radio, TV e Ideas cambian lo que se ve en la pestaña (el elegido, resaltado); Mapas abre la app de
+ * mapas del usuario (lleva una flechita ↗ de «se abre fuera») y, manteniéndolo pulsado, deja cambiarla.
+ * [fill]: a todo el ancho, con los cuatro botones repartidos por igual.
+ */
 @Composable
-private fun OcioViewButton(icon: ImageVector, label: String, colors: List<Color>, selected: Boolean, onClick: () -> Unit) {
+private fun OcioBar(
+    ocioView: String,
+    fill: Boolean,
+    onSelect: (String) -> Unit,
+    onMaps: () -> Unit,
+    onChangeMaps: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier
+            .clip(RoundedCornerShape(26.dp))
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f))
+            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f), RoundedCornerShape(26.dp))
+            .padding(5.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        val cell = if (fill) Modifier.weight(1f) else Modifier
+        OcioViewButton(Icons.Rounded.Podcasts, tr("Radio", "Radio", "Radio", "Radio", "Radio"),
+            listOf(Color(0xFF5B8DEF), Color(0xFF3A57D6)), ocioView == "radio", cell) { onSelect("radio") }
+        OcioViewButton(Icons.Rounded.Tv, "TV", listOf(Color(0xFF4CC38A), Color(0xFF239B63)), ocioView == "tv", cell) {
+            onSelect("tv")
+        }
+        OcioViewButton(Icons.Rounded.Lightbulb, tr("Ideas", "Ideas", "Idées", "Ideen", "Idee"),
+            listOf(Color(0xFFFFC53D), Color(0xFFF08A24)), ocioView == "sugerencias", cell) { onSelect("sugerencias") }
+        OcioViewButton(
+            Icons.Rounded.Map, tr("Mapas", "Maps", "Cartes", "Karten", "Mappe"),
+            listOf(Color(0xFFFF7A6B), Color(0xFFE5484D)), selected = false, modifier = cell,
+            external = true, onLongClick = onChangeMaps, onClick = onMaps,
+        )
+    }
+}
+
+/**
+ * Botón de la botonera de Ocio: círculo con degradado e icono blanco y, debajo, su nombre.
+ * [external]: abre otra app (botón normal, no pestaña) y lleva la flechita ↗; [onLongClick], acción al mantenerlo pulsado.
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun OcioViewButton(
+    icon: ImageVector,
+    label: String,
+    colors: List<Color>,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    external: Boolean = false,
+    onLongClick: (() -> Unit)? = null,
+    onClick: () -> Unit,
+) {
+    val action = if (external) {
+        Modifier.combinedClickable(
+            role = androidx.compose.ui.semantics.Role.Button,
+            onLongClickLabel = tr("Cambiar la app de mapas", "Change the maps app", "Changer l’appli de cartes", "Karten-App ändern", "Cambia l’app di mappe"),
+            onLongClick = onLongClick,
+            onClick = onClick,
+        )
+    } else {
+        Modifier.selectable(selected = selected, role = androidx.compose.ui.semantics.Role.Tab, onClick = onClick)
+    }
     Column(
-        Modifier
+        modifier
             .clip(RoundedCornerShape(20.dp))
             .background(if (selected) colors.last().copy(alpha = 0.16f) else Color.Transparent)
-            .selectable(selected = selected, role = androidx.compose.ui.semantics.Role.Tab, onClick = onClick)
+            .then(action)
             .padding(horizontal = 6.dp, vertical = 4.dp)
             .widthIn(min = 50.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(
-            Modifier
-                .size(44.dp)
-                .shadow(if (selected) 4.dp else 2.dp, CircleShape)
-                .clip(CircleShape)
-                .background(androidx.compose.ui.graphics.Brush.linearGradient(colors)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+        Box {
+            Box(
+                Modifier
+                    .size(44.dp)
+                    .shadow(if (selected) 4.dp else 2.dp, CircleShape)
+                    .clip(CircleShape)
+                    .background(androidx.compose.ui.graphics.Brush.linearGradient(colors)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+            }
+            if (external) {
+                Box(
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .offset(x = 5.dp, y = (-3).dp)
+                        .size(19.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surface)
+                        .border(1.5.dp, colors.last(), CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, tint = colors.last(), modifier = Modifier.size(11.dp))
+                }
+            }
         }
         Text(
             label,
