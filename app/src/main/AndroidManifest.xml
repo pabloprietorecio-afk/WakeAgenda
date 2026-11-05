@@ -114,10 +114,16 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
+        <!-- Radio y TV en segundo plano: sesión multimedia estándar (aviso con controles, pantalla de bloqueo,
+             ajustes rápidos, auriculares y la «isla» de algunos móviles). -->
         <service
-            android:name=".morning.RadioService"
-            android:exported="false"
-            android:foregroundServiceType="mediaPlayback" />
+            android:name=".morning.PlaybackService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
 
         <receiver
             android:name=".alarm.AlarmReceiver"
