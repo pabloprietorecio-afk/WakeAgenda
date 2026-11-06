@@ -110,7 +110,15 @@ fun EventTimeline(
                                 overflow = TextOverflow.Ellipsis,
                             )
                             // En los de varios días, el rango completo (entrada y salida); en los demás, el lugar o la categoría.
-                            val sub = if (event.isMultiDay(zone)) whenLabel(event, zone) else event.location.ifBlank { event.category.label }
+                            val sub = if (event.isMultiDay(zone)) {
+                                whenLabel(event, zone)
+                            } else {
+                                // Si va en otra zona, de dónde son las horas («🕐 Canarias · Aeropuerto Tenerife Norte»).
+                                val place = event.location.ifBlank { event.category.label }
+                                com.wakeagenda.app.domain.model.EventTime.foreignZone(event, zone)?.let { foreign ->
+                                    "🕐 " + com.wakeagenda.app.domain.model.EventTime.zoneLabel(foreign) + " · " + place
+                                } ?: place
+                            }
                             Text(
                                 sub,
                                 style = MaterialTheme.typography.bodyMedium,

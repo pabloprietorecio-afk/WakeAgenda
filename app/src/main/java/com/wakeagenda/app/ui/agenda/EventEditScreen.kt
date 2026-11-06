@@ -213,6 +213,8 @@ data class EventEditState(
     val repeatUntil: LocalDate? = null,
     /** Evento traído del calendario del móvil: no se copia de vuelta (esa importación es de solo lectura). */
     val imported: Boolean = false,
+    /** Zona del evento en su calendario original (se conserva al guardar); null = la del móvil. */
+    val timeZone: String? = null,
 ) {
     val isNew: Boolean get() = id == 0L
 
@@ -516,6 +518,7 @@ class EventEditViewModel @Inject constructor(
                     repeat = event.repeat, repeatEvery = event.repeatEvery,
                     repeatUntil = event.repeatUntilEpochDay?.let(LocalDate::ofEpochDay),
                     imported = event.externalId != null,
+                    timeZone = event.timeZone,
                     place = if (event.latitude != null && event.longitude != null) {
                         Place(event.location, "", "", event.latitude, event.longitude)
                     } else null,
@@ -653,6 +656,7 @@ class EventEditViewModel @Inject constructor(
                     repeat = s.repeat,
                     repeatEvery = s.repeatEvery.coerceIn(1, Recurrence.MAX_EVERY),
                     repeatUntilEpochDay = if (s.repeat == EventRepeat.NONE) null else s.repeatUntil?.toEpochDay(),
+                    timeZone = s.timeZone,
                 ),
                 calendarIds,
             )
@@ -806,6 +810,7 @@ fun EventEditScreen(
                 onAllDay = viewModel::setAllDay,
                 onOpen = { side -> pickerSide = side },
             )
+            ForeignZoneNote(state)
 
             ColorPicker(
                 categoryColor = state.category.style().accent,
@@ -1472,4 +1477,32 @@ private fun AlarmReminderRow(checked: Boolean, onChange: (Boolean) -> Unit) {
         Spacer(Modifier.width(8.dp))
         Switch(checked = checked, onCheckedChange = onChange, colors = appSwitchColors(Amber))
     }
+}
+/**
+ * Si el evento va en otra zona (un vuelo desde Tenerife), las horas de arriba están en la del móvil; aquí se dice cuáles
+ * son en la del evento, para no confundirse al editarlas.
+ */
+@Composable
+private fun ForeignZoneNote(state: EventEditState) {
+    if (state.range.allDay) return
+    val device = ZoneId.systemDefault()
+    val start = EventStorage.startMillis(state.range, device)
+    val foreign = com.wakeagenda.app.domain.model.EventTime.foreignZone(state.timeZone, start, device) ?: return
+    val end = EventStorage.endMillis(state.range, device)
+    val place = com.wakeagenda.app.domain.model.EventTime.zoneLabel(foreign)
+    val here = com.wakeagenda.app.domain.model.EventTime.zoneLabel(device)
+    val local = com.wakeagenda.app.domain.model.EventTime.hm(start, foreign) + " – " +
+        com.wakeagenda.app.domain.model.EventTime.hm(end, foreign)
+    Text(
+        tr(
+            "Horas en la zona de tu móvil ($here). En $place: $local",
+            "Times in your phone’s zone ($here). In $place: $local",
+            "Heures dans le fuseau de ton téléphone ($here). À $place : $local",
+            "Zeiten in der Zone deines Handys ($here). In $place: $local",
+            "Orari nel fuso del telefono ($here). A $place: $local",
+        ),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 4.dp),
+    )
 }

@@ -188,7 +188,9 @@ class DeviceCalendarWriter @Inject constructor(@ApplicationContext private val c
             return@apply
         }
         put(CalendarContract.Events.DTSTART, event.startMillis)
-        put(CalendarContract.Events.EVENT_TIMEZONE, TimeZone.getDefault().id)
+        // La zona del evento (la de su calendario original, p. ej. la del aeropuerto de un vuelo) en vez de la del
+        // móvil: si no, Google Calendar pasaría a mostrarlo en hora de Madrid.
+        put(CalendarContract.Events.EVENT_TIMEZONE, event.timeZone ?: TimeZone.getDefault().id)
         put(CalendarContract.Events.ALL_DAY, 0)
         val rule = CalendarExport.rrule(event.repeat, event.repeatEvery, event.repeatUntilEpochDay, zone)
         if (rule == null) {

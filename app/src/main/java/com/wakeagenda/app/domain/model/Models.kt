@@ -126,6 +126,12 @@ data class Event(
     val allDay: Boolean = false,
     /** Color elegido para el evento (ARGB); null = el de su categoría. */
     val colorArgb: Int? = null,
+    /**
+     * Zona horaria del evento (IANA, p. ej. «Atlantic/Canary»), la que tiene en el calendario original; null = la del
+     * móvil. El inicio y el fin son instantes ([startMillis]); la zona solo decide en qué hora local se muestran, para
+     * que un vuelo que sale de Tenerife a las 16:20 se vea a las 16:20 aunque el móvil esté en hora de Madrid.
+     */
+    val timeZone: String? = null,
 )
 
 /** Hora a la que se coloca el inicio de un evento de todo el día (y los avisos se cuentan desde ella). */

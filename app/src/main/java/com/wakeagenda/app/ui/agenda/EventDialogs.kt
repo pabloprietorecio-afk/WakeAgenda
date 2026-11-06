@@ -44,6 +44,7 @@ import androidx.compose.material.icons.rounded.AccessTime
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Subject
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -87,7 +88,8 @@ import java.time.format.DateTimeFormatter
 
 private val timeFmt = DateTimeFormatter.ofPattern("HH:mm")
 
-private fun Event.time(): String = Instant.ofEpochMilli(startMillis).atZone(ZoneId.systemDefault()).toLocalTime().format(timeFmt)
+private fun Event.time(): String =
+    Instant.ofEpochMilli(startMillis).atZone(com.wakeagenda.app.domain.model.EventTime.displayZone(this)).toLocalTime().format(timeFmt)
 
 /** «17:00 – 18:00» (sin hora de fin indicada, la duración por defecto es de una hora). */
 internal fun Event.timeRange(): String {
@@ -95,8 +97,8 @@ internal fun Event.timeRange(): String {
     if (allDay || isMultiDay()) {
         return if (allDay && dayCount() == 1) tr("Todo el día", "All day", "Toute la journée", "Ganztägig", "Tutto il giorno") else whenLabel(this)
     }
-    val end = Instant.ofEpochMilli(endTimeMillis).atZone(ZoneId.systemDefault()).toLocalTime().format(timeFmt)
-    return "${time()} – $end"
+    val end = Instant.ofEpochMilli(endTimeMillis).atZone(com.wakeagenda.app.domain.model.EventTime.displayZone(this)).toLocalTime().format(timeFmt)
+    return "${time()} – $end" + com.wakeagenda.app.domain.model.EventTime.suffix(this)
 }
 
 /**
@@ -201,6 +203,14 @@ private fun EventDetailBody(event: Event) {
         }
         Text(event.title, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
         DetailLine(Icons.Rounded.AccessTime, whenLabel(event), accent)
+        // Si va en otra zona, la misma hora en la del móvil: «17:20 en Madrid».
+        com.wakeagenda.app.domain.model.EventTime.deviceEquivalent(event)?.let { (time, place) ->
+            DetailLine(
+                Icons.Rounded.Public,
+                tr("$time en $place", "$time in $place", "$time à $place", "$time in $place", "$time a $place"),
+                accent,
+            )
+        }
         if (event.location.isNotBlank()) {
             // Dirección y, al lado, la brújula para ir con Google Maps, Waze u otra app.
             Row(verticalAlignment = Alignment.CenterVertically) {

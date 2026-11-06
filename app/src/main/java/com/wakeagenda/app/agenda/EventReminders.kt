@@ -150,8 +150,8 @@ class EventReminderReceiver : BroadcastReceiver() {
                 // Ya se deja programado el siguiente aviso (otro recordatorio del mismo evento o la siguiente ocurrencia).
                 scheduler.schedule(event)
                 val shown = event.atOccurrence(occurrenceMillis)
-                val time = Instant.ofEpochMilli(shown.startMillis).atZone(ZoneId.systemDefault())
-                    .format(DateTimeFormatter.ofPattern("HH:mm"))
+                // En la hora local del evento si va en otra zona: «A las 16:20 (Canarias)».
+                val time = com.wakeagenda.app.domain.model.EventTime.start(shown)
                 val details = buildString {
                     append(tr("A las $time", "At $time", "À $time", "Um $time", "Alle $time"))
                     if (event.location.isNotBlank()) append(" · ${event.location}")

@@ -52,6 +52,8 @@ data class DayItem(
     /** Solo eventos: cuál y qué ocurrencia, para abrir la app justo en él al tocarlo. */
     val eventId: Long? = null,
     val occurrenceMillis: Long = 0L,
+    /** Zona del evento en su calendario (para mostrar su hora local si va en otra); null = la del móvil. */
+    val timeZone: String? = null,
 )
 
 /** Lo que muestra el resumen y cuándo hay que revisarlo (lo primero que pasa o, si nada, la medianoche). */
@@ -92,6 +94,7 @@ object DaySummaryItems {
                 untilMillis = until,
                 eventId = event.id,
                 occurrenceMillis = event.startMillis,
+                timeZone = event.timeZone,
             )
         }
         val items = (alarmItems + eventItems).sortedWith(
@@ -191,7 +194,11 @@ class DailySummary @Inject constructor(
         val time = if (item.allDay) {
             tr("Todo el día", "All day", "Toute la journée", "Ganztägig", "Tutto il giorno")
         } else {
-            Instant.ofEpochMilli(item.atMillis).atZone(java.time.ZoneId.systemDefault()).format(TIME)
+            // En la hora local del evento si va en otra zona: «16:20 (Canarias)».
+            val device = java.time.ZoneId.systemDefault()
+            val foreign = com.wakeagenda.app.domain.model.EventTime.foreignZone(item.timeZone, item.atMillis, device)
+            Instant.ofEpochMilli(item.atMillis).atZone(foreign ?: device).format(TIME) +
+                (foreign?.let { " (${com.wakeagenda.app.domain.model.EventTime.zoneLabel(it)})" } ?: "")
         }
         val name = item.title.ifBlank {
             if (item.isAlarm) tr("Alarma", "Alarm", "Alarme", "Wecker", "Sveglia")

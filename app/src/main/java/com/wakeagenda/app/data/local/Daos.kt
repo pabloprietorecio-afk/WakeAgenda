@@ -60,7 +60,7 @@ interface AnswerDao {
     fun observeAll(): Flow<List<AnswerRecordEntity>>
 }
 
-@Database(entities = [AlarmEntity::class, EventEntity::class, AnswerRecordEntity::class], version = 10, exportSchema = true)
+@Database(entities = [AlarmEntity::class, EventEntity::class, AnswerRecordEntity::class], version = 11, exportSchema = true)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun alarmDao(): AlarmDao
     abstract fun eventDao(): EventDao
@@ -150,5 +150,12 @@ val MIGRATION_9_10 = object : androidx.room.migration.Migration(9, 10) {
     override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE events ADD COLUMN allDay INTEGER NOT NULL DEFAULT 0")
         db.execSQL("ALTER TABLE events ADD COLUMN colorArgb INTEGER")
+    }
+}
+
+/** v10 -> v11: zona horaria del evento en su calendario original (los existentes quedan con la del móvil). */
+val MIGRATION_10_11 = object : androidx.room.migration.Migration(10, 11) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE events ADD COLUMN timeZone TEXT")
     }
 }

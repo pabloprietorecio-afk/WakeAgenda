@@ -86,7 +86,8 @@ fun EventPopupScreen(event: Event?, onDismiss: () -> Unit, onOpen: () -> Unit, o
                 return@Column
             }
             val style = event.eventStyle()
-            val zone = ZoneId.systemDefault()
+            // En la hora local del evento si va en otra zona; se dice dónde al final («… · 16:20 (Canarias)»).
+            val zone = com.wakeagenda.app.domain.model.EventTime.displayZone(event)
             val start = Instant.ofEpochMilli(event.startMillis).atZone(zone)
             val minutes = Duration.between(Instant.now(), start.toInstant()).toMinutes()
             val whenText = when {
@@ -130,7 +131,7 @@ fun EventPopupScreen(event: Event?, onDismiss: () -> Unit, onOpen: () -> Unit, o
                         textAlign = TextAlign.Center,
                     )
                     Spacer(Modifier.height(14.dp))
-                    InfoLine(Icons.Rounded.Schedule, whenText, style.accent)
+                    InfoLine(Icons.Rounded.Schedule, whenText + com.wakeagenda.app.domain.model.EventTime.suffix(event), style.accent)
                     if (event.location.isNotBlank()) {
                         Spacer(Modifier.height(10.dp))
                         // Dirección y, al lado, la brújula para ir con Google Maps, Waze u otra app.

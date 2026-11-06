@@ -120,25 +120,31 @@ private fun BannerBar(seg: BannerSegment, onOpen: (Event) -> Unit, modifier: Mod
  * «dom 1 ago 15:00 → mar 10 ago 12:00», «sáb 7 nov → dom 8 nov · 2 días».
  */
 internal fun whenLabel(event: Event, zone: ZoneId = ZoneId.systemDefault()): String {
-    val first = event.startDate(zone)
-    val last = event.lastDate(zone)
-    val start = Instant.ofEpochMilli(event.startMillis).atZone(zone).toLocalTime()
-    val end = Instant.ofEpochMilli(event.endTimeMillis).atZone(zone).toLocalTime()
+    // Si el evento va en otra zona (un vuelo desde Tenerife), sus fechas y horas son las de allí y se dice dónde:
+    // «dom 8 nov · 16:20 – 18:55 (Canarias)».
+    val shown = com.wakeagenda.app.domain.model.EventTime.displayZone(event, zone)
+    val suffix = com.wakeagenda.app.domain.model.EventTime.suffix(event, zone)
+    val first = event.startDate(shown)
+    val last = event.lastDate(shown)
+    val start = Instant.ofEpochMilli(event.startMillis).atZone(shown).toLocalTime()
+    val end = Instant.ofEpochMilli(event.endTimeMillis).atZone(shown).toLocalTime()
     return when {
         event.allDay && last == first -> "${first.longLabel()} · " + tr("Todo el día", "All day", "Toute la journée", "Ganztägig", "Tutto il giorno")
         event.allDay -> {
             val n = event.dayCount(zone)
             "${first.longLabel()} → ${last.longLabel()} · " + tr("$n días", "$n days", "$n jours", "$n Tage", "$n giorni")
         }
-        event.isMultiDay(zone) -> "${first.longLabel()} ${start.format(hm)} → ${last.longLabel()} ${end.format(hm)}"
-        else -> "${first.longLabel()} · ${start.format(hm)} – ${end.format(hm)}"
+        event.isMultiDay(zone) -> "${first.longLabel()} ${start.format(hm)} → ${last.longLabel()} ${end.format(hm)}$suffix"
+        else -> "${first.longLabel()} · ${start.format(hm)} – ${end.format(hm)}$suffix"
     }
 }
 
 /** Dos líneas cortas para la columna de hora de la línea de tiempo, según el día [day] que se está viendo. */
 internal fun timelineLabels(event: Event, day: LocalDate?, zone: ZoneId = ZoneId.systemDefault()): Pair<String, String> {
-    val start = Instant.ofEpochMilli(event.startMillis).atZone(zone).toLocalTime().format(hm)
-    val end = Instant.ofEpochMilli(event.endTimeMillis).atZone(zone).toLocalTime().format(hm)
+    // Las horas, en la del evento si va en otra zona (dónde, se dice en la línea de debajo del título).
+    val shown = com.wakeagenda.app.domain.model.EventTime.displayZone(event, zone)
+    val start = Instant.ofEpochMilli(event.startMillis).atZone(shown).toLocalTime().format(hm)
+    val end = Instant.ofEpochMilli(event.endTimeMillis).atZone(shown).toLocalTime().format(hm)
     val first = event.startDate(zone)
     val total = event.dayCount(zone)
     if (total <= 1) {

@@ -555,7 +555,9 @@ private fun DetailCell(
         }
         shown.forEach { event ->
             val accent = event.accentColor()
-            val time = java.time.Instant.ofEpochMilli(event.startMillis).atZone(zone).toLocalTime().format(detailTime)
+            // En la hora local del evento si va en otra zona (un vuelo desde Tenerife: 16:20, no 17:20).
+            val time = java.time.Instant.ofEpochMilli(event.startMillis)
+                .atZone(com.wakeagenda.app.domain.model.EventTime.displayZone(event, zone)).toLocalTime().format(detailTime)
             Row(
                 Modifier
                     .padding(top = 3.dp)

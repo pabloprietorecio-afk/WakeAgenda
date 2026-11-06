@@ -80,6 +80,7 @@ class DeviceCalendarSource @Inject constructor(@ApplicationContext private val c
             CalendarContract.Instances.EVENT_LOCATION,
             CalendarContract.Instances.DESCRIPTION,
             CalendarContract.Instances.END,
+            CalendarContract.Instances.EVENT_TIMEZONE,
         )
         val ids = calendarIds.toList()
         val selection = "${CalendarContract.Instances.CALENDAR_ID} IN (${ids.joinToString(",") { "?" }})"
@@ -87,7 +88,12 @@ class DeviceCalendarSource @Inject constructor(@ApplicationContext private val c
         val rows = context.contentResolver.query(uri, projection, selection, args, "${CalendarContract.Instances.BEGIN} ASC")?.use { c ->
             buildList {
                 while (c.moveToNext()) {
-                    add(RawInstance(c.getLong(0), c.getString(1), c.getLong(2), c.getInt(3) == 1, c.getString(4), c.getString(5), endMillis = c.getLong(6)))
+                    add(
+                        RawInstance(
+                            c.getLong(0), c.getString(1), c.getLong(2), c.getInt(3) == 1, c.getString(4), c.getString(5),
+                            endMillis = c.getLong(6), timeZone = c.getString(7),
+                        ),
+                    )
                 }
             }
         }.orEmpty()
@@ -114,6 +120,7 @@ class DeviceCalendarSource @Inject constructor(@ApplicationContext private val c
             CalendarContract.Events.DURATION,
             CalendarContract.Events.EXDATE,
             CalendarContract.Events._SYNC_ID,
+            CalendarContract.Events.EVENT_TIMEZONE,
         )
         val ids = calendarIds.toList()
         val selection = "${CalendarContract.Events.CALENDAR_ID} IN (${ids.joinToString(",") { "?" }}) AND " +
@@ -130,6 +137,7 @@ class DeviceCalendarSource @Inject constructor(@ApplicationContext private val c
                         eventId = c.getLong(0), title = c.getString(1), beginMillis = c.getLong(2), allDay = c.getInt(3) == 1,
                         location = c.getString(4), description = c.getString(5), rrule = rule,
                         durationMillis = CalendarImport.parseDurationMillis(c.getString(7)), exdate = c.getString(8),
+                        timeZone = c.getString(10),
                     ),
                     c.getString(9),
                 )

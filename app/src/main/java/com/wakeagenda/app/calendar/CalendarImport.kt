@@ -29,6 +29,8 @@ data class RawInstance(
     val reminderMinutes: List<Int> = emptyList(),
     /** Fin de esta ocurrencia (ms); 0 = no consta. En eventos de «todo el día» no se usa. */
     val endMillis: Long = 0L,
+    /** Zona horaria del evento en el calendario (IANA); null = no consta. */
+    val timeZone: String? = null,
 )
 
 /**
@@ -49,6 +51,8 @@ data class RawSeries(
     val exdate: String? = null,
     val exceptionTimes: List<Long> = emptyList(),
     val reminderMinutes: List<Int> = emptyList(),
+    /** Zona horaria del evento en el calendario (IANA); null = no consta. */
+    val timeZone: String? = null,
 )
 
 /** Repetición de un evento de WakeAgenda: unidad, «cada N» y último día (epoch day) o null. */
@@ -193,7 +197,18 @@ object CalendarImport {
         },
         allDay = raw.allDay,
         externalId = externalId(raw),
+        timeZone = eventZone(raw.timeZone, raw.allDay),
     )
+
+    /**
+     * La zona del evento tal como viene del calendario, si sirve: válida y no en uno de «todo el día» (esos van por
+     * fechas, sin hora, y Android los guarda en UTC).
+     */
+    fun eventZone(timeZone: String?, allDay: Boolean): String? {
+        if (allDay) return null
+        val id = timeZone?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        return runCatching { ZoneId.of(id).id }.getOrNull()
+    }
 
     // ── Eventos que se repiten ───────────────────────────────────────────────────────────────────────────────────
 
@@ -320,6 +335,7 @@ object CalendarImport {
             repeatUntilEpochDay = rule.untilEpochDay,
             excludedDays = parseExdates(raw.exdate, zone, raw.allDay) + exceptionDays,
             externalId = seriesExternalId(raw.eventId),
+            timeZone = eventZone(raw.timeZone, raw.allDay),
         ).withSaneEnd()
     }
 
@@ -376,6 +392,7 @@ object CalendarImport {
                 reminders = new.reminders,
                 endMillis = new.endMillis,
                 allDay = new.allDay,
+                timeZone = new.timeZone,
                 repeat = new.repeat,
                 repeatEvery = new.repeatEvery,
                 repeatUntilEpochDay = new.repeatUntilEpochDay,
