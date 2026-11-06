@@ -97,8 +97,8 @@ object DaySummaryItems {
 }
 
 /**
- * Aviso «Hoy» en el panel de notificaciones: las alarmas que aún van a sonar hoy y los eventos de hoy, con el diseño de
- * los avisos de WakeAgenda. Silencioso; se puede quitar deslizando y vuelve al día siguiente o si se añade o cambia
+ * Aviso «Hoy» en el panel de notificaciones: las alarmas que aún van a sonar hoy y los eventos de hoy, con el diseño
+ * naranja degradado de los avisos de WakeAgenda. Silencioso; se puede quitar deslizando y vuelve al día siguiente o si se añade o cambia
  * algo de hoy. Sin nada para hoy, no se muestra.
  *
  * Se actualiza solo: al cambiar alarmas o agenda (mientras la app está en memoria), al pasar cada alarma o terminar
@@ -200,10 +200,12 @@ class DailySummary @Inject constructor(
     }
 
     private fun notification(title: String, lines: List<String>): android.app.Notification {
-        val shown = if (lines.size > MAX_LINES) {
-            val more = lines.size - (MAX_LINES - 1)
-            lines.take(MAX_LINES - 1) + tr("+$more más", "+$more more", "+$more de plus", "+$more weitere", "+$more altri")
-        } else lines
+        // El primero va como texto principal; al desplegar, la lista sigue con los demás (sin repetir el primero).
+        val rest = lines.drop(1)
+        val shown = if (rest.size > MAX_LINES) {
+            val more = rest.size - (MAX_LINES - 1)
+            rest.take(MAX_LINES - 1) + tr("+$more más", "+$more more", "+$more de plus", "+$more weitere", "+$more altri")
+        } else rest
         val open = PendingIntent.getActivity(
             context, REQUEST_OPEN, Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
@@ -226,7 +228,7 @@ class DailySummary @Inject constructor(
             .setDeleteIntent(dismissed)
             .let { builder ->
                 CustomNotificationViews.apply(
-                    builder, context, CustomNotificationViews.Look.EVENT,
+                    builder, context, CustomNotificationViews.Look.ALARM,
                     title = title,
                     text = lines.first(),
                     pill = tr("Ver", "View", "Voir", "Ansehen", "Vedi"),

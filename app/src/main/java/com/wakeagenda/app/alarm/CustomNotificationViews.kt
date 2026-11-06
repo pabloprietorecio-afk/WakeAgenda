@@ -43,6 +43,8 @@ object CustomNotificationViews {
             setTextViewText(R.id.notif_pill, pill)
             setTextColor(R.id.notif_pill, look.pillColor)
             if (big) setTextViewText(R.id.notif_detail, detail ?: "")
+            // Sin texto largo, la línea vacía no ocupa sitio.
+            if (big && detail.isNullOrEmpty()) setViewVisibility(R.id.notif_detail, android.view.View.GONE)
             if (big && detailMaxLines != null) setInt(R.id.notif_detail, "setMaxLines", detailMaxLines)
             if (chronometerBase != null) {
                 val base = if (countDown) chronometerBase else chronometerBase.coerceAtMost(SystemClock.elapsedRealtime())
