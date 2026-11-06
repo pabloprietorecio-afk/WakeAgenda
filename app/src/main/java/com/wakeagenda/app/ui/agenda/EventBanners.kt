@@ -142,9 +142,9 @@ internal fun whenLabel(event: Event, zone: ZoneId = ZoneId.systemDefault()): Str
 /** Dos líneas cortas para la columna de hora de la línea de tiempo, según el día [day] que se está viendo. */
 internal fun timelineLabels(event: Event, day: LocalDate?, zone: ZoneId = ZoneId.systemDefault()): Pair<String, String> {
     // Las horas, en la del evento si va en otra zona (dónde, se dice en la línea de debajo del título).
-    val shown = com.wakeagenda.app.domain.model.EventTime.displayZone(event, zone)
-    val start = Instant.ofEpochMilli(event.startMillis).atZone(shown).toLocalTime().format(hm)
-    val end = Instant.ofEpochMilli(event.endTimeMillis).atZone(shown).toLocalTime().format(hm)
+    val timeZone = com.wakeagenda.app.domain.model.EventTime.displayZone(event, zone)
+    val start = Instant.ofEpochMilli(event.startMillis).atZone(timeZone).toLocalTime().format(hm)
+    val end = Instant.ofEpochMilli(event.endTimeMillis).atZone(timeZone).toLocalTime().format(hm)
     val first = event.startDate(zone)
     val total = event.dayCount(zone)
     if (total <= 1) {
