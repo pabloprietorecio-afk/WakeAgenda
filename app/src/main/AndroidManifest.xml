@@ -63,6 +63,7 @@
         <!-- Pantalla de error de las versiones de prueba (ver CrashReporter); en su propio proceso. -->
         <activity
             android:name=".diagnostics.CrashActivity"
+            android:screenOrientation="portrait"
             android:exported="false"
             android:excludeFromRecents="true"
             android:process=":crash"
@@ -79,6 +80,7 @@
 
         <activity
             android:name=".agenda.EventPopupActivity"
+            android:screenOrientation="portrait"
             android:exported="false"
             android:excludeFromRecents="true"
             android:launchMode="singleInstance"
@@ -91,6 +93,7 @@
              taskAffinity vacío: al guardar o cancelar se vuelve a la app que lo pidió, no a WakeAgenda. -->
         <activity
             android:name=".agenda.ExternalEventActivity"
+            android:screenOrientation="portrait"
             android:exported="true"
             android:label="@string/app_name"
             android:taskAffinity=""
@@ -141,8 +144,14 @@
             android:name=".agenda.EventReminderReceiver"
             android:exported="false" />
 
+        <!-- Resumen del día en el panel de notificaciones: revisión programada y aviso de que se quitó. -->
+        <receiver
+            android:name=".agenda.DailySummaryReceiver"
+            android:exported="false" />
+
         <activity
             android:name=".agenda.EventSnoozeActivity"
+            android:screenOrientation="portrait"
             android:exported="false"
             android:excludeFromRecents="true"
             android:theme="@style/Theme.WakeAgenda" />

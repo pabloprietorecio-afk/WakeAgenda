@@ -79,6 +79,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ScreenRotation.follow(this)
         enableEdgeToEdge()
         handleEventIntent(intent)
         // En el primer arranque, lo primero que ve el usuario es la bienvenida (idioma y ajustes): el permiso de

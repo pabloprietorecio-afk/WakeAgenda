@@ -48,6 +48,12 @@ class AlarmService : Service() {
     private var wakeLock: PowerManager.WakeLock? = null
     private var currentAlarmId: Long = -1L
     private var timeoutRunnable: Runnable? = null
+    /** Comprueba, poco después de sonar, si la pantalla del reto llegó a abrirse (ver [startRinging]). */
+    private var headsUpCheck: Runnable? = null
+    /** El aviso principal va por el canal de prioridad alta aunque haya permiso de superposición. */
+    private var forceHeadsUp = false
+    /** Título del aviso de la alarma que suena (para volver a publicarlo). */
+    private var currentLabel = ""
     private var startedAtMillis = 0L
 
     // Botón de encendido: si se pulsa mientras suena (la pantalla se apaga), la alarma se suspende.
@@ -105,6 +111,9 @@ class AlarmService : Service() {
         // bloqueo de CPU) y la radio del resumen matutino se cierran antes de empezar.
         timeoutRunnable?.let(handler::removeCallbacks)
         timeoutRunnable = null
+        headsUpCheck?.let(handler::removeCallbacks)
+        headsUpCheck = null
+        forceHeadsUp = false
         soundPlayer.stop()
         getSystemService(VibratorManager::class.java).defaultVibrator.cancel()
         wakeLock?.takeIf { it.isHeld }?.release()
@@ -120,13 +129,16 @@ class AlarmService : Service() {
             screenOffRegistered = true
         }
         RingingState.set(alarmId)
+        currentLabel = if (AlarmConstants.isTimerAlarm(alarmId)) TimerManager.title() else ""
+        // Primero el aviso del reloj y después el principal: si los dos salen flotando, el último que llega (el naranja
+        // de WakeAgenda) es el que se queda arriba, en vez del del reloj.
+        postWatchNotification(alarmId, label = currentLabel)
         startForeground(
             AlarmConstants.NOTIFICATION_ID_RING,
-            buildNotification(alarmId, label = if (AlarmConstants.isTimerAlarm(alarmId)) TimerManager.title() else ""),
+            buildNotification(alarmId, label = currentLabel),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK,
         )
         acquireWakeLock()
-        postWatchNotification(alarmId, label = if (AlarmConstants.isTimerAlarm(alarmId)) TimerManager.title() else "")
 
         // Con «Mostrar sobre otras apps» la pantalla del reto se abre ya, aunque la app esté cerrada.
         if (android.provider.Settings.canDrawOverlays(this)) {
@@ -150,9 +162,10 @@ class AlarmService : Service() {
             // Si mientras se cargaba la alarma ya se suspendió o paró, no se vuelve a publicar el aviso ni a sonar.
             if (currentAlarmId != alarmId) return@launch
             if (alarm != null || isEvent || isTimer) {
+                currentLabel = label
+                postWatchNotification(alarmId, label)
                 getSystemService(android.app.NotificationManager::class.java)
                     .notify(AlarmConstants.NOTIFICATION_ID_RING, buildNotification(alarmId, label))
-                postWatchNotification(alarmId, label)
             }
             // Si el usuario ya pulsó el altavoz mientras se cargaba la alarma, no debe empezar a sonar después.
             if (!RingingState.muted.value) {
@@ -160,6 +173,20 @@ class AlarmService : Service() {
                 vibrate(alarm?.vibrate ?: true)
             }
         }
+
+        // Con «Mostrar sobre otras apps» el aviso naranja va por el canal discreto porque la pantalla del reto se abre
+        // sola. Si al poco no se ha abierto (el sistema o la capa del fabricante lo impiden, p. ej. con el móvil en uso),
+        // se vuelve a publicar por el canal de prioridad alta para que salga flotando el aviso de WakeAgenda.
+        headsUpCheck = Runnable {
+            headsUpCheck = null
+            if (currentAlarmId == alarmId && !forceHeadsUp && !AlarmActivity.visible &&
+                android.provider.Settings.canDrawOverlays(this)
+            ) {
+                forceHeadsUp = true
+                getSystemService(android.app.NotificationManager::class.java)
+                    .notify(AlarmConstants.NOTIFICATION_ID_RING, buildNotification(alarmId, currentLabel))
+            }
+        }.also { handler.postDelayed(it, AlarmConstants.HEADS_UP_CHECK_MILLIS) }
 
         // Si nadie interactúa, suspendemos para que vuelva a sonar en 3 minutos.
         timeoutRunnable = Runnable {
@@ -208,7 +235,8 @@ class AlarmService : Service() {
         )
         // Con «Mostrar sobre otras apps» la pantalla del reto se abre sola: el aviso va por un canal discreto
         // para que no salga la ventana flotante encima de la hora. Sin ese permiso se usa el de máxima prioridad.
-        val overlay = android.provider.Settings.canDrawOverlays(this)
+        // Si la pantalla del reto no llegó a abrirse ([forceHeadsUp]), también con el permiso va por el canal alto.
+        val overlay = android.provider.Settings.canDrawOverlays(this) && !forceHeadsUp
         return NotificationCompat.Builder(this, if (overlay) AlarmConstants.CHANNEL_ALARMS_QUIET else AlarmConstants.CHANNEL_ALARMS)
             .setSmallIcon(R.drawable.ic_stat_wakeagenda)
             .setContentTitle(label.ifBlank { tr("Alarma", "Alarm", "Alarme", "Wecker", "Sveglia") })
@@ -354,6 +382,9 @@ class AlarmService : Service() {
         }
         timeoutRunnable?.let(handler::removeCallbacks)
         timeoutRunnable = null
+        headsUpCheck?.let(handler::removeCallbacks)
+        headsUpCheck = null
+        forceHeadsUp = false
         soundPlayer.stop()
         getSystemService(VibratorManager::class.java).defaultVibrator.cancel()
         wakeLock?.takeIf { it.isHeld }?.release()

@@ -50,7 +50,10 @@ class AlarmSchedulerImpl @Inject constructor(
         context.getSystemService(android.app.NotificationManager::class.java).cancel(AlarmConstants.NOTIFICATION_ID_SNOOZED)
     }
 
-    /** «Alarma suspendida hasta las HH:mm»: aviso silencioso y fijo con el icono de WakeAgenda en la barra de estado. */
+    /**
+     * «Alarma suspendida hasta las HH:mm»: aviso silencioso y fijo con el icono de WakeAgenda en la barra de estado, con
+     * el diseño propio de los avisos de la alarma (naranja) y la cuenta atrás hasta que vuelve a sonar.
+     */
     private fun postSnoozedNotification(triggerAt: Long) {
         val time = java.time.Instant.ofEpochMilli(triggerAt).atZone(java.time.ZoneId.systemDefault())
             .format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
@@ -65,6 +68,23 @@ class AlarmSchedulerImpl @Inject constructor(
             .setWhen(triggerAt)
             .setShowWhen(true)
             .setContentIntent(showAppIntent())
+            .let { builder ->
+                CustomNotificationViews.apply(
+                    builder, context, CustomNotificationViews.Look.ALARM,
+                    title = "💤 " + tr("Alarma suspendida", "Alarm snoozed", "Alarme suspendue", "Wecker pausiert", "Sveglia sospesa"),
+                    text = tr("Vuelve a sonar a las $time", "Rings again at $time", "Sonne à nouveau à $time", "Klingelt wieder um $time", "Suona di nuovo alle $time"),
+                    pill = time,
+                    detail = tr(
+                        "Para apagarla tendrás que responder a las preguntas cuando vuelva a sonar.",
+                        "To turn it off you’ll answer the questions when it rings again.",
+                        "Pour l’éteindre, tu répondras aux questions quand elle sonnera à nouveau.",
+                        "Zum Ausschalten beantwortest du die Fragen, wenn er wieder klingelt.",
+                        "Per spegnerla risponderai alle domande quando suonerà di nuovo.",
+                    ),
+                    chronometerBase = android.os.SystemClock.elapsedRealtime() + (triggerAt - System.currentTimeMillis()),
+                    countDown = true,
+                )
+            }
             .build()
         context.getSystemService(android.app.NotificationManager::class.java).notify(AlarmConstants.NOTIFICATION_ID_SNOOZED, notification)
     }

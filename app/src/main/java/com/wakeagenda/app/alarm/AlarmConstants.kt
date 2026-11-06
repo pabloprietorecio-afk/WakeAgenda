@@ -19,6 +19,9 @@ object AlarmConstants {
     const val NOTIFICATION_ID_SNOOZED = 4003
     /** «Alarma sin apagar»: la alarma se rindió al pasar el tope de insistencia. */
     const val NOTIFICATION_ID_MISSED = 4004
+    /** Resumen del día (alarmas y eventos de hoy) en el panel de notificaciones. */
+    const val NOTIFICATION_ID_DAY_SUMMARY = 4005
+    const val CHANNEL_DAY_SUMMARY = "wakeagenda_day_summary"
 
     const val ACTION_FIRE = "com.wakeagenda.app.action.FIRE"
     const val ACTION_START = "com.wakeagenda.app.action.START_RING"
@@ -52,6 +55,9 @@ object AlarmConstants {
 
     /** Si nadie interactúa, tras este tiempo la alarma se suspende automáticamente. */
     const val MAX_RING_MILLIS = 15 * 60 * 1000L
+
+    /** Margen para que la pantalla del reto se abra sola antes de sacar flotando el aviso de la alarma. */
+    const val HEADS_UP_CHECK_MILLIS = 2_000L
 
     const val NOTIFICATION_ID_RING = 4001
 

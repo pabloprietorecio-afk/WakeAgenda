@@ -429,6 +429,14 @@ private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: 
     // En horizontal: ver la imagen entera (con franjas negras si hace falta) o llenar toda la pantalla recortando bordes.
     var fillScreen by rememberSaveable { mutableStateOf(false) }
 
+    // La app va en vertical; la TV a pantalla completa deja girar el móvil para verla en horizontal mientras está abierta.
+    DisposableEffect(Unit) {
+        com.wakeagenda.app.ScreenRotation.allow(true)
+        onDispose {
+            if (context.findActivity()?.isChangingConfigurations != true) com.wakeagenda.app.ScreenRotation.allow(false)
+        }
+    }
+
     // Si se para desde el aviso del sistema, se cierra el canal (al volver a la app ya no está abierto).
     LaunchedEffect(channel.name) {
         val start = TvPlayerHolder.closeRequests.value

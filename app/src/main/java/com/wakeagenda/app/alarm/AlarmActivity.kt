@@ -49,6 +49,7 @@ class AlarmActivity : ComponentActivity() {
         setShowWhenLocked(true)
         setTurnScreenOn(true)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        com.wakeagenda.app.ScreenRotation.follow(this)
         enableEdgeToEdge()
 
         // Sin salida con el botón/gesto atrás: hay que completar el reto o suspender.
@@ -197,6 +198,11 @@ class AlarmActivity : ComponentActivity() {
 
     private var resumedAt = 0L
 
+    override fun onStart() {
+        super.onStart()
+        visible = true
+    }
+
     override fun onResume() {
         super.onResume()
         resumedAt = android.os.SystemClock.elapsedRealtime()
@@ -211,6 +217,7 @@ class AlarmActivity : ComponentActivity() {
      */
     override fun onStop() {
         super.onStop()
+        visible = false
         if (isFinishing || isChangingConfigurations) return
         if (RingingState.alarmId.value == null || viewModel.state.value.briefing) return
         val interactive = (getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager).isInteractive
@@ -237,8 +244,13 @@ class AlarmActivity : ComponentActivity() {
         )
     }
 
-    private companion object {
+    companion object {
         /** Menos que esto en pantalla no cuenta como «salir» (arranques y bloqueos que parpadean al encender). */
-        const val MIN_SHOWN_MILLIS = 1_500L
+        private const val MIN_SHOWN_MILLIS = 1_500L
+
+        /** La pantalla del reto está a la vista (el servicio lo mira para decidir si saca flotando el aviso). */
+        @Volatile
+        var visible = false
+            private set
     }
 }

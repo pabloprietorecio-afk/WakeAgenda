@@ -16,6 +16,8 @@ import dagger.hilt.android.HiltAndroidApp
 @HiltAndroidApp
 class WakeAgendaApp : Application() {
 
+    @javax.inject.Inject lateinit var dailySummary: com.wakeagenda.app.agenda.DailySummary
+
     /** Lo primero que se ejecuta: así el aviso de errores (solo en pruebas) cubre también los fallos de arranque. */
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(LanguageManager.wrap(base))
@@ -26,6 +28,8 @@ class WakeAgendaApp : Application() {
         super.onCreate()
         createChannels()
         loadQuestionBank()
+        // Resumen del día en el panel de notificaciones (no en el proceso aparte de la pantalla de errores).
+        if (getProcessName() == packageName) dailySummary.start()
     }
 
     /**
@@ -98,6 +102,17 @@ class WakeAgendaApp : Application() {
                 enableVibration(true)
                 vibrationPattern = longArrayOf(0, 400, 200, 400)
                 lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+            },
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(
+                AlarmConstants.CHANNEL_DAY_SUMMARY,
+                tr("Resumen del día", "Today’s summary", "Résumé du jour", "Tagesübersicht", "Riepilogo del giorno"),
+                NotificationManager.IMPORTANCE_LOW,
+            ).apply {
+                setSound(null, null)
+                enableVibration(false)
+                setShowBadge(false)
             },
         )
         manager.deleteNotificationChannel("wakeagenda_events")

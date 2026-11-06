@@ -16,6 +16,7 @@ class BootReceiver : BroadcastReceiver() {
 
     @Inject lateinit var rescheduleAll: RescheduleAllUseCase
     @Inject lateinit var timer: TimerManager
+    @Inject lateinit var dailySummary: com.wakeagenda.app.agenda.DailySummary
 
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action
@@ -25,6 +26,7 @@ class BootReceiver : BroadcastReceiver() {
             try {
                 rescheduleAll()
                 timer.restore()
+                dailySummary.refresh()
             } finally {
                 pending.finish()
             }

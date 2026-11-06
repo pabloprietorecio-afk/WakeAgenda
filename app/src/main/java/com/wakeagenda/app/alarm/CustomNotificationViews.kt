@@ -20,7 +20,9 @@ object CustomNotificationViews {
 
     /**
      * @param chronometerBase instante (SystemClock.elapsedRealtime) desde el que cuenta el cronómetro; null = sin cronómetro.
+     *   Con [countDown], el instante al que llega la cuenta atrás.
      * @param detail texto largo, solo en la versión desplegada.
+     * @param detailMaxLines líneas como máximo del texto largo (listas, como el resumen del día).
      */
     fun apply(
         builder: NotificationCompat.Builder,
@@ -31,6 +33,8 @@ object CustomNotificationViews {
         pill: String,
         detail: String? = null,
         chronometerBase: Long? = null,
+        countDown: Boolean = false,
+        detailMaxLines: Int? = null,
     ): NotificationCompat.Builder {
         fun views(layout: Int, big: Boolean) = RemoteViews(context.packageName, layout).apply {
             setInt(R.id.notif_root, "setBackgroundResource", look.background)
@@ -39,8 +43,11 @@ object CustomNotificationViews {
             setTextViewText(R.id.notif_pill, pill)
             setTextColor(R.id.notif_pill, look.pillColor)
             if (big) setTextViewText(R.id.notif_detail, detail ?: "")
+            if (big && detailMaxLines != null) setInt(R.id.notif_detail, "setMaxLines", detailMaxLines)
             if (chronometerBase != null) {
-                setChronometer(R.id.notif_chrono, chronometerBase.coerceAtMost(SystemClock.elapsedRealtime()), null, true)
+                val base = if (countDown) chronometerBase else chronometerBase.coerceAtMost(SystemClock.elapsedRealtime())
+                setChronometer(R.id.notif_chrono, base, null, true)
+                setChronometerCountDown(R.id.notif_chrono, countDown)
             } else {
                 setViewVisibility(R.id.notif_chrono, android.view.View.GONE)
             }
