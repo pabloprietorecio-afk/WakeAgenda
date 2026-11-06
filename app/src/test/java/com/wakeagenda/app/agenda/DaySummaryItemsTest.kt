@@ -48,6 +48,15 @@ class DaySummaryItemsTest {
         val plan = DaySummaryItems.build(emptyList(), listOf(later, ongoing, ended, tomorrow), now)
         assertEquals(listOf("Reunión", "Dentista"), plan.items.map { it.title })
         assertFalse(plan.items.any { it.isAlarm })
+        // Para abrir la app justo en ese evento al tocarlo.
+        assertEquals(listOf(2L, 1L), plan.items.map { it.eventId })
+        assertEquals(ms(6, 10, 0), plan.items[1].occurrenceMillis)
+    }
+
+    @Test
+    fun alarmsDoNotPointToAnEvent() {
+        val plan = DaySummaryItems.build(listOf(Alarm(id = 7, hour = 9, minute = 30)), emptyList(), now)
+        assertEquals(null, plan.items.single().eventId)
     }
 
     @Test

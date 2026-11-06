@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import com.wakeagenda.app.MainActivity
 import com.wakeagenda.app.R
@@ -48,6 +49,9 @@ data class DayItem(
     val atMillis: Long,
     /** Cuándo deja de mostrarse: al sonar la alarma o al terminar el evento. */
     val untilMillis: Long,
+    /** Solo eventos: cuál y qué ocurrencia, para abrir la app justo en él al tocarlo. */
+    val eventId: Long? = null,
+    val occurrenceMillis: Long = 0L,
 )
 
 /** Lo que muestra el resumen y cuándo hay que revisarlo (lo primero que pasa o, si nada, la medianoche). */
@@ -86,6 +90,8 @@ object DaySummaryItems {
                 allDay = wholeDay,
                 atMillis = if (wholeDay) dayStart else event.startMillis,
                 untilMillis = until,
+                eventId = event.id,
+                occurrenceMillis = event.startMillis,
             )
         }
         val items = (alarmItems + eventItems).sortedWith(
@@ -160,7 +166,7 @@ class DailySummary @Inject constructor(
         val lines = plan.items.map(::line)
         val content = title + "\n" + lines.joinToString("\n")
         if (content == lastPosted) return@withLock
-        manager.notify(AlarmConstants.NOTIFICATION_ID_DAY_SUMMARY, notification(title, lines))
+        manager.notify(AlarmConstants.NOTIFICATION_ID_DAY_SUMMARY, notification(title, plan.items, lines))
         lastPosted = content
         prefs.edit()
             .putLong(KEY_SHOWN_DAY, today)
@@ -194,12 +200,8 @@ class DailySummary @Inject constructor(
         return "${if (item.isAlarm) "⏰" else "📅"} $time · $name"
     }
 
-    private fun notification(title: String, lines: List<String>): android.app.Notification {
-        // Plegado: todos seguidos en el texto (caben los que caben). Desplegado: la lista, uno por línea, sin ese texto.
-        val shown = if (lines.size > MAX_LINES) {
-            val more = lines.size - (MAX_LINES - 1)
-            lines.take(MAX_LINES - 1) + tr("+$more más", "+$more more", "+$more de plus", "+$more weitere", "+$more altri")
-        } else lines
+    private fun notification(title: String, items: List<DayItem>, lines: List<String>): android.app.Notification {
+        // Plegado: todos seguidos en el texto (caben los que caben). Desplegado: una fila tocable por elemento.
         val compact = lines.joinToString("   ")
         val open = PendingIntent.getActivity(
             context, REQUEST_OPEN, Intent(context, MainActivity::class.java),
@@ -227,13 +229,46 @@ class DailySummary @Inject constructor(
                     title = title,
                     text = compact,
                     pill = tr("Ver", "View", "Voir", "Ansehen", "Vedi"),
-                    detail = shown.joinToString("\n"),
-                    detailMaxLines = MAX_LINES,
-                    textWhenExpanded = false,
                 )
             }
+            .setCustomBigContentView(expanded(title, items, lines, open))
             .build()
     }
+
+    /**
+     * Vista desplegada: una fila por alarma o evento. Tocar un evento abre la app en ese evento (la misma ocurrencia);
+     * tocar una alarma, o «+N más», abre la app.
+     */
+    private fun expanded(title: String, items: List<DayItem>, lines: List<String>, open: PendingIntent): RemoteViews {
+        val views = RemoteViews(context.packageName, R.layout.notification_day_summary_big).apply {
+            setInt(R.id.notif_root, "setBackgroundResource", CustomNotificationViews.Look.ALARM.background)
+            setTextViewText(R.id.notif_title, title)
+            setTextViewText(R.id.notif_pill, tr("Ver", "View", "Voir", "Ansehen", "Vedi"))
+            setTextColor(R.id.notif_pill, CustomNotificationViews.Look.ALARM.pillColor)
+        }
+        val visible = if (items.size > MAX_LINES) MAX_LINES - 1 else items.size
+        items.take(visible).forEachIndexed { index, item ->
+            val eventId = item.eventId
+            val tap = if (eventId != null) {
+                PendingIntent.getActivity(
+                    context, REQUEST_ROW_BASE + index, openEventIntent(context, eventId, item.occurrenceMillis),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                )
+            } else open
+            views.addView(R.id.notif_rows, row(if (eventId != null) "${lines[index]}  ›" else lines[index], tap))
+        }
+        if (items.size > visible) {
+            val more = items.size - visible
+            views.addView(R.id.notif_rows, row(tr("+$more más", "+$more more", "+$more de plus", "+$more weitere", "+$more altri"), open))
+        }
+        return views
+    }
+
+    private fun row(text: String, tap: PendingIntent) =
+        RemoteViews(context.packageName, R.layout.notification_day_row).apply {
+            setTextViewText(R.id.notif_row_text, text)
+            setOnClickPendingIntent(R.id.notif_row_text, tap)
+        }
 
     /** Próxima revisión: alarma aproximada (no necesita permiso de alarma exacta; puede retrasarse unos minutos). */
     private fun scheduleNext(atMillis: Long) {
@@ -261,6 +296,8 @@ class DailySummary @Inject constructor(
         private const val REQUEST_OPEN = 4_105
         private const val REQUEST_DISMISSED = 4_106
         private const val REQUEST_REFRESH = 4_107
+        /** Filas del resumen desplegado: 4_110, 4_111… (una por fila visible). */
+        private const val REQUEST_ROW_BASE = 4_110
 
         /** Líneas de la lista desplegada; si hay más, la última dice cuántas faltan. */
         private const val MAX_LINES = 8

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Una alarma o un evento del resumen del día; al tocarla se abre la app (en el evento, si es un evento). -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/notif_row_text"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:ellipsize="end"
+    android:maxLines="2"
+    android:paddingVertical="4dp"
+    android:textColor="#F2FFFFFF"
+    android:textSize="14sp" />
