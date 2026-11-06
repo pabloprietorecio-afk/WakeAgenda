@@ -228,7 +228,8 @@ class DailySummary @Inject constructor(
                     builder, context, CustomNotificationViews.Look.ALARM,
                     title = title,
                     text = compact,
-                    pill = tr("Ver", "View", "Voir", "Ansehen", "Vedi"),
+                    // Sin botón «Ver»: con él no cabía el título («Hoy · ⏰ 1 · 📅 2»). Tocar el aviso abre la app igual.
+                    pill = null,
                 )
             }
             .setCustomBigContentView(expanded(title, items, lines, open))
@@ -243,8 +244,6 @@ class DailySummary @Inject constructor(
         val views = RemoteViews(context.packageName, R.layout.notification_day_summary_big).apply {
             setInt(R.id.notif_root, "setBackgroundResource", CustomNotificationViews.Look.ALARM.background)
             setTextViewText(R.id.notif_title, title)
-            setTextViewText(R.id.notif_pill, tr("Ver", "View", "Voir", "Ansehen", "Vedi"))
-            setTextColor(R.id.notif_pill, CustomNotificationViews.Look.ALARM.pillColor)
         }
         val visible = if (items.size > MAX_LINES) MAX_LINES - 1 else items.size
         items.take(visible).forEachIndexed { index, item ->

@@ -29,7 +29,7 @@ object CustomNotificationViews {
         look: Look,
         title: String,
         text: String,
-        pill: String,
+        pill: String?,
         detail: String? = null,
         chronometerBase: Long? = null,
         countDown: Boolean = false,
@@ -38,8 +38,13 @@ object CustomNotificationViews {
             setInt(R.id.notif_root, "setBackgroundResource", look.background)
             setTextViewText(R.id.notif_title, title)
             setTextViewText(R.id.notif_text, text)
-            setTextViewText(R.id.notif_pill, pill)
-            setTextColor(R.id.notif_pill, look.pillColor)
+            // Sin botón (p. ej. el resumen del día), el texto aprovecha ese ancho.
+            if (pill != null) {
+                setTextViewText(R.id.notif_pill, pill)
+                setTextColor(R.id.notif_pill, look.pillColor)
+            } else {
+                setViewVisibility(R.id.notif_pill, android.view.View.GONE)
+            }
             if (big) setTextViewText(R.id.notif_detail, detail ?: "")
             // Sin texto largo, la línea vacía no ocupa sitio.
             if (big && detail.isNullOrEmpty()) setViewVisibility(R.id.notif_detail, android.view.View.GONE)
