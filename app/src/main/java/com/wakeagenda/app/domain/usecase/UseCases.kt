@@ -92,6 +92,7 @@ class SaveEventUseCase @Inject constructor(
             excludedDays = if (sameSeries) previous!!.excludedDays else emptySet(),
             // La pantalla de edición no la cambia: se conserva la del calendario original.
             timeZone = event.timeZone ?: previous?.timeZone,
+            endTimeZone = event.endTimeZone ?: previous?.endTimeZone,
         )
         if (calendarIds == null || base.externalId != null) {
             val id = repository.upsert(base)

@@ -31,6 +31,8 @@ data class RawInstance(
     val endMillis: Long = 0L,
     /** Zona horaria del evento en el calendario (IANA); null = no consta. */
     val timeZone: String? = null,
+    /** Zona horaria del fin, si el calendario la trae (la de llegada de un vuelo). */
+    val endTimeZone: String? = null,
 )
 
 /**
@@ -53,6 +55,8 @@ data class RawSeries(
     val reminderMinutes: List<Int> = emptyList(),
     /** Zona horaria del evento en el calendario (IANA); null = no consta. */
     val timeZone: String? = null,
+    /** Zona horaria del fin, si el calendario la trae (la de llegada de un vuelo). */
+    val endTimeZone: String? = null,
 )
 
 /** Repetición de un evento de WakeAgenda: unidad, «cada N» y último día (epoch day) o null. */
@@ -198,7 +202,14 @@ object CalendarImport {
         allDay = raw.allDay,
         externalId = externalId(raw),
         timeZone = eventZone(raw.timeZone, raw.allDay),
+        endTimeZone = endZone(raw.timeZone, raw.endTimeZone, raw.allDay),
     )
+
+    /** La zona del fin solo si es válida y distinta de la del inicio (si no, sobra: el fin va en la del inicio). */
+    fun endZone(timeZone: String?, endTimeZone: String?, allDay: Boolean): String? {
+        val end = eventZone(endTimeZone, allDay) ?: return null
+        return end.takeIf { it != eventZone(timeZone, allDay) }
+    }
 
     /**
      * La zona del evento tal como viene del calendario, si sirve: válida y no en uno de «todo el día» (esos van por
@@ -336,6 +347,7 @@ object CalendarImport {
             excludedDays = parseExdates(raw.exdate, zone, raw.allDay) + exceptionDays,
             externalId = seriesExternalId(raw.eventId),
             timeZone = eventZone(raw.timeZone, raw.allDay),
+            endTimeZone = endZone(raw.timeZone, raw.endTimeZone, raw.allDay),
         ).withSaneEnd()
     }
 
@@ -393,6 +405,7 @@ object CalendarImport {
                 endMillis = new.endMillis,
                 allDay = new.allDay,
                 timeZone = new.timeZone,
+                endTimeZone = new.endTimeZone,
                 repeat = new.repeat,
                 repeatEvery = new.repeatEvery,
                 repeatUntilEpochDay = new.repeatUntilEpochDay,

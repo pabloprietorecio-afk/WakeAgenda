@@ -215,6 +215,7 @@ data class EventEditState(
     val imported: Boolean = false,
     /** Zona del evento en su calendario original (se conserva al guardar); null = la del móvil. */
     val timeZone: String? = null,
+    val endTimeZone: String? = null,
 ) {
     val isNew: Boolean get() = id == 0L
 
@@ -519,6 +520,7 @@ class EventEditViewModel @Inject constructor(
                     repeatUntil = event.repeatUntilEpochDay?.let(LocalDate::ofEpochDay),
                     imported = event.externalId != null,
                     timeZone = event.timeZone,
+                    endTimeZone = event.endTimeZone,
                     place = if (event.latitude != null && event.longitude != null) {
                         Place(event.location, "", "", event.latitude, event.longitude)
                     } else null,
@@ -657,6 +659,7 @@ class EventEditViewModel @Inject constructor(
                     repeatEvery = s.repeatEvery.coerceIn(1, Recurrence.MAX_EVERY),
                     repeatUntilEpochDay = if (s.repeat == EventRepeat.NONE) null else s.repeatUntil?.toEpochDay(),
                     timeZone = s.timeZone,
+                    endTimeZone = s.endTimeZone,
                 ),
                 calendarIds,
             )

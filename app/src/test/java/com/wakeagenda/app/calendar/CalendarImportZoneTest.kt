@@ -32,4 +32,14 @@ class CalendarImportZoneTest {
         assertEquals(9L, merged.id)
         assertEquals("Atlantic/Canary", merged.timeZone)
     }
+
+    @Test
+    fun endZoneIsKeptOnlyWhenDifferentFromTheStartZone() {
+        assertEquals("Europe/Madrid", CalendarImport.endZone("Atlantic/Canary", "Europe/Madrid", allDay = false))
+        assertNull(CalendarImport.endZone("Europe/Madrid", "Europe/Madrid", allDay = false))
+        assertNull(CalendarImport.endZone("Atlantic/Canary", null, allDay = false))
+        assertNull(CalendarImport.endZone("Atlantic/Canary", "Europe/Madrid", allDay = true))
+        val raw = RawInstance(3, "Vuelo", 1_794_154_800_000L, false, null, null, timeZone = "Atlantic/Canary", endTimeZone = "Europe/Madrid")
+        assertEquals("Europe/Madrid", CalendarImport.toEvent(raw, madrid).endTimeZone)
+    }
 }

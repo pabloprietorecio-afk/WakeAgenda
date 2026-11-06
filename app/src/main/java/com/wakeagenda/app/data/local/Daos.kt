@@ -60,7 +60,7 @@ interface AnswerDao {
     fun observeAll(): Flow<List<AnswerRecordEntity>>
 }
 
-@Database(entities = [AlarmEntity::class, EventEntity::class, AnswerRecordEntity::class], version = 11, exportSchema = true)
+@Database(entities = [AlarmEntity::class, EventEntity::class, AnswerRecordEntity::class], version = 12, exportSchema = true)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun alarmDao(): AlarmDao
     abstract fun eventDao(): EventDao
@@ -157,5 +157,12 @@ val MIGRATION_9_10 = object : androidx.room.migration.Migration(9, 10) {
 val MIGRATION_10_11 = object : androidx.room.migration.Migration(10, 11) {
     override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE events ADD COLUMN timeZone TEXT")
+    }
+}
+
+/** v11 -> v12: zona horaria del fin (la de llegada de un vuelo), si es otra que la del inicio. */
+val MIGRATION_11_12 = object : androidx.room.migration.Migration(11, 12) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE events ADD COLUMN endTimeZone TEXT")
     }
 }

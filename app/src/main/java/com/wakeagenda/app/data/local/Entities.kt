@@ -64,6 +64,8 @@ data class EventEntity(
     val colorArgb: Int? = null,
     /** Zona horaria del evento en su calendario original (v11); null = la del móvil. */
     val timeZone: String? = null,
+    /** Zona horaria del fin si es otra (v12; la llegada de un vuelo); null = la del inicio. */
+    val endTimeZone: String? = null,
 )
 
 fun parseMinutesList(text: String): List<Int> =
@@ -111,7 +113,7 @@ fun EventEntity.toDomain() = Event(
     repeat = runCatching { EventRepeat.valueOf(repeatUnit) }.getOrDefault(EventRepeat.NONE),
     repeatEvery = repeatEvery.coerceAtLeast(1), repeatUntilEpochDay = repeatUntilEpochDay,
     endMillis = endMillis, excludedDays = parseDaysSet(excludedDays), alarmReminder = alarmReminder,
-    allDay = allDay, colorArgb = colorArgb, timeZone = timeZone,
+    allDay = allDay, colorArgb = colorArgb, timeZone = timeZone, endTimeZone = endTimeZone,
 )
 
 fun Event.toEntity() = EventEntity(
@@ -130,4 +132,5 @@ fun Event.toEntity() = EventEntity(
     allDay = allDay,
     colorArgb = colorArgb,
     timeZone = timeZone,
+    endTimeZone = endTimeZone,
 )

@@ -31,11 +31,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.wakeagenda.app.calendar.AirportZones
 import com.wakeagenda.app.calendar.CalendarImport
 import com.wakeagenda.app.calendar.FlightInfo
 import com.wakeagenda.app.calendar.Flights
 import com.wakeagenda.app.calendar.GmailEvents
 import com.wakeagenda.app.domain.model.Event
+import com.wakeagenda.app.domain.model.EventTime
 import com.wakeagenda.app.domain.model.durationMillis
 import com.wakeagenda.app.i18n.tr
 import com.wakeagenda.app.ui.components.BigButton
@@ -154,16 +156,24 @@ object GoogleCalendarLink {
 
 /**
  * Resumen de un vuelo creado desde Gmail con lo que sí llega al móvil: compañía y número, origen → destino, salida,
- * llegada y duración. La llegada va en la hora del móvil (el evento no dice la zona horaria del destino).
+ * llegada y duración. Como en la tarjeta de embarque, la salida va en la hora del aeropuerto de origen y la llegada en
+ * la del destino («Sale 16:20 (Canarias) · llega 20:05 (Madrid)»). Google guarda estos eventos con la zona del
+ * calendario, así que la de cada aeropuerto se saca de su código o su ciudad ([AirportZones]); si no se sabe, la del
+ * fin o del inicio del evento y, en último caso, la del móvil.
  */
 @Composable
 private fun FlightSummary(event: Event, flight: FlightInfo, accent: Color) {
-    val zone = ZoneId.systemDefault()
-    val start = Instant.ofEpochMilli(event.startMillis).atZone(zone)
-    val end = Instant.ofEpochMilli(event.startMillis + event.durationMillis).atZone(zone)
+    val device = ZoneId.systemDefault()
+    val eventZone = event.timeZone?.let { runCatching { ZoneId.of(it) }.getOrNull() }
+    val eventEndZone = event.endTimeZone?.let { runCatching { ZoneId.of(it) }.getOrNull() }
+    val departureZone = AirportZones.zoneFor(flight.originCode, flight.originCity) ?: eventZone ?: device
+    // La zona de fin del evento, si Google la guardó, es la del aeropuerto de llegada; si no, por el nombre del destino.
+    val arrivalZone = eventEndZone ?: AirportZones.zoneFor(null, flight.destination) ?: departureZone
+    val start = Instant.ofEpochMilli(event.startMillis).atZone(departureZone)
+    val end = Instant.ofEpochMilli(event.startMillis + event.durationMillis).atZone(arrivalZone)
     val minutes = ((event.durationMillis + 30_000) / 60_000).toInt()
-    val zoneCity = zone.id.substringAfterLast('/').replace('_', ' ')
     val hm = { t: java.time.ZonedDateTime -> "%02d:%02d".format(t.hour, t.minute) }
+    val place = { zone: ZoneId -> " (" + EventTime.zoneLabel(zone) + ")" }
     val nextDay = end.toLocalDate().isAfter(start.toLocalDate())
     Column(
         Modifier
@@ -194,10 +204,14 @@ private fun FlightSummary(event: Event, flight: FlightInfo, accent: Color) {
             )
         }
         Text(
-            tr("Sale ", "Departs ", "Départ ", "Abflug ", "Partenza ") + hm(start) + " · " +
-                tr("llega ", "arrives ", "arrivée ", "Ankunft ", "arrivo ") + hm(end) +
+            tr("Sale ", "Departs ", "Départ ", "Abflug ", "Partenza ") + hm(start) + place(departureZone),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            tr("Llega ", "Arrives ", "Arrivée ", "Ankunft ", "Arrivo ") + hm(end) +
                 (if (nextDay) tr(" (+1 día)", " (+1 day)", " (+1 jour)", " (+1 Tag)", " (+1 giorno)") else "") +
-                " " + tr("hora de $zoneCity", "$zoneCity time", "heure de $zoneCity", "Zeit $zoneCity", "ora di $zoneCity"),
+                place(arrivalZone),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
         )

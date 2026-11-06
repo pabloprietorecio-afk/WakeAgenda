@@ -132,6 +132,11 @@ data class Event(
      * que un vuelo que sale de Tenerife a las 16:20 se vea a las 16:20 aunque el móvil esté en hora de Madrid.
      */
     val timeZone: String? = null,
+    /**
+     * Zona horaria del fin, si en el calendario es otra que la del inicio (un vuelo: la del aeropuerto de llegada);
+     * null = la misma que el inicio.
+     */
+    val endTimeZone: String? = null,
 )
 
 /** Hora a la que se coloca el inicio de un evento de todo el día (y los avisos se cuentan desde ella). */
