@@ -349,7 +349,7 @@ class AlarmService : Service() {
         stopRinging()
     }
 
-    /** «Alarma sin apagar»: aviso silencioso que queda hasta que el usuario lo descarta. */
+    /** «Alarma sin apagar»: aviso silencioso, con el diseño naranja de los avisos de la alarma, que queda hasta que el usuario lo descarta. */
     private fun postMissedNotification(sinceMillis: Long) {
         val time = java.time.Instant.ofEpochMilli(sinceMillis).atZone(java.time.ZoneId.systemDefault())
             .format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
@@ -357,20 +357,37 @@ class AlarmService : Service() {
             this, 0, Intent(this, com.wakeagenda.app.MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+        val title = tr("Alarma sin apagar", "Alarm not turned off", "Alarme non éteinte", "Wecker nicht ausgeschaltet", "Sveglia non spenta")
+        val text = tr(
+            "Sonó a las $time y se detuvo sola",
+            "It rang at $time and stopped by itself",
+            "Elle a sonné à $time et s’est arrêtée seule",
+            "Er klingelte um $time und hörte von selbst auf",
+            "Ha suonato alle $time e si è fermata da sola",
+        )
         val notification = NotificationCompat.Builder(this, AlarmConstants.CHANNEL_ALARMS_QUIET)
             .setSmallIcon(R.drawable.ic_stat_wakeagenda)
-            .setContentTitle(tr("Alarma sin apagar", "Alarm not turned off", "Alarme non éteinte", "Wecker nicht ausgeschaltet", "Sveglia non spenta"))
-            .setContentText(tr(
-                "Sonó a las $time y se detuvo sola",
-                "It rang at $time and stopped by itself",
-                "Elle a sonné à $time et s’est arrêtée seule",
-                "Er klingelte um $time und hörte von selbst auf",
-                "Ha suonato alle $time e si è fermata da sola",
-            ))
+            .setContentTitle(title)
+            .setContentText(text)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setAutoCancel(true)
             .setContentIntent(open)
+            .let { builder ->
+                CustomNotificationViews.apply(
+                    builder, this, CustomNotificationViews.Look.ALARM,
+                    title = "🔕 $title",
+                    text = text,
+                    pill = time,
+                    detail = tr(
+                        "Nadie respondió a las preguntas y dejó de sonar al llegar al tope de insistencia. No volverá a sonar hasta su próxima vez.",
+                        "Nobody answered the questions and it stopped at the ringing limit. It won’t ring again until its next time.",
+                        "Personne n’a répondu aux questions et elle s’est arrêtée à la limite d’insistance. Elle ne sonnera plus avant la prochaine fois.",
+                        "Niemand hat die Fragen beantwortet, und er hörte an der Klingelgrenze auf. Er klingelt erst beim nächsten Mal wieder.",
+                        "Nessuno ha risposto alle domande e si è fermata al limite di insistenza. Non suonerà più fino alla prossima volta.",
+                    ),
+                )
+            }
             .build()
         getSystemService(android.app.NotificationManager::class.java).notify(AlarmConstants.NOTIFICATION_ID_MISSED, notification)
     }
