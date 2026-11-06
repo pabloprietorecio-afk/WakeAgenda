@@ -173,15 +173,10 @@ class DailySummary @Inject constructor(
     private fun title(items: List<DayItem>): String {
         val alarms = items.count { it.isAlarm }
         val events = items.size - alarms
+        // Corto para que quepa en una línea junto al botón: «1 alarma · 1 evento» se cortaba y parecía que había uno solo.
         val parts = buildList {
-            if (alarms > 0) add(
-                if (alarms == 1) tr("1 alarma", "1 alarm", "1 alarme", "1 Wecker", "1 sveglia")
-                else tr("$alarms alarmas", "$alarms alarms", "$alarms alarmes", "$alarms Wecker", "$alarms sveglie"),
-            )
-            if (events > 0) add(
-                if (events == 1) tr("1 evento", "1 event", "1 événement", "1 Termin", "1 evento")
-                else tr("$events eventos", "$events events", "$events événements", "$events Termine", "$events eventi"),
-            )
+            if (alarms > 0) add("⏰ $alarms")
+            if (events > 0) add("📅 $events")
         }
         return (listOf(tr("Hoy", "Today", "Aujourd’hui", "Heute", "Oggi")) + parts).joinToString(" · ")
     }
@@ -200,12 +195,12 @@ class DailySummary @Inject constructor(
     }
 
     private fun notification(title: String, lines: List<String>): android.app.Notification {
-        // El primero va como texto principal; al desplegar, la lista sigue con los demás (sin repetir el primero).
-        val rest = lines.drop(1)
-        val shown = if (rest.size > MAX_LINES) {
-            val more = rest.size - (MAX_LINES - 1)
-            rest.take(MAX_LINES - 1) + tr("+$more más", "+$more more", "+$more de plus", "+$more weitere", "+$more altri")
-        } else rest
+        // Plegado: todos seguidos en el texto (caben los que caben). Desplegado: la lista, uno por línea, sin ese texto.
+        val shown = if (lines.size > MAX_LINES) {
+            val more = lines.size - (MAX_LINES - 1)
+            lines.take(MAX_LINES - 1) + tr("+$more más", "+$more more", "+$more de plus", "+$more weitere", "+$more altri")
+        } else lines
+        val compact = lines.joinToString("   ")
         val open = PendingIntent.getActivity(
             context, REQUEST_OPEN, Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
@@ -218,7 +213,7 @@ class DailySummary @Inject constructor(
         return NotificationCompat.Builder(context, AlarmConstants.CHANNEL_DAY_SUMMARY)
             .setSmallIcon(R.drawable.ic_stat_wakeagenda)
             .setContentTitle(title)
-            .setContentText(lines.first())
+            .setContentText(compact)
             .setCategory(NotificationCompat.CATEGORY_EVENT)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setSilent(true)
@@ -230,10 +225,11 @@ class DailySummary @Inject constructor(
                 CustomNotificationViews.apply(
                     builder, context, CustomNotificationViews.Look.ALARM,
                     title = title,
-                    text = lines.first(),
+                    text = compact,
                     pill = tr("Ver", "View", "Voir", "Ansehen", "Vedi"),
                     detail = shown.joinToString("\n"),
                     detailMaxLines = MAX_LINES,
+                    textWhenExpanded = false,
                 )
             }
             .build()
