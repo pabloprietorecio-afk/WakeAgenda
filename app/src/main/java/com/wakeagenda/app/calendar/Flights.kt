@@ -111,7 +111,7 @@ object AirportZones {
         "las palmas" to CANARY, "las palmas de gran canaria" to CANARY, "lanzarote" to CANARY, "arrecife" to CANARY,
         "fuerteventura" to CANARY, "la palma" to CANARY, "santa cruz de la palma" to CANARY, "el hierro" to CANARY,
         "la gomera" to CANARY, "santa cruz de tenerife" to CANARY, "canarias" to CANARY, "canary islands" to CANARY,
-        "barcelona" to MADRID, "malaga" to MADRID, "sevilla" to MADRID, "seville" to MADRID, "valencia" to MADRID,
+        "madrid" to MADRID, "barcelona" to MADRID, "malaga" to MADRID, "sevilla" to MADRID, "seville" to MADRID, "valencia" to MADRID,
         "bilbao" to MADRID, "palma" to MADRID, "palma de mallorca" to MADRID, "mallorca" to MADRID, "ibiza" to MADRID,
         "menorca" to MADRID, "alicante" to MADRID, "santiago de compostela" to MADRID, "asturias" to MADRID,
         "oviedo" to MADRID, "santander" to MADRID, "vigo" to MADRID, "a coruna" to MADRID, "la coruna" to MADRID,
