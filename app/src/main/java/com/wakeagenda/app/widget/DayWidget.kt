@@ -65,9 +65,9 @@ class DayWidget : GlanceAppWidget() {
     companion object {
         val MEDIUM = DpSize(250.dp, 110.dp)
         val LARGE = DpSize(250.dp, 250.dp)
-        /** Anchos de 320 dp o más: a la izquierda, la hora, la fecha y el tiempo en grande. */
-        val WIDE = DpSize(320.dp, 250.dp)
-        val WIDE_TALL = DpSize(320.dp, 340.dp)
+        /** Anchos de 320 dp o más: a la izquierda, la hora grande con el tiempo y la fecha debajo; a la derecha, botones, alarma y agenda. */
+        val WIDE = DpSize(320.dp, 150.dp)
+        val WIDE_TALL = DpSize(320.dp, 250.dp)
 
         /** true si hay al menos un widget «Mi día» en la pantalla de inicio (solo entonces se consulta el tiempo). */
         suspend fun isPlaced(context: Context): Boolean =
@@ -98,11 +98,11 @@ private fun DayContent(model: WidgetModel) {
     val events = model.plan.todayEvents
     val agenda = actionStartActivity(WidgetLinks.open(context, WidgetLinks.AGENDA))
 
-    if (large && size.width >= 320.dp) {
-        Row(modifier = GlanceModifier.widgetRoot(c.surface).clickable(agenda).padding(start = 14.dp, top = 12.dp, end = 12.dp, bottom = 14.dp)) {
-            WidePanel(model)
+    if (size.width >= 320.dp) {
+        Row(modifier = GlanceModifier.widgetRoot(c.surface).clickable(agenda).padding(start = 14.dp, top = 12.dp, end = 12.dp, bottom = 12.dp)) {
+            WideLeft(model)
             HSpace(12.dp)
-            WideAgenda(model, size, agenda)
+            WideRight(model, size, agenda)
         }
         return
     }
@@ -236,80 +236,132 @@ private fun RowScope.ActionButtons(model: WidgetModel, size: Dp, iconSize: Dp, s
     )
 }
 
-/** Panel izquierdo del widget ancho: hora, fecha, temperaturas de hoy en grande y la próxima alarma. */
+/** Izquierda del widget ancho: la hora grande y, debajo y más pequeños, el icono del tiempo con las temperaturas y la fecha. */
 @Composable
-private fun WidePanel(model: WidgetModel) {
+private fun WideLeft(model: WidgetModel) {
     val context = LocalContext.current
     val c = model.colors
     val weather = model.weather
     val clock = RemoteViews(context.packageName, R.layout.widget_clock).apply {
         setTextColor(R.id.widget_clock, c.onSurface.getColor(context).toArgb())
     }
-    Column(modifier = GlanceModifier.width(116.dp).fillMaxHeight()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            WidgetIcon(R.drawable.ic_widget_logo, c.accent, 18.dp)
-            HSpace(6.dp)
-            Label("WakeAgenda", c.onSurfaceSoft, 11.sp, bold = true)
-        }
-        VSpace(4.dp)
-        AndroidRemoteViews(clock, GlanceModifier.fillMaxWidth().height(50.dp))
-        Label(WidgetPlanner.headerDate(model.today), c.onSurface, 14.sp, bold = true)
+    Column(modifier = GlanceModifier.width(118.dp).fillMaxHeight()) {
         Spacer(modifier = GlanceModifier.defaultWeight())
+        AndroidRemoteViews(clock, GlanceModifier.fillMaxWidth().height(50.dp))
+        VSpace(2.dp)
         if (weather != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                WidgetIcon(WidgetWeatherIcons.icon(weather.code), c.sun, 24.dp)
-                HSpace(6.dp)
-                Label(WidgetWeatherIcons.label(weather.code), c.onSurfaceSoft, 11.5.sp, maxLines = 2)
+                WidgetIcon(WidgetWeatherIcons.icon(weather.code), c.sun, 18.dp)
+                HSpace(5.dp)
+                Label("${weather.maxC}°", c.onSurface, 14.sp, bold = true)
+                HSpace(4.dp)
+                Label("/ ${weather.minC}°", c.onSurfaceSoft, 13.sp)
             }
-            Label("${weather.maxC}°", c.onSurface, 38.sp)
-            Label("/ ${weather.minC}°", c.onSurfaceSoft, 22.sp)
-        } else {
-            Label(
-                tr("Elige tu ciudad en Ajustes", "Choose your city in Settings", "Choisis ta ville dans Réglages", "Wähle deine Stadt in Optionen", "Scegli la tua città in Opzioni", "設定で都市を選択"),
-                c.onSurfaceSoft, 12.sp, maxLines = 3,
-            )
         }
+        Label(WidgetPlanner.headerDate(model.today), c.onSurfaceSoft, 12.sp)
         Spacer(modifier = GlanceModifier.defaultWeight())
-        AlarmTile(model, GlanceModifier.fillMaxWidth(), wide = true)
     }
 }
 
-/** Panel derecho del widget ancho: botones, franja de radio/TV si suena, y la agenda de hoy. */
+/**
+ * Derecha del widget ancho: los cuatro botones y, debajo, la alarma y la agenda de hoy. Si suena la radio o la TV,
+ * entra la franja y alarma y agenda se hacen de una línea cada una, para que sigan a la vista.
+ */
 @Composable
-private fun RowScope.WideAgenda(model: WidgetModel, size: DpSize, agenda: Action) {
-    val c = model.colors
+private fun RowScope.WideRight(model: WidgetModel, size: DpSize, agenda: Action) {
     val events = model.plan.todayEvents
     val playback = model.playback
+    val dense = playback != null
     Column(modifier = GlanceModifier.defaultWeight().fillMaxHeight()) {
         Row(modifier = GlanceModifier.fillMaxWidth().height(40.dp), verticalAlignment = Alignment.CenterVertically) {
             ActionButtons(model, size = 40.dp, iconSize = 20.dp, spread = true)
         }
         VSpace(8.dp)
         if (playback != null) {
-            PlaybackStrip(model, playback, GlanceModifier.fillMaxWidth().height(42.dp), slim = true)
-            VSpace(8.dp)
+            PlaybackStrip(model, playback, GlanceModifier.fillMaxWidth().height(38.dp), slim = true)
+            VSpace(6.dp)
         }
-        Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Label(tr("Hoy", "Today", "Aujourd’hui", "Heute", "Oggi", "今日"), c.onSurface, 13.sp, bold = true, modifier = GlanceModifier.defaultWeight())
-            if (events.isNotEmpty()) Label(eventCount(events.size), c.onSurfaceSoft, 12.sp)
-        }
+        AlarmBar(model, if (dense) 28.dp else 38.dp, compact = dense)
         VSpace(6.dp)
-        if (events.isEmpty()) {
-            FreeDay(model, GlanceModifier.fillMaxWidth().defaultWeight())
+        Column(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
+            when {
+                dense -> {
+                    if (events.isEmpty()) EventLine(model, null, 28.dp, 0)
+                    else EventLine(model, events[0], 28.dp, events.size - 1)
+                }
+                events.isEmpty() -> FreeDay(model, GlanceModifier.fillMaxSize())
+                else -> {
+                    // Filas completas que caben según la altura del tamaño (42 dp + 6 de separación); con una sola, ocupa lo que quede.
+                    val rows = ((size.height.value - 24 - 48 - 44) / 48f).toInt().coerceIn(1, 4)
+                    if (rows == 1) {
+                        EventRow(model, events[0], null, GlanceModifier.defaultWeight(), more = events.size - 1)
+                    } else {
+                        val shown = if (events.size > rows) rows - 1 else events.size
+                        events.take(shown).forEachIndexed { index, event ->
+                            if (index > 0) VSpace(6.dp)
+                            EventRow(model, event, 42.dp)
+                        }
+                        if (events.size > shown) {
+                            VSpace(6.dp)
+                            MoreRow(model, events.size - shown, agenda)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Próxima alarma en una fila (o, sin alarmas, el acceso para crear una). */
+@Composable
+private fun AlarmBar(model: WidgetModel, height: Dp, compact: Boolean) {
+    val context = LocalContext.current
+    val c = model.colors
+    val alarm = model.plan.nextAlarm
+    val target = if (alarm != null) WidgetLinks.alarm(alarm.alarmId) else WidgetLinks.NEW_ALARM
+    Row(
+        modifier = GlanceModifier.fillMaxWidth().height(height).cornerRadius(14.dp).background(c.accentSoft)
+            .clickable(actionStartActivity(WidgetLinks.open(context, target))).padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (alarm == null) {
+            WidgetIcon(R.drawable.ic_widget_plus, c.accentText, 16.dp)
+            HSpace(6.dp)
+            Label(tr("Alarma", "Alarm", "Alarme", "Wecker", "Sveglia", "アラーム"), c.accentText, 13.sp, bold = true)
+            HSpace(8.dp)
+            Label(tr("Sin alarmas", "No alarms", "Aucune alarme", "Keine Wecker", "Nessuna sveglia", "アラームなし"), c.onSurfaceSoft, 12.sp)
         } else {
-            // Filas que caben (42 dp + 6 de separación), como mucho 4; si hay más, la última dice cuántas faltan.
-            val fixed = 12 + 14 + 40 + 8 + 16 + 6 + (if (playback != null) 50 else 0)
-            val rows = ((size.height.value - fixed) / 48f).toInt().coerceIn(1, 4)
-            val shown = if (events.size > rows) rows - 1 else events.size
-            Column(modifier = GlanceModifier.fillMaxWidth()) {
-                events.take(shown).forEachIndexed { index, event ->
-                    if (index > 0) VSpace(6.dp)
-                    EventRow(model, event, 42.dp)
-                }
-                if (events.size > shown) {
-                    if (shown > 0) VSpace(6.dp)
-                    MoreRow(model, events.size - shown, agenda)
-                }
+            WidgetIcon(R.drawable.ic_widget_alarm, c.accentText, 16.dp)
+            HSpace(6.dp)
+            Label(alarm.time, c.onSurface, if (compact) 16.sp else 22.sp, bold = true)
+            HSpace(8.dp)
+            Label(alarm.dayLabel, c.accentText, 12.sp, bold = true)
+        }
+    }
+}
+
+/** Evento en una sola línea («09:00  Reunión» y, si hay más, «+2»); sin evento, «Nada más hoy». */
+@Composable
+private fun EventLine(model: WidgetModel, event: WidgetEvent?, height: Dp, more: Int) {
+    val context = LocalContext.current
+    val c = model.colors
+    val open = if (event != null) actionStartActivity(WidgetLinks.event(context, event.eventId, event.occurrenceMillis))
+    else actionStartActivity(WidgetLinks.open(context, WidgetLinks.NEW_EVENT))
+    Row(
+        modifier = GlanceModifier.fillMaxWidth().height(height).cornerRadius(12.dp).background(c.tile).clickable(open).padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (event == null) {
+            Label(tr("Nada más hoy", "Nothing else today", "Rien d’autre aujourd’hui", "Heute nichts mehr", "Nient’altro oggi", "今日はもう予定なし"), c.onSurfaceSoft, 12.sp)
+        } else {
+            if (event.time.isNotBlank()) {
+                Label(event.time, c.onSurfaceSoft, 12.sp)
+                HSpace(8.dp)
+            }
+            Label(event.title, c.onSurface, 13.sp, bold = true, modifier = GlanceModifier.defaultWeight())
+            if (more > 0) {
+                HSpace(6.dp)
+                Label("+$more", c.accentText, 12.sp, bold = true)
             }
         }
     }
@@ -485,7 +537,7 @@ private fun WeatherTile(model: WidgetModel, modifier: GlanceModifier) {
 
 /** Un evento: icono de su categoría, título y «hora · lugar». */
 @Composable
-private fun EventRow(model: WidgetModel, event: WidgetEvent, height: Dp?, modifier: GlanceModifier = GlanceModifier) {
+private fun EventRow(model: WidgetModel, event: WidgetEvent, height: Dp?, modifier: GlanceModifier = GlanceModifier, more: Int = 0) {
     val context = LocalContext.current
     val c = model.colors
     val sized = if (height != null) modifier.fillMaxWidth().height(height) else modifier.fillMaxWidth()
@@ -507,6 +559,10 @@ private fun EventRow(model: WidgetModel, event: WidgetEvent, height: Dp?, modifi
         Column(modifier = GlanceModifier.defaultWeight()) {
             Label(event.title, c.onSurface, 13.sp, bold = true)
             Label(listOf(event.time, event.place).filter { it.isNotBlank() }.joinToString(" · "), c.onSurfaceSoft, 11.5.sp)
+        }
+        if (more > 0) {
+            HSpace(6.dp)
+            Label("+$more", c.accentText, 12.sp, bold = true)
         }
     }
 }
