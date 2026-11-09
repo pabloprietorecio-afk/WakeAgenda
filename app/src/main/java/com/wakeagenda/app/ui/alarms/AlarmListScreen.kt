@@ -479,7 +479,7 @@ private fun AlarmCard(
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha),
                 )
                 Text(
-                    "${alarm.label.ifBlank { tr("Alarma", "Alarm", "Alarme", "Wecker", "Sveglia") }} · ${alarm.repeatSummary()}",
+                    "${alarm.label.ifBlank { tr("Alarma", "Alarm", "Alarme", "Wecker", "Sveglia", "アラーム") }} · ${alarm.repeatSummary()}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha),
                     maxLines = 1,

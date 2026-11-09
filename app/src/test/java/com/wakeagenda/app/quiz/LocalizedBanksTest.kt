@@ -23,13 +23,13 @@ import java.io.File
 import java.time.LocalDate
 
 /**
- * Bancos de preguntas de la alarma en francés, alemán e italiano: los de política y actualidad son reflejo línea a
+ * Bancos de preguntas de la alarma en francés, alemán, italiano y japonés: los de política y actualidad son reflejo línea a
  * línea de los ingleses (mismas categorías, fechas límite y vigencias), el curado reproduce el inglés más preguntas
  * de lengua propias, y el generador usa de verdad el banco del idioma elegido.
  */
 class LocalizedBanksTest {
 
-    private val languages = listOf(AppLanguage.FR, AppLanguage.DE, AppLanguage.IT)
+    private val languages = listOf(AppLanguage.FR, AppLanguage.DE, AppLanguage.IT, AppLanguage.JA)
     private val nbsp = ' '
 
     @Before fun install() {
@@ -178,6 +178,11 @@ class LocalizedBanksTest {
         assertTrue(TutorTopics.candidates(de).any { it.title == "Faust" && !it.aboutAnswer })
         val fr = Question(QuestionCategory.ARTS, "Qui a écrit «${nbsp}Les Misérables${nbsp}»${nbsp}?", listOf("Victor Hugo", "Zola", "Balzac", "Flaubert"), 0)
         assertTrue(TutorTopics.candidates(fr).any { it.title == "Les Misérables" && !it.aboutAnswer })
+        // En japonés: títulos entre 『』 y respuestas en kanji o katakana (sin mayúsculas).
+        val ja = Question(QuestionCategory.ARTS, "『ドン・キホーテ』を書いたのは？", listOf("セルバンテス", "ロペ・デ・ベガ", "ロルカ", "マルケス"), 0)
+        val found = TutorTopics.candidates(ja)
+        assertTrue(found.any { it.title == "ドン・キホーテ" && !it.aboutAnswer })
+        assertTrue(found.any { it.title == "セルバンテス" && it.aboutAnswer })
     }
 
     @Test

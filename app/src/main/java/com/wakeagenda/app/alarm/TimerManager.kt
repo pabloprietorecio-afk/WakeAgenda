@@ -195,6 +195,6 @@ class TimerManager @Inject constructor(
         private const val KEY_NEXT_ID = "next_id"
         private const val KEY_END_LEGACY = "end_at"
         /** Nombre con el que aparece al sonar. */
-        fun title(): String = com.wakeagenda.app.i18n.tr("Temporizador", "Timer", "Minuteur", "Timer", "Timer")
+        fun title(): String = com.wakeagenda.app.i18n.tr("Temporizador", "Timer", "Minuteur", "Timer", "Timer", "タイマー")
     }
 }

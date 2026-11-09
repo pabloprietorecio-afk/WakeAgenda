@@ -26,8 +26,8 @@ fun LocalDate.monthYearLabel(): String =
 fun LocalDate.relativeLabel(today: LocalDate = LocalDate.now()): String {
     val dayMonth = format(formatter("d 'de' MMMM", "d MMMM", "d MMMM", "d. MMMM", "d MMMM", "M月d日"))
     return when (this) {
-        today -> "${tr("Hoy", "Today", "Aujourd’hui", "Heute", "Oggi")}, $dayMonth"
-        today.plusDays(1) -> "${tr("Mañana", "Tomorrow", "Demain", "Morgen", "Domani")}, $dayMonth"
+        today -> "${tr("Hoy", "Today", "Aujourd’hui", "Heute", "Oggi", "今日")}, $dayMonth"
+        today.plusDays(1) -> "${tr("Mañana", "Tomorrow", "Demain", "Morgen", "Domani", "明日")}, $dayMonth"
         else -> longLabel()
     }
 }
