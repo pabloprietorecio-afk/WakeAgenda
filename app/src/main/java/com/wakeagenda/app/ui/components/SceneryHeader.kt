@@ -179,6 +179,28 @@ fun SunriseHeader(
     val theme = LocalThemeMode.current
     val palette = remember(period, hour, dark, theme) { paletteFor(period, hour, dark).themed(theme) }
     val clock = rememberSkyClock(animate)
+    Spacer(
+        modifier.drawWithCache {
+            val layout = SceneLayout.build(scene, size.width, size.height)
+            val colors = LandscapeColors(palette, dark)
+            onDrawBehind { drawHeaderScene(layout, colors, palette, dark, clock, sky, windy, hour, band, fade) }
+        },
+    )
+}
+
+/** Dibuja la escena completa de la cabecera (cielo, sol o luna, nubes, paisaje y tiempo); la usan Inicio y el widget. */
+private fun DrawScope.drawHeaderScene(
+    layout: SceneLayout,
+    colors: LandscapeColors,
+    palette: HeaderPalette,
+    dark: Boolean,
+    clock: SkyClock,
+    sky: SkyKind,
+    windy: Boolean,
+    hour: Int,
+    band: Boolean,
+    fade: Color,
+) {
     // Con cielo cubierto el sol/luna se apagan y las estrellas desaparecen.
     val covered = sky != SkyKind.CLEAR && sky != SkyKind.PARTLY
     val sunVisibility = if (covered) 0.3f else if (sky == SkyKind.PARTLY) 0.8f else 1f
@@ -196,58 +218,79 @@ fun SunriseHeader(
     }
     // Ventanas encendidas al anochecer, de noche y al amanecer.
     val lit = palette.isNight || hour >= 19 || hour < 8
-    Spacer(
-        modifier.drawWithCache {
-            val layout = SceneLayout.build(scene, size.width, size.height)
-            val colors = LandscapeColors(palette, dark)
-            onDrawBehind {
-                val w = size.width
-                val h = size.height
-                drawRect(Brush.verticalGradient(palette.sky))
+    val w = size.width
+    val h = size.height
+    drawRect(Brush.verticalGradient(palette.sky))
 
-                if (palette.isNight && !covered) {
-                    drawTwinkleStars(stars, clock, strength = if (sky == SkyKind.PARTLY) 0.6f else 1f)
-                }
+    if (palette.isNight && !covered) {
+        drawTwinkleStars(stars, clock, strength = if (sky == SkyKind.PARTLY) 0.6f else 1f)
+    }
 
-                val sun = Offset(w * palette.sunAt.x, h * palette.sunAt.y)
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        listOf(palette.sunGlow.copy(alpha = (if (palette.isNight) 0.55f else 0.8f) * sunVisibility), palette.sunGlow.copy(alpha = 0f)),
-                        center = sun, radius = h * 0.75f,
-                    ),
-                    radius = h * 0.75f,
-                    center = sun,
-                )
-                if (palette.isNight) {
-                    // Media luna: círculo menos otro desplazado (sin tapar el cielo con un color plano)
-                    val r = h * 0.085f
-                    val moon = Path().apply { addOval(Rect(sun, r)) }
-                    val cut = Path().apply { addOval(Rect(Offset(sun.x + r * 0.55f, sun.y - r * 0.2f), r * 0.9f)) }
-                    drawPath(Path.combine(PathOperation.Difference, moon, cut), palette.sunColor.copy(alpha = sunVisibility))
-                } else {
-                    drawCircle(palette.sunColor.copy(alpha = sunVisibility), radius = h * 0.085f, center = sun)
-                    if (!covered) drawSunRays(sun, h * 0.085f, palette.sunColor, clock, sunVisibility)
-                }
-                if (cloudCount > 0) drawDriftingClouds(cloudCount, clock, cloudColor)
-                if (sky == SkyKind.FOG) drawFog(clock, Color.White.copy(alpha = if (dark) 0.14f else 0.45f))
-
-                drawScene(layout, colors, clock, lit, sun)
-
-                if (!band) {
-                    when (sky) {
-                        SkyKind.RAIN -> drawRain(clock, heavy = false)
-                        SkyKind.STORM -> { drawRain(clock, heavy = true); drawLightning(clock) }
-                        SkyKind.SNOW -> drawSnow(clock)
-                        else -> Unit
-                    }
-                    if (windy) drawWindLeaves(clock)
-                }
-
-                drawRect(Brush.verticalGradient(colors = listOf(Color.Transparent, fade), startY = h * 0.55f, endY = h))
-            }
-        },
+    val sun = Offset(w * palette.sunAt.x, h * palette.sunAt.y)
+    drawCircle(
+        brush = Brush.radialGradient(
+            listOf(palette.sunGlow.copy(alpha = (if (palette.isNight) 0.55f else 0.8f) * sunVisibility), palette.sunGlow.copy(alpha = 0f)),
+            center = sun, radius = h * 0.75f,
+        ),
+        radius = h * 0.75f,
+        center = sun,
     )
+    if (palette.isNight) {
+        // Media luna: círculo menos otro desplazado (sin tapar el cielo con un color plano)
+        val r = h * 0.085f
+        val moon = Path().apply { addOval(Rect(sun, r)) }
+        val cut = Path().apply { addOval(Rect(Offset(sun.x + r * 0.55f, sun.y - r * 0.2f), r * 0.9f)) }
+        drawPath(Path.combine(PathOperation.Difference, moon, cut), palette.sunColor.copy(alpha = sunVisibility))
+    } else {
+        drawCircle(palette.sunColor.copy(alpha = sunVisibility), radius = h * 0.085f, center = sun)
+        if (!covered) drawSunRays(sun, h * 0.085f, palette.sunColor, clock, sunVisibility)
+    }
+    if (cloudCount > 0) drawDriftingClouds(cloudCount, clock, cloudColor)
+    if (sky == SkyKind.FOG) drawFog(clock, Color.White.copy(alpha = if (dark) 0.14f else 0.45f))
+
+    drawScene(layout, colors, clock, lit, sun)
+
+    if (!band) {
+        when (sky) {
+            SkyKind.RAIN -> drawRain(clock, heavy = false)
+            SkyKind.STORM -> { drawRain(clock, heavy = true); drawLightning(clock) }
+            SkyKind.SNOW -> drawSnow(clock)
+            else -> Unit
+        }
+        if (windy) drawWindLeaves(clock)
+    }
+
+    drawRect(Brush.verticalGradient(colors = listOf(Color.Transparent, fade), startY = h * 0.55f, endY = h))
 }
+
+/**
+ * Fondo del widget «Mi día»: el mismo paisaje de Inicio (ciudad, pueblo, costa…) con el cielo de la hora y del tiempo
+ * de hoy, quieto (un widget no puede animar un dibujo), y un velo del color del widget para que el texto se lea.
+ */
+fun renderWidgetBackground(
+    scene: SceneSpec,
+    sky: SkyKind,
+    hour: Int,
+    dark: Boolean,
+    theme: ThemeMode,
+    surface: Color,
+    width: Int,
+    height: Int,
+): ImageBitmap {
+    val image = ImageBitmap(width, height)
+    val palette = paletteFor(dayPeriodFor(hour), hour, dark).themed(theme)
+    val still = SkyClock(mutableFloatStateOf(0.35f), mutableFloatStateOf(0.5f), mutableFloatStateOf(0.4f), mutableFloatStateOf(0.1f))
+    val area = Size(width.toFloat(), height.toFloat())
+    // 900 px de ancho son unos 355 dp en un móvil: densidad 2,5 para que trazos y gotas tengan su grosor.
+    CanvasDrawScope().draw(Density(2.5f), LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(image), area) {
+        drawHeaderScene(SceneLayout.build(scene, area.width, area.height), LandscapeColors(palette, dark), palette, dark, still, sky, false, hour, band = false, fade = surface)
+        drawRect(surface.copy(alpha = WIDGET_VEIL))
+    }
+    return image
+}
+
+/** Cuánto se tapa el paisaje del widget con el color de fondo (más = texto más legible, paisaje más tenue). */
+private const val WIDGET_VEIL = 0.34f
 
 /**
  * Franja del paisaje detrás de la cabecera de Alarmas, Agenda, Ocio, Trivial y Ajustes: la misma escena que Inicio,

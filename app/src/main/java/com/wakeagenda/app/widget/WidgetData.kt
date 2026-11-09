@@ -1,6 +1,7 @@
 package com.wakeagenda.app.widget
 
 import android.content.Context
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.updateAll
 import androidx.work.Constraints
@@ -46,6 +47,7 @@ interface WidgetEntryPoint {
     fun weatherService(): WeatherService
     fun questionHistory(): QuestionHistory
     fun radioPlayer(): com.wakeagenda.app.morning.RadioPlayer
+    fun sceneryRepository(): com.wakeagenda.app.scenery.SceneryRepository
 }
 
 internal fun Context.widgetDeps(): WidgetEntryPoint =
@@ -64,6 +66,8 @@ data class WidgetModel(
     val ringing: Boolean,
     /** Lo que suena ahora (radio o TV) para la franja del widget «Mi día»; null si no hay nada puesto. */
     val playback: WidgetPlayback? = null,
+    /** Paisaje de la app con el cielo de hoy, de fondo del widget «Mi día»; null si no se ha pedido o no se pudo dibujar. */
+    val background: android.graphics.Bitmap? = null,
 )
 
 /** Radio o TV puesta. [live] suena (o conecta); si no, la radio está parada y se puede reiniciar. */
@@ -118,21 +122,66 @@ object WakeWidgets {
     }.getOrDefault(true)
 
     /** Lee alarmas, agenda, tema y tiempo guardado. */
-    suspend fun load(context: Context): WidgetModel {
+    suspend fun load(context: Context, withBackground: Boolean = false): WidgetModel {
         val deps = context.widgetDeps()
         val now = ZonedDateTime.now()
         val alarms = runCatching { deps.alarmRepository().observeAlarms().first() }.getOrDefault(emptyList())
         val events = runCatching { deps.eventRepository().observeEvents().first() }.getOrDefault(emptyList())
         val mode = runCatching { deps.userPrefs().themeMode.value }.getOrDefault(ThemeMode.SYSTEM)
+        val colors = WidgetColors.forMode(mode)
+        val weather = storedWeather(context, now.toLocalDate())
         return WidgetModel(
-            colors = WidgetColors.forMode(mode),
+            colors = colors,
             plan = WidgetPlanner.build(alarms, events, now),
             today = now.toLocalDate(),
-            weather = storedWeather(context, now.toLocalDate()),
+            weather = weather,
             ringing = RingingState.alarmId.value != null,
             playback = playback(deps),
+            background = if (withBackground) background(context, deps, mode, weather, now.hour, colors) else null,
         )
     }
+
+    private data class BackgroundKey(
+        val scene: com.wakeagenda.app.scenery.SceneSpec,
+        val sky: com.wakeagenda.app.ui.components.SkyKind,
+        val hour: Int,
+        val dark: Boolean,
+        val mode: ThemeMode,
+    )
+
+    private var backgroundKey: BackgroundKey? = null
+    private var backgroundBitmap: android.graphics.Bitmap? = null
+
+    /** El paisaje de la app con el cielo de ahora; se vuelve a dibujar solo si cambia la escena, el cielo, la hora o el tema. */
+    private fun background(
+        context: Context,
+        deps: WidgetEntryPoint,
+        mode: ThemeMode,
+        weather: WidgetWeather?,
+        hour: Int,
+        colors: WidgetColors,
+    ): android.graphics.Bitmap? = runCatching {
+        val dark = when (mode) {
+            ThemeMode.DARK, ThemeMode.MIDNIGHT, ThemeMode.GOLD -> true
+            ThemeMode.SYSTEM ->
+                (context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                    android.content.res.Configuration.UI_MODE_NIGHT_YES
+            else -> false
+        }
+        val sky = com.wakeagenda.app.ui.components.skyKindFor(weather?.code)
+        val key = BackgroundKey(deps.sceneryRepository().scene.value, sky, hour, dark, mode)
+        val cached = synchronized(this) { if (key == backgroundKey) backgroundBitmap else null }
+        if (cached != null) return@runCatching cached
+        val surface = colors.surface.getColor(context)
+        val bitmap = com.wakeagenda.app.ui.components
+            .renderWidgetBackground(key.scene, sky, hour, dark, mode, surface, 900, 450)
+            .asAndroidBitmap()
+        synchronized(this) {
+            backgroundKey = key
+            backgroundBitmap = bitmap
+        }
+        bitmap
+    }.getOrNull()
 
     /** La TV si está puesta; si no, la radio (sonando o parada, como la franja de Inicio). */
     private fun playback(deps: WidgetEntryPoint): WidgetPlayback? {
