@@ -105,7 +105,7 @@ private fun DayContent(model: WidgetModel) {
         DayRoot(model, agenda) {
             Row(modifier = GlanceModifier.fillMaxSize().padding(start = 14.dp, top = 12.dp, end = 12.dp, bottom = 12.dp)) {
                 WideLeft(model)
-                HSpace(12.dp)
+                HSpace(10.dp)
                 WideRight(model, size, agenda)
             }
         }
@@ -269,12 +269,13 @@ private fun WideLeft(model: WidgetModel) {
     val c = model.colors
     val weather = model.weather
     val playback = model.playback
-    val clock = RemoteViews(context.packageName, R.layout.widget_clock).apply {
+    // La hora lo más grande que cabe; con la radio o la TV puestas baja un poco para dejar sitio al bloque de abajo.
+    val clock = RemoteViews(context.packageName, if (playback == null) R.layout.widget_clock else R.layout.widget_clock_small).apply {
         setTextColor(R.id.widget_clock, c.onSurface.getColor(context).toArgb())
     }
-    Column(modifier = GlanceModifier.width(128.dp).fillMaxHeight()) {
+    Column(modifier = GlanceModifier.width(136.dp).fillMaxHeight()) {
         if (playback == null) Spacer(modifier = GlanceModifier.defaultWeight())
-        AndroidRemoteViews(clock, GlanceModifier.fillMaxWidth().height(50.dp))
+        AndroidRemoteViews(clock, GlanceModifier.fillMaxWidth().height(if (playback == null) 68.dp else 52.dp))
         VSpace(2.dp)
         if (weather != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -300,10 +301,9 @@ private fun PlaybackBlock(model: WidgetModel, playback: WidgetPlayback) {
     val open = actionStartActivity(WidgetLinks.popup(context, if (playback.isTv) WidgetLinks.TV else WidgetLinks.RADIO))
     Column(
         modifier = GlanceModifier.fillMaxWidth().cornerRadius(14.dp).background(if (playback.isTv) c.rightSoft else c.violetSoft)
-            .clickable(open).padding(horizontal = 8.dp, vertical = 6.dp),
+            .clickable(open).padding(horizontal = 8.dp, vertical = 4.dp),
     ) {
         Label(playback.name, c.onSurface, 12.sp, bold = true)
-        VSpace(2.dp)
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (playback.live) {
                 AndroidRemoteViews(
@@ -321,7 +321,7 @@ private fun PlaybackBlock(model: WidgetModel, playback: WidgetPlayback) {
                 description = if (playback.live) tr("Parar", "Stop", "Arrêter", "Stoppen", "Ferma", "停止") else tr("Reproducir", "Play", "Lire", "Abspielen", "Riproduci", "再生"),
                 background = tone, tint = c.surface,
                 onClick = actionRunCallback<TogglePlaybackAction>(),
-                size = 28.dp, iconSize = 14.dp,
+                size = 26.dp, iconSize = 13.dp,
             )
             // En la radio, «parar» solo la pausa; la papelera la quita del todo. En la TV, parar ya la quita.
             if (!playback.isTv) {
@@ -331,7 +331,7 @@ private fun PlaybackBlock(model: WidgetModel, playback: WidgetPlayback) {
                     description = tr("Quitar la radio", "Remove the radio", "Retirer la radio", "Radio entfernen", "Rimuovi la radio", "ラジオを消す"),
                     background = c.tile, tint = c.onSurfaceSoft,
                     onClick = actionRunCallback<DismissPlaybackAction>(),
-                    size = 28.dp, iconSize = 14.dp,
+                    size = 26.dp, iconSize = 13.dp,
                 )
             }
         }
@@ -343,8 +343,8 @@ private fun PlaybackBlock(model: WidgetModel, playback: WidgetPlayback) {
 private fun RowScope.WideRight(model: WidgetModel, size: DpSize, agenda: Action) {
     val events = model.plan.todayEvents
     Column(modifier = GlanceModifier.defaultWeight().fillMaxHeight()) {
-        Row(modifier = GlanceModifier.fillMaxWidth().height(40.dp), verticalAlignment = Alignment.CenterVertically) {
-            ActionButtons(model, size = 40.dp, iconSize = 20.dp, spread = true)
+        Row(modifier = GlanceModifier.fillMaxWidth().height(34.dp), verticalAlignment = Alignment.CenterVertically) {
+            ActionButtons(model, size = 34.dp, iconSize = 17.dp, spread = true)
         }
         VSpace(8.dp)
         AlarmBar(model, 38.dp)
@@ -354,7 +354,7 @@ private fun RowScope.WideRight(model: WidgetModel, size: DpSize, agenda: Action)
                 events.isEmpty() -> FreeDay(model, GlanceModifier.fillMaxSize())
                 else -> {
                     // Filas completas que caben según la altura del tamaño (42 dp + 6 de separación); con una sola, ocupa lo que quede.
-                    val rows = ((size.height.value - 24 - 48 - 44) / 48f).toInt().coerceIn(1, 4)
+                    val rows = ((size.height.value - 24 - 42 - 44) / 48f).toInt().coerceIn(1, 4)
                     if (rows == 1) {
                         EventRow(model, events[0], null, GlanceModifier.defaultWeight(), more = events.size - 1)
                     } else {
@@ -395,8 +395,8 @@ private fun AlarmBar(model: WidgetModel, height: Dp) {
         } else {
             WidgetIcon(R.drawable.ic_widget_alarm, c.accentText, 16.dp)
             HSpace(6.dp)
-            Label(alarm.time, c.onSurface, 22.sp, bold = true)
-            HSpace(8.dp)
+            Label(alarm.time, c.onSurface, 20.sp, bold = true)
+            HSpace(6.dp)
             Label(alarm.dayLabel, c.accentText, 12.sp, bold = true)
         }
     }

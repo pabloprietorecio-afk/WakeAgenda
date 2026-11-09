@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Hora grande del widget «Mi día»: un TextClock se actualiza solo cada minuto, sin repintar el widget. -->
+<!-- Hora grande del widget «Mi día»: un TextClock se actualiza solo cada minuto, sin repintar el widget.
+     El tamaño va en dp (no en sp) para que un texto del sistema muy grande no desborde la columna. -->
 <TextClock xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/widget_clock"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
@@ -10,4 +12,5 @@
     android:includeFontPadding="false"
     android:letterSpacing="-0.04"
     android:maxLines="1"
-    android:textSize="42sp" />
+    android:textSize="58dp"
+    tools:ignore="SpUsage" />
