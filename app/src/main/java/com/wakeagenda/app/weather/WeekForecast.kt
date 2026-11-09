@@ -36,6 +36,8 @@ data class WeekForecast(
     val hours: List<HourPoint>,
     val days: List<DayForecast>,
     val source: String = "",
+    /** Altitud del punto de la previsión en metros; null si no se conoce. */
+    val altitudeM: Int? = null,
 )
 
 object WeekForecastParser {

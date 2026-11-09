@@ -42,6 +42,8 @@ data class ForecastData(
     val lat: Double,
     val lon: Double,
     val zone: ZoneId,
+    /** Altitud en metros del punto de la previsión (la da MET Norway); null si el proveedor no la da. */
+    val altitudeM: Int? = null,
 ) {
     val dates: List<LocalDate> get() = hours.map { it.time.toLocalDate() }.distinct().sorted()
 
@@ -91,6 +93,7 @@ data class ForecastData(
             hours = picked.map { HourPoint(it.time, it.tempC.roundToInt(), it.code, it.rainPct, it.isDay) },
             days = days,
             source = source,
+            altitudeM = altitudeM,
         )
     }
 

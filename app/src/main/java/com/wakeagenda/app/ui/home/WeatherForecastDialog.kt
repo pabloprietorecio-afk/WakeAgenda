@@ -87,11 +87,23 @@ sealed interface ForecastState {
     data object Loading : ForecastState
     data object NoCity : ForecastState
     data object Failed : ForecastState
-    /** [chosen]: lugar elegido en la propia ventana para consultar otro sitio (no la ubicación del usuario). */
-    data class Ready(val city: String, val data: WeekForecast, val located: Boolean = false, val chosen: Boolean = false) : ForecastState
+    /**
+     * [chosen]: lugar elegido en la propia ventana para consultar otro sitio (no la ubicación del usuario).
+     * [zone]: zona horaria del lugar si ahora su hora no es la del móvil (las horas de la previsión ya van en ella).
+     */
+    data class Ready(
+        val city: String,
+        val data: WeekForecast,
+        val located: Boolean = false,
+        val chosen: Boolean = false,
+        val zone: java.time.ZoneId? = null,
+    ) : ForecastState
 }
 
 private val es: Locale get() = com.wakeagenda.app.i18n.appLocale()
+
+/** A partir de esta altitud se indica en la cabecera (explica por qué hace más frío que abajo). */
+private const val MOUNTAIN_METERS = 1000
 
 /** Icono del tiempo; de noche el cielo despejado o casi despejado se muestra como luna. */
 fun weatherIconFor(code: Int, isDay: Boolean): ImageVector =
@@ -331,7 +343,7 @@ private fun ForecastContent(state: ForecastState.Ready, onPickPlace: () -> Unit)
             .heightIn(max = 560.dp)
             .scrollWithBar(),
     ) {
-        Hero(state.city, data, state.located, state.chosen, onPickPlace)
+        Hero(state.city, data, state.located, state.chosen, state.zone, onPickPlace)
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             today?.let { WeatherForecastParserAdvice(it, data) }
 
@@ -417,7 +429,7 @@ private fun SectionTitle(text: String) {
 
 /** Cabecera con la escena animada del tiempo de ahora y la temperatura grande. */
 @Composable
-private fun Hero(city: String, data: WeekForecast, located: Boolean, chosen: Boolean, onPickPlace: () -> Unit) {
+private fun Hero(city: String, data: WeekForecast, located: Boolean, chosen: Boolean, zone: java.time.ZoneId?, onPickPlace: () -> Unit) {
     val cur = data.current
     val kind = skyKindFor(cur.code)
     val night = !cur.isDay
@@ -471,6 +483,39 @@ private fun Hero(city: String, data: WeekForecast, located: Boolean, chosen: Boo
                     modifier = Modifier.widthIn(max = 220.dp),
                 )
                 Icon(Icons.Rounded.ExpandMore, contentDescription = pickLabel, tint = ink.copy(alpha = 0.9f), modifier = Modifier.size(24.dp))
+            }
+            // Hora de allí (si no es la del móvil) y altitud del punto si es de montaña: explican horas y temperaturas.
+            val notes = listOfNotNull(
+                zone?.let {
+                    val time = java.time.LocalTime.now(it).let { t -> "%02d:%02d".format(t.hour, t.minute) }
+                    tr(
+                        "Hora local $time",
+                        "Local time $time",
+                        "Heure locale $time",
+                        "Ortszeit $time",
+                        "Ora locale $time",
+                        "現地時刻 $time",
+                    )
+                },
+                data.altitudeM?.takeIf { it >= MOUNTAIN_METERS }?.let {
+                    val meters = String.format(es, "%,d", it)
+                    tr(
+                        "Altitud $meters m",
+                        "Elevation $meters m",
+                        "Altitude $meters m",
+                        "Höhe $meters m",
+                        "Altitudine $meters m",
+                        "標高 $meters m",
+                    )
+                },
+            )
+            if (notes.isNotEmpty()) {
+                Text(
+                    notes.joinToString(" · "),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = ink.copy(alpha = 0.85f),
+                    modifier = Modifier.align(Alignment.End),
+                )
             }
             Row(verticalAlignment = Alignment.Bottom) {
                 Column(Modifier.weight(1f)) {

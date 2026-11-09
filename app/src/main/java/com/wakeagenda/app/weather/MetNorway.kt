@@ -9,6 +9,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * Proveedor principal: MET Norway (locationforecast 2.0). Sin clave, datos CC BY 4.0 (hay que citarlo).
@@ -42,7 +43,11 @@ object MetNorway {
 object MetNorwayParser {
 
     fun parse(text: String, zone: ZoneId, lat: Double, lon: Double): ForecastData? {
-        val series = JSONObject(text).getJSONObject("properties").getJSONArray("timeseries")
+        val root = JSONObject(text)
+        val series = root.getJSONObject("properties").getJSONArray("timeseries")
+        // geometry.coordinates = [lon, lat, altitud]: la altitud con la que MET calcula la temperatura de ese punto.
+        val altitude = root.optJSONObject("geometry")?.optJSONArray("coordinates")
+            ?.takeIf { it.length() >= 3 }?.optDouble(2, Double.NaN)?.takeIf { !it.isNaN() }?.roundToInt()
         val sunCache = HashMap<LocalDate, Pair<LocalTime?, LocalTime?>>()
         val hours = ArrayList<HourSample>()
         var now: NowSample? = null
@@ -84,7 +89,7 @@ object MetNorwayParser {
             }
         }
         if (now == null || hours.isEmpty()) return null
-        return ForecastData(now, hours, MetNorway.SOURCE, lat, lon, zone)
+        return ForecastData(now, hours, MetNorway.SOURCE, lat, lon, zone, altitude)
     }
 
     /** Símbolo de MET («lightrain_day», «partlycloudy_night»…) → código WMO que usa la app. */

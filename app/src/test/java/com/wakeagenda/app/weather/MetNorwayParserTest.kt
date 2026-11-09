@@ -28,6 +28,24 @@ class MetNorwayParserTest {
     """.trimIndent()
 
     @Test
+    fun readsTheAltitudeOfThePoint() {
+        // Centro de Tenerife que da el Geocoder: MET calcula la temperatura a 2.532 m (de ahí los 3°).
+        val withAltitude = """{"type":"Feature","geometry":{"type":"Point","coordinates":[-16.6291,28.2916,2532]},""" +
+            json.trim().removePrefix("{")
+        assertEquals(2532, MetNorwayParser.parse(withAltitude, utc, 28.2916, -16.6291)!!.altitudeM)
+        assertEquals(null, MetNorwayParser.parse(json, utc, 40.4, -3.7)!!.altitudeM)
+    }
+
+    @Test
+    fun hoursGoInTheZoneOfThePlace() {
+        // 10:00 UTC del 22/10/2026: en Canarias son las 11:00 (horario de verano) y en Madrid las 12:00.
+        val canary = MetNorwayParser.parse(json, ZoneId.of("Atlantic/Canary"), 28.46, -16.25)!!
+        val madrid = MetNorwayParser.parse(json, ZoneId.of("Europe/Madrid"), 28.46, -16.25)!!
+        assertEquals(LocalDateTime.of(2026, 10, 22, 11, 0), canary.hours[0].time)
+        assertEquals(LocalDateTime.of(2026, 10, 22, 12, 0), madrid.hours[0].time)
+    }
+
+    @Test
     fun parsesHoursAndSkipsThePointWithoutPeriods() {
         val data = MetNorwayParser.parse(json, utc, 40.4, -3.7)
         assertNotNull(data)

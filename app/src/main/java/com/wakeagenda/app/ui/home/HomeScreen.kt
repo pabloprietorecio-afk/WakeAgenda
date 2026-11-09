@@ -395,14 +395,24 @@ class HomeViewModel @Inject constructor(
         forecastJob?.cancel()
         forecastJob = viewModelScope.launch {
             _forecast.value = ForecastState.Loading
-            val where = forecastPlace?.let { Triple(it.latitude to it.longitude, it.name, false) }
+            val place = forecastPlace
+            val where = place?.let { Triple(it.latitude to it.longitude, it.name, false) }
                 ?: locate(withName = true)
             if (where == null) {
                 _forecast.value = ForecastState.NoCity
                 return@launch
             }
-            val data = weatherService.weekForecast(where.first.first, where.first.second)
-            _forecast.value = if (data == null) ForecastState.Failed else ForecastState.Ready(where.second.orEmpty(), data, where.third, chosen = forecastPlace != null)
+            // Otro lugar: horas, amanecer y anochecer en su hora local (Canarias va una hora por detrás de Madrid).
+            val device = java.time.ZoneId.systemDefault()
+            val zone = place?.let { com.wakeagenda.app.weather.PlaceZones.zoneFor(it.countryCode, it.latitude, it.longitude) } ?: device
+            val data = weatherService.weekForecast(where.first.first, where.first.second, zone)
+            _forecast.value = if (data == null) ForecastState.Failed else ForecastState.Ready(
+                where.second.orEmpty(),
+                data,
+                where.third,
+                chosen = place != null,
+                zone = zone.takeUnless { com.wakeagenda.app.weather.PlaceZones.sameTimeNow(it, device) },
+            )
         }
     }
 

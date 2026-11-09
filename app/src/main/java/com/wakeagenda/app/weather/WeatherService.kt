@@ -42,12 +42,14 @@ class WeatherService @Inject constructor(
 ) {
     private val cache = HashMap<String, Pair<Long, ForecastData>>()
 
-    /** Previsión en bruto de unas coordenadas: la principal y, si falla, el respaldo. null si ninguna responde. */
-    suspend fun load(lat: Double, lon: Double): ForecastData? = withContext(Dispatchers.IO) {
-        val key = String.format(java.util.Locale.US, "%.2f,%.2f", lat, lon)
+    /**
+     * Previsión en bruto de unas coordenadas: la principal y, si falla, el respaldo. null si ninguna responde.
+     * Las horas van en [zone]: la del móvil, o la del lugar al consultar el tiempo de otro sitio.
+     */
+    suspend fun load(lat: Double, lon: Double, zone: ZoneId = ZoneId.systemDefault()): ForecastData? = withContext(Dispatchers.IO) {
+        val key = String.format(java.util.Locale.US, "%.2f,%.2f,%s", lat, lon, zone.id)
         val nowMs = System.currentTimeMillis()
         synchronized(cache) { cache[key] }?.let { (at, data) -> if (nowMs - at < CACHE_MILLIS) return@withContext data }
-        val zone = ZoneId.systemDefault()
         val data = MetNorway.fetch(lat, lon, zone) ?: WeatherApiCom.fetch(lat, lon, zone)
         if (data != null) synchronized(cache) { cache[key] = nowMs to data }
         data
@@ -103,8 +105,8 @@ class WeatherService @Inject constructor(
     }
 
     /** Hoy y los días siguientes (hasta 6), con detalle horario y valores de ahora; null si falla la consulta. */
-    suspend fun weekForecast(lat: Double, lon: Double): WeekForecast? =
-        load(lat, lon)?.toWeekForecast(LocalDateTime.now())
+    suspend fun weekForecast(lat: Double, lon: Double, zone: ZoneId = ZoneId.systemDefault()): WeekForecast? =
+        load(lat, lon, zone)?.toWeekForecast(LocalDateTime.now(zone))
 
     internal fun buildForecast(code: Int, tMax: Double, tMin: Double, rainProbability: Int): WeatherForecast {
         val max = tMax.roundToInt()
