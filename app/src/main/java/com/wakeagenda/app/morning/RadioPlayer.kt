@@ -339,6 +339,13 @@ class RadioPlayer @Inject constructor(
         _state.value = if (name == null) RadioState() else RadioState(name, RadioStatus.Stopped)
     }
 
+    /** Para y olvida la emisora (papelera del widget): ya no queda nada que reanudar. */
+    fun dismiss() {
+        stop()
+        lastName = null
+        _state.value = RadioState()
+    }
+
     /** Vuelve a sintonizar la última emisora. */
     fun restart() {
         last?.let { play(it) }
