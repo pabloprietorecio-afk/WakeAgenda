@@ -19,11 +19,12 @@ object WidgetLinks {
     const val ALARMS = "alarms"
     const val AGENDA = "agenda"
     const val TRIVIA = "trivia"
-    /** Inicio con Noticias, Radio, TV o la previsión del tiempo ya abiertos. */
+    /** Ventanas emergentes (sin abrir la app): Noticias, Radio, TV y previsión del tiempo. */
     const val NEWS = "news"
     const val RADIO = "radio"
     const val TV = "tv"
     const val WEATHER = "weather"
+    const val PREMIUM = "premium"
     private const val ALARM_PREFIX = "alarm:"
 
     /** Abrir esa alarma para verla o cambiarla. */
@@ -40,6 +41,13 @@ object WidgetLinks {
             .setData(Uri.parse("wakeagenda://widget/" + (target ?: "home")))
             .apply { if (target != null) putExtra(EXTRA_TARGET, target) }
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+
+    /** Abre la ventana emergente [target] (NEWS, RADIO, TV o WEATHER) sobre la pantalla de inicio, sin abrir la app. */
+    fun popup(context: Context, target: String): Intent =
+        Intent(context, WidgetPopupActivity::class.java)
+            .setData(Uri.parse("wakeagenda://widget/popup/$target"))
+            .putExtra(EXTRA_TARGET, target)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
     /** Abre la app en el detalle de un evento (la misma ocurrencia), como al tocarlo en el resumen del día. */
     fun event(context: Context, eventId: Long, occurrenceMillis: Long): Intent =
@@ -68,13 +76,4 @@ object PendingDictation {
         pending = false
         return was
     }
-}
-
-/** Ventana de Inicio que un widget pide abrir (noticias, radio, TV o tiempo); [HomeScreen] la atiende y la borra. */
-object PendingHomeAction {
-    private val _action = MutableStateFlow<String?>(null)
-    val action: StateFlow<String?> = _action.asStateFlow()
-
-    fun set(action: String) { _action.value = action }
-    fun clear() { _action.value = null }
 }

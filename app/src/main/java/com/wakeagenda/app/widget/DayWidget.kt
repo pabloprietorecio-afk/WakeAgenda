@@ -1,6 +1,7 @@
 package com.wakeagenda.app.widget
 
 import android.content.Context
+import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -16,6 +17,7 @@ import androidx.glance.LocalSize
 import androidx.glance.action.Action
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.clickable
+import androidx.glance.appwidget.AndroidRemoteViews
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
@@ -130,12 +132,14 @@ private fun DayContent(model: WidgetModel) {
                     }
                 }
             }
-        } else if (playback != null) {
-            // Tamaño pequeño: mientras suena la radio o la TV, la franja ocupa el sitio de la alarma y los eventos.
-            PlaybackStrip(model, playback, GlanceModifier.fillMaxWidth().defaultWeight())
         } else {
+            // Con la radio o la TV puestas, una franja fina arriba; la alarma y los eventos siguen debajo.
+            if (playback != null) {
+                PlaybackStrip(model, playback, GlanceModifier.fillMaxWidth().height(40.dp), slim = true)
+                VSpace(6.dp)
+            }
             Row(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
-                AlarmTile(model, GlanceModifier.width(98.dp).fillMaxHeight(), wide = false)
+                AlarmTile(model, GlanceModifier.width(if (playback != null) 112.dp else 98.dp).fillMaxHeight(), wide = playback != null)
                 HSpace(10.dp)
                 Column(modifier = GlanceModifier.defaultWeight().fillMaxHeight()) {
                     when {
@@ -155,7 +159,7 @@ private fun DayContent(model: WidgetModel) {
     }
 }
 
-/** Logo, fecha y tiempo de hoy; Noticias, Radio, TV y previsión del tiempo, cada uno abre directamente su ventana en la app. */
+/** Logo, fecha y tiempo de hoy; Noticias, Radio, TV y previsión del tiempo, cada uno abre su ventana emergente sin abrir la app. */
 @Composable
 private fun Header(model: WidgetModel) {
     val context = LocalContext.current
@@ -165,10 +169,10 @@ private fun Header(model: WidgetModel) {
     val tvOn = playback != null && playback.isTv
     val weather = model.weather
     Row(modifier = GlanceModifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
-        WidgetIcon(R.drawable.ic_widget_logo, c.accent, 26.dp)
-        HSpace(8.dp)
+        WidgetIcon(R.drawable.ic_widget_logo, c.accent, 22.dp)
+        HSpace(6.dp)
         Column(modifier = GlanceModifier.defaultWeight()) {
-            Label(WidgetPlanner.headerDate(model.today), c.onSurface, 15.sp, bold = true)
+            Label(WidgetPlanner.headerDate(model.today), c.onSurface, 14.sp, bold = true)
             Label(
                 if (weather != null) "${weather.maxC}° / ${weather.minC}°"
                 else model.plan.todayEvents.size.let { if (it == 0) tr("Nada en la agenda", "Nothing scheduled", "Rien de prévu", "Nichts geplant", "Niente in agenda", "予定なし") else eventCount(it) },
@@ -179,69 +183,78 @@ private fun Header(model: WidgetModel) {
             icon = R.drawable.ic_widget_news,
             description = tr("Noticias", "News", "Actualités", "Nachrichten", "Notizie", "ニュース"),
             background = c.blueSoft, tint = c.blueText,
-            onClick = actionStartActivity(WidgetLinks.open(context, WidgetLinks.NEWS)),
-            size = 40.dp, iconSize = 20.dp,
+            onClick = actionStartActivity(WidgetLinks.popup(context, WidgetLinks.NEWS)),
+            size = 38.dp, iconSize = 19.dp,
         )
-        HSpace(5.dp)
+        HSpace(4.dp)
         RoundIconButton(
             icon = R.drawable.ic_widget_radio,
             description = tr("Radio", "Radio", "Radio", "Radio", "Radio", "ラジオ"),
             background = if (radioOn) c.violetText else c.violetSoft, tint = if (radioOn) c.surface else c.violetText,
-            onClick = actionStartActivity(WidgetLinks.open(context, WidgetLinks.RADIO)),
-            size = 40.dp, iconSize = 20.dp,
+            onClick = actionStartActivity(WidgetLinks.popup(context, WidgetLinks.RADIO)),
+            size = 38.dp, iconSize = 19.dp,
         )
-        HSpace(5.dp)
+        HSpace(4.dp)
         RoundIconButton(
             icon = R.drawable.ic_widget_tv,
             description = tr("Televisión", "Television", "Télévision", "Fernsehen", "Televisione", "テレビ"),
             background = if (tvOn) c.rightText else c.rightSoft, tint = if (tvOn) c.surface else c.rightText,
-            onClick = actionStartActivity(WidgetLinks.open(context, WidgetLinks.TV)),
-            size = 40.dp, iconSize = 20.dp,
+            onClick = actionStartActivity(WidgetLinks.popup(context, WidgetLinks.TV)),
+            size = 38.dp, iconSize = 19.dp,
         )
-        HSpace(5.dp)
+        HSpace(4.dp)
         RoundIconButton(
             icon = if (weather != null) WidgetWeatherIcons.icon(weather.code) else R.drawable.ic_widget_w_partly,
             description = tr("Previsión del tiempo", "Weather forecast", "Prévisions météo", "Wettervorhersage", "Previsioni del tempo", "天気予報"),
             background = c.accentSoft, tint = c.sun,
-            onClick = actionStartActivity(WidgetLinks.open(context, WidgetLinks.WEATHER)),
-            size = 40.dp, iconSize = 22.dp,
+            onClick = actionStartActivity(WidgetLinks.popup(context, WidgetLinks.WEATHER)),
+            size = 38.dp, iconSize = 21.dp,
         )
     }
 }
 
 /**
  * Lo que suena (radio o TV): onda de sonido, nombre y parar. En la radio, parada, el mismo botón la reinicia.
- * Las ondas de un widget no se pueden animar: es una onda fija que se aplana al parar.
+ * La onda ondula (un ViewFlipper con ocho fotogramas) mientras suena y se aplana al parar.
  */
 @Composable
-private fun PlaybackStrip(model: WidgetModel, playback: WidgetPlayback, modifier: GlanceModifier) {
+private fun PlaybackStrip(model: WidgetModel, playback: WidgetPlayback, modifier: GlanceModifier, slim: Boolean = false) {
     val context = LocalContext.current
     val c = model.colors
     val tone = if (playback.isTv) c.rightText else c.violetText
-    val open = actionStartActivity(WidgetLinks.open(context, if (playback.isTv) WidgetLinks.TV else WidgetLinks.RADIO))
+    val open = actionStartActivity(WidgetLinks.popup(context, if (playback.isTv) WidgetLinks.TV else WidgetLinks.RADIO))
     Row(
         modifier = modifier.cornerRadius(16.dp).background(if (playback.isTv) c.rightSoft else c.violetSoft).clickable(open).padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        WidgetIcon(if (playback.live) R.drawable.ic_widget_wave else R.drawable.ic_widget_wave_flat, tone, 32.dp)
+        if (playback.live) {
+            AndroidRemoteViews(
+                RemoteViews(context.packageName, if (playback.isTv) R.layout.widget_wave_green else R.layout.widget_wave_violet),
+                GlanceModifier.width(48.dp).height(24.dp),
+            )
+        } else {
+            WidgetIcon(R.drawable.ic_widget_wave_flat, tone, 32.dp)
+        }
         HSpace(10.dp)
         Column(modifier = GlanceModifier.defaultWeight()) {
             Label(playback.name, c.onSurface, 14.sp, bold = true)
-            Label(
-                when {
-                    !playback.live -> tr("Parada", "Stopped", "Arrêtée", "Gestoppt", "Ferma", "停止中")
-                    playback.isTv -> tr("TV en directo", "Live TV", "TV en direct", "Live-TV", "TV in diretta", "テレビ放送中")
-                    else -> tr("Sonando", "Playing", "En cours", "Läuft", "In riproduzione", "再生中")
-                },
-                c.onSurfaceSoft, 12.sp,
-            )
+            if (!slim) {
+                Label(
+                    when {
+                        !playback.live -> tr("Parada", "Stopped", "Arrêtée", "Gestoppt", "Ferma", "停止中")
+                        playback.isTv -> tr("TV en directo", "Live TV", "TV en direct", "Live-TV", "TV in diretta", "テレビ放送中")
+                        else -> tr("Sonando", "Playing", "En cours", "Läuft", "In riproduzione", "再生中")
+                    },
+                    c.onSurfaceSoft, 12.sp,
+                )
+            }
         }
         RoundIconButton(
             icon = if (playback.live) R.drawable.ic_widget_stop else R.drawable.ic_widget_play,
             description = if (playback.live) tr("Parar", "Stop", "Arrêter", "Stoppen", "Ferma", "停止") else tr("Reproducir", "Play", "Lire", "Abspielen", "Riproduci", "再生"),
             background = tone, tint = c.surface,
             onClick = actionRunCallback<TogglePlaybackAction>(),
-            size = 40.dp, iconSize = 20.dp,
+            size = if (slim) 32.dp else 40.dp, iconSize = if (slim) 16.dp else 20.dp,
         )
     }
 }

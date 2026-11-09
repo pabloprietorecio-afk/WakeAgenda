@@ -548,47 +548,6 @@ fun HomeScreen(
             },
         )
     }
-    // Radio y TV abiertas directamente (desde los botones del widget «Mi día»), sin pasar por Noticias.
-    var showRadio by rememberSaveable { mutableStateOf(false) }
-    var showTv by rememberSaveable { mutableStateOf(false) }
-    val homeAction by com.wakeagenda.app.widget.PendingHomeAction.action.collectAsStateWithLifecycle()
-    androidx.compose.runtime.LaunchedEffect(homeAction) {
-        val action = homeAction ?: return@LaunchedEffect
-        com.wakeagenda.app.widget.PendingHomeAction.clear()
-        when (action) {
-            com.wakeagenda.app.widget.WidgetLinks.NEWS -> { showNews = true; viewModel.loadNews() }
-            com.wakeagenda.app.widget.WidgetLinks.RADIO -> showRadio = true
-            com.wakeagenda.app.widget.WidgetLinks.TV -> { viewModel.loadTvChannels(); showTv = true }
-            com.wakeagenda.app.widget.WidgetLinks.WEATHER -> { showForecast = true; viewModel.loadForecast() }
-        }
-    }
-    if (showRadio) {
-        RadioDialog(
-            stations = com.wakeagenda.app.morning.RadioStations.forCountry(viewModel.homeCountry()),
-            state = viewModel.radioState.collectAsStateWithLifecycle().value,
-            favorites = viewModel.favoriteRadio.collectAsStateWithLifecycle().value,
-            onToggleFavorite = viewModel::toggleFavoriteRadio,
-            onPlay = viewModel::playRadio,
-            onStop = viewModel::stopRadio,
-            onDismiss = { showRadio = false },
-            isPremium = premiumVm.isPremium.collectAsStateWithLifecycle().value,
-            onGoPremium = { showRadio = false; onOpenPremium() },
-        )
-    }
-    if (showTv) {
-        com.wakeagenda.app.ui.tv.TvDialog(
-            result = viewModel.tvChannels.collectAsStateWithLifecycle().value,
-            isPremium = premiumVm.isPremium.collectAsStateWithLifecycle().value,
-            favorites = viewModel.favoriteTv.collectAsStateWithLifecycle().value,
-            onToggleFavorite = viewModel::toggleFavoriteTv,
-            onGoPremium = { showTv = false; onOpenPremium() },
-            onWatching = {
-                viewModel.stopRadio()
-                viewModel.stopReading()
-            },
-            onDismiss = { showTv = false },
-        )
-    }
     val current by viewModel.current.collectAsStateWithLifecycle()
     if (showForecast) {
         val forecast by viewModel.forecast.collectAsStateWithLifecycle()
