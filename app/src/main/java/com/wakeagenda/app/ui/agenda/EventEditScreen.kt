@@ -799,10 +799,13 @@ fun EventEditScreen(
                     label = { Text(tr("Título del evento", "Event title", "Titre de l’événement", "Titel des Termins", "Titolo dell’evento", "予定のタイトル")) },
                     trailingIcon = {
                         // Al pulsar el micro se borra lo escrito: lo dictado lo sustituye.
+                        // Desde el micrófono del widget «Mi día» el dictado del título se abre solo (una vez).
+                        val dictateNow = remember { com.wakeagenda.app.widget.PendingDictation.consume() }
                         DictationButton(
                             onStart = { titleBeforeDictation = state.title; setTitle("") },
                             onResult = { spoken -> titleBeforeDictation = null; setTitle(dictatedText(spoken)) },
                             onCancel = { titleBeforeDictation?.let(::setTitle); titleBeforeDictation = null },
+                            autoStart = dictateNow,
                         )
                     },
                     singleLine = true,

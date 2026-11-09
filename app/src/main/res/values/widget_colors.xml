@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colores de la vista previa de los widgets en el selector (modo claro). Los widgets en sí calculan sus colores en WidgetTheme.kt. -->
+<resources>
+    <color name="widget_preview_surface">#FFFFFFFF</color>
+    <color name="widget_preview_tile">#FFF2F5FA</color>
+    <color name="widget_preview_on_surface">#FF1B2540</color>
+    <color name="widget_preview_soft">#FF545F78</color>
+    <color name="widget_preview_accent">#FFFF7A1A</color>
+    <color name="widget_preview_on_accent">#FF0A1222</color>
+    <color name="widget_preview_accent_soft">#FFFFEFE4</color>
+    <color name="widget_preview_accent_text">#FFB23F0E</color>
+    <color name="widget_preview_blue_soft">#FFE5EFFE</color>
+    <color name="widget_preview_blue_text">#FF1F5BC2</color>
+    <color name="widget_preview_violet_soft">#FFEFEBFE</color>
+    <color name="widget_preview_violet_text">#FF5B3BD6</color>
+    <color name="widget_preview_green_soft">#FFE4F4EA</color>
+    <color name="widget_preview_green_text">#FF17703C</color>
+</resources>

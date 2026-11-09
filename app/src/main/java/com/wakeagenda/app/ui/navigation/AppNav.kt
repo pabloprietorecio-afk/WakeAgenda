@@ -149,6 +149,30 @@ fun AppNav() {
         }
     }
 
+    // Toques de los widgets de la pantalla de inicio: alarma o evento nuevo, una alarma concreta, una pestaña…
+    // Se espera a que la navegación tenga su pantalla inicial (al abrir la app en frío aún no la tiene).
+    val widgetTarget by com.wakeagenda.app.widget.PendingWidgetNav.target.collectAsStateWithLifecycle()
+    val navReady = entry != null
+    LaunchedEffect(widgetTarget, navReady) {
+        val target = widgetTarget ?: return@LaunchedEffect
+        if (!navReady) return@LaunchedEffect
+        com.wakeagenda.app.widget.PendingWidgetNav.clear()
+        runCatching {
+            when (target) {
+                com.wakeagenda.app.widget.WidgetLinks.NEW_ALARM -> nav.navigate(Routes.alarmEdit(-1L))
+                com.wakeagenda.app.widget.WidgetLinks.NEW_EVENT -> nav.navigate(Routes.eventEdit(-1L))
+                com.wakeagenda.app.widget.WidgetLinks.DICTATE_EVENT -> {
+                    com.wakeagenda.app.widget.PendingDictation.request()
+                    nav.navigate(Routes.eventEdit(-1L))
+                }
+                com.wakeagenda.app.widget.WidgetLinks.ALARMS -> goTab(Routes.ALARMS)
+                com.wakeagenda.app.widget.WidgetLinks.AGENDA -> goTab(Routes.AGENDA)
+                com.wakeagenda.app.widget.WidgetLinks.TRIVIA -> goTab(Routes.TRIVIA)
+                else -> com.wakeagenda.app.widget.WidgetLinks.alarmIdOf(target)?.let { nav.navigate(Routes.alarmEdit(it)) }
+            }
+        }
+    }
+
     val sceneryViewModel: com.wakeagenda.app.ui.components.SceneryViewModel = hiltViewModel()
     val scene by sceneryViewModel.scene.collectAsStateWithLifecycle()
     val skyNow by sceneryViewModel.sky.collectAsStateWithLifecycle()

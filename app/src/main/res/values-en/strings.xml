@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widgets: nombre, descripción y vista previa en el selector de widgets (sigue el idioma del móvil). -->
+<resources>
+    <string name="widget_next_alarm_name">Next alarm</string>
+    <string name="widget_next_alarm_description">Your next alarm at a glance, with a button to add another.</string>
+    <string name="widget_day_name">My day</string>
+    <string name="widget_day_description">Today’s alarm, weather and events, with quick access to add or dictate an event.</string>
+    <string name="widget_question_name">Question of the day</string>
+    <string name="widget_question_description">A new question every day that you answer right from your home screen, with the tutor to learn more.</string>
+    <string name="widget_preview_alarm">Alarm</string>
+    <string name="widget_preview_tomorrow">Tomorrow</string>
+    <string name="widget_preview_weekdays">Mon to Fri</string>
+    <string name="widget_preview_today">Today</string>
+    <string name="widget_preview_meeting">Work meeting</string>
+    <string name="widget_preview_meeting_when">09:00 · Office</string>
+    <string name="widget_preview_gym">Gym</string>
+    <string name="widget_preview_gym_when">18:00 · Sports centre</string>
+    <string name="widget_preview_question">Which planet has a day longer than its year?</string>
+    <string name="widget_preview_mercury">Mercury</string>
+    <string name="widget_preview_venus">Venus</string>
+    <string name="widget_preview_mars">Mars</string>
+    <string name="widget_more">More</string>
+</resources>

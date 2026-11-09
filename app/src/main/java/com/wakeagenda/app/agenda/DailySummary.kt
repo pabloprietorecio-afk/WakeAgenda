@@ -155,6 +155,9 @@ class DailySummary @Inject constructor(
         val now = ZonedDateTime.now()
         val plan = DaySummaryItems.build(alarms, events, now)
         scheduleNext(plan.nextChangeMillis)
+        // Los widgets cambian en los mismos momentos que este aviso (cambios de alarmas o agenda, alarma que pasa,
+        // evento que termina, medianoche): se repintan aquí, aunque el aviso se haya quitado o no haya nada hoy.
+        com.wakeagenda.app.widget.WakeWidgets.refreshAll(context)
         val manager = context.getSystemService(NotificationManager::class.java)
         val today = now.toLocalDate().toEpochDay()
         val keys = plan.items.map { it.key }.toSet()

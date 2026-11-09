@@ -156,6 +156,43 @@
             android:excludeFromRecents="true"
             android:theme="@style/Theme.WakeAgenda" />
 
+        <!-- Widgets de la pantalla de inicio (Jetpack Glance). -->
+        <receiver
+            android:name=".widget.NextAlarmWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_next_alarm_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_next_alarm_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.DayWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_day_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_day_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.QuestionWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_question_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_question_info" />
+        </receiver>
+
         <receiver
             android:name=".alarm.BootReceiver"
             android:exported="true">

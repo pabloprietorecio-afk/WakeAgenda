@@ -39,6 +39,8 @@ fun DictationButton(
     size: Dp = 52.dp,
     onStart: () -> Unit = {},
     onCancel: () -> Unit = {},
+    /** true: abre el dictado nada más aparecer (el micrófono del widget «Mi día» lleva a un evento nuevo ya dictando). */
+    autoStart: Boolean = false,
 ) {
     val context = LocalContext.current
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -49,36 +51,38 @@ fun DictationButton(
         if (spoken != null) onResult(SpokenNumbers.toDigits(spoken)) else onCancel()
     }
     val description = tr("Dictar por voz", "Dictate with your voice", "Dicter à la voix", "Per Sprache diktieren", "Detta a voce", "音声で入力")
+    val start: () -> Unit = {
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, appLocale().toLanguageTag())
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+            putExtra(
+                RecognizerIntent.EXTRA_PROMPT,
+                tr("Habla ahora", "Speak now", "Parle maintenant", "Sprich jetzt", "Parla ora", "話してください"),
+            )
+        }
+        onStart()
+        try {
+            launcher.launch(intent)
+        } catch (e: ActivityNotFoundException) {
+            onCancel()
+            Toast.makeText(
+                context,
+                tr(
+                    "Este móvil no tiene reconocimiento de voz.",
+                    "This phone has no speech recognition.",
+                    "Ce téléphone n’a pas de reconnaissance vocale.",
+                    "Dieses Handy hat keine Spracherkennung.",
+                    "Questo telefono non ha il riconoscimento vocale.",
+                    "このスマホには音声認識がありません。",
+                ),
+                Toast.LENGTH_LONG,
+            ).show()
+        }
+    }
+    androidx.compose.runtime.LaunchedEffect(autoStart) { if (autoStart) start() }
     IconButton(
-        onClick = {
-            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE, appLocale().toLanguageTag())
-                putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-                putExtra(
-                    RecognizerIntent.EXTRA_PROMPT,
-                    tr("Habla ahora", "Speak now", "Parle maintenant", "Sprich jetzt", "Parla ora", "話してください"),
-                )
-            }
-            onStart()
-            try {
-                launcher.launch(intent)
-            } catch (e: ActivityNotFoundException) {
-                onCancel()
-                Toast.makeText(
-                    context,
-                    tr(
-                        "Este móvil no tiene reconocimiento de voz.",
-                        "This phone has no speech recognition.",
-                        "Ce téléphone n’a pas de reconnaissance vocale.",
-                        "Dieses Handy hat keine Spracherkennung.",
-                        "Questo telefono non ha il riconoscimento vocale.",
-                        "このスマホには音声認識がありません。",
-                    ),
-                    Toast.LENGTH_LONG,
-                ).show()
-            }
-        },
+        onClick = start,
         modifier = modifier.size(size),
         colors = IconButtonDefaults.iconButtonColors(containerColor = BlueSoft, contentColor = Blue),
     ) {

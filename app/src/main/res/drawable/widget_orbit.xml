@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Decoración de «Próxima alarma»: anillo, disco y tres esferas en órbita (el motivo del botón STOP). Solo se ve
+     el cuarto superior izquierdo; el widget la coloca en la esquina inferior derecha y le da el color del acento. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path
+        android:pathData="M75,41 A34,34 0 1,0 75,109 A34,34 0 1,0 75,41 Z"
+        android:fillColor="#FFFFFFFF"
+        android:fillAlpha="0.12" />
+    <path
+        android:pathData="M75,17 A58,58 0 1,0 75,133 A58,58 0 1,0 75,17 Z"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeAlpha="0.32"
+        android:strokeWidth="1.5" />
+    <path android:pathData="M85,13 A5,5 0 1,0 85,23 A5,5 0 1,0 85,13 Z" android:fillColor="#FFFFFFFF" />
+    <path android:pathData="M34,29 A5,5 0 1,0 34,39 A5,5 0 1,0 34,29 Z" android:fillColor="#FFFFFFFF" />
+    <path android:pathData="M18,80 A5,5 0 1,0 18,90 A5,5 0 1,0 18,80 Z" android:fillColor="#FFFFFFFF" />
+</vector>

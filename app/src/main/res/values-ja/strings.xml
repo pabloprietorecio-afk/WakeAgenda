@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widgets: nombre, descripción y vista previa en el selector de widgets (sigue el idioma del móvil). -->
+<resources>
+    <string name="widget_next_alarm_name">次のアラーム</string>
+    <string name="widget_next_alarm_description">次のアラームをひと目で。新しいアラームもすぐ作れます。</string>
+    <string name="widget_day_name">今日の予定</string>
+    <string name="widget_day_description">今日のアラーム・天気・予定。予定の追加や音声入力もすぐにできます。</string>
+    <string name="widget_question_name">今日の問題</string>
+    <string name="widget_question_description">毎日新しい問題にホーム画面から答えられます。チューターが詳しく解説します。</string>
+    <string name="widget_preview_alarm">アラーム</string>
+    <string name="widget_preview_tomorrow">明日</string>
+    <string name="widget_preview_weekdays">月〜金</string>
+    <string name="widget_preview_today">今日</string>
+    <string name="widget_preview_meeting">仕事の打ち合わせ</string>
+    <string name="widget_preview_meeting_when">09:00 · オフィス</string>
+    <string name="widget_preview_gym">ジム</string>
+    <string name="widget_preview_gym_when">18:00 · スポーツセンター</string>
+    <string name="widget_preview_question">1日が1年より長い惑星はどれ？</string>
+    <string name="widget_preview_mercury">水星</string>
+    <string name="widget_preview_venus">金星</string>
+    <string name="widget_preview_mars">火星</string>
+    <string name="widget_more">もっと</string>
+</resources>

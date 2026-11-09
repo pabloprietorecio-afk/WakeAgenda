@@ -1,6 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<!-- Solo los textos de los widgets están traducidos aquí: el resto de la app traduce sus textos en el código (tr()). -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_name">WakeAgenda</string>
     <string name="channel_alarm">Alarmas</string>
     <string name="channel_events">Recordatorios de agenda</string>
+
+    <!-- Widgets de la pantalla de inicio (nombre y descripción en el selector; textos de muestra de la vista previa). -->
+    <string name="widget_next_alarm_name">Próxima alarma</string>
+    <string name="widget_next_alarm_description">Tu próxima alarma de un vistazo y un botón para crear otra.</string>
+    <string name="widget_day_name">Mi día</string>
+    <string name="widget_day_description">La alarma, el tiempo y los eventos de hoy, con acceso rápido para añadir o dictar un evento.</string>
+    <string name="widget_question_name">Pregunta del día</string>
+    <string name="widget_question_description">Una pregunta nueva cada día que respondes desde la pantalla de inicio, con el tutor para saber más.</string>
+    <string name="widget_preview_alarm">Alarma</string>
+    <string name="widget_preview_tomorrow">Mañana</string>
+    <string name="widget_preview_weekdays">Lun a vie</string>
+    <string name="widget_preview_today">Hoy</string>
+    <string name="widget_preview_meeting">Reunión de trabajo</string>
+    <string name="widget_preview_meeting_when">09:00 · Oficina</string>
+    <string name="widget_preview_gym">Gimnasio</string>
+    <string name="widget_preview_gym_when">18:00 · Centro deportivo</string>
+    <string name="widget_preview_question">¿Qué planeta tiene un día más largo que su año?</string>
+    <string name="widget_preview_mercury">Mercurio</string>
+    <string name="widget_preview_venus">Venus</string>
+    <string name="widget_preview_mars">Marte</string>
+    <string name="widget_more">Más</string>
 </resources>

@@ -150,6 +150,8 @@ dependencies {
     implementation(libs.unity.ads)
     implementation(libs.mediation.unity)
     implementation(libs.play.billing)
+    // Widgets de la pantalla de inicio (Próxima alarma, Mi día, Pregunta del día).
+    implementation(libs.androidx.glance.appwidget)
 
     testImplementation(libs.junit)
     testImplementation("org.json:json:20240303")
