@@ -276,7 +276,7 @@ private fun WidePanel(model: WidgetModel) {
 
 /** Panel derecho del widget ancho: botones, franja de radio/TV si suena, y la agenda de hoy. */
 @Composable
-private fun WideAgenda(model: WidgetModel, size: DpSize, agenda: Action) {
+private fun RowScope.WideAgenda(model: WidgetModel, size: DpSize, agenda: Action) {
     val c = model.colors
     val events = model.plan.todayEvents
     val playback = model.playback
