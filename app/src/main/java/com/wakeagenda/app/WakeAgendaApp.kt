@@ -29,7 +29,10 @@ class WakeAgendaApp : Application() {
         createChannels()
         loadQuestionBank()
         // Resumen del día en el panel de notificaciones (no en el proceso aparte de la pantalla de errores).
-        if (getProcessName() == packageName) dailySummary.start()
+        if (getProcessName() == packageName) {
+            dailySummary.start()
+            com.wakeagenda.app.widget.WakeWidgets.watchPlayback(this)
+        }
     }
 
     /**

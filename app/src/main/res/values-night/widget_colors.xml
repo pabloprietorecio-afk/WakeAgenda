@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vista previa de los widgets en modo oscuro. -->
+<resources>
+    <color name="widget_preview_surface">#FF121A30</color>
+    <color name="widget_preview_tile">#FF1B2540</color>
+    <color name="widget_preview_on_surface">#FFEDEFF7</color>
+    <color name="widget_preview_soft">#FFA9B1C7</color>
+    <color name="widget_preview_accent">#FFFF7A1A</color>
+    <color name="widget_preview_on_accent">#FF0A1222</color>
+    <color name="widget_preview_accent_soft">#FF382A2C</color>
+    <color name="widget_preview_accent_text">#FFFFA54A</color>
+    <color name="widget_preview_blue_soft">#FF1A2D59</color>
+    <color name="widget_preview_blue_text">#FF8DB8FF</color>
+    <color name="widget_preview_violet_soft">#FF272A5F</color>
+    <color name="widget_preview_violet_text">#FFC4B5FD</color>
+    <color name="widget_preview_green_soft">#FF173A35</color>
+    <color name="widget_preview_green_text">#FF86EFAC</color>
+</resources>

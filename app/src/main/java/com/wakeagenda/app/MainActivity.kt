@@ -62,8 +62,17 @@ class MainActivity : ComponentActivity() {
         handleEventIntent(intent)
     }
 
-    /** «Ver» en el aviso de un evento: la app se abre en el detalle de ese evento. */
+    /**
+     * «Ver» en el aviso de un evento: la app se abre en el detalle de ese evento. Desde un widget, además, puede pedir
+     * otra pantalla (alarma nueva, evento nuevo, Trivial…), que atiende la navegación.
+     */
     private fun handleEventIntent(intent: Intent?) {
+        val widgetTarget = intent?.getStringExtra(com.wakeagenda.app.widget.WidgetLinks.EXTRA_TARGET)
+        if (intent != null && widgetTarget != null) {
+            com.wakeagenda.app.widget.PendingWidgetNav.set(widgetTarget)
+            // Se consume, como el del evento: girar la pantalla o volver a la app no repite la navegación.
+            intent.removeExtra(com.wakeagenda.app.widget.WidgetLinks.EXTRA_TARGET)
+        }
         val id = intent?.getLongExtra(com.wakeagenda.app.agenda.EXTRA_EVENT_ID, -1L) ?: -1L
         if (id >= 0) {
             com.wakeagenda.app.agenda.PendingEventOpen.set(id, intent!!.getLongExtra(com.wakeagenda.app.agenda.EXTRA_OCCURRENCE_MILLIS, 0L))
@@ -74,6 +83,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         calendarSyncer.onAppStopped()
+        // Por si en la app cambió el tema o el idioma: los widgets se repintan con ellos al volver a la pantalla de inicio.
+        com.wakeagenda.app.widget.WakeWidgets.refreshAll(this)
         super.onStop()
     }
 

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Disco con tres esferas en órbita (estado «sin alarmas»). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    <path android:pathData="M20,11 A9,9 0 1,0 20,29 A9,9 0 1,0 20,11 Z" android:fillColor="#FFFFFFFF" />
+    <path
+        android:pathData="M20,4 A16,16 0 1,0 20,36 A16,16 0 1,0 20,4 Z"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeAlpha="0.45"
+        android:strokeWidth="1.5" />
+    <path android:pathData="M20,1 A3,3 0 1,0 20,7 A3,3 0 1,0 20,1 Z" android:fillColor="#FFFFFFFF" />
+    <path android:pathData="M33.9,25 A3,3 0 1,0 33.9,31 A3,3 0 1,0 33.9,25 Z" android:fillColor="#FFFFFFFF" />
+    <path android:pathData="M6.1,25 A3,3 0 1,0 6.1,31 A3,3 0 1,0 6.1,25 Z" android:fillColor="#FFFFFFFF" />
+</vector>

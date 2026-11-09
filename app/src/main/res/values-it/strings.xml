@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widgets: nombre, descripción y vista previa en el selector de widgets (sigue el idioma del móvil). -->
+<resources>
+    <string name="widget_next_alarm_name">Prossima sveglia</string>
+    <string name="widget_next_alarm_description">La tua prossima sveglia a colpo d’occhio, con un pulsante per crearne un’altra.</string>
+    <string name="widget_day_name">La mia giornata</string>
+    <string name="widget_day_description">Sveglia, meteo ed eventi di oggi, con accesso diretto a Notizie, Radio, TV e previsioni del tempo.</string>
+    <string name="widget_question_name">Domanda del giorno</string>
+    <string name="widget_question_description">Una nuova domanda ogni giorno a cui rispondi dalla schermata Home, con il tutor per saperne di più.</string>
+    <string name="widget_preview_alarm">Sveglia</string>
+    <string name="widget_preview_tomorrow">Domani</string>
+    <string name="widget_preview_weekdays">Lun a ven</string>
+    <string name="widget_preview_today">Oggi</string>
+    <string name="widget_preview_meeting">Riunione di lavoro</string>
+    <string name="widget_preview_meeting_when">09:00 · Ufficio</string>
+    <string name="widget_preview_gym">Palestra</string>
+    <string name="widget_preview_gym_when">18:00 · Centro sportivo</string>
+    <string name="widget_preview_question">Quale pianeta ha un giorno più lungo del suo anno?</string>
+    <string name="widget_preview_mercury">Mercurio</string>
+    <string name="widget_preview_venus">Venere</string>
+    <string name="widget_preview_mars">Marte</string>
+    <string name="widget_more">Altro</string>
+</resources>

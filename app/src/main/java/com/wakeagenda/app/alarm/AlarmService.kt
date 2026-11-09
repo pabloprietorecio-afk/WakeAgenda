@@ -129,6 +129,8 @@ class AlarmService : Service() {
             screenOffRegistered = true
         }
         RingingState.set(alarmId)
+        // El widget «Próxima alarma» pasa a «Sonando» (con el botón para ir a las preguntas, nunca para apagarla).
+        com.wakeagenda.app.widget.WakeWidgets.refreshAll(this)
         currentLabel = if (AlarmConstants.isTimerAlarm(alarmId)) TimerManager.title() else ""
         // Primero el aviso del reloj y después el principal: si los dos salen flotando, el último que llega (el naranja
         // de WakeAgenda) es el que se queda arriba, en vez del del reloj.
@@ -416,6 +418,7 @@ class AlarmService : Service() {
         wakeLock = null
         currentAlarmId = -1L
         RingingState.set(null)
+        com.wakeagenda.app.widget.WakeWidgets.refreshAll(this)
         getSystemService(android.app.NotificationManager::class.java).cancel(AlarmConstants.NOTIFICATION_ID_WATCH)
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()

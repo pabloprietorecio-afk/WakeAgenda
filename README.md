@@ -113,3 +113,13 @@ reto) · `agenda` (recordatorios) · `weather` · `ui` (Compose, navegación, te
 - Fuente: guía EPG de **TDTChannels** (`https://www.tdtchannels.com/epg/TV.json`, ~0,5 MB comprimido, se renueva varias veces al día). Condiciones de uso no claras (el repositorio indica licencia Apache-2.0/MIT y pide mostrar el origen): **revisar antes de monetizar la app**. La app muestra la atribución.
 - Limitaciones verificadas: la guía no incluye Antena 3, laSexta ni otros canales de Atresmedia; las etiquetas de género son escasas y a veces dudosas (hay informativos etiquetados como documental). Se filtran informativos, infantiles, deportes y teletienda.
 - Solo canales nacionales: La 1, La 2, Cuatro, Telecinco, FDF, Energy, Divinity, Be Mad, DMAX y 13 TV.
+
+## Widgets de la pantalla de inicio (rama `fase-widgets`)
+
+Tres widgets con Jetpack Glance (1.1.1), con el estilo plano de la app y los colores de su tema (en «Automático» siguen el modo claro u oscuro del móvil):
+
+- **Próxima alarma** (2 × 1 a 2 × 2): hora, día («Hoy», «Mañana», «Mié 11») y repetición, con «+» para crear otra. Mientras suena una alarma pasa a naranja con «Responder», que lleva a las preguntas: desde el widget **no se puede apagar ni posponer**. Sin alarmas, invita a crear la primera.
+- **Mi día** (4 × 2 a 4 × 4): fecha, temperaturas de hoy, la próxima alarma y los eventos de hoy que quedan. En la cabecera, cuatro botones redondos —Noticias, Radio, TV y Tiempo— que abren directamente su ventana en Inicio. Si suena la radio o está puesta la TV, aparece una franja con la onda de sonido, el nombre y el botón de parar (en la radio parada, el de reproducir). La onda es fija: los widgets no admiten animaciones. El tiempo se renueva cada 3 h con WorkManager (MET Norway). Tocar un evento abre su ficha.
+- **Pregunta del día** (4 × 2 a 4 × 3): una pregunta al día del banco de la alarma (sin cálculo ni lógica), con tres respuestas que se contestan en el widget. Al responder se marca la buena y, en el tamaño grande, el tutor cuenta algo del tema (Wikipedia). «Más» abre el Trivial. La pregunta se apunta en el historial para que la alarma y el Trivial no la repitan.
+
+Detalles: sin anuncios en los widgets (la política de Google Play prohíbe anuncios fuera de la app); esquinas del sistema; toques de 44 dp o más; contraste de 4,5:1 comprobado en una prueba unitaria para todos los temas; vista previa en el selector y nombres/descripciones en los seis idiomas. Se repintan al cambiar alarmas o agenda, al pasar cada alarma, al acabar cada evento, a medianoche, al sonar y apagarse una alarma y al salir de la app.
