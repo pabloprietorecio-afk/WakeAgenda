@@ -72,11 +72,11 @@ jobs:
 
       - name: Comprobar IDs de AdMob
         env:
-          AID: ${{ secrets.ADMOB_APP_ID }}
-          BID: ${{ secrets.ADMOB_BANNER_ID }}
-          IID: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
-          NID: ${{ secrets.ADMOB_NATIVE_ID }}
-          OID: ${{ secrets.ADMOB_APP_OPEN_ID }}
+          AID: ${{ secrets.ADMOB_APP_ID || 'ca-app-pub-6179885431224418~5307815266' }}
+          BID: ${{ secrets.ADMOB_BANNER_ID || 'ca-app-pub-6179885431224418/8230713260' }}
+          IID: ${{ secrets.ADMOB_INTERSTITIAL_ID || 'ca-app-pub-6179885431224418/7669595582' }}
+          NID: ${{ secrets.ADMOB_NATIVE_ID || 'ca-app-pub-6179885431224418/1312729932' }}
+          OID: ${{ secrets.ADMOB_APP_OPEN_ID || 'ca-app-pub-6179885431224418/7983301256' }}
         run: |
           missing=""
           [ -z "$AID" ] && missing="$missing ADMOB_APP_ID"
@@ -92,11 +92,11 @@ jobs:
         env:
           PLACES_API_KEY: ${{ secrets.PLACES_API_KEY }}
           WEATHERAPI_KEY: ${{ secrets.WEATHERAPI_KEY }}
-          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
-          ADMOB_BANNER_ID: ${{ secrets.ADMOB_BANNER_ID }}
-          ADMOB_INTERSTITIAL_ID: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
-          ADMOB_NATIVE_ID: ${{ secrets.ADMOB_NATIVE_ID }}
-          ADMOB_APP_OPEN_ID: ${{ secrets.ADMOB_APP_OPEN_ID }}
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID || 'ca-app-pub-6179885431224418~5307815266' }}
+          ADMOB_BANNER_ID: ${{ secrets.ADMOB_BANNER_ID || 'ca-app-pub-6179885431224418/8230713260' }}
+          ADMOB_INTERSTITIAL_ID: ${{ secrets.ADMOB_INTERSTITIAL_ID || 'ca-app-pub-6179885431224418/7669595582' }}
+          ADMOB_NATIVE_ID: ${{ secrets.ADMOB_NATIVE_ID || 'ca-app-pub-6179885431224418/1312729932' }}
+          ADMOB_APP_OPEN_ID: ${{ secrets.ADMOB_APP_OPEN_ID || 'ca-app-pub-6179885431224418/7983301256' }}
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.WAKEAGENDA_KEYSTORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.WAKEAGENDA_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.WAKEAGENDA_KEYSTORE_PASSWORD }}
