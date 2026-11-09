@@ -83,8 +83,8 @@ fun QuickSheet(
             Icon(if (isAlarm) Icons.Rounded.Alarm else Icons.Rounded.Timer, null, tint = Orange, modifier = Modifier.size(40.dp))
             Spacer(Modifier.height(6.dp))
             Text(
-                if (isAlarm) tr("Alarma rápida", "Quick alarm", "Alarme rapide", "Schnellwecker", "Sveglia rapida")
-                else tr("Temporizador", "Timer", "Minuteur", "Timer", "Timer"),
+                if (isAlarm) tr("Alarma rápida", "Quick alarm", "Alarme rapide", "Schnellwecker", "Sveglia rapida", "クイックアラーム")
+                else tr("Temporizador", "Timer", "Minuteur", "Timer", "Timer", "タイマー"),
                 style = MaterialTheme.typography.headlineSmall,
             )
             Text(
@@ -94,12 +94,14 @@ fun QuickSheet(
                     "Crée une alarme qui sonne dans…",
                     "Erstellt einen Wecker, der klingelt in…",
                     "Crea una sveglia che suona tra…",
+                    "次の時間後に鳴るアラームを作成…",
                 ) else tr(
                     "Suena al acabar la cuenta atrás. No guarda ninguna alarma.",
                     "Rings when the countdown ends. No alarm is saved.",
                     "Sonne à la fin du compte à rebours. Aucune alarme n’est enregistrée.",
                     "Klingelt am Ende des Countdowns. Es wird kein Wecker gespeichert.",
                     "Suona alla fine del conto alla rovescia. Nessuna sveglia viene salvata.",
+                    "カウントダウンが終わると鳴ります。アラームは保存されません。",
                 ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -109,7 +111,7 @@ fun QuickSheet(
 
             if (mode == QuickMode.TIMER && timers.isNotEmpty()) {
                 Text(
-                    tr("Temporizadores activos", "Active timers", "Minuteurs actifs", "Aktive Timer", "Timer attivi"),
+                    tr("Temporizadores activos", "Active timers", "Minuteurs actifs", "Aktive Timer", "Timer attivi", "作動中のタイマー"),
                     style = MaterialTheme.typography.titleSmall,
                 )
                 Spacer(Modifier.height(8.dp))
@@ -137,17 +139,17 @@ fun QuickSheet(
             }
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                UnitChip(tr("minutos", "minutes", "minutes", "Minuten", "minuti"), !hours, Modifier.weight(1f)) {
+                UnitChip(tr("minutos", "minutes", "minutes", "Minuten", "minuti", "分"), !hours, Modifier.weight(1f)) {
                     hours = false
                 }
-                UnitChip(tr("horas", "hours", "heures", "Stunden", "ore"), hours, Modifier.weight(1f)) {
+                UnitChip(tr("horas", "hours", "heures", "Stunden", "ore", "時間"), hours, Modifier.weight(1f)) {
                     hours = true; value = value.coerceAtMost(maxFor(true))
                 }
             }
             Spacer(Modifier.height(14.dp))
             BigButton(
-                text = (if (isAlarm) tr("Sonar en ", "Ring in ", "Sonner dans ", "Klingeln in ", "Suona tra ")
-                else tr("Iniciar ", "Start ", "Lancer ", "Starten ", "Avvia ")) + QuickTime.describe(minutes),
+                text = (if (isAlarm) tr("Sonar en ", "Ring in ", "Sonner dans ", "Klingeln in ", "Suona tra ", "鳴るまで ")
+                else tr("Iniciar ", "Start ", "Lancer ", "Starten ", "Avvia ", "開始 ")) + QuickTime.describe(minutes),
                 onClick = { onStart(minutes) },
                 icon = if (isAlarm) Icons.Rounded.Alarm else Icons.Rounded.Timer,
                 style = ButtonStyle.Orange,
@@ -156,7 +158,7 @@ fun QuickSheet(
 
             Spacer(Modifier.height(18.dp))
             Text(
-                tr("O elige un tiempo con un toque", "Or pick a time with one tap", "Ou choisis une durée d’un toucher", "Oder wähle eine Zeit mit einem Tippen", "Oppure scegli un tempo con un tocco"),
+                tr("O elige un tiempo con un toque", "Or pick a time with one tap", "Ou choisis une durée d’un toucher", "Oder wähle eine Zeit mit einem Tippen", "Oppure scegli un tempo con un tocco", "またはワンタップで時間を選ぶ"),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

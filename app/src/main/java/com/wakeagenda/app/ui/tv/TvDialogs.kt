@@ -129,6 +129,7 @@ fun TvDialog(
                     "Télévision",
                     "Fernsehen",
                     "Televisione",
+                    "テレビ",
                 ), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                 TvContent(result, isPremium, favorites, onToggleFavorite, onGoPremium, onWatching)
                 BigButton(tr(
@@ -137,6 +138,7 @@ fun TvDialog(
                     "Fermer",
                     "Schließen",
                     "Chiudi",
+                    "閉じる",
                 ), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
             }
         }
@@ -169,13 +171,14 @@ fun TvContent(
     var intlHint by remember { mutableStateOf(false) }
     if (intlHint) {
         com.wakeagenda.app.ui.components.PremiumHintDialog(
-            title = tr("TV internacional", "International TV", "TV internationale", "Internationales Fernsehen", "TV internazionale"),
+            title = tr("TV internacional", "International TV", "TV internationale", "Internationales Fernsehen", "TV internazionale", "海外のテレビ"),
             text = tr(
                 "Los canales internacionales (Euronews, CNN, NHK World, Al Jazeera, TVE Internacional…) son una función Premium.",
                 "International channels (Euronews, CNN, NHK World, Al Jazeera, TVE Internacional…) are a Premium feature.",
                 "Les chaînes internationales (Euronews, CNN, NHK World, Al Jazeera, TVE Internacional…) sont une fonction Premium.",
                 "Internationale Sender (Euronews, CNN, NHK World, Al Jazeera, TVE Internacional …) sind eine Premium-Funktion.",
                 "I canali internazionali (Euronews, CNN, NHK World, Al Jazeera, TVE Internacional…) sono una funzione Premium.",
+                "海外のチャンネル（Euronews、CNN、NHK World、Al Jazeera、TVE Internacional など）は Premium の機能です。",
             ),
             onGoPremium = { intlHint = false; onGoPremium() },
             onDismiss = { intlHint = false },
@@ -195,6 +198,7 @@ fun TvContent(
                             "Impossible de charger les chaînes. Vérifie ta connexion et réessaie.",
                             "Die Sender konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
                             "Impossibile caricare i canali. Controlla la connessione e riprova.",
+                            "チャンネルを読み込めませんでした。接続を確認してもう一度お試しください。",
                         ) +
                             if (result.detail.isBlank()) "" else "\n(${result.detail})",
                         style = MaterialTheme.typography.bodyLarge,
@@ -219,6 +223,7 @@ fun TvContent(
                             "Rechercher une chaîne",
                             "Sender suchen",
                             "Cerca un canale",
+                            "チャンネルを検索",
                         ))
                         // Canales internacionales: Premium (los que también están en la lista de España siguen libres).
                         val lockedNames = if (isPremium) emptySet() else {
@@ -248,6 +253,7 @@ fun TvContent(
                                             "Aucune chaîne ne correspond à «\u00A0${query.trim()}\u00A0».",
                                             "Kein Sender passt zu „${query.trim()}“.",
                                             "Nessun canale corrisponde a «${query.trim()}».",
+                                            "「${query.trim()}」に一致するチャンネルはありません。",
                                         ),
                                         style = MaterialTheme.typography.bodyLarge,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -266,6 +272,7 @@ fun TvContent(
                                         "Favoris (${favoriteChannels.size})",
                                         "Favoriten (${favoriteChannels.size})",
                                         "Preferiti (${favoriteChannels.size})",
+                                        "お気に入り（${favoriteChannels.size}）",
                                     ), expanded, favorite = true) { toggleSection(FAVORITES_KEY) }
                                     if (expanded) {
                                         favoriteChannels.forEach { channel ->
@@ -283,9 +290,9 @@ fun TvContent(
                                     val groupOpen = if (international) intlOpen else nationalOpen
                                     val count = ambits.flatMap { it.channels }.distinctBy { it.name }.size
                                     com.wakeagenda.app.ui.components.CollapsibleGroupHeader(
-                                        title = if (international) tr("Internacional", "International", "International", "International", "Internazionale")
-                                        else tr("Nacional", "Spain", "Espagne", "Spanien", "Spagna"),
-                                        subtitle = tr("$count canales", "$count channels", "$count chaînes", "$count Sender", "$count canali") +
+                                        title = if (international) tr("Internacional", "International", "International", "International", "Internazionale", "海外")
+                                        else tr("Nacional", "Spain", "Espagne", "Spanien", "Spagna", "スペイン"),
+                                        subtitle = tr("$count canales", "$count channels", "$count chaînes", "$count Sender", "$count canali", "${count} チャンネル") +
                                             if (international && !isPremium) " · Premium" else "",
                                         expanded = groupOpen,
                                         icon = icon,
@@ -314,6 +321,7 @@ fun TvContent(
                                 "Touche l’étoile pour ajouter une chaîne aux favoris.",
                                 "Tippe auf den Stern, um einen Sender zu den Favoriten hinzuzufügen.",
                                 "Tocca la stella per salvare un canale tra i preferiti.",
+                                "星をタップするとチャンネルをお気に入りに保存できます。",
                             ),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -419,7 +427,7 @@ private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: 
     val context = LocalContext.current
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val (player, isNew) = remember(channel.name) { TvPlayerHolder.acquire(context, channel) }
-    val connecting = tr("Conectando…", "Connecting…", "Connexion…", "Verbinde …", "Connessione…")
+    val connecting = tr("Conectando…", "Connecting…", "Connexion…", "Verbinde …", "Connessione…", "接続中…")
     var failed by remember(channel.name) { mutableStateOf(TvPlayerHolder.failure != null) }
     var message by remember(channel.name) {
         mutableStateOf(TvPlayerHolder.failure ?: if (!isNew && player.playbackState == Player.STATE_READY) null else connecting)
@@ -465,7 +473,7 @@ private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: 
         val listener = object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
                 when (playbackState) {
-                    Player.STATE_BUFFERING -> if (!failed) message = tr("Conectando…", "Connecting…", "Connexion…", "Verbinde …", "Connessione…")
+                    Player.STATE_BUFFERING -> if (!failed) message = tr("Conectando…", "Connecting…", "Connexion…", "Verbinde …", "Connessione…", "接続中…")
                     Player.STATE_READY -> message = null
                     else -> Unit
                 }
@@ -479,6 +487,7 @@ private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: 
                     "Impossible de lire cette chaîne pour le moment. (${error.errorCodeName})",
                     "Dieser Sender kann gerade nicht abgespielt werden. (${error.errorCodeName})",
                     "Impossibile riprodurre questo canale al momento. (${error.errorCodeName})",
+                    "今はこのチャンネルを再生できません。（${error.errorCodeName}）",
                 ))
             }
         }
@@ -490,6 +499,7 @@ private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: 
                 "Aucun flux n’est disponible pour cette chaîne.",
                 "Für diesen Sender ist kein Stream verfügbar.",
                 "Questo canale non ha uno stream disponibile.",
+                "このチャンネルには利用できる配信がありません。",
             ))
         }
         onDispose {
@@ -545,6 +555,7 @@ private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: 
                                 "Regarder la télé en mode paysage est réservé à Premium",
                                 "Fernsehen im Querformat ist Premium",
                                 "Guardare la TV in orizzontale è Premium",
+                                "横向きでのテレビ視聴は Premium の機能です",
                             ),
                             color = Color.White,
                             style = MaterialTheme.typography.titleLarge,
@@ -557,6 +568,7 @@ private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: 
                                 "Remets ton téléphone à la verticale pour continuer à regarder gratuitement.",
                                 "Halte dein Handy aufrecht, um weiterhin kostenlos zu schauen.",
                                 "Metti il telefono in verticale per continuare a guardare gratis.",
+                                "スマホを縦向きにすると無料で見続けられます。",
                             ),
                             color = Color.White.copy(alpha = 0.85f),
                             style = MaterialTheme.typography.bodyMedium,
@@ -568,6 +580,7 @@ private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: 
                             "Passe à Premium",
                             "Hol dir Premium",
                             "Passa a Premium",
+                            "Premium にする",
                         ), onGoPremium, Modifier.widthIn(max = 360.dp).fillMaxWidth(), ButtonStyle.Orange, compact = true)
                     }
                 }
@@ -599,9 +612,9 @@ private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: 
                         OverlayPill(
                             icon = if (fillScreen) Icons.Rounded.AspectRatio else Icons.Rounded.ZoomOutMap,
                             label = if (fillScreen) {
-                                tr("Ver entera", "Show all", "Voir en entier", "Ganz zeigen", "Vedi intera")
+                                tr("Ver entera", "Show all", "Voir en entier", "Ganz zeigen", "Vedi intera", "すべて表示")
                             } else {
-                                tr("Llenar pantalla", "Fill screen", "Remplir l’écran", "Bild füllen", "Riempi schermo")
+                                tr("Llenar pantalla", "Fill screen", "Remplir l’écran", "Bild füllen", "Riempi schermo", "画面いっぱいに表示")
                             },
                             onClick = { fillScreen = !fillScreen },
                         )
@@ -621,6 +634,7 @@ private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: 
                                 "Fermer la chaîne",
                                 "Sender schließen",
                                 "Chiudi il canale",
+                                "チャンネルを閉じる",
                             ), modifier = Modifier.size(32.dp))
                         }
                     }

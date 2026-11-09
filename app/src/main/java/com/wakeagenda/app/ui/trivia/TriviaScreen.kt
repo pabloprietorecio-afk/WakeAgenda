@@ -162,6 +162,7 @@ fun TriviaScreen(onBack: () -> Unit, viewModel: TriviaViewModel = hiltViewModel(
                     "Retour",
                     "Zurück",
                     "Indietro",
+                    "戻る",
                 ), modifier = Modifier.size(30.dp))
             }
             Text(tr(
@@ -170,6 +171,7 @@ fun TriviaScreen(onBack: () -> Unit, viewModel: TriviaViewModel = hiltViewModel(
                 "Quiz",
                 "Quiz",
                 "Quiz",
+                "トリビア",
             ), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground)
         }
         when (state.phase) {
@@ -197,6 +199,7 @@ private fun Menu(summary: StatsSummary, onStart: (QuestionCategory?) -> Unit) {
             "Manches de ${Scoring.TRIVIA_ROUND_SIZE} questions. Une bonne réponse ajoute ${Scoring.TRIVIA_CORRECT} points à la catégorie\u00A0; une mauvaise en retire ${-Scoring.TRIVIA_WRONG}.",
             "Runden mit ${Scoring.TRIVIA_ROUND_SIZE} Fragen. Eine richtige Antwort bringt der Kategorie ${Scoring.TRIVIA_CORRECT} Punkte, eine falsche zieht ${-Scoring.TRIVIA_WRONG} ab.",
             "Round da ${Scoring.TRIVIA_ROUND_SIZE} domande. Una risposta corretta aggiunge ${Scoring.TRIVIA_CORRECT} punti alla categoria; una sbagliata ne toglie ${-Scoring.TRIVIA_WRONG}.",
+            "1 ラウンド ${Scoring.TRIVIA_ROUND_SIZE} 問。正解するとカテゴリに ${Scoring.TRIVIA_CORRECT} 点加算、不正解だと ${-Scoring.TRIVIA_WRONG} 点減点されます。",
         ),
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -207,6 +210,7 @@ private fun Menu(summary: StatsSummary, onStart: (QuestionCategory?) -> Unit) {
         "Un peu de tout",
         "Von allem etwas",
         "Un po’ di tutto",
+        "全部ミックス",
     ), { onStart(null) }, Modifier.fillMaxWidth(), ButtonStyle.Orange)
     summary.byCategory.forEach { stat ->
         SoftCard(onClick = { onStart(stat.category) }, contentPadding = 14.dp) {
@@ -225,6 +229,7 @@ private fun Menu(summary: StatsSummary, onStart: (QuestionCategory?) -> Unit) {
                     "${stat.score} pts",
                     "${stat.score} Pkt.",
                     "${stat.score} pt",
+                    "${stat.score} 点",
                 ), style = MaterialTheme.typography.titleMedium, color = stat.category.accent())
             }
         }
@@ -275,12 +280,14 @@ private fun Playing(state: TriviaUiState, onAnswer: (Int) -> Unit, onNext: () ->
                 "+$delta points",
                 "+$delta Punkte",
                 "+$delta punti",
+                "+${delta} 点",
             ) else tr(
                 "$delta puntos",
                 "$delta points",
                 "$delta points",
                 "$delta Punkte",
                 "$delta punti",
+                "${delta} 点",
             ),
             style = MaterialTheme.typography.headlineMedium,
             color = if (delta >= 0) SuccessGreen else MaterialTheme.colorScheme.error,
@@ -300,7 +307,8 @@ private fun Playing(state: TriviaUiState, onAnswer: (Int) -> Unit, onNext: () ->
                     "Résultat",
                     "Ergebnis",
                     "Risultato",
-                ) else tr("Siguiente", "Next", "Suivante", "Weiter", "Avanti"),
+                    "結果",
+                ) else tr("Siguiente", "Next", "Suivante", "Weiter", "Avanti", "次へ"),
                 onClick = onNext,
                 icon = Icons.AutoMirrored.Rounded.ArrowForward,
                 style = ButtonStyle.Orange,
@@ -320,6 +328,7 @@ private fun Result(state: TriviaUiState, onAgain: () -> Unit, onMenu: () -> Unit
                 "Manche terminée\u00A0!",
                 "Runde beendet!",
                 "Round terminato!",
+                "ラウンド終了！",
             ), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
             Spacer(Modifier.height(8.dp))
             Text(tr(
@@ -328,6 +337,7 @@ private fun Result(state: TriviaUiState, onAgain: () -> Unit, onMenu: () -> Unit
                 "${state.correct} bonnes réponses sur ${state.total}",
                 "${state.correct} von ${state.total} richtig",
                 "${state.correct} corrette su ${state.total}",
+                "${state.total} 問中 ${state.correct} 問正解",
             ), style = MaterialTheme.typography.titleLarge, color = Amber)
             Text(
                 if (state.points >= 0) tr(
@@ -336,12 +346,14 @@ private fun Result(state: TriviaUiState, onAgain: () -> Unit, onMenu: () -> Unit
                     "+${state.points} points",
                     "+${state.points} Punkte",
                     "+${state.points} punti",
+                    "+${state.points} 点",
                 ) else tr(
                     "${state.points} puntos",
                     "${state.points} points",
                     "${state.points} points",
                     "${state.points} Punkte",
                     "${state.points} punti",
+                    "${state.points} 点",
                 ),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -354,6 +366,7 @@ private fun Result(state: TriviaUiState, onAgain: () -> Unit, onMenu: () -> Unit
         "Encore une manche",
         "Noch eine Runde",
         "Un altro giro",
+        "もう 1 ラウンド",
     ), onAgain, Modifier.fillMaxWidth(), ButtonStyle.Orange, Icons.Rounded.Refresh)
     BigButton(tr(
         "Elegir categoría",
@@ -361,5 +374,6 @@ private fun Result(state: TriviaUiState, onAgain: () -> Unit, onMenu: () -> Unit
         "Choisir une catégorie",
         "Kategorie wählen",
         "Scegli la categoria",
+        "カテゴリを選ぶ",
     ), onMenu, Modifier.fillMaxWidth(), ButtonStyle.Soft)
 }

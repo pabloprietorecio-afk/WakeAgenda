@@ -3,7 +3,7 @@ package com.wakeagenda.app.weather
 import com.wakeagenda.app.i18n.AppLanguage
 
 /**
- * Descripción de un sitio a partir de OpenStreetMap en francés, alemán e italiano. Es una frase corta con el tipo
+ * Descripción de un sitio a partir de OpenStreetMap en francés, alemán, italiano y japonés. Es una frase corta con el tipo
  * de sitio, la dirección y lo que consta (terraza, horario, teléfono, web). La dirección va al final con su propia
  * etiqueta para no depender del género gramatical de cada tipo de sitio.
  */
@@ -22,6 +22,13 @@ internal object OsmDescriptions {
         val phone: String,
         val web: String,
         val days: Map<String, String>,
+        /** Primera frase («X est un café…»); en japonés el orden cambia («Xは…カフェです。»). */
+        val sentence: (name: String, label: String, kind: String) -> String = { n, l, k -> "$n $isA $l$k." },
+        /** Fin de frase («.», o «。» en japonés) y separador entre frases. */
+        val stop: String = ".",
+        val join: String = " ",
+        /** Separador de listas («, » o «、»). */
+        val comma: String = ", ",
     )
 
     private val french = Texts(
@@ -112,10 +119,44 @@ internal object OsmDescriptions {
         days = mapOf("Mo" to "lun", "Tu" to "mar", "We" to "mer", "Th" to "gio", "Fr" to "ven", "Sa" to "sab", "Su" to "dom", "PH" to "festivi", "off" to "chiuso"),
     )
 
+    private val japanese = Texts(
+        types = mapOf(
+            "cafe" to "カフェ", "bar" to "バー", "restaurant" to "レストラン", "pub" to "パブ",
+            "fast_food" to "ファストフード店", "ice_cream" to "アイスクリーム店", "bakery" to "パン屋",
+            "pastry" to "洋菓子店", "confectionery" to "菓子店", "cinema" to "映画館",
+            "theatre" to "劇場", "museum" to "博物館・美術館", "gallery" to "ギャラリー", "park" to "公園",
+            "garden" to "庭園", "nature_reserve" to "自然保護区", "hotel" to "ホテル",
+            "hostel" to "ホステル", "guest_house" to "ゲストハウス", "spa" to "スパ",
+            "bowling_alley" to "ボウリング場", "nightclub" to "ナイトクラブ", "biergarten" to "ビアガーデン",
+            "florist" to "花屋", "gift" to "ギフトショップ", "books" to "書店",
+        ),
+        cuisines = mapOf(
+            "spanish" to "スペイン料理", "regional" to "郷土料理", "italian" to "イタリア料理", "mediterranean" to "地中海料理",
+            "japanese" to "和食", "chinese" to "中華料理", "mexican" to "メキシコ料理", "indian" to "インド料理",
+            "french" to "フランス料理", "american" to "アメリカ料理", "asian" to "アジア料理", "greek" to "ギリシャ料理",
+            "vegetarian" to "ベジタリアン料理", "tapas" to "タパス", "burger" to "ハンバーガー", "pizza" to "ピザ",
+            "sushi" to "寿司", "seafood" to "シーフード", "steak_house" to "ステーキ",
+        ),
+        kitchen = { "${it}の" },
+        isA = "",
+        address = "住所：",
+        has = "設備：",
+        features = listOf("テラス席", "テイクアウト", "宅配", "ベジタリアン向けメニュー", "ヴィーガン向けメニュー", "車椅子対応"),
+        hours = "営業時間：",
+        phone = "電話：",
+        web = "ウェブサイト：",
+        days = mapOf("Mo" to "月", "Tu" to "火", "We" to "水", "Th" to "木", "Fr" to "金", "Sa" to "土", "Su" to "日", "PH" to "祝日", "off" to "休み"),
+        sentence = { n, l, k -> "${n}は$k${l}です。" },
+        stop = "。",
+        join = "",
+        comma = "、",
+    )
+
     private fun texts(language: AppLanguage): Texts? = when (language) {
         AppLanguage.FR -> french
         AppLanguage.DE -> german
         AppLanguage.IT -> italian
+        AppLanguage.JA -> japanese
         else -> null
     }
 
@@ -126,7 +167,7 @@ internal object OsmDescriptions {
             .replace("; ", " · ").trim().trimEnd('.')
     }
 
-    /** `null` si el idioma no es francés, alemán ni italiano o si no se conoce el tipo de sitio. */
+    /** `null` si el idioma no es francés, alemán, italiano ni japonés o si no se conoce el tipo de sitio. */
     fun describe(
         language: AppLanguage, name: String, type: String, cuisine: String, road: String, houseNumber: String,
         town: String, website: String, extras: OsmExtras,
@@ -138,15 +179,17 @@ internal object OsmDescriptions {
             .filter { it.isNotBlank() }.joinToString(", ")
         val flags = listOf(extras.terrace, extras.takeaway, extras.delivery, extras.vegetarian, extras.vegan, extras.wheelchair)
         val features = t.features.filterIndexed { i, _ -> flags[i] }
-        val parts = mutableListOf("$name ${t.isA} $label$kind.")
-        if (street.isNotBlank()) parts += "${t.address} $street."
-        if (extras.description.length in 20..300) parts += extras.description.trim().let { if (it.endsWith(".")) it else "$it." }
-        if (features.isNotEmpty()) parts += "${t.has} ${features.joinToString(", ")}."
-        if (extras.openingHours.isNotBlank()) parts += "${t.hours} ${hours(extras.openingHours, language)}."
-        if (extras.phone.isNotBlank()) parts += "${t.phone} ${extras.phone}."
+        // En japonés el separador va pegado («住所：…»); en el resto, con un espacio («Adresse : …»).
+        val sp = if (t.join.isEmpty()) "" else " "
+        val parts = mutableListOf(t.sentence(name, label, kind))
+        if (street.isNotBlank()) parts += "${t.address}$sp$street${t.stop}"
+        if (extras.description.length in 20..300) parts += extras.description.trim().let { if (it.endsWith(".") || it.endsWith("。")) it else "$it${t.stop}" }
+        if (features.isNotEmpty()) parts += "${t.has}$sp${features.joinToString(t.comma)}${t.stop}"
+        if (extras.openingHours.isNotBlank()) parts += "${t.hours}$sp${hours(extras.openingHours, language)}${t.stop}"
+        if (extras.phone.isNotBlank()) parts += "${t.phone}$sp${extras.phone}${t.stop}"
         website.takeIf { it.startsWith("http") }?.let {
-            parts += "${t.web} ${it.removePrefix("https://").removePrefix("http://").removePrefix("www.").trimEnd('/')}."
+            parts += "${t.web}$sp${it.removePrefix("https://").removePrefix("http://").removePrefix("www.").trimEnd('/')}${t.stop}"
         }
-        return parts.joinToString(" ")
+        return parts.joinToString(t.join)
     }
 }

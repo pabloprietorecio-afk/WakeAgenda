@@ -262,6 +262,7 @@ class HomeViewModel @Inject constructor(
                         "Impossible de rechercher des lieux. Vérifie ta connexion et réessaie.",
                         "Orte konnten nicht gesucht werden. Prüfe deine Verbindung und versuche es erneut.",
                         "Impossibile cercare i luoghi. Controlla la connessione e riprova.",
+                        "場所を検索できませんでした。接続を確認してもう一度お試しください。",
                     ) +
                         if (networkDetail!!.isBlank()) "" else "\n($networkDetail)"
                 } else {
@@ -271,6 +272,7 @@ class HomeViewModel @Inject constructor(
                         "Je n’ai pas trouvé de plans près de ta ville pour le moment.",
                         "Ich habe gerade keine Pläne in der Nähe deiner Stadt gefunden.",
                         "Al momento non ho trovato piani vicino alla tua città.",
+                        "今はあなたの都市の近くでプランが見つかりませんでした。",
                     )
                 },
             )
@@ -363,6 +365,7 @@ class HomeViewModel @Inject constructor(
                     "Ta position",
                     "Dein Standort",
                     "La tua posizione",
+                    "現在地",
                 ) else null, true)
             }
         }
@@ -653,7 +656,7 @@ fun HomeScreen(
                     ) {
                         HeaderRoundButton(
                             icon = com.wakeagenda.app.ui.icons.NewsIcon,
-                            description = tr("Noticias", "News", "Actualités", "Nachrichten", "Notizie"),
+                            description = tr("Noticias", "News", "Actualités", "Nachrichten", "Notizie", "ニュース"),
                             colors = listOf(Color(0xFF5B8DEF), Color(0xFF3A57D6)),
                             size = PanelButtonSize,
                             onClick = {
@@ -669,6 +672,7 @@ fun HomeScreen(
                                 "Prévisions météo",
                                 "Wettervorhersage",
                                 "Previsioni del tempo",
+                                "天気予報",
                             ),
                             colors = listOf(Color(0xFF38C6D9), Color(0xFF1F8FBF)),
                             size = PanelButtonSize,
@@ -687,7 +691,7 @@ fun HomeScreen(
                         )
                         HeaderRoundButton(
                             icon = Icons.Rounded.Lightbulb,
-                            description = tr("Sugerencia del día", "Idea of the day", "Idée du jour", "Idee des Tages", "Idea del giorno"),
+                            description = tr("Sugerencia del día", "Idea of the day", "Idée du jour", "Idee des Tages", "Idea del giorno", "今日のアイデア"),
                             colors = listOf(Color(0xFFFFC53D), Color(0xFFF08A24)),
                             size = PanelButtonSize,
                             onClick = {
@@ -750,23 +754,23 @@ fun HomeScreen(
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     QuickActionIcon(
                         Icons.Rounded.Alarm, Icons.Rounded.Add,
-                        tr("Nueva alarma", "New alarm", "Nouvelle alarme", "Neuer Wecker", "Nuova sveglia"),
+                        tr("Nueva alarma", "New alarm", "Nouvelle alarme", "Neuer Wecker", "Nuova sveglia", "新しいアラーム"),
                         Modifier.weight(1f).aspectRatio(1f),
                         onClick = onNewAlarm,
                     )
                     QuickActionIcon(
                         Icons.Rounded.Alarm, Icons.Rounded.Bolt,
-                        tr("Alarma rápida", "Quick alarm", "Alarme rapide", "Schnellwecker", "Sveglia rapida"),
+                        tr("Alarma rápida", "Quick alarm", "Alarme rapide", "Schnellwecker", "Sveglia rapida", "クイックアラーム"),
                         Modifier.weight(1f).aspectRatio(1f),
                     ) { quickSheet = com.wakeagenda.app.ui.alarms.QuickMode.ALARM }
                     QuickActionIcon(
                         Icons.Rounded.Timer, Icons.AutoMirrored.Rounded.Undo,
-                        tr("Temporizador", "Timer", "Minuteur", "Timer", "Timer"),
+                        tr("Temporizador", "Timer", "Minuteur", "Timer", "Timer", "タイマー"),
                         Modifier.weight(1f).aspectRatio(1f),
                     ) { quickSheet = com.wakeagenda.app.ui.alarms.QuickMode.TIMER }
                 }
                 BigButton(
-                    text = tr("Nuevo evento", "New event", "Nouvel événement", "Neuer Termin", "Nuovo evento"),
+                    text = tr("Nuevo evento", "New event", "Nouvel événement", "Neuer Termin", "Nuovo evento", "新しい予定"),
                     onClick = onNewEvent,
                     icon = Icons.Rounded.Add,
                     style = ButtonStyle.Blue,
@@ -785,14 +789,14 @@ fun HomeScreen(
                     onStart = { minutes ->
                         quickSheet = null
                         if (mode == com.wakeagenda.app.ui.alarms.QuickMode.ALARM) {
-                            viewModel.quickAlarm(minutes, tr("Alarma rápida", "Quick alarm", "Alarme rapide", "Schnellwecker", "Sveglia rapida")) { saved ->
+                            viewModel.quickAlarm(minutes, tr("Alarma rápida", "Quick alarm", "Alarme rapide", "Schnellwecker", "Sveglia rapida", "クイックアラーム")) { saved ->
                                 android.widget.Toast.makeText(context, saved.nextRingText(), android.widget.Toast.LENGTH_LONG).show()
                             }
                         } else {
                             viewModel.startTimer(minutes)
                             android.widget.Toast.makeText(
                                 context,
-                                tr("Temporizador en marcha: ${com.wakeagenda.app.alarm.QuickTime.describe(minutes)}", "Timer started: ${com.wakeagenda.app.alarm.QuickTime.describe(minutes)}", "Minuteur lancé : ${com.wakeagenda.app.alarm.QuickTime.describe(minutes)}", "Timer läuft: ${com.wakeagenda.app.alarm.QuickTime.describe(minutes)}", "Timer avviato: ${com.wakeagenda.app.alarm.QuickTime.describe(minutes)}"),
+                                tr("Temporizador en marcha: ${com.wakeagenda.app.alarm.QuickTime.describe(minutes)}", "Timer started: ${com.wakeagenda.app.alarm.QuickTime.describe(minutes)}", "Minuteur lancé : ${com.wakeagenda.app.alarm.QuickTime.describe(minutes)}", "Timer läuft: ${com.wakeagenda.app.alarm.QuickTime.describe(minutes)}", "Timer avviato: ${com.wakeagenda.app.alarm.QuickTime.describe(minutes)}", "タイマー開始：${com.wakeagenda.app.alarm.QuickTime.describe(minutes)}"),
                                 android.widget.Toast.LENGTH_SHORT,
                             ).show()
                         }
@@ -817,6 +821,7 @@ fun HomeScreen(
                     "Aujourd’hui",
                     "Heute",
                     "Oggi",
+                    "今日",
                 ), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f))
                 Row(
                     Modifier
@@ -831,6 +836,7 @@ fun HomeScreen(
                         "Voir tout l’agenda",
                         "Ganze Agenda ansehen",
                         "Vedi tutta l’agenda",
+                        "アジェンダをすべて見る",
                     ), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -868,6 +874,7 @@ fun HomeScreen(
                                 "Aucun événement aujourd’hui. Bon moment pour planifier.",
                                 "Heute keine Termine. Ein guter Moment zum Vorausplanen.",
                                 "Nessun evento oggi. Un buon momento per pianificare.",
+                                "今日は予定がありません。先の計画を立てるチャンスです。",
                             ),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -885,6 +892,7 @@ fun HomeScreen(
                                         "+${events.size - shown} de plus dans l’agenda",
                                         "+${events.size - shown} weitere in der Agenda",
                                         "+${events.size - shown} altri nell’agenda",
+                                        "アジェンダにほか ${events.size - shown} 件",
                                     ),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -932,6 +940,7 @@ private fun NextAlarmCard(
                     "Prochaine alarme",
                     "Nächster Wecker",
                     "Prossima sveglia",
+                    "次のアラーム",
                 ), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
             }
             Spacer(Modifier.height(8.dp))
@@ -968,6 +977,7 @@ private fun NextAlarmCard(
                     "Aucune alarme active",
                     "Keine aktiven Wecker",
                     "Nessuna sveglia attiva",
+                    "有効なアラームはありません",
                 ), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                 Text(
                     tr(
@@ -976,6 +986,7 @@ private fun NextAlarmCard(
                         "Crées-en une et réveille-toi à l’heure",
                         "Erstelle einen und wach pünktlich auf",
                         "Creane una e svegliati in orario",
+                        "アラームを作って時間どおりに起きましょう",
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -998,6 +1009,7 @@ private fun NextEventCard(event: Event?, onClick: () -> Unit, modifier: Modifier
                     "Prochain événement",
                     "Nächster Termin",
                     "Prossimo evento",
+                    "次の予定",
                 ), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
             }
             Spacer(Modifier.height(8.dp))
@@ -1013,7 +1025,7 @@ private fun NextEventCard(event: Event?, onClick: () -> Unit, modifier: Modifier
                 Text(
                     when {
                         event.allDay && event.isMultiDay() -> "${start.toLocalDate().relativeLabel()} → ${event.lastDate().relativeLabel()}"
-                        event.allDay -> "${start.toLocalDate().relativeLabel()} · " + tr("Todo el día", "All day", "Toute la journée", "Ganztägig", "Tutto il giorno")
+                        event.allDay -> "${start.toLocalDate().relativeLabel()} · " + tr("Todo el día", "All day", "Toute la journée", "Ganztägig", "Tutto il giorno", "終日")
                         event.isMultiDay() -> "${start.toLocalDate().relativeLabel()} ${"%02d:%02d".format(start.hour, start.minute)} → ${event.lastDate().relativeLabel()}"
                         else -> "${start.toLocalDate().relativeLabel()} · ${"%02d:%02d".format(start.hour, start.minute)}"
                     },
@@ -1050,6 +1062,7 @@ private fun NextEventCard(event: Event?, onClick: () -> Unit, modifier: Modifier
                     "Aucun événement à venir",
                     "Keine anstehenden Termine",
                     "Nessun evento in arrivo",
+                    "今後の予定はありません",
                 ), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                 Text(
                     tr(
@@ -1058,6 +1071,7 @@ private fun NextEventCard(event: Event?, onClick: () -> Unit, modifier: Modifier
                         "Ajoutes-en un et tu verras les prévisions",
                         "Füge einen hinzu und du siehst die Vorhersage",
                         "Aggiungine uno e vedrai le previsioni",
+                        "予定を追加すると天気予報が表示されます",
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -126,6 +126,7 @@ class RadioPlayer @Inject constructor(
                         "Je n’ai pas pu lire cette station pour le moment. (${error.errorCodeName})",
                         "Ich konnte diesen Sender gerade nicht abspielen. (${error.errorCodeName})",
                         "Al momento non è stato possibile riprodurre questa emittente. (${error.errorCodeName})",
+                        "今はこの放送局を再生できません。（${error.errorCodeName}）",
                     ))
                 }
             })
@@ -267,6 +268,7 @@ class RadioPlayer @Inject constructor(
                     "Je n’ai pas trouvé le flux de cette station.",
                     "Ich konnte den Stream dieses Senders nicht finden.",
                     "Non ho trovato lo stream di questa emittente.",
+                    "この放送局の配信が見つかりませんでした。",
                 ))
                 return@launch
             }
@@ -280,6 +282,7 @@ class RadioPlayer @Inject constructor(
                     "Je n’ai pas pu lire cette station pour le moment.",
                     "Ich konnte diesen Sender gerade nicht abspielen.",
                     "Al momento non è stato possibile riprodurre questa emittente.",
+                    "今はこの放送局を再生できません。",
                 ))
             }
         }
@@ -312,7 +315,7 @@ class RadioPlayer @Inject constructor(
         if (at <= 0L) return null
         val time = java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneId.systemDefault()).toLocalTime()
         val hm = "%02d:%02d".format(time.hour, time.minute)
-        return tr("Se apaga a las $hm", "Turns off at $hm", "S’éteint à $hm", "Schaltet sich um $hm aus", "Si spegne alle $hm")
+        return tr("Se apaga a las $hm", "Turns off at $hm", "S’éteint à $hm", "Schaltet sich um $hm aus", "Si spegne alle $hm", "${hm} に停止")
     }
 
     /** Actualiza el aviso (p. ej. al poner el temporizador) sin cortar la emisión: solo cambian los datos. */

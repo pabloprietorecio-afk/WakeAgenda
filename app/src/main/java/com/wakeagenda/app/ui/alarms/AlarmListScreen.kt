@@ -193,19 +193,21 @@ fun AlarmListScreen(
             )
         } else {
             ScreenHeader(
-                tr("Alarmas", "Alarms", "Alarmes", "Wecker", "Sveglie"),
+                tr("Alarmas", "Alarms", "Alarmes", "Wecker", "Sveglie", "アラーム"),
                 if (alarms.size >= 2) tr(
                     "Mantén pulsada una alarma para seleccionar varias",
                     "Press and hold an alarm to select several",
                     "Appuie longuement sur une alarme pour en sélectionner plusieurs",
                     "Halte einen Wecker gedrückt, um mehrere auszuwählen",
                     "Tieni premuta una sveglia per selezionarne diverse",
+                    "アラームを長押しすると複数選択できます",
                 ) else tr(
                     "Tus despertadores, siempre a tiempo",
                     "Your alarms, always on time",
                     "Tes alarmes, toujours à l’heure",
                     "Deine Wecker, immer pünktlich",
                     "Le tue sveglie, sempre puntuali",
+                    "あなたのアラーム、いつも時間どおり",
                 ),
             )
             FullScreenIntentBanner()
@@ -255,7 +257,7 @@ fun AlarmListScreen(
                     .padding(vertical = 12.dp),
             ) {
                 BigButton(
-                    text = tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla"),
+                    text = tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla", "キャンセル"),
                     onClick = viewModel::clearSelection,
                     icon = Icons.Rounded.Close,
                     style = ButtonStyle.Soft,
@@ -268,6 +270,7 @@ fun AlarmListScreen(
                         "Supprimer (${selected.size})",
                         "Löschen (${selected.size})",
                         "Elimina (${selected.size})",
+                        "削除（${selected.size}）",
                     ),
                     onClick = { confirmDelete = true },
                     icon = Icons.Rounded.Delete,
@@ -284,19 +287,19 @@ fun AlarmListScreen(
             ) {
                 QuickActionIcon(
                     Icons.Rounded.Alarm, Icons.Rounded.Add,
-                    tr("Nueva alarma", "New alarm", "Nouvelle alarme", "Neuer Wecker", "Nuova sveglia"),
+                    tr("Nueva alarma", "New alarm", "Nouvelle alarme", "Neuer Wecker", "Nuova sveglia", "新しいアラーム"),
                     Modifier.weight(1f).height(68.dp),
                     onClick = { onEdit(-1L) },
                 )
                 QuickActionIcon(
                     Icons.Rounded.Alarm, Icons.Rounded.Bolt,
-                    tr("Alarma rápida", "Quick alarm", "Alarme rapide", "Schnellwecker", "Sveglia rapida"),
+                    tr("Alarma rápida", "Quick alarm", "Alarme rapide", "Schnellwecker", "Sveglia rapida", "クイックアラーム"),
                     Modifier.weight(1f).height(68.dp),
                     onClick = { sheet = QuickMode.ALARM },
                 )
                 QuickActionIcon(
                     Icons.Rounded.Timer, Icons.AutoMirrored.Rounded.Undo,
-                    tr("Temporizador", "Timer", "Minuteur", "Timer", "Timer"),
+                    tr("Temporizador", "Timer", "Minuteur", "Timer", "Timer", "タイマー"),
                     Modifier.weight(1f).height(68.dp),
                     onClick = { sheet = QuickMode.TIMER },
                 )
@@ -329,13 +332,13 @@ fun AlarmListScreen(
             onStart = { minutes ->
                 sheet = null
                 if (mode == QuickMode.ALARM) {
-                    viewModel.quickAlarm(minutes, tr("Alarma rápida", "Quick alarm", "Alarme rapide", "Schnellwecker", "Sveglia rapida")) { saved ->
+                    viewModel.quickAlarm(minutes, tr("Alarma rápida", "Quick alarm", "Alarme rapide", "Schnellwecker", "Sveglia rapida", "クイックアラーム")) { saved ->
                         lastToastText = saved.nextRingText()
                         ringToast = ((ringToast?.first ?: 0) + 1) to lastToastText
                     }
                 } else {
                     viewModel.startTimer(minutes)
-                    lastToastText = tr("Temporizador en marcha: ${QuickTime.describe(minutes)}", "Timer started: ${QuickTime.describe(minutes)}", "Minuteur lancé : ${QuickTime.describe(minutes)}", "Timer läuft: ${QuickTime.describe(minutes)}", "Timer avviato: ${QuickTime.describe(minutes)}")
+                    lastToastText = tr("Temporizador en marcha: ${QuickTime.describe(minutes)}", "Timer started: ${QuickTime.describe(minutes)}", "Minuteur lancé : ${QuickTime.describe(minutes)}", "Timer läuft: ${QuickTime.describe(minutes)}", "Timer avviato: ${QuickTime.describe(minutes)}", "タイマー開始：${QuickTime.describe(minutes)}")
                     ringToast = ((ringToast?.first ?: 0) + 1) to lastToastText
                 }
             },
@@ -352,12 +355,14 @@ fun AlarmListScreen(
                 "Supprimer 1 alarme\u00A0?",
                 "1 Wecker löschen?",
                 "Eliminare 1 sveglia?",
+                "1 件のアラームを削除しますか？",
             ) else tr(
                 "¿Eliminar $n alarmas?",
                 "Delete $n alarms?",
                 "Supprimer $n alarmes\u00A0?",
                 "$n Wecker löschen?",
                 "Eliminare $n sveglie?",
+                "${n} 件のアラームを削除しますか？",
             )) },
             text = { Text(tr(
                 "Esta acción no se puede deshacer.",
@@ -365,6 +370,7 @@ fun AlarmListScreen(
                 "Cette action est irréversible.",
                 "Diese Aktion kann nicht rückgängig gemacht werden.",
                 "Questa azione non può essere annullata.",
+                "この操作は元に戻せません。",
             )) },
             confirmButton = {
                 TextButton(onClick = {
@@ -376,11 +382,12 @@ fun AlarmListScreen(
                     "Supprimer",
                     "Löschen",
                     "Elimina",
+                    "削除",
                 ), style = MaterialTheme.typography.titleMedium, color = ErrorRed) }
             },
             dismissButton = {
                 TextButton(onClick = { confirmDelete = false }) {
-                    Text(tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla"), style = MaterialTheme.typography.titleMedium)
+                    Text(tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla", "キャンセル"), style = MaterialTheme.typography.titleMedium)
                 }
             },
         )
@@ -407,6 +414,7 @@ private fun SelectionHeader(
                 "Quitter la sélection",
                 "Auswahl beenden",
                 "Esci dalla selezione",
+                "選択を終了",
             ), modifier = Modifier.size(30.dp))
         }
         Text(
@@ -416,12 +424,14 @@ private fun SelectionHeader(
                 "1 sélectionnée",
                 "1 ausgewählt",
                 "1 selezionata",
+                "1 件選択",
             ) else tr(
                 "$count seleccionadas",
                 "$count selected",
                 "$count sélectionnées",
                 "$count ausgewählt",
                 "$count selezionate",
+                "${count} 件選択",
             ),
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onBackground,
@@ -431,7 +441,7 @@ private fun SelectionHeader(
         )
         if (!allSelected) {
             TextButton(onClick = onSelectAll) {
-                Text(tr("Todas", "All", "Toutes", "Alle", "Tutte"), style = MaterialTheme.typography.titleMedium, color = Orange)
+                Text(tr("Todas", "All", "Toutes", "Alle", "Tutte", "すべて"), style = MaterialTheme.typography.titleMedium, color = Orange)
             }
         }
     }
@@ -504,6 +514,7 @@ internal fun SelectionMark(selected: Boolean) {
                 "Sélectionnée",
                 "Ausgewählt",
                 "Selezionata",
+                "選択中",
             ), tint = Color.White, modifier = Modifier.size(28.dp))
         }
     }
@@ -525,6 +536,7 @@ private fun EmptyAlarms(modifier: Modifier = Modifier) {
                 "Tu n’as pas encore d’alarme",
                 "Du hast noch keine Wecker",
                 "Non hai ancora nessuna sveglia",
+                "まだアラームがありません",
             ),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onBackground,
@@ -536,6 +548,7 @@ private fun EmptyAlarms(modifier: Modifier = Modifier) {
                 "Crée la première d’un seul geste",
                 "Erstelle deinen ersten Wecker mit einem Tipp",
                 "Crea la prima con un tocco",
+                "ワンタップで最初のアラームを作成",
             ),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -569,12 +582,13 @@ private fun FullScreenIntentBanner() {
                     "Active les notifications en plein écran pour que l’alarme puisse s’ouvrir quand ton téléphone est verrouillé.",
                     "Aktiviere Vollbild-Benachrichtigungen, damit der Wecker auch bei gesperrtem Handy aufgehen kann.",
                     "Attiva le notifiche a schermo intero così la sveglia può aprirsi anche con il telefono bloccato.",
+                    "スマホがロックされていてもアラームが開くように、全画面通知をオンにしてください。",
                 ),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             BigButton(
-                text = tr("Abrir ajustes", "Open settings", "Ouvrir les réglages", "Einstellungen öffnen", "Apri le impostazioni"),
+                text = tr("Abrir ajustes", "Open settings", "Ouvrir les réglages", "Einstellungen öffnen", "Apri le impostazioni", "設定を開く"),
                 onClick = {
                     context.startActivity(
                         Intent(
@@ -612,6 +626,7 @@ private fun OverlayBanner() {
                     "Pour que l’alarme et les alertes s’affichent en fenêtre même quand tu utilises une autre appli, active «\u00A0Affichage par-dessus les autres applis\u00A0».",
                     "Damit Wecker und Hinweise auch als Fenster erscheinen, wenn du eine andere App nutzt, aktiviere „Über anderen Apps einblenden“.",
                     "Perché la sveglia e gli avvisi compaiano come finestra anche mentre usi un’altra app, attiva «Mostra sopra altre app».",
+                    "他のアプリを使っているときもアラームや通知をウィンドウで表示するには、「他のアプリの上に重ねて表示」をオンにしてください。",
                 ),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
@@ -624,6 +639,7 @@ private fun OverlayBanner() {
                         "Activer la fenêtre flottante (recommandé)",
                         "Pop-up-Fenster aktivieren (empfohlen)",
                         "Attiva la finestra popup (consigliato)",
+                        "ポップアップ表示をオンにする（推奨）",
                     ),
                     onClick = {
                         context.startActivity(
@@ -635,7 +651,7 @@ private fun OverlayBanner() {
                     modifier = Modifier.weight(1.7f),
                 )
                 BigButton(
-                    text = tr("No, gracias", "No, thanks", "Non, merci", "Nein, danke", "No, grazie"),
+                    text = tr("No, gracias", "No, thanks", "Non, merci", "Nein, danke", "No, grazie", "いいえ、結構です"),
                     onClick = {
                         prefs.edit().putBoolean("overlay_prompt_declined", true).apply()
                         declined = true
@@ -647,6 +663,7 @@ private fun OverlayBanner() {
                                 "Tu pourras le configurer plus tard dans les Réglages",
                                 "Du kannst es später in den Optionen einrichten",
                                 "Potrai configurarlo più tardi in Impostazioni",
+                                "あとで設定から変更できます",
                             ),
                             android.widget.Toast.LENGTH_LONG,
                         ).show()

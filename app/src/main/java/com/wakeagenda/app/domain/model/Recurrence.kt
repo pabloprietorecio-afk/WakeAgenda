@@ -143,12 +143,14 @@ object Recurrence {
             "Chaque jour",
             "Jeden Tag",
             "Ogni giorno",
+            "毎日",
         ) else tr(
             "Cada $n días",
             "Every $n days",
             "Tous les $n jours",
             "Alle $n Tage",
             "Ogni $n giorni",
+            "${n} 日ごと",
         )
         EventRepeat.WEEKLY -> if (n == 1) tr(
             "Cada semana",
@@ -156,12 +158,14 @@ object Recurrence {
             "Chaque semaine",
             "Jede Woche",
             "Ogni settimana",
+            "毎週",
         ) else tr(
             "Cada $n semanas",
             "Every $n weeks",
             "Toutes les $n semaines",
             "Alle $n Wochen",
             "Ogni $n settimane",
+            "${n} 週間ごと",
         )
         EventRepeat.MONTHLY -> if (n == 1) tr(
             "Cada mes",
@@ -169,12 +173,14 @@ object Recurrence {
             "Chaque mois",
             "Jeden Monat",
             "Ogni mese",
+            "毎月",
         ) else tr(
             "Cada $n meses",
             "Every $n months",
             "Tous les $n mois",
             "Alle $n Monate",
             "Ogni $n mesi",
+            "${n} か月ごと",
         )
         EventRepeat.YEARLY -> if (n == 1) tr(
             "Cada año",
@@ -182,12 +188,14 @@ object Recurrence {
             "Chaque année",
             "Jedes Jahr",
             "Ogni anno",
+            "毎年",
         ) else tr(
             "Cada $n años",
             "Every $n years",
             "Tous les $n ans",
             "Alle $n Jahre",
             "Ogni $n anni",
+            "${n} 年ごと",
         )
     }
 
@@ -228,6 +236,7 @@ object Recurrence {
             AppLanguage.EN -> weekday + "s"
             AppLanguage.FR, AppLanguage.DE -> weekday.lowercase(locale) + "s"
             AppLanguage.IT -> weekday.lowercase(locale)
+            AppLanguage.JA -> weekday
         }
         val month = date.month.getDisplayName(TextStyle.FULL, locale)
         val base = when (repeat) {
@@ -238,6 +247,7 @@ object Recurrence {
                     "Se répète tous les jours",
                     "Wiederholt sich täglich",
                     "Si ripete ogni giorno",
+                    "毎日繰り返す",
                 )
                 else tr(
                     "Se repite cada $n días",
@@ -245,6 +255,7 @@ object Recurrence {
                     "Se répète tous les $n jours",
                     "Wiederholt sich alle $n Tage",
                     "Si ripete ogni $n giorni",
+                    "${n} 日ごとに繰り返す",
                 )
             EventRepeat.WEEKLY ->
                 if (n == 1) tr(
@@ -253,6 +264,7 @@ object Recurrence {
                     "Se répète chaque semaine (les $weekdays)",
                     "Wiederholt sich jede Woche (immer $weekdays)",
                     "Si ripete ogni settimana (ogni $weekdays)",
+                    "毎週 ${weekdays} に繰り返す",
                 )
                 else tr(
                     "Se repite cada $n semanas (los $weekdays)",
@@ -260,6 +272,7 @@ object Recurrence {
                     "Se répète toutes les $n semaines (les $weekdays)",
                     "Wiederholt sich alle $n Wochen (immer $weekdays)",
                     "Si ripete ogni $n settimane (ogni $weekdays)",
+                    "${n} 週間ごとの ${weekdays} に繰り返す",
                 )
             EventRepeat.MONTHLY -> {
                 val short = if (day > 28) tr(
@@ -268,6 +281,7 @@ object Recurrence {
                     " (le dernier jour des mois plus courts)",
                     " (in kürzeren Monaten am letzten Tag)",
                     " (nell’ultimo giorno dei mesi più corti)",
+                    "（短い月は月末日）",
                 ) else ""
                 if (n == 1) tr(
                     "Se repite el día $day de cada mes$short",
@@ -275,6 +289,7 @@ object Recurrence {
                     "Se répète le $day de chaque mois$short",
                     "Wiederholt sich am $day. jedes Monats$short",
                     "Si ripete il giorno $day di ogni mese$short",
+                    "毎月 ${day} 日に繰り返す${short}",
                 )
                 else tr(
                     "Se repite el día $day cada $n meses$short",
@@ -282,6 +297,7 @@ object Recurrence {
                     "Se répète le $day tous les $n mois$short",
                     "Wiederholt sich am $day. alle $n Monate$short",
                     "Si ripete il giorno $day ogni $n mesi$short",
+                    "${n} か月ごとの ${day} 日に繰り返す${short}",
                 )
             }
             else ->
@@ -291,6 +307,7 @@ object Recurrence {
                     "Se répète chaque année, le $day $month",
                     "Wiederholt sich jedes Jahr am $day. $month",
                     "Si ripete ogni anno, il $day $month",
+                    "毎年 ${month} ${day} 日に繰り返す",
                 )
                 else tr(
                     "Se repite cada $n años, el $day de $month",
@@ -298,6 +315,7 @@ object Recurrence {
                     "Se répète tous les $n ans, le $day $month",
                     "Wiederholt sich alle $n Jahre am $day. $month",
                     "Si ripete ogni $n anni, il $day $month",
+                    "${n} 年ごとの ${month} ${day} 日に繰り返す",
                 )
         }
         val until = untilEpochDay?.let { LocalDate.ofEpochDay(it) }
@@ -307,6 +325,7 @@ object Recurrence {
             " jusqu’au ${until.dayOfMonth} ${until.month.getDisplayName(TextStyle.FULL, locale)} ${until.year}",
             " bis ${until.dayOfMonth}. ${until.month.getDisplayName(TextStyle.FULL, locale)} ${until.year}",
             " fino al ${until.dayOfMonth} ${until.month.getDisplayName(TextStyle.FULL, locale)} ${until.year}",
+            "（${until.year}年${until.monthValue}月${until.dayOfMonth}日まで）",
         )
     }
 }

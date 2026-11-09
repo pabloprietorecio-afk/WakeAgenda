@@ -294,6 +294,17 @@ class PlaceInfoService @Inject constructor() {
                 PlaceKind.GIFTS -> "Un negozio dove trovare un pensiero speciale."
                 PlaceKind.NIGHTLIFE -> "Un locale dove bere qualcosa e uscire la sera."
             } + " Non ho altre informazioni su questo posto; tocca «Google» per vedere più dettagli, foto e recensioni.",
+            when (kind) {
+                PlaceKind.CAFE -> "コーヒーや甘いものをゆっくり楽しめる場所。"
+                PlaceKind.CULTURE -> "アートや歴史に触れ、新しいことを学べる場所。"
+                PlaceKind.NATURE -> "散歩して新鮮な空気を吸い、くつろげる緑の空間。"
+                PlaceKind.RESTAURANT -> "外食にぴったりの近くのレストラン。"
+                PlaceKind.LEISURE -> "映画、演劇、ゲームなどで楽しめるレジャースポット。"
+                PlaceKind.GETAWAY -> "小旅行をしたくなったときの近くの宿泊施設。"
+                PlaceKind.WELLNESS -> "リラックスして自分をいたわれる場所。"
+                PlaceKind.GIFTS -> "特別な贈り物を探せるお店。"
+                PlaceKind.NIGHTLIFE -> "一杯飲んで夜を楽しめるお店。"
+            } + "この場所についてこれ以上の情報はありません。「Google」をタップすると、詳しい情報や写真、レビューを見られます。",
         )
     }
 }

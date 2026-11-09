@@ -48,6 +48,7 @@ object WeekForecastParser {
             "Il y a un risque d’orages\u00A0: mieux vaut prévoir quelque chose en intérieur.",
             "Es besteht Gewittergefahr: Plane besser drinnen.",
             "C’è rischio di temporali: meglio programmare al chiuso.",
+            "雷雨のおそれがあります。屋内のプランがおすすめです。",
         )
         today.code in setOf(71, 73, 75, 77, 85, 86) -> tr(
             "Se espera nieve: abrígate y ten cuidado al desplazarte.",
@@ -55,6 +56,7 @@ object WeekForecastParser {
             "De la neige est prévue\u00A0: habille-toi chaudement et sois prudent en voyage.",
             "Schnee ist angesagt: Zieh dich warm an und sei beim Reisen vorsichtig.",
             "È prevista neve: vestiti bene e fai attenzione se viaggi.",
+            "雪の予報です。暖かい服装で、移動に気をつけてください。",
         )
         today.rainPct >= 60 -> tr(
             "Lleva paraguas: la probabilidad de lluvia es del ${today.rainPct}%.",
@@ -62,6 +64,7 @@ object WeekForecastParser {
             "Prends un parapluie\u00A0: le risque de pluie est de ${today.rainPct}\u00A0%.",
             "Nimm einen Schirm mit: Die Regenwahrscheinlichkeit liegt bei ${today.rainPct}\u00A0%.",
             "Porta un ombrello: la probabilità di pioggia è del ${today.rainPct}%.",
+            "傘を持っていきましょう。降水確率は ${today.rainPct}% です。",
         )
         today.maxC >= 32 -> tr(
             "Día de mucho calor: hidrátate y evita las horas centrales.",
@@ -69,6 +72,7 @@ object WeekForecastParser {
             "Journée très chaude\u00A0: bois beaucoup d’eau et évite le milieu de la journée.",
             "Sehr heißer Tag: Trink genug und meide die Mittagszeit.",
             "Giornata molto calda: idratati ed evita le ore centrali.",
+            "とても暑い日です。水分をとり、日中の暑い時間帯は避けましょう。",
         )
         today.uv >= 7 -> tr(
             "Índice UV alto (${today.uv}): usa protección solar.",
@@ -76,6 +80,7 @@ object WeekForecastParser {
             "Indice UV élevé (${today.uv})\u00A0: utilise une protection solaire.",
             "Hoher UV-Index (${today.uv}): Sonnenschutz verwenden.",
             "Indice UV alto (${today.uv}): usa una protezione solare.",
+            "UV 指数が高めです（${today.uv}）。日焼け対策をしましょう。",
         )
         today.minC <= 2 -> tr(
             "Mañana helada: abrígate bien al salir.",
@@ -83,6 +88,7 @@ object WeekForecastParser {
             "Matin glacial\u00A0: habille-toi chaudement en sortant.",
             "Frostiger Morgen: zieh dich warm an, wenn du rausgehst.",
             "Mattina gelida: copriti bene quando esci.",
+            "冷え込む朝です。出かけるときは暖かくしてください。",
         )
         today.windKmh >= 45 -> tr(
             "Viento fuerte (${today.windKmh} km/h): cuidado en la calle.",
@@ -90,6 +96,7 @@ object WeekForecastParser {
             "Vent fort (${today.windKmh} km/h)\u00A0: fais attention dehors.",
             "Starker Wind (${today.windKmh} km/h): Sei draußen vorsichtig.",
             "Vento forte (${today.windKmh} km/h): fai attenzione all’aperto.",
+            "風が強いです（${today.windKmh} km/h）。外では気をつけてください。",
         )
         today.rainPct in 30..59 -> tr(
             "Podría chispear (${today.rainPct}%): un paraguas pequeño no estorba.",
@@ -97,6 +104,7 @@ object WeekForecastParser {
             "Il pourrait bruiner (${today.rainPct}\u00A0%)\u00A0: un petit parapluie ne fera pas de mal.",
             "Es könnte nieseln (${today.rainPct}\u00A0%): Ein kleiner Schirm schadet nicht.",
             "Potrebbe piovigginare (${today.rainPct}%): un piccolo ombrello non guasta.",
+            "霧雨が降るかもしれません（${today.rainPct}%）。小さな傘があると安心です。",
         )
         else -> null
     }

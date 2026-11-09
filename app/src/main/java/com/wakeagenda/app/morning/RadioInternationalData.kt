@@ -7,7 +7,7 @@ import com.wakeagenda.app.i18n.tr
 /** Emisoras internacionales (Premium): solo sus emisiones oficiales, sin buscar en el directorio. */
 internal object RadioInternationalData {
     private val tagline: String
-        get() = tr("Emisora internacional", "International station", "Station internationale", "Internationaler Sender", "Emittente internazionale")
+        get() = tr("Emisora internacional", "International station", "Station internationale", "Internationaler Sender", "Emittente internazionale", "海外の放送局")
 
     val stations: List<RadioStation>
         get() = listOf(

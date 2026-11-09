@@ -90,6 +90,7 @@ fun NewsDialog(
                         "Actualités",
                         "Nachrichten",
                         "Notizie",
+                        "ニュース",
                     ), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
                     if (result is NewsResult.Headlines) {
                         val reading = readingIndex >= 0
@@ -112,12 +113,14 @@ fun NewsDialog(
                                         "Arrêter la lecture",
                                         "Vorlesen beenden",
                                         "Interrompi la lettura",
+                                        "読み上げを停止",
                                     ) else tr(
                                         "Leer las noticias en voz alta",
                                         "Read the news aloud",
                                         "Lire les actualités à voix haute",
                                         "Nachrichten vorlesen",
                                         "Leggi le notizie ad alta voce",
+                                        "ニュースを読み上げる",
                                     ),
                                     tint = Color.White,
                                     modifier = Modifier.size(26.dp),
@@ -141,6 +144,7 @@ fun NewsDialog(
                                 "Touche un article pour l’ouvrir dans ton navigateur.",
                                 "Tippe auf eine Meldung, um sie im Browser zu öffnen.",
                                 "Tocca una notizia per aprirla nel browser.",
+                                "記事をタップするとブラウザで開きます。",
                             ),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -161,6 +165,7 @@ fun NewsDialog(
                     "Fermer",
                     "Schließen",
                     "Chiudi",
+                    "閉じる",
                 ), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, Icons.Rounded.Close, compact = true)
             }
         }

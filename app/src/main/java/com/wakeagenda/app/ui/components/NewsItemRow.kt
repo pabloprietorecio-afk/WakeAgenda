@@ -47,7 +47,7 @@ fun NewsItemRow(item: NewsItem, modifier: Modifier = Modifier, highlighted: Bool
         if (url != null) {
             Icon(
                 Icons.AutoMirrored.Rounded.OpenInNew,
-                contentDescription = tr("Abrir la noticia", "Open the story", "Ouvrir l’article", "Artikel öffnen", "Apri la notizia"),
+                contentDescription = tr("Abrir la noticia", "Open the story", "Ouvrir l’article", "Artikel öffnen", "Apri la notizia", "記事を開く"),
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(start = 10.dp).size(22.dp),
             )

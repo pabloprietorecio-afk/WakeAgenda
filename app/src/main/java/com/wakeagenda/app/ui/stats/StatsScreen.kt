@@ -81,6 +81,7 @@ fun StatsScreen(onBack: () -> Unit, onPlay: () -> Unit, viewModel: StatsViewMode
                     "Retour",
                     "Zurück",
                     "Indietro",
+                    "戻る",
                 ), modifier = Modifier.size(30.dp))
             }
             Text(tr(
@@ -89,12 +90,13 @@ fun StatsScreen(onBack: () -> Unit, onPlay: () -> Unit, viewModel: StatsViewMode
                 "Statistiques",
                 "Statistik",
                 "Statistiche",
+                "統計",
             ), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground)
         }
         LevelCard(s)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StatTile(tr("Respondidas", "Answered", "Réponses", "Beantwortet", "Risposte"), s.answered.toString(), Modifier.weight(1f))
-            StatTile(tr("Aciertos", "Correct", "Bonnes réponses", "Richtig", "Corrette"), "${(s.accuracy * 100).toInt()}%", Modifier.weight(1f))
+            StatTile(tr("Respondidas", "Answered", "Réponses", "Beantwortet", "Risposte", "回答数"), s.answered.toString(), Modifier.weight(1f))
+            StatTile(tr("Aciertos", "Correct", "Bonnes réponses", "Richtig", "Corrette", "正解数"), "${(s.accuracy * 100).toInt()}%", Modifier.weight(1f))
         }
         Text(tr(
             "Por categoría",
@@ -102,10 +104,11 @@ fun StatsScreen(onBack: () -> Unit, onPlay: () -> Unit, viewModel: StatsViewMode
             "Par catégorie",
             "Nach Kategorie",
             "Per categoria",
+            "カテゴリ別",
         ), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
         s.byCategory.forEach { CategoryRow(it) }
         BigButton(
-            text = tr("Jugar al Trivial", "Play Trivia", "Jouer au quiz", "Quiz spielen", "Gioca al quiz"),
+            text = tr("Jugar al Trivial", "Play Trivia", "Jouer au quiz", "Quiz spielen", "Gioca al quiz", "トリビアで遊ぶ"),
             onClick = onPlay,
             icon = Icons.Rounded.SportsEsports,
             style = ButtonStyle.Blue,
@@ -134,6 +137,7 @@ private fun LevelCard(s: StatsSummary) {
                     "Niveau ${s.level.number} · ${s.level.title}",
                     "Level ${s.level.number} · ${s.level.title}",
                     "Livello ${s.level.number} · ${s.level.title}",
+                    "レベル ${s.level.number} · ${s.level.title}",
                 ), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                 Text("${s.xp} XP", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -149,6 +153,7 @@ private fun LevelCard(s: StatsSummary) {
                 "Encore ${s.level.xpForNext - s.xp} XP pour le niveau ${s.level.number + 1}",
                 "Noch ${s.level.xpForNext - s.xp} XP bis Level ${s.level.number + 1}",
                 "Ancora ${s.level.xpForNext - s.xp} XP per il livello ${s.level.number + 1}",
+                "レベル ${s.level.number + 1} まであと ${s.level.xpForNext - s.xp} XP",
             ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -201,6 +206,7 @@ private fun CategoryRow(stat: CategoryStat) {
                         "${stat.score} pts",
                         "${stat.score} Pkt.",
                         "${stat.score} pt",
+                        "${stat.score} 点",
                     ), style = MaterialTheme.typography.titleMedium, color = stat.category.accent())
                 }
                 Spacer(Modifier.height(6.dp))
@@ -212,12 +218,14 @@ private fun CategoryRow(stat: CategoryStat) {
                         "Aucune réponse pour l’instant",
                         "Noch keine Antworten",
                         "Ancora nessuna risposta",
+                        "まだ回答がありません",
                     ) else tr(
                         "${stat.correct} de ${stat.answered} aciertos",
                         "${stat.correct} of ${stat.answered} correct",
                         "${stat.correct} bonnes réponses sur ${stat.answered}",
                         "${stat.correct} von ${stat.answered} richtig",
                         "${stat.correct} corrette su ${stat.answered}",
+                        "${stat.answered} 問中 ${stat.correct} 問正解",
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

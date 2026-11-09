@@ -22,14 +22,14 @@ fun PremiumHintDialog(title: String, text: String, onGoPremium: () -> Unit, onDi
                 Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                 Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 BigButton(
-                    text = tr("Ver Premium", "See Premium", "Voir Premium", "Premium ansehen", "Vedi Premium"),
+                    text = tr("Ver Premium", "See Premium", "Voir Premium", "Premium ansehen", "Vedi Premium", "Premium を見る"),
                     onClick = onGoPremium,
                     icon = Icons.Rounded.WorkspacePremium,
                     style = ButtonStyle.Blue,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 BigButton(
-                    text = tr("Ahora no", "Not now", "Pas maintenant", "Nicht jetzt", "Non ora"),
+                    text = tr("Ahora no", "Not now", "Pas maintenant", "Nicht jetzt", "Non ora", "今はしない"),
                     onClick = onDismiss,
                     style = ButtonStyle.Soft,
                     compact = true,

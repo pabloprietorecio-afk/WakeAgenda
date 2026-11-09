@@ -9,22 +9,22 @@ import java.time.format.DateTimeFormatter
  * Formateador con el patrón propio de cada idioma. El orden y los separadores cambian de un idioma a otro
  * («viernes, 16 de mayo», «Friday, 16 May», «vendredi 16 mai», «Freitag, 16. Mai», «venerdì 16 maggio»).
  */
-private fun formatter(es: String, en: String, fr: String, de: String, ita: String): DateTimeFormatter =
-    DateTimeFormatter.ofPattern(tr(es, en, fr, de, ita), appLocale())
+private fun formatter(es: String, en: String, fr: String, de: String, ita: String, ja: String): DateTimeFormatter =
+    DateTimeFormatter.ofPattern(tr(es, en, fr, de, ita, ja), appLocale())
 
 private fun String.cap() = replaceFirstChar { it.titlecase(appLocale()) }
 
 /** «Viernes, 16 de mayo» / «Friday, 16 May» / «Vendredi 16 mai» / «Freitag, 16. Mai» / «Venerdì 16 maggio» */
 fun LocalDate.longLabel(): String =
-    format(formatter("EEEE, d 'de' MMMM", "EEEE, d MMMM", "EEEE d MMMM", "EEEE, d. MMMM", "EEEE d MMMM")).cap()
+    format(formatter("EEEE, d 'de' MMMM", "EEEE, d MMMM", "EEEE d MMMM", "EEEE, d. MMMM", "EEEE d MMMM", "M月d日 EEEE")).cap()
 
 /** «Mayo 2026» / «May 2026» / «Mai 2026» / «Maggio 2026» */
 fun LocalDate.monthYearLabel(): String =
-    format(formatter("MMMM yyyy", "MMMM yyyy", "MMMM yyyy", "MMMM yyyy", "MMMM yyyy")).cap()
+    format(formatter("MMMM yyyy", "MMMM yyyy", "MMMM yyyy", "MMMM yyyy", "MMMM yyyy", "yyyy年M月")).cap()
 
 /** «Hoy, 14 de mayo» / «Mañana, 15 de mayo» / «Viernes, 16 de mayo» (y su versión en cada idioma) */
 fun LocalDate.relativeLabel(today: LocalDate = LocalDate.now()): String {
-    val dayMonth = format(formatter("d 'de' MMMM", "d MMMM", "d MMMM", "d. MMMM", "d MMMM"))
+    val dayMonth = format(formatter("d 'de' MMMM", "d MMMM", "d MMMM", "d. MMMM", "d MMMM", "M月d日"))
     return when (this) {
         today -> "${tr("Hoy", "Today", "Aujourd’hui", "Heute", "Oggi")}, $dayMonth"
         today.plusDays(1) -> "${tr("Mañana", "Tomorrow", "Demain", "Morgen", "Domani")}, $dayMonth"
@@ -43,10 +43,10 @@ fun dayPeriodFor(hour: Int): DayPeriod = when {
 }
 
 fun greetingFor(hour: Int): String = when {
-    hour < 6 -> tr("Buenas noches", "Good night", "Bonne nuit", "Gute Nacht", "Buonanotte")
-    hour < 13 -> tr("Buenos días", "Good morning", "Bonjour", "Guten Morgen", "Buongiorno")
-    hour < 21 -> tr("Buenas tardes", "Good afternoon", "Bon après-midi", "Guten Tag", "Buon pomeriggio")
-    else -> tr("Buenas noches", "Good evening", "Bonsoir", "Guten Abend", "Buonasera")
+    hour < 6 -> tr("Buenas noches", "Good night", "Bonne nuit", "Gute Nacht", "Buonanotte", "おやすみなさい")
+    hour < 13 -> tr("Buenos días", "Good morning", "Bonjour", "Guten Morgen", "Buongiorno", "おはようございます")
+    hour < 21 -> tr("Buenas tardes", "Good afternoon", "Bon après-midi", "Guten Tag", "Buon pomeriggio", "こんにちは")
+    else -> tr("Buenas noches", "Good evening", "Bonsoir", "Guten Abend", "Buonasera", "こんばんは")
 }
 
 private fun quotes(): List<String> = listOf(
@@ -56,6 +56,7 @@ private fun quotes(): List<String> = listOf(
         "De la discipline aujourd’hui, des résultats demain.",
         "Disziplin heute, Ergebnisse morgen.",
         "Disciplina oggi, risultati domani.",
+        "今日の努力が明日の結果に。",
     ),
     tr(
         "Pequeños pasos, grandes cambios.",
@@ -63,6 +64,7 @@ private fun quotes(): List<String> = listOf(
         "Petits pas, grands changements.",
         "Kleine Schritte, große Veränderungen.",
         "Piccoli passi, grandi cambiamenti.",
+        "小さな一歩が大きな変化に。",
     ),
     tr(
         "Hoy es un gran día para empezar.",
@@ -70,6 +72,7 @@ private fun quotes(): List<String> = listOf(
         "Aujourd’hui est un excellent jour pour commencer.",
         "Heute ist ein großartiger Tag, um anzufangen.",
         "Oggi è un ottimo giorno per iniziare.",
+        "今日は始めるのにぴったりの日。",
     ),
     tr(
         "Un buen día empieza con un buen despertar.",
@@ -77,6 +80,7 @@ private fun quotes(): List<String> = listOf(
         "Une belle journée commence par un bon réveil.",
         "Ein guter Tag beginnt mit einem guten Aufwachen.",
         "Una buona giornata inizia con un buon risveglio.",
+        "よい一日はよい目覚めから。",
     ),
     tr(
         "Organiza tu tiempo y tu mente te lo agradecerá.",
@@ -84,6 +88,7 @@ private fun quotes(): List<String> = listOf(
         "Organise ton temps et ton esprit te remerciera.",
         "Organisiere deine Zeit und dein Geist wird es dir danken.",
         "Organizza il tuo tempo e la tua mente ti ringrazierà.",
+        "時間を整えれば、心も整います。",
     ),
     tr(
         "Lo que haces hoy se nota mañana.",
@@ -91,6 +96,7 @@ private fun quotes(): List<String> = listOf(
         "Ce que tu fais aujourd’hui se voit demain.",
         "Was du heute tust, zeigt sich morgen.",
         "Quello che fai oggi si vede domani.",
+        "今日の行動が明日に表れる。",
     ),
     tr(
         "Grandes planes hacen grandes días.",
@@ -98,6 +104,7 @@ private fun quotes(): List<String> = listOf(
         "Les grands projets font les grandes journées.",
         "Große Pläne machen großartige Tage.",
         "I grandi piani fanno grandi giornate.",
+        "大きな計画が素晴らしい一日をつくる。",
     ),
 )
 

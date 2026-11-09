@@ -93,6 +93,7 @@ fun RadioDialog(
                     "Fermer",
                     "Schließen",
                     "Chiudi",
+                    "閉じる",
                 ), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
             }
         }
@@ -168,13 +169,14 @@ fun RadioContent(
     var premiumHint by remember { mutableStateOf(false) }
     if (premiumHint) {
         com.wakeagenda.app.ui.components.PremiumHintDialog(
-            title = tr("Emisoras internacionales", "International stations", "Stations internationales", "Internationale Sender", "Emittenti internazionali"),
+            title = tr("Emisoras internacionales", "International stations", "Stations internationales", "Internationale Sender", "Emittenti internazionali", "海外の放送局"),
             text = tr(
                 "Las emisoras internacionales (Radio Exterior, Radio Francia Internacional, NPR, Portugal, México, Perú…) son una función Premium.",
                 "International stations (Radio Exterior, RFI, NPR, Portugal, Mexico, Peru…) are a Premium feature.",
                 "Les stations internationales (Radio Exterior, RFI, NPR, Portugal, Mexique, Pérou…) sont une fonction Premium.",
                 "Internationale Sender (Radio Exterior, RFI, NPR, Portugal, Mexiko, Peru …) sind eine Premium-Funktion.",
                 "Le emittenti internazionali (Radio Exterior, RFI, NPR, Portogallo, Messico, Perù…) sono una funzione Premium.",
+                "海外の放送局（Radio Exterior、RFI、NPR、ポルトガル、メキシコ、ペルーなど）は Premium の機能です。",
             ),
             onGoPremium = { premiumHint = false; onGoPremium() },
             onDismiss = { premiumHint = false },
@@ -207,7 +209,7 @@ fun RadioContent(
         otherCountry != null && directory == null -> Row(verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(Modifier.size(26.dp), strokeWidth = 3.dp)
             Text(
-                tr("Buscando emisoras de ", "Finding stations in ", "Recherche des stations de ", "Suche Sender in ", "Cerco emittenti di ") +
+                tr("Buscando emisoras de ", "Finding stations in ", "Recherche des stations de ", "Suche Sender in ", "Cerco emittenti di ", "放送局を検索中：") +
                     com.wakeagenda.app.morning.RadioDirectory.countryName(otherCountry) + "…",
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -221,6 +223,7 @@ fun RadioContent(
                 "Je n’ai pas pu charger les stations de ce pays. Vérifie ta connexion et réessaie.",
                 "Die Sender dieses Landes konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
                 "Non è stato possibile caricare le emittenti di quel paese. Controlla la connessione e riprova.",
+                "その国の放送局を読み込めませんでした。接続を確認してもう一度お試しください。",
             ),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -236,6 +239,7 @@ fun RadioContent(
         "Rechercher une station",
         "Sender suchen",
         "Cerca un’emittente",
+        "放送局を検索",
     ))
     fun matches(st: RadioStation) = com.wakeagenda.app.ui.components.matchesSearch(st.name + " " + st.tagline, query)
     val mainShown = main.filter(::matches)
@@ -249,6 +253,7 @@ fun RadioContent(
                 "Aucune station ne correspond à «\u00A0${query.trim()}\u00A0».",
                 "Kein Sender passt zu „${query.trim()}“.",
                 "Nessuna emittente corrisponde a «${query.trim()}».",
+                "「${query.trim()}」に一致する放送局はありません。",
             ),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -259,7 +264,7 @@ fun RadioContent(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         if (favoriteStations.isNotEmpty()) {
-            RadioSectionTitle(tr("Favoritas", "Favorites", "Favorites", "Favoriten", "Preferite"), favorite = true)
+            RadioSectionTitle(tr("Favoritas", "Favorites", "Favorites", "Favoriten", "Preferite", "お気に入り"), favorite = true)
             favoriteStations.forEach { station -> Item(station, true) }
         }
         // Grupos plegables (plegados al abrir); al buscar se muestran abiertos con lo que coincide.
@@ -267,9 +272,9 @@ fun RadioContent(
         if (mainShown.isNotEmpty()) {
             com.wakeagenda.app.ui.components.CollapsibleGroupHeader(
                 title = countryCode?.let {
-                    tr("Emisoras de ", "Stations in ", "Stations de ", "Sender aus ", "Emittenti di ") +
+                    tr("Emisoras de ", "Stations in ", "Stations de ", "Sender aus ", "Emittenti di ", "放送局：") +
                         com.wakeagenda.app.morning.RadioDirectory.countryName(it)
-                } ?: tr("Todas las emisoras", "All stations", "Toutes les stations", "Alle Sender", "Tutte le emittenti"),
+                } ?: tr("Todas las emisoras", "All stations", "Toutes les stations", "Alle Sender", "Tutte le emittenti", "すべての放送局"),
                 subtitle = stationCount(mainShown.size),
                 expanded = searching || mainOpen,
                 icon = Icons.Rounded.Flag,
@@ -279,7 +284,7 @@ fun RadioContent(
         }
         if (intlShown.isNotEmpty()) {
             com.wakeagenda.app.ui.components.CollapsibleGroupHeader(
-                title = tr("Internacionales", "International", "Internationales", "International", "Internazionali"),
+                title = tr("Internacionales", "International", "Internationales", "International", "Internazionali", "海外"),
                 subtitle = stationCount(intlShown.size) + if (isPremium) "" else " · Premium",
                 expanded = searching || intlOpen,
                 icon = Icons.Rounded.Public,
@@ -295,6 +300,7 @@ fun RadioContent(
             "Touche une station pour l’écouter sans quitter l’appli. Touche l’étoile pour l’ajouter aux favoris. Pour les stations à éditions locales (SER, COPE, Onda Cero, RNE, esRadio), touche « Nationale » pour choisir celle de ta ville.",
             "Tippe auf einen Sender, um ihn zu hören, ohne die App zu verlassen. Tippe auf den Stern, um ihn zu den Favoriten hinzuzufügen. Bei Sendern mit Lokalausgaben (SER, COPE, Onda Cero, RNE, esRadio) tippe auf „National“, um die deiner Stadt zu wählen.",
             "Tocca un’emittente per ascoltarla senza uscire dall’app. Tocca la stella per salvarla tra i preferiti. Per le emittenti con edizioni locali (SER, COPE, Onda Cero, RNE, esRadio), tocca «Nazionale» per scegliere quella della tua città.",
+            "放送局をタップすると、アプリを離れずに聴けます。星をタップするとお気に入りに保存されます。地方版のある局（SER、COPE、Onda Cero、RNE、esRadio）は「全国」をタップして、あなたの都市の版を選んでください。",
         ),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -317,17 +323,18 @@ private fun OtherCountryPanel(countryCode: String, cityVm: com.wakeagenda.app.ui
                 "Les stations de $country (les plus écoutées du pays) sont une fonction Premium.",
                 "Sender aus $country (die meistgehörten des Landes) sind eine Premium-Funktion.",
                 "Le emittenti di $country (le più ascoltate del paese) sono una funzione Premium.",
+                "${country} の放送局（その国で最も聴かれている局）は Premium の機能です。",
             ),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         BigButton(
-            tr("Ver Premium", "See Premium", "Voir Premium", "Premium ansehen", "Vedi Premium"),
+            tr("Ver Premium", "See Premium", "Voir Premium", "Premium ansehen", "Vedi Premium", "Premium を見る"),
             onGoPremium, Modifier.fillMaxWidth(), ButtonStyle.Blue, Icons.Rounded.Star,
         )
         if (cityVm != null) {
             BigButton(
-                tr("Cambiar mi ciudad", "Change my city", "Changer de ville", "Stadt ändern", "Cambia città"),
+                tr("Cambiar mi ciudad", "Change my city", "Changer de ville", "Stadt ändern", "Cambia città", "都市を変更"),
                 { picking = true }, Modifier.fillMaxWidth(), ButtonStyle.Soft, Icons.Rounded.LocationCity, compact = true,
             )
         }
@@ -379,6 +386,7 @@ private fun StationRow(
                         "Arrêter ${station.name}",
                         "${station.name} stoppen",
                         "Ferma ${station.name}",
+                        "${station.name} を停止",
                     ), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(34.dp))
                     else -> Icon(Icons.Rounded.PlayArrow, tr(
                         "Escuchar ${station.name}",
@@ -386,20 +394,22 @@ private fun StationRow(
                         "Écouter ${station.name}",
                         "${station.name} hören",
                         "Ascolta ${station.name}",
+                        "${station.name} を聴く",
                     ), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(34.dp))
                 }
             }
             Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
                 Text(station.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                 val sub = when (status) {
-                    RadioStatus.Playing -> tr("Sonando ahora", "Playing now", "En lecture maintenant", "Läuft gerade", "In riproduzione ora")
-                    RadioStatus.Loading -> tr("Conectando…", "Connecting…", "Connexion…", "Verbinde …", "Connessione…")
+                    RadioStatus.Playing -> tr("Sonando ahora", "Playing now", "En lecture maintenant", "Läuft gerade", "In riproduzione ora", "再生中")
+                    RadioStatus.Loading -> tr("Conectando…", "Connecting…", "Connexion…", "Verbinde …", "Connessione…", "接続中…")
                     RadioStatus.Error -> state.message ?: tr(
                         "No se puede reproducir",
                         "Cannot play",
                         "Lecture impossible",
                         "Kann nicht abgespielt werden",
                         "Impossibile riprodurre",
+                        "再生できません",
                     )
                     else -> station.tagline
                 }
@@ -446,8 +456,8 @@ private fun EditionChip(edition: RadioEdition?, onClick: () -> Unit) {
             .border(1.5.dp, blue.copy(alpha = 0.55f), shape)
             .clickable(role = androidx.compose.ui.semantics.Role.DropdownList, onClick = onClick)
             .semantics {
-                contentDescription = tr("Edición: ", "Edition: ", "Édition : ", "Ausgabe: ", "Edizione: ") + RadioEditions.label(edition) +
-                    ". " + tr("Toca para elegir la edición local", "Tap to choose the local edition", "Touche pour choisir l’édition locale", "Tippe, um die Lokalausgabe zu wählen", "Tocca per scegliere l’edizione locale")
+                contentDescription = tr("Edición: ", "Edition: ", "Édition : ", "Ausgabe: ", "Edizione: ", "版：") + RadioEditions.label(edition) +
+                    ". " + tr("Toca para elegir la edición local", "Tap to choose the local edition", "Touche pour choisir l’édition locale", "Tippe, um die Lokalausgabe zu wählen", "Tocca per scegliere l’edizione locale", "タップして地方版を選ぶ")
             }
             .heightIn(min = 44.dp)
             .padding(start = 10.dp, end = 5.dp, top = 5.dp, bottom = 5.dp),
@@ -467,8 +477,8 @@ private fun EditionChip(edition: RadioEdition?, onClick: () -> Unit) {
 
 /** «79 emisoras». */
 private fun stationCount(n: Int): String =
-    if (n == 1) tr("1 emisora", "1 station", "1 station", "1 Sender", "1 emittente")
-    else tr("$n emisoras", "$n stations", "$n stations", "$n Sender", "$n emittenti")
+    if (n == 1) tr("1 emisora", "1 station", "1 station", "1 Sender", "1 emittente", "1 局")
+    else tr("$n emisoras", "$n stations", "$n stations", "$n Sender", "$n emittenti", "${n} 局")
 
 /**
  * Lista de ediciones de una emisora: la nacional, las que coinciden con tu ciudad («Cerca de ti») y todas las demás por
@@ -496,6 +506,7 @@ private fun EditionPickerDialog(
                         "Choisis l’édition : la locale diffuse ses propres infos et émissions.",
                         "Wähle die Ausgabe: Die lokale sendet eigene Nachrichten und Sendungen.",
                         "Scegli l’edizione: quella locale trasmette notiziari e programmi propri.",
+                        "版を選んでください：地方版は独自のニュースや番組を放送します。",
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -506,6 +517,7 @@ private fun EditionPickerDialog(
                     "Rechercher une ville ou une région",
                     "Stadt oder Region suchen",
                     "Cerca città o regione",
+                    "都市または地域を検索",
                 ))
                 val shown = all.filter { RadioEditions.matches(it, query) }
                 androidx.compose.foundation.lazy.LazyColumn(
@@ -515,7 +527,7 @@ private fun EditionPickerDialog(
                     if (query.isBlank()) {
                         item { EditionRow(RadioEditions.label(null), null, current == null) { onPick(null) } }
                         if (nearby.isNotEmpty()) {
-                            item { EditionSection(tr("Cerca de ti", "Near you", "Près de chez toi", "In deiner Nähe", "Vicino a te")) }
+                            item { EditionSection(tr("Cerca de ti", "Near you", "Près de chez toi", "In deiner Nähe", "Vicino a te", "近く")) }
                             nearby.forEach { e -> item { EditionRow(e.name, e.region, current == e) { onPick(e) } } }
                         }
                     }
@@ -532,6 +544,7 @@ private fun EditionPickerDialog(
                                     "Aucune édition ne correspond à «\u00A0${query.trim()}\u00A0».",
                                     "Keine Ausgabe passt zu „${query.trim()}“.",
                                     "Nessuna edizione corrisponde a «${query.trim()}».",
+                                    "「${query.trim()}」に一致する版はありません。",
                                 ),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -539,7 +552,7 @@ private fun EditionPickerDialog(
                         }
                     }
                 }
-                BigButton(tr("Cerrar", "Close", "Fermer", "Schließen", "Chiudi"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
+                BigButton(tr("Cerrar", "Close", "Fermer", "Schließen", "Chiudi", "閉じる"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
             }
         }
     }
@@ -591,19 +604,21 @@ private fun NoStationsPanel(home: com.wakeagenda.app.data.prefs.HomePlace?, city
                 "Je ne sais pas encore dans quel pays tu es. Choisis ta ville (ou utilise le GPS) et je te montre les stations de ta région.",
                 "Ich weiß noch nicht, in welchem Land du bist. Wähle deine Stadt (oder nutze GPS), dann zeige ich dir die Sender deiner Gegend.",
                 "Non so ancora in che paese sei. Scegli la tua città (o usa il GPS) e ti mostro le emittenti della tua zona.",
+                "まだあなたの国がわかりません。都市を選ぶ（または GPS を使う）と、地域の放送局を表示します。",
             ) else tr(
                 "Por ahora solo tengo emisoras de España, Francia, Alemania e Italia (tu ciudad: ${home.name}).",
                 "For now I only have stations from Spain, France, Germany and Italy (your city: ${home.name}).",
                 "Pour l’instant, je n’ai que des stations d’Espagne, de France, d’Allemagne et d’Italie (ta ville\u00A0: ${home.name}).",
                 "Im Moment habe ich nur Sender aus Spanien, Frankreich, Deutschland und Italien (deine Stadt: ${home.name}).",
                 "Per ora ho solo emittenti da Spagna, Francia, Germania e Italia (la tua città: ${home.name}).",
+                "今のところ、スペイン、フランス、ドイツ、イタリアの放送局のみです（あなたの都市：${home.name}）。",
             ),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         BigButton(
-            text = if (home == null) tr("Elegir mi ciudad", "Choose my city", "Choisir ma ville", "Meine Stadt wählen", "Scegli la mia città")
-            else tr("Cambiar mi ciudad", "Change my city", "Changer de ville", "Stadt ändern", "Cambia città"),
+            text = if (home == null) tr("Elegir mi ciudad", "Choose my city", "Choisir ma ville", "Meine Stadt wählen", "Scegli la mia città", "都市を選ぶ")
+            else tr("Cambiar mi ciudad", "Change my city", "Changer de ville", "Stadt ändern", "Cambia città", "都市を変更"),
             onClick = { picking = true },
             icon = Icons.Rounded.LocationCity,
             style = ButtonStyle.Blue,

@@ -139,7 +139,7 @@ fun NativeAdCard(modifier: Modifier = Modifier, onRemoveAds: () -> Unit = {}) {
 @Composable
 private fun RemoveAdsLink(onClick: () -> Unit) {
     Text(
-        text = tr("Quitar anuncios", "Remove ads", "Supprimer les pubs", "Werbung entfernen", "Rimuovi gli annunci"),
+        text = tr("Quitar anuncios", "Remove ads", "Supprimer les pubs", "Werbung entfernen", "Rimuovi gli annunci", "広告を削除"),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.primary,
         textDecoration = TextDecoration.Underline,
@@ -161,7 +161,7 @@ private fun rounded(color: Int, radiusPx: Int) = GradientDrawable().apply {
 
 private fun buildNativeView(ctx: Context, p: NativePalette): NativeAdView {
     val badge = TextView(ctx).apply {
-        text = tr("Anuncio", "Ad", "Annonce", "Anzeige", "Annuncio")
+        text = tr("Anuncio", "Ad", "Annonce", "Anzeige", "Annuncio", "広告")
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
         setTextColor(p.onAccent)
         setTypeface(typeface, Typeface.BOLD)

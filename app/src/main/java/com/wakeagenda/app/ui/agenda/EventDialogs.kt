@@ -95,7 +95,7 @@ private fun Event.time(): String =
 internal fun Event.timeRange(): String {
     // Todo el día o de varios días: «Todo el día» o el rango completo con fechas.
     if (allDay || isMultiDay()) {
-        return if (allDay && dayCount() == 1) tr("Todo el día", "All day", "Toute la journée", "Ganztägig", "Tutto il giorno") else whenLabel(this)
+        return if (allDay && dayCount() == 1) tr("Todo el día", "All day", "Toute la journée", "Ganztägig", "Tutto il giorno", "終日") else whenLabel(this)
     }
     val end = Instant.ofEpochMilli(endTimeMillis).atZone(com.wakeagenda.app.domain.model.EventTime.displayZone(this)).toLocalTime().format(timeFmt)
     return "${time()} – $end" + com.wakeagenda.app.domain.model.EventTime.suffix(this)
@@ -147,6 +147,7 @@ fun DayEventsDialog(
                         "Aucun événement ce jour-là.",
                         "An diesem Tag gibt es keine Termine.",
                         "Nessun evento in questo giorno.",
+                        "この日の予定はありません。",
                     ), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     Column(
@@ -178,6 +179,7 @@ fun DayEventsDialog(
                     "Fermer",
                     "Schließen",
                     "Chiudi",
+                    "閉じる",
                 ), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
             }
         }
@@ -207,7 +209,7 @@ private fun EventDetailBody(event: Event) {
         com.wakeagenda.app.domain.model.EventTime.deviceEquivalent(event)?.let { (time, place) ->
             DetailLine(
                 Icons.Rounded.Public,
-                tr("$time en $place", "$time in $place", "$time à $place", "$time in $place", "$time a $place"),
+                tr("$time en $place", "$time in $place", "$time à $place", "$time in $place", "$time a $place", "${place} で ${time}"),
                 accent,
             )
         }
@@ -232,8 +234,9 @@ private fun EventDetailBody(event: Event) {
                 "Rappel\u00A0: ",
                 "Erinnerung: ",
                 "Promemoria: ",
+                "リマインダー：",
             ) + ReminderOptions.summary(event.reminders) +
-                if (event.alarmReminder) " · " + tr("con alarma", "with alarm", "avec alarme", "mit Wecker", "con sveglia") else "",
+                if (event.alarmReminder) " · " + tr("con alarma", "with alarm", "avec alarme", "mit Wecker", "con sveglia", "アラームあり") else "",
             accent,
         )
         if (com.wakeagenda.app.calendar.GmailEvents.isFromGmail(event.description)) {
@@ -292,7 +295,7 @@ fun EventDetailDialog(event: Event, onEdit: () -> Unit, onDismiss: () -> Unit, o
                 // Solo si se llega desde el aviso del evento (no al consultar los eventos desde la agenda).
                 if (onSnooze != null) {
                     BigButton(
-                        text = tr("Suspender aviso…", "Snooze alert…", "Reporter le rappel…", "Erinnerung verschieben…", "Posticipa l’avviso…"),
+                        text = tr("Suspender aviso…", "Snooze alert…", "Reporter le rappel…", "Erinnerung verschieben…", "Posticipa l’avviso…", "通知をスヌーズ…"),
                         onClick = onSnooze,
                         icon = Icons.Rounded.Snooze,
                         style = ButtonStyle.Soft,
@@ -309,6 +312,7 @@ fun EventDetailDialog(event: Event, onEdit: () -> Unit, onDismiss: () -> Unit, o
                         "Fermer",
                         "Schließen",
                         "Chiudi",
+                        "閉じる",
                     ), onDismiss, Modifier.weight(1f), ButtonStyle.Orange, compact = true)
                 }
             }
@@ -321,7 +325,7 @@ fun EventDetailDialog(event: Event, onEdit: () -> Unit, onDismiss: () -> Unit, o
 private fun EditIconButton(onClick: () -> Unit) {
     IconActionButton(
         icon = Icons.Rounded.Edit,
-        contentDescription = tr("Editar", "Edit", "Modifier", "Bearbeiten", "Modifica"),
+        contentDescription = tr("Editar", "Edit", "Modifier", "Bearbeiten", "Modifica", "編集"),
         onClick = onClick,
         style = ButtonStyle.Blue,
     )
@@ -332,7 +336,7 @@ private fun EditIconButton(onClick: () -> Unit) {
 private fun DeleteIconButton(onClick: () -> Unit) {
     IconActionButton(
         icon = Icons.Rounded.Delete,
-        contentDescription = tr("Borrar evento", "Delete event", "Supprimer l’événement", "Termin löschen", "Elimina evento"),
+        contentDescription = tr("Borrar evento", "Delete event", "Supprimer l’événement", "Termin löschen", "Elimina evento", "予定を削除"),
         onClick = onClick,
     )
 }
@@ -354,7 +358,7 @@ internal fun DeleteEventPrompt(event: Event, onConfirm: (wholeSeries: Boolean) -
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(tr("¿Borrar este evento?", "Delete this event?", "Supprimer cet événement ?", "Diesen Termin löschen?", "Eliminare questo evento?")) },
+        title = { Text(tr("¿Borrar este evento?", "Delete this event?", "Supprimer cet événement ?", "Diesen Termin löschen?", "Eliminare questo evento?", "この予定を削除しますか？")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(event.title)
@@ -366,6 +370,7 @@ internal fun DeleteEventPrompt(event: Event, onConfirm: (wholeSeries: Boolean) -
                             "Il sera aussi supprimé du calendrier d’origine du téléphone.",
                             "Er wird auch aus dem ursprünglichen Kalender des Handys gelöscht.",
                             "Verrà eliminato anche dal calendario originale del telefono.",
+                            "スマホの元のカレンダーからも削除されます。",
                         ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -375,12 +380,12 @@ internal fun DeleteEventPrompt(event: Event, onConfirm: (wholeSeries: Boolean) -
         },
         confirmButton = {
             TextButton(onClick = { onConfirm(true) }) {
-                Text(tr("Borrar", "Delete", "Supprimer", "Löschen", "Elimina"), style = MaterialTheme.typography.titleMedium, color = ErrorRed)
+                Text(tr("Borrar", "Delete", "Supprimer", "Löschen", "Elimina", "削除"), style = MaterialTheme.typography.titleMedium, color = ErrorRed)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla"), style = MaterialTheme.typography.titleMedium)
+                Text(tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla", "キャンセル"), style = MaterialTheme.typography.titleMedium)
             }
         },
     )
@@ -401,25 +406,25 @@ fun DeleteSeriesDialog(date: LocalDate, onThisOne: () -> Unit, onWholeSeries: ()
         SoftCard {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    tr("¿Qué quieres borrar?", "What do you want to delete?", "Que voulez-vous supprimer ?", "Was möchtest du löschen?", "Cosa vuoi eliminare?"),
+                    tr("¿Qué quieres borrar?", "What do you want to delete?", "Que voulez-vous supprimer ?", "Was möchtest du löschen?", "Cosa vuoi eliminare?", "何を削除しますか？"),
                     style = MaterialTheme.typography.titleLarge,
                 )
                 BigButton(
-                    text = tr("Solo este evento", "Only this event", "Uniquement cet événement", "Nur dieses Ereignis", "Solo questo evento") +
+                    text = tr("Solo este evento", "Only this event", "Uniquement cet événement", "Nur dieses Ereignis", "Solo questo evento", "この予定のみ") +
                         " (" + date.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)) + ")",
                     onClick = onThisOne,
                     icon = Icons.Rounded.Delete,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 BigButton(
-                    text = tr("Toda la serie", "The whole series", "Toute la série", "Die ganze Serie", "Tutta la serie"),
+                    text = tr("Toda la serie", "The whole series", "Toute la série", "Die ganze Serie", "Tutta la serie", "シリーズ全体"),
                     onClick = onWholeSeries,
                     icon = Icons.Rounded.Delete,
                     style = ButtonStyle.Soft,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 BigButton(
-                    text = tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla"),
+                    text = tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla", "キャンセル"),
                     onClick = onDismiss,
                     style = ButtonStyle.Soft,
                     modifier = Modifier.fillMaxWidth(),
@@ -489,19 +494,20 @@ fun EventListDialog(
             onDismissRequest = { confirmMany = false },
             title = {
                 Text(
-                    if (n == 1) tr("¿Borrar 1 evento?", "Delete 1 event?", "Supprimer 1 événement ?", "1 Termin löschen?", "Eliminare 1 evento?")
-                    else tr("¿Borrar $n eventos?", "Delete $n events?", "Supprimer $n événements ?", "$n Termine löschen?", "Eliminare $n eventi?"),
+                    if (n == 1) tr("¿Borrar 1 evento?", "Delete 1 event?", "Supprimer 1 événement ?", "1 Termin löschen?", "Eliminare 1 evento?", "1 件の予定を削除しますか？")
+                    else tr("¿Borrar $n eventos?", "Delete $n events?", "Supprimer $n événements ?", "$n Termine löschen?", "Eliminare $n eventi?", "${n} 件の予定を削除しますか？"),
                 )
             },
             text = {
                 Text(
-                    tr("Esta acción no se puede deshacer.", "This action cannot be undone.", "Cette action est irréversible.", "Diese Aktion kann nicht rückgängig gemacht werden.", "Questa azione non può essere annullata.") +
+                    tr("Esta acción no se puede deshacer.", "This action cannot be undone.", "Cette action est irréversible.", "Diese Aktion kann nicht rückgängig gemacht werden.", "Questa azione non può essere annullata.", "この操作は元に戻せません。") +
                         if (hasSeries) "\n" + tr(
                             "Los eventos que se repiten se borran enteros, con todas sus fechas.",
                             "Recurring events are deleted entirely, with all their dates.",
                             "Les événements récurrents sont supprimés en entier, avec toutes leurs dates.",
                             "Wiederkehrende Termine werden vollständig mit allen Terminen gelöscht.",
                             "Gli eventi ricorrenti vengono eliminati per intero, con tutte le date.",
+                            "繰り返しの予定は、すべての日付ごと削除されます。",
                         ) else "",
                 )
             },
@@ -511,12 +517,12 @@ fun EventListDialog(
                     selected = emptySet()
                     confirmMany = false
                 }) {
-                    Text(tr("Borrar", "Delete", "Supprimer", "Löschen", "Elimina"), style = MaterialTheme.typography.titleMedium, color = ErrorRed)
+                    Text(tr("Borrar", "Delete", "Supprimer", "Löschen", "Elimina", "削除"), style = MaterialTheme.typography.titleMedium, color = ErrorRed)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { confirmMany = false }) {
-                    Text(tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla"), style = MaterialTheme.typography.titleMedium)
+                    Text(tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla", "キャンセル"), style = MaterialTheme.typography.titleMedium)
                 }
             },
         )
@@ -530,31 +536,31 @@ fun EventListDialog(
                         IconButton(onClick = { selected = emptySet() }, modifier = Modifier.size(44.dp)) {
                             Icon(
                                 Icons.Rounded.Close,
-                                contentDescription = tr("Salir de la selección", "Exit selection", "Quitter la sélection", "Auswahl beenden", "Esci dalla selezione"),
+                                contentDescription = tr("Salir de la selección", "Exit selection", "Quitter la sélection", "Auswahl beenden", "Esci dalla selezione", "選択を終了"),
                             )
                         }
                         Text(
-                            if (marked.size == 1) tr("1 seleccionado", "1 selected", "1 sélectionné", "1 ausgewählt", "1 selezionato")
-                            else tr("${marked.size} seleccionados", "${marked.size} selected", "${marked.size} sélectionnés", "${marked.size} ausgewählt", "${marked.size} selezionati"),
+                            if (marked.size == 1) tr("1 seleccionado", "1 selected", "1 sélectionné", "1 ausgewählt", "1 selezionato", "1 件選択")
+                            else tr("${marked.size} seleccionados", "${marked.size} selected", "${marked.size} sélectionnés", "${marked.size} ausgewählt", "${marked.size} selezionati", "${marked.size} 件選択"),
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.weight(1f).padding(start = 4.dp),
                         )
                         if (marked.size < visibleIds.size) {
                             TextButton(onClick = { selected = visibleIds }) {
-                                Text(tr("Todos", "All", "Tous", "Alle", "Tutti"), style = MaterialTheme.typography.titleMedium, color = Orange)
+                                Text(tr("Todos", "All", "Tous", "Alle", "Tutti", "すべて"), style = MaterialTheme.typography.titleMedium, color = Orange)
                             }
                         }
                     }
                 } else {
                     Text(
-                        tr("Todos los eventos", "All events", "Tous les événements", "Alle Termine", "Tutti gli eventi"),
+                        tr("Todos los eventos", "All events", "Tous les événements", "Alle Termine", "Tutti gli eventi", "すべての予定"),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Box {
                         BigButton(
-                            text = category?.label ?: tr("Todas las categorías", "All categories", "Toutes les catégories", "Alle Kategorien", "Tutte le categorie"),
+                            text = category?.label ?: tr("Todas las categorías", "All categories", "Toutes les catégories", "Alle Kategorien", "Tutte le categorie", "すべてのカテゴリ"),
                             onClick = { menuOpen = true },
                             style = ButtonStyle.Soft,
                             compact = true,
@@ -563,7 +569,7 @@ fun EventListDialog(
                         )
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                             DropdownMenuItem(
-                                text = { Text(tr("Todas las categorías", "All categories", "Toutes les catégories", "Alle Kategorien", "Tutte le categorie")) },
+                                text = { Text(tr("Todas las categorías", "All categories", "Toutes les catégories", "Alle Kategorien", "Tutte le categorie", "すべてのカテゴリ")) },
                                 onClick = { category = null; menuOpen = false },
                             )
                             EventCategory.entries.forEach { c ->
@@ -573,8 +579,8 @@ fun EventListDialog(
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         BigButton(
-                            text = if (includePast) tr("Ocultar pasados", "Hide past events", "Masquer les passés", "Vergangene ausblenden", "Nascondi passati")
-                            else tr("Mostrar pasados", "Show past events", "Afficher les passés", "Vergangene anzeigen", "Mostra passati"),
+                            text = if (includePast) tr("Ocultar pasados", "Hide past events", "Masquer les passés", "Vergangene ausblenden", "Nascondi passati", "過去の予定を隠す")
+                            else tr("Mostrar pasados", "Show past events", "Afficher les passés", "Vergangene anzeigen", "Mostra passati", "過去の予定を表示"),
                             onClick = { includePast = !includePast },
                             style = ButtonStyle.Soft,
                             compact = true,
@@ -583,8 +589,8 @@ fun EventListDialog(
                         // Lupa: abre o cierra la caja de búsqueda (al cerrarla se borra el texto y vuelve la lista completa).
                         IconActionButton(
                             icon = if (searchOpen) Icons.Rounded.Close else Icons.Rounded.Search,
-                            contentDescription = if (searchOpen) tr("Cerrar búsqueda", "Close search", "Fermer la recherche", "Suche schließen", "Chiudi la ricerca")
-                            else tr("Buscar eventos", "Search events", "Rechercher des événements", "Termine suchen", "Cerca eventi"),
+                            contentDescription = if (searchOpen) tr("Cerrar búsqueda", "Close search", "Fermer la recherche", "Suche schließen", "Chiudi la ricerca", "検索を閉じる")
+                            else tr("Buscar eventos", "Search events", "Rechercher des événements", "Termine suchen", "Cerca eventi", "予定を検索"),
                             onClick = {
                                 searchOpen = !searchOpen
                                 if (!searchOpen) query = ""
@@ -598,7 +604,7 @@ fun EventListDialog(
                         androidx.compose.material3.OutlinedTextField(
                             value = query,
                             onValueChange = { query = it },
-                            placeholder = { Text(tr("Buscar por título, lugar o notas", "Search by title, place or notes", "Rechercher par titre, lieu ou notes", "Nach Titel, Ort oder Notizen suchen", "Cerca per titolo, luogo o note")) },
+                            placeholder = { Text(tr("Buscar por título, lugar o notas", "Search by title, place or notes", "Rechercher par titre, lieu ou notes", "Nach Titel, Ort oder Notizen suchen", "Cerca per titolo, luogo o note", "タイトル、場所、メモで検索")) },
                             singleLine = true,
                             shape = MaterialTheme.shapes.medium,
                             textStyle = MaterialTheme.typography.titleMedium,
@@ -606,7 +612,7 @@ fun EventListDialog(
                             trailingIcon = {
                                 if (query.isNotEmpty()) {
                                     IconButton(onClick = { query = "" }) {
-                                        Icon(Icons.Rounded.Close, contentDescription = tr("Borrar texto", "Clear text", "Effacer le texte", "Text löschen", "Cancella testo"))
+                                        Icon(Icons.Rounded.Close, contentDescription = tr("Borrar texto", "Clear text", "Effacer le texte", "Text löschen", "Cancella testo", "テキストを消去"))
                                     }
                                 }
                             },
@@ -616,8 +622,8 @@ fun EventListDialog(
                 }
                 if (list.isEmpty()) {
                     Text(
-                        if (query.isNotBlank()) tr("Ningún evento coincide con la búsqueda.", "No events match your search.", "Aucun événement ne correspond à la recherche.", "Kein Termin passt zur Suche.", "Nessun evento corrisponde alla ricerca.")
-                        else tr("No hay eventos.", "No events.", "Aucun événement.", "Keine Termine.", "Nessun evento."),
+                        if (query.isNotBlank()) tr("Ningún evento coincide con la búsqueda.", "No events match your search.", "Aucun événement ne correspond à la recherche.", "Kein Termin passt zur Suche.", "Nessun evento corrisponde alla ricerca.", "検索に一致する予定はありません。")
+                        else tr("No hay eventos.", "No events.", "Aucun événement.", "Keine Termine.", "Nessun evento.", "予定はありません。"),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -665,7 +671,7 @@ fun EventListDialog(
                 }
                 if (selecting) {
                     BigButton(
-                        text = tr("Borrar (${marked.size})", "Delete (${marked.size})", "Supprimer (${marked.size})", "Löschen (${marked.size})", "Elimina (${marked.size})"),
+                        text = tr("Borrar (${marked.size})", "Delete (${marked.size})", "Supprimer (${marked.size})", "Löschen (${marked.size})", "Elimina (${marked.size})", "削除（${marked.size}）"),
                         onClick = { confirmMany = true },
                         icon = Icons.Rounded.Delete,
                         style = ButtonStyle.Danger,
@@ -673,7 +679,7 @@ fun EventListDialog(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 } else {
-                    BigButton(tr("Cerrar", "Close", "Fermer", "Schließen", "Chiudi"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
+                    BigButton(tr("Cerrar", "Close", "Fermer", "Schließen", "Chiudi", "閉じる"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
                 }
             }
         }

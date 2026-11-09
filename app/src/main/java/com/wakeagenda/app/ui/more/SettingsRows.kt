@@ -75,12 +75,12 @@ fun SettingsRows(
     var overlayEnabled by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { overlayEnabled = Settings.canDrawOverlays(context) }
 
-    val on = tr("Activada", "On", "Activée", "An", "Attivata")
-    val off = tr("Desactivada", "Off", "Désactivée", "Aus", "Disattivata")
+    val on = tr("Activada", "On", "Activée", "An", "Attivata", "オン")
+    val off = tr("Desactivada", "Off", "Désactivée", "Aus", "Disattivata", "オフ")
 
     Column {
         MoreRow(
-            Icons.Rounded.LocationCity, tr("Mi ciudad", "My city", "Ma ville", "Meine Stadt", "La mia città"),
+            Icons.Rounded.LocationCity, tr("Mi ciudad", "My city", "Ma ville", "Meine Stadt", "La mia città", "私の都市"),
             value = homePlace?.let {
                 if (viewModel.homeIsManual) {
                     it.name
@@ -91,15 +91,16 @@ fun SettingsRows(
                         "${it.name} · automatique",
                         "${it.name} · automatisch",
                         "${it.name} · automatica",
+                        "${it.name} · 自動",
                     )
                 }
-            } ?: tr("Sin elegir", "Not set", "Non définie", "Nicht festgelegt", "Non impostata"),
+            } ?: tr("Sin elegir", "Not set", "Non définie", "Nicht festgelegt", "Non impostata", "未設定"),
         ) { pickingCity = true }
         if (includeMaps) {
             MoreRow(
                 Icons.Rounded.Map,
-                tr("App de mapas", "Maps app", "Appli de cartes", "Karten-App", "App di mappe"),
-                value = mapsLabel ?: tr("Sin elegir", "Not chosen", "Non choisie", "Nicht gewählt", "Non scelta"),
+                tr("App de mapas", "Maps app", "Appli de cartes", "Karten-App", "App di mappe", "地図アプリ"),
+                value = mapsLabel ?: tr("Sin elegir", "Not chosen", "Non choisie", "Nicht gewählt", "Non scelta", "未選択"),
             ) { pickingMaps = true }
         }
         MoreRow(
@@ -110,6 +111,7 @@ fun SettingsRows(
                 "Réglages des notifications",
                 "Benachrichtigungseinstellungen",
                 "Impostazioni delle notifiche",
+                "通知の設定",
             ),
         ) {
             context.startActivity(
@@ -127,6 +129,7 @@ fun SettingsRows(
                     "Alarme en plein écran",
                     "Wecker im Vollbild",
                     "Sveglia a schermo intero",
+                    "全画面アラーム",
                 ),
             ) {
                 context.startActivity(
@@ -138,7 +141,7 @@ fun SettingsRows(
             }
         }
         MoreRow(
-            Icons.Rounded.Fullscreen, tr("Ventana emergente", "Pop-up window", "Fenêtre flottante", "Pop-up-Fenster", "Finestra popup"),
+            Icons.Rounded.Fullscreen, tr("Ventana emergente", "Pop-up window", "Fenêtre flottante", "Pop-up-Fenster", "Finestra popup", "ポップアップ表示"),
             value = if (overlayEnabled) on else off,
         ) {
             context.startActivity(
@@ -154,6 +157,7 @@ fun SettingsRows(
                 "Voix du résumé et des actualités",
                 "Stimme für Zusammenfassung und Nachrichten",
                 "Voce per il riepilogo e le notizie",
+                "まとめとニュースの音声",
             ),
             value = if (morningVoice) on else off,
         ) { viewModel.setMorningVoice(!morningVoice) }
@@ -165,9 +169,10 @@ fun SettingsRows(
                 "Durée maximale si elle n’est pas éteinte",
                 "Höchstdauer, wenn nicht ausgeschaltet",
                 "Tempo massimo se non si spegne",
+                "止めない場合の最大時間",
             ),
-            value = if (ringLimit <= 0) tr("Sin límite", "No limit", "Sans limite", "Kein Limit", "Nessun limite")
-            else tr("$ringLimit min", "$ringLimit min", "$ringLimit min", "$ringLimit Min.", "$ringLimit min"),
+            value = if (ringLimit <= 0) tr("Sin límite", "No limit", "Sans limite", "Kein Limit", "Nessun limite", "制限なし")
+            else tr("$ringLimit min", "$ringLimit min", "$ringLimit min", "$ringLimit Min.", "$ringLimit min", "${ringLimit} 分"),
         ) { viewModel.cycleRingLimit() }
         MoreRow(
             Icons.Rounded.Watch,
@@ -177,25 +182,26 @@ fun SettingsRows(
                 "Alarme sur la montre",
                 "Wecker auf der Uhr",
                 "Sveglia sullo smartwatch",
+                "スマートウォッチのアラーム",
             ),
             value = if (watchAlerts) on else off,
         ) { viewModel.setWatchAlerts(!watchAlerts) }
         MoreRow(
             if (themeMode == ThemeMode.DARK || themeMode == ThemeMode.MIDNIGHT || themeMode == ThemeMode.GOLD) Icons.Rounded.DarkMode else Icons.Rounded.LightMode,
-            tr("Tema", "Theme", "Thème", "Design", "Tema"),
+            tr("Tema", "Theme", "Thème", "Design", "Tema", "テーマ"),
             value = themeMode.label.substringBefore(" ("),
         ) { pickingTheme = true }
         if (includeScenery) MoreRow(
             Icons.Rounded.Landscape,
-            tr("Paisaje de fondo", "Background scenery", "Paysage de fond", "Hintergrundlandschaft", "Paesaggio di sfondo"),
+            tr("Paisaje de fondo", "Background scenery", "Paysage de fond", "Hintergrundlandschaft", "Paesaggio di sfondo", "背景の風景"),
             value = sceneryManual?.label ?: (
-                tr("Automático", "Automatic", "Automatique", "Automatisch", "Automatico") +
+                tr("Automático", "Automatic", "Automatique", "Automatisch", "Automatico", "自動") +
                     (sceneryDetected?.let { " · " + it.scenery.label } ?: "")
                 ),
         ) { pickingScenery = true }
         if (includeLanguage) {
             MoreRow(
-                Icons.Rounded.Language, tr("Idioma", "Language", "Langue", "Sprache", "Lingua"),
+                Icons.Rounded.Language, tr("Idioma", "Language", "Langue", "Sprache", "Lingua", "言語"),
                 value = LanguageManager.current(context).nativeName,
             ) { pickingLanguage = true }
         }
@@ -227,7 +233,7 @@ fun SettingsRows(
     if (pickingTheme) {
         AlertDialog(
             onDismissRequest = { pickingTheme = false },
-            title = { Text(tr("Tema de la app", "App theme", "Thème de l’appli", "App-Design", "Tema dell’app")) },
+            title = { Text(tr("Tema de la app", "App theme", "Thème de l’appli", "App-Design", "Tema dell’app", "アプリのテーマ")) },
             text = {
                 BigChoiceRow(
                     modifier = Modifier.scrollWithBar(),
@@ -238,7 +244,7 @@ fun SettingsRows(
             },
             confirmButton = {
                 TextButton(onClick = { pickingTheme = false }) {
-                    Text(tr("Cerrar", "Close", "Fermer", "Schließen", "Chiudi"), style = MaterialTheme.typography.titleMedium)
+                    Text(tr("Cerrar", "Close", "Fermer", "Schließen", "Chiudi", "閉じる"), style = MaterialTheme.typography.titleMedium)
                 }
             },
         )

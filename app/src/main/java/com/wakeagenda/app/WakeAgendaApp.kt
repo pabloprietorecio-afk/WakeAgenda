@@ -45,7 +45,7 @@ class WakeAgendaApp : Application() {
             runCatching { assets.open(name).bufferedReader().use { BankLoader.parse(it.lineSequence()) } }.getOrNull()
         }
         if (loadedEn.isNotEmpty()) runCatching { QuestionBank.installEnglish(BankLoader.merge(loadedEn)) }
-        listOf(AppLanguage.FR, AppLanguage.DE, AppLanguage.IT).forEach { language ->
+        listOf(AppLanguage.FR, AppLanguage.DE, AppLanguage.IT, AppLanguage.JA).forEach { language ->
             val loadedOther = BankLoader.assetFilesFor(language).mapNotNull { name ->
                 runCatching { assets.open(name).bufferedReader().use { BankLoader.parse(it.lineSequence()) } }.getOrNull()
             }
@@ -58,7 +58,7 @@ class WakeAgendaApp : Application() {
         manager.createNotificationChannel(
             NotificationChannel(
                 AlarmConstants.CHANNEL_ALARMS,
-                tr("Alarmas", "Alarms", "Alarmes", "Wecker", "Sveglie"),
+                tr("Alarmas", "Alarms", "Alarmes", "Wecker", "Sveglie", "アラーム"),
                 NotificationManager.IMPORTANCE_HIGH,
             ).apply {
                 // El sonido lo reproduce AlarmService con USAGE_ALARM, no la notificación.
@@ -70,7 +70,7 @@ class WakeAgendaApp : Application() {
         manager.createNotificationChannel(
             NotificationChannel(
                 AlarmConstants.CHANNEL_ALARMS_QUIET,
-                tr("Alarmas", "Alarms", "Alarmes", "Wecker", "Sveglie") + tr(" (discreto)", " (discreet)", " (discret)", " (dezent)", " (discreto)"),
+                tr("Alarmas", "Alarms", "Alarmes", "Wecker", "Sveglie", "アラーム") + tr(" (discreto)", " (discreet)", " (discret)", " (dezent)", " (discreto)", "（控えめ）"),
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
                 setSound(null, null)
@@ -81,7 +81,7 @@ class WakeAgendaApp : Application() {
         manager.createNotificationChannel(
             NotificationChannel(
                 AlarmConstants.CHANNEL_ALARMS_WATCH,
-                tr("Alarma en el reloj", "Alarm on watch", "Alarme sur la montre", "Wecker auf der Uhr", "Sveglia sullo smartwatch"),
+                tr("Alarma en el reloj", "Alarm on watch", "Alarme sur la montre", "Wecker auf der Uhr", "Sveglia sullo smartwatch", "スマートウォッチのアラーム"),
                 NotificationManager.IMPORTANCE_HIGH,
             ).apply {
                 // En el móvil ya suena la alarma, así que sin sonido; pero con vibración y prioridad alta, porque el reloj
@@ -96,7 +96,7 @@ class WakeAgendaApp : Application() {
         manager.createNotificationChannel(
             NotificationChannel(
                 AlarmConstants.CHANNEL_EVENTS,
-                tr("Recordatorios de agenda", "Agenda reminders", "Rappels de l’agenda", "Agenda-Erinnerungen", "Promemoria dell’agenda"),
+                tr("Recordatorios de agenda", "Agenda reminders", "Rappels de l’agenda", "Agenda-Erinnerungen", "Promemoria dell’agenda", "予定のリマインダー"),
                 NotificationManager.IMPORTANCE_HIGH,
             ).apply {
                 enableVibration(true)
@@ -107,7 +107,7 @@ class WakeAgendaApp : Application() {
         manager.createNotificationChannel(
             NotificationChannel(
                 AlarmConstants.CHANNEL_DAY_SUMMARY,
-                tr("Resumen del día", "Today’s summary", "Résumé du jour", "Tagesübersicht", "Riepilogo del giorno"),
+                tr("Resumen del día", "Today’s summary", "Résumé du jour", "Tagesübersicht", "Riepilogo del giorno", "今日のまとめ"),
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
                 setSound(null, null)

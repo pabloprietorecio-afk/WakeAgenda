@@ -68,7 +68,7 @@ object RadioEditions {
 
     /** Etiqueta del botón de edición: «Nacional» o el nombre de la local. */
     fun label(edition: RadioEdition?): String =
-        edition?.name ?: tr("Nacional", "National", "Nationale", "National", "Nazionale")
+        edition?.name ?: tr("Nacional", "National", "Nationale", "National", "Nazionale", "全国")
 
     private fun norm(text: String): String =
         java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD)

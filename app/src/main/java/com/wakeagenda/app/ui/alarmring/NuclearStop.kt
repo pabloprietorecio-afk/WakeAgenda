@@ -112,6 +112,7 @@ fun StopOrbButton(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier
         "Arrêter l’alarme, appuis restants\u00A0: $count",
         "Wecker stoppen, verbleibende Tipps: $count",
         "Ferma la sveglia, tocchi rimasti: $count",
+        "アラームを止める、残りタップ数：${count}",
     )
     Box(
         modifier = modifier

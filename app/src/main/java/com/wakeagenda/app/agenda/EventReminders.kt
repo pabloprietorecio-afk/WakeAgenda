@@ -153,7 +153,7 @@ class EventReminderReceiver : BroadcastReceiver() {
                 // En la hora local del evento si va en otra zona: «A las 16:20 (Canarias)».
                 val time = com.wakeagenda.app.domain.model.EventTime.start(shown)
                 val details = buildString {
-                    append(tr("A las $time", "At $time", "À $time", "Um $time", "Alle $time"))
+                    append(tr("A las $time", "At $time", "À $time", "Um $time", "Alle $time", "${time} に"))
                     if (event.location.isNotBlank()) append(" · ${event.location}")
                     shown.weatherAdvice?.let { append("\n$it") }
                 }
@@ -185,7 +185,7 @@ class EventReminderReceiver : BroadcastReceiver() {
                     .setFullScreenIntent(open, true)
                     .addAction(
                         0,
-                        tr("Suspender", "Snooze", "Reporter", "Später erinnern", "Posticipa"),
+                        tr("Suspender", "Snooze", "Reporter", "Später erinnern", "Posticipa", "スヌーズ"),
                         snooze,
                     )
                     .setAutoCancel(true)
@@ -194,7 +194,7 @@ class EventReminderReceiver : BroadcastReceiver() {
                             builder, context, com.wakeagenda.app.alarm.CustomNotificationViews.Look.EVENT,
                             title = event.title,
                             text = details.lineSequence().first(),
-                            pill = tr("Ver", "View", "Voir", "Ansehen", "Vedi"),
+                            pill = tr("Ver", "View", "Voir", "Ansehen", "Vedi", "表示"),
                             detail = details,
                         )
                     }

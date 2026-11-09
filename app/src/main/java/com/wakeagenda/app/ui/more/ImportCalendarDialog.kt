@@ -122,6 +122,7 @@ class ImportCalendarViewModel @Inject constructor(
                             "Je n’ai pas pu lire les calendriers du téléphone. Réessaie.",
                             "Ich konnte die Kalender des Handys nicht lesen. Versuche es erneut.",
                             "Non è stato possibile leggere i calendari del telefono. Riprova.",
+                            "スマホのカレンダーを読み込めませんでした。もう一度お試しください。",
                         ),
                         resultIsError = true,
                     )
@@ -183,6 +184,7 @@ class ImportCalendarViewModel @Inject constructor(
         "Remarque\u00A0: les Google Tasks ne sont pas importées, seulement les événements du calendrier.",
         "Hinweis: Google Aufgaben werden nicht importiert, nur Kalendertermine.",
         "Nota: le attività di Google Tasks non vengono importate, solo gli eventi del calendario.",
+        "注：Google ToDo リストは取り込まれません。カレンダーの予定のみです。",
     )
 
     private fun message(result: SyncResult): String = when (result) {
@@ -192,6 +194,7 @@ class ImportCalendarViewModel @Inject constructor(
             "L’autorisation de lire le calendrier est manquante.",
             "Die Berechtigung zum Lesen des Kalenders fehlt.",
             "Manca il permesso di leggere il calendario.",
+            "カレンダーを読み取る許可がありません。",
         )
         is SyncResult.Failed -> tr(
             "No he podido leer el calendario del móvil. Inténtalo de nuevo.",
@@ -199,6 +202,7 @@ class ImportCalendarViewModel @Inject constructor(
             "Je n’ai pas pu lire le calendrier du téléphone. Réessaie.",
             "Ich konnte den Kalender des Handys nicht lesen. Versuche es erneut.",
             "Non è stato possibile leggere il calendario del telefono. Riprova.",
+            "スマホのカレンダーを読み込めませんでした。もう一度お試しください。",
         )
         is SyncResult.Done -> when {
             result.total == 0 && result.removed == 0 -> tr(
@@ -207,6 +211,7 @@ class ImportCalendarViewModel @Inject constructor(
                 "Il n’y a aucun événement à venir dans les calendriers choisis. Si tu en attendais, vérifie que la synchronisation de l’agenda est activée dans les réglages du compte sur ton téléphone.",
                 "In den gewählten Kalendern gibt es keine anstehenden Termine. Falls du welche erwartet hast, prüfe, ob die Kalendersynchronisierung in den Kontoeinstellungen deines Handys aktiviert ist.",
                 "Non ci sono eventi in arrivo nei calendari scelti. Se te ne aspettavi, controlla che la sincronizzazione del calendario sia attiva nelle impostazioni dell’account del telefono.",
+                "選んだカレンダーに今後の予定はありません。予定があるはずなら、スマホのアカウント設定でカレンダーの同期がオンになっているか確認してください。",
             ) + "\n" + tasksNotice
             else -> buildString {
                 append(tr(
@@ -215,6 +220,7 @@ class ImportCalendarViewModel @Inject constructor(
                     "Terminé\u00A0: ${result.total} événements à jour dans ton agenda",
                     "Fertig: ${result.total} Termine in deiner Agenda aktualisiert",
                     "Fatto: ${result.total} eventi aggiornati nella tua agenda",
+                    "完了：アジェンダの予定 ${result.total} 件が最新になりました",
                 ))
                 if (result.created > 0) append(tr(
                     " (${result.created} nuevos)",
@@ -222,6 +228,7 @@ class ImportCalendarViewModel @Inject constructor(
                     " (${result.created} nouveaux)",
                     " (${result.created} neu)",
                     " (${result.created} nuovi)",
+                    "（新規 ${result.created} 件）",
                 ))
                 if (result.removed > 0) append(tr(
                     " · ${result.removed} quitados porque ya no están en tu calendario",
@@ -229,6 +236,7 @@ class ImportCalendarViewModel @Inject constructor(
                     " · ${result.removed} supprimés car ils ne sont plus dans ton calendrier",
                     " · ${result.removed} entfernt, weil sie nicht mehr in deinem Kalender sind",
                     " · ${result.removed} rimossi perché non sono più nel tuo calendario",
+                    " · カレンダーにもうないため ${result.removed} 件を削除",
                 ))
                 if (result.failed > 0) append(tr(
                     " · ${result.failed} no se pudieron guardar",
@@ -236,6 +244,7 @@ class ImportCalendarViewModel @Inject constructor(
                     " · ${result.failed} n’ont pas pu être enregistrés",
                     " · ${result.failed} konnten nicht gespeichert werden",
                     " · ${result.failed} non è stato possibile salvarli",
+                    " · ${result.failed} 件は保存できませんでした",
                 ))
                 append('.')
                 append('\n').append(tasksNotice)
@@ -266,6 +275,7 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
                     "Importer le calendrier du téléphone",
                     "Handy-Kalender importieren",
                     "Importa il calendario del telefono",
+                    "スマホのカレンダーを取り込む",
                 ), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
                 if (state.hasPermission) state.resultMessage?.let { message ->
                     Text(
@@ -284,6 +294,7 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
                                 "J’ai besoin de lire les calendriers de ton téléphone (Google, Outlook/Hotmail… ceux que tu as ajoutés dans ses réglages). Je ne fais que les lire\u00A0; je n’y modifie rien.",
                                 "Ich muss die Kalender auf deinem Handy lesen (Google, Outlook/Hotmail … je nachdem, was du in den Einstellungen hinzugefügt hast). Ich lese sie nur; ich ändere nichts daran.",
                                 "Ho bisogno di leggere i calendari del tuo telefono (Google, Outlook/Hotmail… quelli che hai aggiunto nelle sue impostazioni). Li leggo soltanto; non modifico nulla.",
+                                "スマホのカレンダー（Google、Outlook/Hotmail など、設定で追加したもの）を読み取る必要があります。読み取るだけで、何も変更しません。",
                             ),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -296,6 +307,7 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
                                     "Android ne me permet plus de redemander. Ouvre les réglages de l’appli, va dans Autorisations → Agenda et choisis «\u00A0Autoriser\u00A0».",
                                     "Android lässt mich nicht erneut fragen. Öffne die App-Einstellungen, gehe zu Berechtigungen → Kalender und wähle „Zulassen“.",
                                     "Android non mi permette di chiedere di nuovo. Apri le impostazioni dell’app, vai su Autorizzazioni → Calendario e scegli «Consenti».",
+                                    "Android ではもう一度確認を表示できません。アプリの設定を開き、「権限」→「カレンダー」で「許可」を選んでください。",
                                 ),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.error,
@@ -307,6 +319,7 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
                                     "Ouvrir les réglages de l’appli",
                                     "App-Einstellungen öffnen",
                                     "Apri le impostazioni dell’app",
+                                    "アプリの設定を開く",
                                 ),
                                 {
                                     settingsLauncher.launch(
@@ -324,6 +337,7 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
                                 "Accorder l’autorisation",
                                 "Berechtigung erteilen",
                                 "Concedi il permesso",
+                                "許可する",
                             ), { permissionLauncher.launch(Manifest.permission.READ_CALENDAR) }, Modifier.fillMaxWidth(), ButtonStyle.Blue, Icons.Rounded.CalendarMonth)
                         }
                     }
@@ -336,6 +350,7 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
                             "Je ne trouve aucun calendrier sur le téléphone. Ajoute ton compte Google ou Outlook dans les réglages du téléphone et réessaie.",
                             "Ich finde keine Kalender auf dem Handy. Füge dein Google- oder Outlook-Konto in den Handy-Einstellungen hinzu und versuche es erneut.",
                             "Non trovo calendari sul telefono. Aggiungi il tuo account Google o Outlook nelle impostazioni del telefono e riprova.",
+                            "スマホにカレンダーが見つかりません。スマホの「設定」で Google または Outlook のアカウントを追加して、もう一度お試しください。",
                         ),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -348,6 +363,7 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
                                 "Choisis les calendriers à importer (les 12 prochains mois). Tu peux recommencer sans créer de doublons.",
                                 "Wähle, welche Kalender importiert werden sollen (die nächsten 12 Monate). Du kannst das wiederholen, ohne Duplikate zu erzeugen.",
                                 "Scegli quali calendari importare (i prossimi 12 mesi). Puoi ripetere l’operazione senza creare duplicati.",
+                                "取り込むカレンダーを選んでください（今後 12 か月分）。重複せずに何度でも実行できます。",
                             ),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -370,6 +386,7 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
                                                 "$n événements à venir sur le téléphone",
                                                 "$n anstehende Termine auf dem Handy",
                                                 "$n eventi in arrivo sul telefono",
+                                                "スマホにある今後の予定 ${n} 件",
                                             ) },
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -381,6 +398,7 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
                                                 "Non synchronisé sur le téléphone\u00A0: active-le dans les réglages du compte ou il sera vide",
                                                 "Nicht auf dem Handy synchronisiert: Aktiviere es in den Kontoeinstellungen, sonst bleibt er leer",
                                                 "Non sincronizzato sul telefono: attivalo nelle impostazioni dell’account o risulterà vuoto",
+                                                "スマホで同期されていません。アカウント設定でオンにしないと空のままです",
                                             ),
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.error,
@@ -400,6 +418,7 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
                                     "Garder synchronisé",
                                     "Synchron halten",
                                     "Mantieni sincronizzato",
+                                    "同期を保つ",
                                 ), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                                 Text(
                                     tr(
@@ -408,6 +427,7 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
                                         "Se met à jour à l’ouverture de l’appli et pendant son utilisation",
                                         "Aktualisiert sich beim Öffnen der App und während der Nutzung",
                                         "Si aggiorna all’apertura dell’app e mentre la usi",
+                                        "アプリを開いたときと使用中に更新します",
                                     ),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -421,13 +441,14 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
                             "Synchroniser",
                             "Synchronisieren",
                             "Sincronizza",
+                            "同期",
                         ), viewModel::import, Modifier.fillMaxWidth(), ButtonStyle.Orange, enabled = state.selected.isNotEmpty())
                     }
                 }
                 if (state.completed) {
-                    BigButton(tr("Aceptar", "OK", "OK", "OK", "OK"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Blue)
+                    BigButton(tr("Aceptar", "OK", "OK", "OK", "OK", "OK"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Blue)
                 } else {
-                    BigButton(tr("Cerrar", "Close", "Fermer", "Schließen", "Chiudi"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Soft)
+                    BigButton(tr("Cerrar", "Close", "Fermer", "Schließen", "Chiudi", "閉じる"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Soft)
                 }
             }
         }

@@ -150,7 +150,7 @@ fun MorningBriefScreen(
             com.wakeagenda.app.ui.home.RadioStrip(radioState, onStop = onStopRadio, onRestart = onRestartRadio)
             Spacer(Modifier.height(8.dp))
             BigButton(
-                text = tr("RADIO", "RADIO", "RADIO", "RADIO", "RADIO"),
+                text = tr("RADIO", "RADIO", "RADIO", "RADIO", "RADIO", "ラジオ"),
                 onClick = { showRadio = true },
                 icon = Icons.Rounded.Radio,
                 style = ButtonStyle.Blue,
@@ -169,7 +169,7 @@ fun MorningBriefScreen(
             )
             Spacer(Modifier.height(12.dp))
             BigButton(
-                text = tr("EMPEZAR EL DÍA", "START THE DAY", "COMMENCER LA JOURNÉE", "TAG STARTEN", "INIZIA LA GIORNATA"),
+                text = tr("EMPEZAR EL DÍA", "START THE DAY", "COMMENCER LA JOURNÉE", "TAG STARTEN", "INIZIA LA GIORNATA", "一日を始める"),
                 onClick = onClose,
                 icon = Icons.Rounded.Check,
                 modifier = Modifier.fillMaxWidth(),
@@ -199,14 +199,15 @@ private fun NewsSection(state: MorningUiState, onNews: (Boolean) -> Unit) {
                     "Veux-tu écouter les actualités\u00A0?",
                     "Möchtest du die Nachrichten hören?",
                     "Vuoi ascoltare le notizie?",
+                    "ニュースを聞きますか？",
                 ),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground,
             )
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                BigButton(tr("SÍ", "YES", "OUI", "JA", "SÌ"), { onNews(true) }, Modifier.weight(1f), ButtonStyle.Green, Icons.Rounded.Check)
-                BigButton(tr("NO", "NO", "NON", "NEIN", "NO"), { onNews(false) }, Modifier.weight(1f), ButtonStyle.Soft, Icons.Rounded.Close)
+                BigButton(tr("SÍ", "YES", "OUI", "JA", "SÌ", "はい"), { onNews(true) }, Modifier.weight(1f), ButtonStyle.Green, Icons.Rounded.Check)
+                BigButton(tr("NO", "NO", "NON", "NEIN", "NO", "いいえ"), { onNews(false) }, Modifier.weight(1f), ButtonStyle.Soft, Icons.Rounded.Close)
             }
         }
         NewsPhase.LOADING -> {
@@ -229,6 +230,7 @@ private fun NewsSection(state: MorningUiState, onNews: (Boolean) -> Unit) {
                         "À la une",
                         "Schlagzeilen",
                         "Titoli",
+                        "主なニュース",
                     ), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                     state.headlines.forEach { item -> com.wakeagenda.app.ui.components.NewsItemRow(item) }
                     Text(tr(
@@ -237,6 +239,7 @@ private fun NewsSection(state: MorningUiState, onNews: (Boolean) -> Unit) {
                         "Touche un article pour l’ouvrir dans ton navigateur.",
                         "Tippe auf eine Meldung, um sie im Browser zu öffnen.",
                         "Tocca una notizia per aprirla nel browser.",
+                        "記事をタップするとブラウザで開きます。",
                     ), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }

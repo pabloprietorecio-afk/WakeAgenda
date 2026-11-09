@@ -72,7 +72,7 @@ internal fun BannerLanesView(
         val hidden = lanes.drop(maxLanes).sumOf { it.size }
         if (hidden > 0) {
             Text(
-                tr("+$hidden más", "+$hidden more", "+$hidden de plus", "+$hidden weitere", "+$hidden altri"),
+                tr("+$hidden más", "+$hidden more", "+$hidden de plus", "+$hidden weitere", "+$hidden altri", "ほか ${hidden} 件"),
                 fontSize = 11.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 4.dp, top = 1.dp),
@@ -129,10 +129,10 @@ internal fun whenLabel(event: Event, zone: ZoneId = ZoneId.systemDefault()): Str
     val start = Instant.ofEpochMilli(event.startMillis).atZone(shown).toLocalTime()
     val end = Instant.ofEpochMilli(event.endTimeMillis).atZone(shown).toLocalTime()
     return when {
-        event.allDay && last == first -> "${first.longLabel()} · " + tr("Todo el día", "All day", "Toute la journée", "Ganztägig", "Tutto il giorno")
+        event.allDay && last == first -> "${first.longLabel()} · " + tr("Todo el día", "All day", "Toute la journée", "Ganztägig", "Tutto il giorno", "終日")
         event.allDay -> {
             val n = event.dayCount(zone)
-            "${first.longLabel()} → ${last.longLabel()} · " + tr("$n días", "$n days", "$n jours", "$n Tage", "$n giorni")
+            "${first.longLabel()} → ${last.longLabel()} · " + tr("$n días", "$n days", "$n jours", "$n Tage", "$n giorni", "${n} 日間")
         }
         event.isMultiDay(zone) -> "${first.longLabel()} ${start.format(hm)} → ${last.longLabel()} ${end.format(hm)}$suffix"
         else -> "${first.longLabel()} · ${start.format(hm)} – ${end.format(hm)}$suffix"
@@ -148,16 +148,16 @@ internal fun timelineLabels(event: Event, day: LocalDate?, zone: ZoneId = ZoneId
     val first = event.startDate(zone)
     val total = event.dayCount(zone)
     if (total <= 1) {
-        return if (event.allDay) tr("Todo", "All", "Toute", "Ganz", "Tutto") to tr("el día", "day", "la journée", "tägig", "il giorno")
+        return if (event.allDay) tr("Todo", "All", "Toute", "Ganz", "Tutto", "すべて") to tr("el día", "day", "la journée", "tägig", "il giorno", "日目")
         else start to end
     }
     val shown = day ?: first
     val k = (java.time.temporal.ChronoUnit.DAYS.between(first, shown) + 1).coerceIn(1, total.toLong())
-    val counter = tr("$k de $total", "$k of $total", "$k sur $total", "$k von $total", "$k di $total")
+    val counter = tr("$k de $total", "$k of $total", "$k sur $total", "$k von $total", "$k di $total", "${k} / ${total}")
     return when {
-        event.allDay -> tr("Día $k", "Day $k", "Jour $k", "Tag $k", "Giorno $k") to tr("de $total", "of $total", "sur $total", "von $total", "di $total")
+        event.allDay -> tr("Día $k", "Day $k", "Jour $k", "Tag $k", "Giorno $k", "${k} 日目") to tr("de $total", "of $total", "sur $total", "von $total", "di $total", "（全 ${total} 日）")
         k == 1L -> start to counter
         k == total.toLong() -> "→ $end" to counter
-        else -> tr("Día $k", "Day $k", "Jour $k", "Tag $k", "Giorno $k") to tr("de $total", "of $total", "sur $total", "von $total", "di $total")
+        else -> tr("Día $k", "Day $k", "Jour $k", "Tag $k", "Giorno $k", "${k} 日目") to tr("de $total", "of $total", "sur $total", "von $total", "di $total", "（全 ${total} 日）")
     }
 }

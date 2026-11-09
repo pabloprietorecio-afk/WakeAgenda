@@ -70,7 +70,7 @@ object RadioDirectory {
             out += RadioStation(
                 name = name,
                 tagline = tags.take(2).joinToString(" · ") { t -> t.replaceFirstChar { it.titlecase(appLocale()) } }
-                    .ifEmpty { tr("Emisora de ", "Station from ", "Station de ", "Sender aus ", "Emittente da ") + countryName(countryCode) },
+                    .ifEmpty { tr("Emisora de ", "Station from ", "Station de ", "Sender aus ", "Emittente da ", "放送地域：") + countryName(countryCode) },
                 url = o.optString("homepage").trim(),
                 search = name,
                 kind = kindOf(tags),

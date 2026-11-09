@@ -52,12 +52,12 @@ fun SnoozePickerContent(initialMinutes: Int, onConfirm: (Int) -> Unit, onCancel:
     val minutes = ReminderOptions.minutesOf(count, unit)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text(
-            tr("Suspender el aviso", "Snooze the alert", "Reporter le rappel", "Erinnerung verschieben", "Posticipa l’avviso"),
+            tr("Suspender el aviso", "Snooze the alert", "Reporter le rappel", "Erinnerung verschieben", "Posticipa l’avviso", "通知をスヌーズ"),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
-            tr("¿Cuánto tiempo quieres suspenderlo?", "How long do you want to snooze it?", "Combien de temps veux-tu le reporter ?", "Wie lange möchtest du es verschieben?", "Per quanto tempo vuoi posticiparlo?"),
+            tr("¿Cuánto tiempo quieres suspenderlo?", "How long do you want to snooze it?", "Combien de temps veux-tu le reporter ?", "Wie lange möchtest du es verschieben?", "Per quanto tempo vuoi posticiparlo?", "どのくらいスヌーズしますか？"),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -72,11 +72,11 @@ fun SnoozePickerContent(initialMinutes: Int, onConfirm: (Int) -> Unit, onCancel:
                     .padding(horizontal = 4.dp, vertical = 4.dp),
             ) {
                 IconButton(onClick = { count = (count - 1).coerceAtLeast(1) }, enabled = count > 1) {
-                    Icon(Icons.Rounded.Remove, contentDescription = tr("Menos", "Less", "Moins", "Weniger", "Meno"), tint = Blue)
+                    Icon(Icons.Rounded.Remove, contentDescription = tr("Menos", "Less", "Moins", "Weniger", "Meno", "減らす"), tint = Blue)
                 }
                 Text(count.toString(), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
                 IconButton(onClick = { count = (count + 1).coerceAtMost(99) }, enabled = count < 99) {
-                    Icon(Icons.Rounded.Add, contentDescription = tr("Más", "More", "Plus", "Mehr", "Più"), tint = Blue)
+                    Icon(Icons.Rounded.Add, contentDescription = tr("Más", "More", "Plus", "Mehr", "Più", "増やす"), tint = Blue)
                 }
             }
             Box(Modifier.weight(1f)) {
@@ -96,14 +96,14 @@ fun SnoozePickerContent(initialMinutes: Int, onConfirm: (Int) -> Unit, onCancel:
             }
         }
         BigButton(
-            text = tr("Suspender ", "Snooze ", "Reporter de ", "Verschieben um ", "Posticipa di ") + "$count ${unit.label.lowercase()}",
+            text = tr("Suspender ", "Snooze ", "Reporter de ", "Verschieben um ", "Posticipa di ", "スヌーズ ") + "$count ${unit.label.lowercase()}",
             onClick = { onConfirm(minutes) },
             icon = Icons.Rounded.Snooze,
             style = ButtonStyle.Blue,
             modifier = Modifier.fillMaxWidth(),
         )
         BigButton(
-            text = tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla"),
+            text = tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla", "キャンセル"),
             onClick = onCancel,
             style = ButtonStyle.Soft,
             compact = true,

@@ -56,8 +56,8 @@ fun CollapsibleGroupHeader(
 ) {
     val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "groupArrow")
     val primary = MaterialTheme.colorScheme.primary
-    val state = if (expanded) tr("Desplegado", "Expanded", "Déplié", "Ausgeklappt", "Espanso")
-    else tr("Plegado", "Collapsed", "Replié", "Eingeklappt", "Compresso")
+    val state = if (expanded) tr("Desplegado", "Expanded", "Déplié", "Ausgeklappt", "Espanso", "展開")
+    else tr("Plegado", "Collapsed", "Replié", "Eingeklappt", "Compresso", "折りたたみ")
     Row(
         modifier
             .fillMaxWidth()

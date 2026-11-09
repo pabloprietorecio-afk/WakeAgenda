@@ -20,7 +20,7 @@ import org.junit.Test
 import java.time.LocalDate
 import java.util.Locale
 
-/** Español, inglés, francés, alemán e italiano: el motor de textos, las fechas y las frases que dependen del idioma. */
+/** Español, inglés, francés, alemán, italiano y japonés: el motor de textos, las fechas y las frases que dependen del idioma. */
 class FiveLanguagesTest {
 
     @After fun reset() = LanguageManager.overrideForTests(null)
@@ -35,14 +35,15 @@ class FiveLanguagesTest {
 
     @Test
     fun theFiveLanguagesAreOffered() {
-        assertEquals(listOf("es", "en", "fr", "de", "it"), AppLanguage.entries.map { it.tag })
+        assertEquals(listOf("es", "en", "fr", "de", "it", "ja"), AppLanguage.entries.map { it.tag })
         assertEquals(
-            listOf("Español", "English", "Français", "Deutsch", "Italiano"),
+            listOf("Español", "English", "Français", "Deutsch", "Italiano", "日本語"),
             AppLanguage.entries.map { it.nativeName },
         )
         assertEquals(AppLanguage.FR, AppLanguage.fromSystemCode("fr"))
         assertEquals(AppLanguage.DE, AppLanguage.fromSystemCode("de"))
         assertEquals(AppLanguage.IT, AppLanguage.fromSystemCode("it"))
+        assertEquals(AppLanguage.JA, AppLanguage.fromSystemCode("ja"))
         assertNull(AppLanguage.fromSystemCode("pt"))
         assertNull(AppLanguage.fromSystemCode(null))
     }
@@ -51,10 +52,10 @@ class FiveLanguagesTest {
     fun trPicksTheTextOfTheActiveLanguage() {
         val expected = mapOf(
             AppLanguage.ES to "es", AppLanguage.EN to "en", AppLanguage.FR to "fr",
-            AppLanguage.DE to "de", AppLanguage.IT to "it",
+            AppLanguage.DE to "de", AppLanguage.IT to "it", AppLanguage.JA to "ja",
         )
         expected.forEach { (language, text) ->
-            inLanguage(language) { assertEquals(text, tr("es", "en", "fr", "de", "it")) }
+            inLanguage(language) { assertEquals(text, tr("es", "en", "fr", "de", "it", "ja")) }
         }
     }
 
@@ -66,6 +67,7 @@ class FiveLanguagesTest {
             AppLanguage.FR to "Samedi 16 mai",
             AppLanguage.DE to "Samstag, 16. Mai",
             AppLanguage.IT to "Sabato 16 maggio",
+            AppLanguage.JA to "5月16日 土曜日",
         )
         expected.forEach { (language, text) -> inLanguage(language) { assertEquals(text, saturday.longLabel()) } }
     }
@@ -74,7 +76,7 @@ class FiveLanguagesTest {
     fun monthAndRelativeDatesFollowEachLanguage() {
         val months = mapOf(
             AppLanguage.ES to "Mayo 2026", AppLanguage.EN to "May 2026", AppLanguage.FR to "Mai 2026",
-            AppLanguage.DE to "Mai 2026", AppLanguage.IT to "Maggio 2026",
+            AppLanguage.DE to "Mai 2026", AppLanguage.IT to "Maggio 2026", AppLanguage.JA to "2026年5月",
         )
         months.forEach { (language, text) -> inLanguage(language) { assertEquals(text, saturday.monthYearLabel()) } }
 
@@ -84,6 +86,7 @@ class FiveLanguagesTest {
             AppLanguage.FR to "Aujourd’hui, 16 mai",
             AppLanguage.DE to "Heute, 16. Mai",
             AppLanguage.IT to "Oggi, 16 maggio",
+            AppLanguage.JA to "今日, 5月16日",
         )
         today.forEach { (language, text) -> inLanguage(language) { assertEquals(text, saturday.relativeLabel(today = saturday)) } }
     }
@@ -118,11 +121,11 @@ class FiveLanguagesTest {
     fun levelTitlesExistInEveryLanguage() {
         val first = mapOf(
             AppLanguage.ES to "Dormilón", AppLanguage.EN to "Sleepyhead", AppLanguage.FR to "Marmotte",
-            AppLanguage.DE to "Langschläfer", AppLanguage.IT to "Dormiglione",
+            AppLanguage.DE to "Langschläfer", AppLanguage.IT to "Dormiglione", AppLanguage.JA to "ねぼすけ",
         )
         val last = mapOf(
             AppLanguage.ES to "Leyenda", AppLanguage.EN to "Legend", AppLanguage.FR to "Légende",
-            AppLanguage.DE to "Legende", AppLanguage.IT to "Leggenda",
+            AppLanguage.DE to "Legende", AppLanguage.IT to "Leggenda", AppLanguage.JA to "伝説",
         )
         AppLanguage.entries.forEach { language ->
             inLanguage(language) {
@@ -154,7 +157,7 @@ class FiveLanguagesTest {
     @Test
     fun headlinesAreReadInTheLanguageTheyAreWrittenIn() {
         inLanguage(AppLanguage.EN) { assertEquals(Locale.UK, NewsService.headlinesLocale()) }
-        mapOf(AppLanguage.ES to "es", AppLanguage.FR to "fr", AppLanguage.DE to "de", AppLanguage.IT to "it")
+        mapOf(AppLanguage.ES to "es", AppLanguage.FR to "fr", AppLanguage.DE to "de", AppLanguage.IT to "it", AppLanguage.JA to "ja")
             .forEach { (language, code) ->
                 inLanguage(language) { assertEquals(code, NewsService.headlinesLocale().language) }
             }
@@ -163,10 +166,10 @@ class FiveLanguagesTest {
     @Test
     fun everyLanguageHasItsOwnNewsSources() {
         // Sin depender del país: en francés, alemán e italiano hay una fuente en su idioma.
-        listOf(AppLanguage.EN, AppLanguage.FR, AppLanguage.DE, AppLanguage.IT).forEach { language ->
+        listOf(AppLanguage.EN, AppLanguage.FR, AppLanguage.DE, AppLanguage.IT, AppLanguage.JA).forEach { language ->
             inLanguage(language) { assertTrue("$language sin fuentes", NewsService.feedsFor("XX")!!.isNotEmpty()) }
         }
-        val urls = listOf(AppLanguage.FR, AppLanguage.DE, AppLanguage.IT).map { language ->
+        val urls = listOf(AppLanguage.FR, AppLanguage.DE, AppLanguage.IT, AppLanguage.JA).map { language ->
             LanguageManager.overrideForTests(language)
             NewsService.feedsFor("XX")!!.map { it.url }
         }
@@ -192,7 +195,7 @@ class FiveLanguagesTest {
             }
         }
         // Lo que no se tradujo se vería en español en una interfaz en otro idioma.
-        listOf(AppLanguage.FR, AppLanguage.DE, AppLanguage.IT).forEach { language ->
+        listOf(AppLanguage.FR, AppLanguage.DE, AppLanguage.IT, AppLanguage.JA).forEach { language ->
             inLanguage(language) {
                 val all = com.wakeagenda.app.ui.util.Quotes.all
                 assertTrue("$language: quedan citas en español", all.none { it.contains('¿') || it.contains('¡') || it.contains("Hoy ") })
@@ -205,6 +208,8 @@ class FiveLanguagesTest {
         inLanguage(AppLanguage.FR) { assertTrue(com.wakeagenda.app.morning.MorningText.greeting("", 9).endsWith("\u00A0!")) }
         inLanguage(AppLanguage.ES) { assertTrue(com.wakeagenda.app.morning.MorningText.greeting("", 9).startsWith("¡")) }
         inLanguage(AppLanguage.DE) { assertTrue(com.wakeagenda.app.morning.MorningText.greeting("", 9).endsWith("!")) }
+        // En japonés el nombre va delante, con «さん».
+        inLanguage(AppLanguage.JA) { assertEquals("パブロさん、おはようございます！", com.wakeagenda.app.morning.MorningText.greeting("パブロ", 9)) }
     }
 
     @Test
@@ -215,6 +220,7 @@ class FiveLanguagesTest {
         inLanguage(AppLanguage.FR) { assertEquals("La Ingrata est un café de cuisine espagnole. Adresse\u00A0: Avenida de Europa 20, Pozuelo de Alarcón.", describe()) }
         inLanguage(AppLanguage.DE) { assertEquals("La Ingrata ist ein Café mit spanischer Küche. Adresse: Avenida de Europa 20, Pozuelo de Alarcón.", describe()) }
         inLanguage(AppLanguage.IT) { assertEquals("La Ingrata è un caffè di cucina spagnola. Indirizzo: Avenida de Europa 20, Pozuelo de Alarcón.", describe()) }
+        inLanguage(AppLanguage.JA) { assertEquals("La Ingrataはスペイン料理のカフェです。住所：Avenida de Europa 20, Pozuelo de Alarcón。", describe()) }
         // Las descripciones en español e inglés no cambian.
         inLanguage(AppLanguage.ES) { assertEquals("La Ingrata es una cafetería de cocina española ubicada en Avenida de Europa 20, Pozuelo de Alarcón.", describe()) }
         listOf(AppLanguage.FR, AppLanguage.DE, AppLanguage.IT).forEach { language ->
@@ -256,5 +262,6 @@ class FiveLanguagesTest {
         inLanguage(AppLanguage.FR) { assertEquals(listOf("musée"), com.wakeagenda.app.weather.NearbyPlacesService.nominatimTerms(com.wakeagenda.app.weather.PlaceKind.CULTURE)) }
         inLanguage(AppLanguage.DE) { assertEquals(listOf("Museum"), com.wakeagenda.app.weather.NearbyPlacesService.nominatimTerms(com.wakeagenda.app.weather.PlaceKind.CULTURE)) }
         inLanguage(AppLanguage.IT) { assertEquals(listOf("museo"), com.wakeagenda.app.weather.NearbyPlacesService.nominatimTerms(com.wakeagenda.app.weather.PlaceKind.CULTURE)) }
+        inLanguage(AppLanguage.JA) { assertEquals(listOf("博物館", "美術館"), com.wakeagenda.app.weather.NearbyPlacesService.nominatimTerms(com.wakeagenda.app.weather.PlaceKind.CULTURE)) }
     }
 }

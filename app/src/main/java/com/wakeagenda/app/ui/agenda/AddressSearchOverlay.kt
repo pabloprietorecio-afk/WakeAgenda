@@ -134,7 +134,7 @@ data class AddressSearchUi(
 @Composable
 fun AddressFieldButton(value: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(18.dp)
-    val label = tr("Dirección", "Address", "Adresse", "Adresse", "Indirizzo")
+    val label = tr("Dirección", "Address", "Adresse", "Adresse", "Indirizzo", "住所")
     Row(
         modifier
             .heightIn(min = 64.dp)
@@ -156,6 +156,7 @@ fun AddressFieldButton(value: String, onClick: () -> Unit, modifier: Modifier = 
                         "Rue, numéro et ville",
                         "Straße, Hausnummer und Ort",
                         "Via, numero e città",
+                        "番地、通り、市区町村",
                     )
                 },
                 style = MaterialTheme.typography.bodyLarge,
@@ -250,12 +251,12 @@ private fun SearchPanel(
             IconButton(onClick = onClose, modifier = Modifier.size(56.dp)) {
                 Icon(
                     Icons.Rounded.ArrowBack,
-                    contentDescription = tr("Volver", "Back", "Retour", "Zurück", "Indietro"),
+                    contentDescription = tr("Volver", "Back", "Retour", "Zurück", "Indietro", "戻る"),
                     modifier = Modifier.size(30.dp),
                 )
             }
             Text(
-                tr("¿Dónde es?", "Where is it?", "C’est où ?", "Wo ist es?", "Dov’è?"),
+                tr("¿Dónde es?", "Where is it?", "C’est où ?", "Wo ist es?", "Dov’è?", "どこですか？"),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(start = 4.dp),
@@ -281,6 +282,7 @@ private fun SearchPanel(
                         "Ex. : 45 rue de Rivoli, Paris",
                         "Z. B. Unter den Linden 5, Berlin",
                         "Es.: Via Roma 10, Milano",
+                        "例：東京都千代田区丸の内 1-9-1",
                     ),
                     style = MaterialTheme.typography.titleMedium,
                 )
@@ -292,7 +294,7 @@ private fun SearchPanel(
                         IconButton(onClick = { change(TextFieldValue("")) }, modifier = Modifier.size(48.dp)) {
                             Icon(
                                 Icons.Rounded.Close,
-                                contentDescription = tr("Borrar", "Clear", "Effacer", "Löschen", "Cancella"),
+                                contentDescription = tr("Borrar", "Clear", "Effacer", "Löschen", "Cancella", "クリア"),
                                 modifier = Modifier.size(26.dp),
                             )
                         }
@@ -341,8 +343,9 @@ private fun SearchPanel(
                             "Utiliser ma position actuelle",
                             "Meinen aktuellen Standort verwenden",
                             "Usa la mia posizione attuale",
+                            "現在地を使う",
                         ),
-                        subtitle = tr("Con el GPS del móvil", "With your phone’s GPS", "Avec le GPS du téléphone", "Mit dem GPS des Handys", "Con il GPS del telefono"),
+                        subtitle = tr("Con el GPS del móvil", "With your phone’s GPS", "Avec le GPS du téléphone", "Mit dem GPS des Handys", "Con il GPS del telefono", "スマホの GPS で"),
                         tint = Orange,
                         background = OrangeSoft,
                         onClick = onUseGps,
@@ -356,6 +359,7 @@ private fun SearchPanel(
                             "Saisis la rue, le numéro et la ville : les adresses apparaissent ici au fil de la saisie.",
                             "Gib Straße, Hausnummer und Ort ein: Passende Adressen erscheinen hier beim Tippen.",
                             "Scrivi via, numero e città: gli indirizzi compaiono qui mentre scrivi.",
+                            "通り、番地、市区町村を入力してください。入力に合う住所がここに表示されます。",
                         ),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -381,12 +385,14 @@ private fun SearchPanel(
                                 "Pas de connexion : impossible de chercher des adresses. Tu peux utiliser le texte tel quel.",
                                 "Keine Verbindung: Adressen können nicht gesucht werden. Du kannst den Text so verwenden.",
                                 "Nessuna connessione: impossibile cercare indirizzi. Puoi usare il testo così com’è.",
+                                "接続がないため住所を検索できません。入力したテキストをそのまま使えます。",
                             ) else tr(
                                 "Sin coincidencias. Revisa la calle o añade la población.",
                                 "No matches. Check the street or add the town.",
                                 "Aucun résultat. Vérifie la rue ou ajoute la ville.",
                                 "Keine Treffer. Prüfe die Straße oder füge den Ort hinzu.",
                                 "Nessun risultato. Controlla la via o aggiungi la città.",
+                                "一致するものがありません。通りを確認するか市区町村を追加してください。",
                             ),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -399,7 +405,7 @@ private fun SearchPanel(
                 item(key = "typed") {
                     ActionRow(
                         icon = Icons.Rounded.Check,
-                        title = tr("Usar «%s» tal cual", "Use “%s” as typed", "Utiliser « %s » tel quel", "„%s“ so übernehmen", "Usa «%s» così com’è")
+                        title = tr("Usar «%s» tal cual", "Use “%s” as typed", "Utiliser « %s » tel quel", "„%s“ so übernehmen", "Usa «%s» così com’è", "「%s」を入力どおりに使う")
                             .replace("%s", query),
                         subtitle = tr(
                             "Sin elegir ninguna sugerencia",
@@ -407,6 +413,7 @@ private fun SearchPanel(
                             "Sans choisir de suggestion",
                             "Ohne einen Vorschlag zu wählen",
                             "Senza scegliere un suggerimento",
+                            "候補を選ばずに",
                         ),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         background = MaterialTheme.colorScheme.surfaceVariant,
@@ -417,7 +424,7 @@ private fun SearchPanel(
             if (ui.results.any { it.source == AddressSource.OPENSTREETMAP } && query.length >= MIN_ADDRESS_CHARS) {
                 item(key = "osm") {
                     Text(
-                        tr("Direcciones: © colaboradores de OpenStreetMap", "Addresses: © OpenStreetMap contributors", "Adresses : © contributeurs d’OpenStreetMap", "Adressen: © OpenStreetMap-Mitwirkende", "Indirizzi: © collaboratori di OpenStreetMap"),
+                        tr("Direcciones: © colaboradores de OpenStreetMap", "Addresses: © OpenStreetMap contributors", "Adresses : © contributeurs d’OpenStreetMap", "Adressen: © OpenStreetMap-Mitwirkende", "Indirizzi: © collaboratori di OpenStreetMap", "住所：© OpenStreetMap contributors"),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -459,7 +466,7 @@ private fun AdFooter(onRemoveAds: () -> Unit) {
         if (loaded) {
             HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
             Text(
-                tr("Publicidad", "Advertisement", "Publicité", "Werbung", "Pubblicità"),
+                tr("Publicidad", "Advertisement", "Publicité", "Werbung", "Pubblicità", "広告"),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 6.dp, bottom = 4.dp),
@@ -546,7 +553,7 @@ private fun SuggestionRow(
             }
             if (best) {
                 Text(
-                    tr("Más probable · tecla buscar", "Most likely · search key", "Le plus probable · touche rechercher", "Am wahrscheinlichsten · Suchtaste", "Più probabile · tasto cerca"),
+                    tr("Más probable · tecla buscar", "Most likely · search key", "Le plus probable · touche rechercher", "Am wahrscheinlichsten · Suchtaste", "Più probabile · tasto cerca", "最も可能性が高い · 検索キー"),
                     style = MaterialTheme.typography.labelMedium,
                     color = Blue,
                     modifier = Modifier.padding(top = 2.dp),
@@ -570,6 +577,7 @@ private fun SuggestionRow(
                         "Compléter cette adresse",
                         "Diese Adresse ergänzen",
                         "Completa questo indirizzo",
+                        "この住所を補完する",
                     ),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

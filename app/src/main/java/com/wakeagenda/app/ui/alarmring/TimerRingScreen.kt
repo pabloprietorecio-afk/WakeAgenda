@@ -209,6 +209,7 @@ fun TimerRingScreen(onStop: () -> Unit) {
                         "Ton minuteur est terminé",
                         "Dein Timer ist abgelaufen",
                         "Il tuo timer è terminato",
+                        "タイマーが終了しました",
                     ),
                     style = MaterialTheme.typography.headlineMedium,
                     textAlign = TextAlign.Center,
@@ -216,7 +217,7 @@ fun TimerRingScreen(onStop: () -> Unit) {
                 )
             }
             BigButton(
-                text = tr("STOP", "STOP", "STOP", "STOPP", "STOP"),
+                text = tr("STOP", "STOP", "STOP", "STOPP", "STOP", "ストップ"),
                 onClick = onStop,
                 icon = Icons.Rounded.Stop,
                 style = ButtonStyle.Danger,
@@ -229,7 +230,7 @@ fun TimerRingScreen(onStop: () -> Unit) {
 /** Nombre corto para la previsión: «Mañana» si es el siguiente día, si no el día de la semana en el idioma de la app. */
 private fun forecastDayName(day: com.wakeagenda.app.weather.DayForecast): String {
     if (day.date == LocalDate.now().plusDays(1)) {
-        return tr("Mañana", "Tomorrow", "Demain", "Morgen", "Domani")
+        return tr("Mañana", "Tomorrow", "Demain", "Morgen", "Domani", "明日")
     }
     return day.date.dayOfWeek.getDisplayName(TextStyle.SHORT, appLocale())
         .replaceFirstChar { if (it.isLowerCase()) it.uppercaseChar() else it }

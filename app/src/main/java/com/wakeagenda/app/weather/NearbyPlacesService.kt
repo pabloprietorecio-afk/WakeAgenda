@@ -335,6 +335,17 @@ class NearbyPlacesService @Inject constructor() {
                 PlaceKind.NIGHTLIFE -> listOf("bar")
                 PlaceKind.GETAWAY -> listOf("hotel")
             }
+            com.wakeagenda.app.i18n.AppLanguage.JA -> when (kind) {
+                PlaceKind.RESTAURANT -> listOf("レストラン")
+                PlaceKind.CAFE -> listOf("カフェ", "ケーキ屋")
+                PlaceKind.LEISURE -> listOf("映画館", "劇場", "ボウリング")
+                PlaceKind.CULTURE -> listOf("博物館", "美術館")
+                PlaceKind.NATURE -> listOf("公園")
+                PlaceKind.WELLNESS -> listOf("スパ", "マッサージ")
+                PlaceKind.GIFTS -> listOf("花屋", "雑貨屋")
+                PlaceKind.NIGHTLIFE -> listOf("バー")
+                PlaceKind.GETAWAY -> listOf("ホテル")
+            }
         }
 
         private val acceptedTypes: Map<PlaceKind, Set<String>> = mapOf(

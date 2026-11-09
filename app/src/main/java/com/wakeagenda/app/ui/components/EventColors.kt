@@ -13,16 +13,16 @@ object EventColors {
     data class Swatch(val argb: Int, val name: () -> String)
 
     val swatches: List<Swatch> = listOf(
-        Swatch(0xFFE5484D.toInt()) { tr("Tomate", "Tomato", "Tomate", "Tomate", "Pomodoro") },
-        Swatch(0xFFF0527A.toInt()) { tr("Frambuesa", "Raspberry", "Framboise", "Himbeere", "Lampone") },
-        Swatch(0xFFFF7A1A.toInt()) { tr("Mandarina", "Tangerine", "Mandarine", "Mandarine", "Mandarino") },
-        Swatch(0xFFF2A100.toInt()) { tr("Plátano", "Banana", "Banane", "Banane", "Banana") },
-        Swatch(0xFF22A559.toInt()) { tr("Albahaca", "Basil", "Basilic", "Basilikum", "Basilico") },
-        Swatch(0xFF1D9BC4.toInt()) { tr("Pavo real", "Peacock", "Paon", "Pfau", "Pavone") },
-        Swatch(0xFF2F7BF5.toInt()) { tr("Arándano", "Blueberry", "Myrtille", "Heidelbeere", "Mirtillo") },
-        Swatch(0xFF7C5CFA.toInt()) { tr("Lavanda", "Lavender", "Lavande", "Lavendel", "Lavanda") },
-        Swatch(0xFF8E44AD.toInt()) { tr("Uva", "Grape", "Raisin", "Traube", "Uva") },
-        Swatch(0xFF6B7280.toInt()) { tr("Grafito", "Graphite", "Graphite", "Graphit", "Grafite") },
+        Swatch(0xFFE5484D.toInt()) { tr("Tomate", "Tomato", "Tomate", "Tomate", "Pomodoro", "トマト") },
+        Swatch(0xFFF0527A.toInt()) { tr("Frambuesa", "Raspberry", "Framboise", "Himbeere", "Lampone", "ラズベリー") },
+        Swatch(0xFFFF7A1A.toInt()) { tr("Mandarina", "Tangerine", "Mandarine", "Mandarine", "Mandarino", "みかん") },
+        Swatch(0xFFF2A100.toInt()) { tr("Plátano", "Banana", "Banane", "Banane", "Banana", "バナナ") },
+        Swatch(0xFF22A559.toInt()) { tr("Albahaca", "Basil", "Basilic", "Basilikum", "Basilico", "バジル") },
+        Swatch(0xFF1D9BC4.toInt()) { tr("Pavo real", "Peacock", "Paon", "Pfau", "Pavone", "ピーコック") },
+        Swatch(0xFF2F7BF5.toInt()) { tr("Arándano", "Blueberry", "Myrtille", "Heidelbeere", "Mirtillo", "ブルーベリー") },
+        Swatch(0xFF7C5CFA.toInt()) { tr("Lavanda", "Lavender", "Lavande", "Lavendel", "Lavanda", "ラベンダー") },
+        Swatch(0xFF8E44AD.toInt()) { tr("Uva", "Grape", "Raisin", "Traube", "Uva", "ぶどう") },
+        Swatch(0xFF6B7280.toInt()) { tr("Grafito", "Graphite", "Graphite", "Graphit", "Grafite", "グラファイト") },
     )
 }
 

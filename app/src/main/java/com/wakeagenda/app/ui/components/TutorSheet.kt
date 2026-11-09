@@ -95,6 +95,7 @@ fun TutorButton(
                 "Tuteur\u00A0: de qui ou de quoi parle la question",
                 "Tutor: Worum oder um wen es in der Frage geht",
                 "Tutor: di chi o di cosa parla la domanda",
+                "チューター：質問の人物や事柄について",
             ) },
         colors = IconButtonDefaults.iconButtonColors(
             containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
@@ -143,6 +144,7 @@ private fun TutorContent(question: Question, answered: Boolean) {
                 "Tuteur",
                 "Tutor",
                 "Tutor",
+                "チューター",
             ), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
         }
         when (val r = result) {
@@ -171,6 +173,7 @@ private fun TutorContent(question: Question, answered: Boolean) {
                             "Cette fiche concerne la bonne réponse.",
                             "Diese Karte bezieht sich auf die richtige Antwort.",
                             "Questa scheda riguarda la risposta corretta.",
+                            "このカードは正解についての説明です。",
                         ),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -192,6 +195,7 @@ private fun TutorContent(question: Question, answered: Boolean) {
                         "En savoir plus sur Wikipédia",
                         "Mehr auf Wikipedia lesen",
                         "Leggi di più su Wikipedia",
+                        "Wikipedia で詳しく読む",
                     ),
                     onClick = { runCatching { uriHandler.openUri(info.url) } },
                     icon = Icons.AutoMirrored.Rounded.OpenInNew,
@@ -206,6 +210,7 @@ private fun TutorContent(question: Question, answered: Boolean) {
                         "Source\u00A0: Wikipédia (CC BY-SA)",
                         "Quelle: Wikipedia (CC BY-SA)",
                         "Fonte: Wikipedia (CC BY-SA)",
+                        "出典：Wikipedia（CC BY-SA）",
                     ),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -217,6 +222,7 @@ private fun TutorContent(question: Question, answered: Boolean) {
                 "Réponds d’abord et je te dirai de qui ou de quoi il s’agit, pour ne pas gâcher la question.",
                 "Antworte zuerst, dann verrate ich dir, wer oder was es ist – so verderbe ich dir die Frage nicht.",
                 "Rispondi prima e ti dirò di chi o di cosa si tratta, così non ti rovino la domanda.",
+                "先に答えてください。答えた後で、誰・何についての質問かを教えます（ネタばれ防止のため）。",
             ))
             TutorResult.NotFound -> Message(tr(
                 "No tengo una ficha fiable sobre este tema. Prefiero no inventarla.",
@@ -224,6 +230,7 @@ private fun TutorContent(question: Question, answered: Boolean) {
                 "Je n’ai pas de fiche fiable sur ce sujet et je préfère ne pas en inventer une.",
                 "Zu diesem Thema habe ich keine verlässliche Karte und möchte mir nichts ausdenken.",
                 "Non ho una scheda affidabile su questo argomento e preferisco non inventarne una.",
+                "このテーマについては信頼できるカードがなく、作り話はしたくありません。",
             ))
             TutorResult.Offline -> Message(tr(
                 "No he podido consultar Wikipedia. Revisa la conexión e inténtalo de nuevo.",
@@ -231,6 +238,7 @@ private fun TutorContent(question: Question, answered: Boolean) {
                 "Je n’ai pas pu joindre Wikipédia. Vérifie ta connexion et réessaie.",
                 "Ich konnte Wikipedia nicht erreichen. Prüfe deine Verbindung und versuche es erneut.",
                 "Non è stato possibile raggiungere Wikipedia. Controlla la connessione e riprova.",
+                "Wikipedia に接続できませんでした。接続を確認してもう一度お試しください。",
             ))
         }
     }

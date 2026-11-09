@@ -267,6 +267,7 @@ fun NavigateButton(
         "Itinéraire : ouvrir dans Google Maps, Waze ou une autre app",
         "Route: in Google Maps, Waze oder einer anderen App öffnen",
         "Indicazioni: apri in Google Maps, Waze o un’altra app",
+        "経路を調べる：Google マップ、Waze などで開く",
     )
     Box(
         modifier = modifier
@@ -293,7 +294,7 @@ fun NavigateButton(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(Icons.Rounded.Explore, contentDescription = description, tint = Color.White, modifier = Modifier.size(size * 0.44f))
             Text(
-                tr("Ir", "Go", "Aller", "Los", "Vai"),
+                tr("Ir", "Go", "Aller", "Los", "Vai", "行く"),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
@@ -331,12 +332,12 @@ private fun NavigationChooserSheet(destination: NavDestination, onDismiss: () ->
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        tr("Cómo llegar", "Get directions", "Itinéraire", "Route", "Indicazioni"),
+                        tr("Cómo llegar", "Get directions", "Itinéraire", "Route", "Indicazioni", "経路を調べる"),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        destination.label.ifBlank { tr("Destino del evento", "Event destination", "Destination de l’événement", "Ziel des Termins", "Destinazione dell’evento") },
+                        destination.label.ifBlank { tr("Destino del evento", "Event destination", "Destination de l’événement", "Ziel des Termins", "Destinazione dell’evento", "予定の目的地") },
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
@@ -351,6 +352,7 @@ private fun NavigationChooserSheet(destination: NavDestination, onDismiss: () ->
                     "Avec quelle app veux-tu y aller ?",
                     "Mit welcher App möchtest du fahren?",
                     "Con quale app vuoi andarci?",
+                    "どのアプリを使いますか？",
                 ),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
@@ -366,6 +368,7 @@ private fun NavigationChooserSheet(destination: NavDestination, onDismiss: () ->
                         "Google Maps dans le navigateur",
                         "Google Maps im Browser",
                         "Google Maps nel browser",
+                        "ブラウザ版 Google マップ",
                     ),
                     icon = null,
                     onClick = {
@@ -415,7 +418,7 @@ internal fun AppRow(label: String, icon: ImageBitmap?, selected: Boolean = false
         if (selected) {
             Icon(
                 Icons.Rounded.CheckCircle,
-                contentDescription = tr("Elegida", "Selected", "Choisie", "Ausgewählt", "Scelta"),
+                contentDescription = tr("Elegida", "Selected", "Choisie", "Ausgewählt", "Scelta", "選択中"),
                 tint = BlueLight,
                 modifier = Modifier.size(28.dp),
             )

@@ -83,6 +83,7 @@ object TvChannelsParser {
                 "Chaînes",
                 "Sender",
                 "Canali",
+                "チャンネル",
             ) }, list, international)
         }
         return result

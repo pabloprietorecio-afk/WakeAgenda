@@ -52,7 +52,7 @@ fun LanguageChip(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val current = LanguageManager.current(context)
     var picking by remember { mutableStateOf(false) }
-    val label = tr("Cambiar idioma", "Change language", "Changer de langue", "Sprache ändern", "Cambia lingua")
+    val label = tr("Cambiar idioma", "Change language", "Changer de langue", "Sprache ändern", "Cambia lingua", "言語を変更")
     Surface(
         onClick = { picking = true },
         shape = CircleShape,
@@ -83,7 +83,7 @@ fun LanguagePickerDialog(onDismiss: () -> Unit) {
     val current = LanguageManager.current(context)
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(tr("Idioma", "Language", "Langue", "Sprache", "Lingua")) },
+        title = { Text(tr("Idioma", "Language", "Langue", "Sprache", "Lingua", "言語")) },
         text = {
             LanguageChoices(
                 selected = current,
@@ -96,7 +96,7 @@ fun LanguagePickerDialog(onDismiss: () -> Unit) {
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text(tr("Cerrar", "Close", "Fermer", "Schließen", "Chiudi"), style = MaterialTheme.typography.titleMedium)
+                Text(tr("Cerrar", "Close", "Fermer", "Schließen", "Chiudi", "閉じる"), style = MaterialTheme.typography.titleMedium)
             }
         },
     )

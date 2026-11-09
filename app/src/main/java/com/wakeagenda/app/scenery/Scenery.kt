@@ -17,12 +17,12 @@ enum class Scenery {
 
     val label: String
         get() = when (this) {
-            METROPOLIS -> tr("Gran ciudad", "Big city", "Grande ville", "Großstadt", "Grande città")
-            CITY -> tr("Ciudad", "City", "Ville", "Stadt", "Città")
-            TOWN -> tr("Pueblo", "Town", "Village", "Kleinstadt", "Paese")
-            MOUNTAIN -> tr("Montaña", "Mountains", "Montagne", "Berge", "Montagna")
-            COUNTRYSIDE -> tr("Campo", "Countryside", "Campagne", "Land", "Campagna")
-            COAST -> tr("Costa", "Coast", "Côte", "Küste", "Costa")
+            METROPOLIS -> tr("Gran ciudad", "Big city", "Grande ville", "Großstadt", "Grande città", "大都市")
+            CITY -> tr("Ciudad", "City", "Ville", "Stadt", "Città", "都市")
+            TOWN -> tr("Pueblo", "Town", "Village", "Kleinstadt", "Paese", "町")
+            MOUNTAIN -> tr("Montaña", "Mountains", "Montagne", "Berge", "Montagna", "山")
+            COUNTRYSIDE -> tr("Campo", "Countryside", "Campagne", "Land", "Campagna", "田園")
+            COAST -> tr("Costa", "Coast", "Côte", "Küste", "Costa", "海辺")
         }
 
     val isUrban: Boolean get() = this == METROPOLIS || this == CITY || this == TOWN

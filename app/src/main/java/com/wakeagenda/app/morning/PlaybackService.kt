@@ -166,9 +166,9 @@ class PlaybackService : MediaLibraryService() {
 
     private fun folderTitle(id: String): String? = when (id) {
         RadioLibrary.ROOT_ID -> "WakeAgenda"
-        RadioLibrary.FAVORITES_ID -> tr("Favoritas", "Favourites", "Favorites", "Favoriten", "Preferite")
-        RadioLibrary.COUNTRY_ID -> tr("Emisoras de tu país", "Stations in your country", "Stations de ton pays", "Sender deines Landes", "Emittenti del tuo paese")
-        RadioLibrary.INTERNATIONAL_ID -> tr("Internacionales", "International", "Internationales", "International", "Internazionali")
+        RadioLibrary.FAVORITES_ID -> tr("Favoritas", "Favourites", "Favorites", "Favoriten", "Preferite", "お気に入り")
+        RadioLibrary.COUNTRY_ID -> tr("Emisoras de tu país", "Stations in your country", "Stations de ton pays", "Sender deines Landes", "Emittenti del tuo paese", "あなたの国の放送局")
+        RadioLibrary.INTERNATIONAL_ID -> tr("Internacionales", "International", "Internationales", "International", "Internazionali", "海外")
         else -> null
     }
 
@@ -256,7 +256,7 @@ class PlaybackService : MediaLibraryService() {
 
     private fun stopButton(): CommandButton =
         CommandButton.Builder()
-            .setDisplayName(tr("Parar", "Stop", "Arrêter", "Stopp", "Ferma"))
+            .setDisplayName(tr("Parar", "Stop", "Arrêter", "Stopp", "Ferma", "停止"))
             .setIconResId(R.drawable.ic_media_stop)
             .setSessionCommand(stopCommand)
             .build()

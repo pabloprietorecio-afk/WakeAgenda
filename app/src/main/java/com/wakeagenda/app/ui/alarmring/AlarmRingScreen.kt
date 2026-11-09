@@ -135,7 +135,7 @@ fun AlarmRingScreen(
                 SilenceAlarmButton(muted, onSilence, Modifier.align(Alignment.CenterEnd))
             }
             Text(
-                state.label.ifBlank { tr("Despierta", "Wake up", "Réveille-toi", "Wach auf", "Svegliati") },
+                state.label.ifBlank { tr("Despierta", "Wake up", "Réveille-toi", "Wach auf", "Svegliati", "起きる") },
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -184,6 +184,7 @@ fun AlarmRingScreen(
                             "REPORTER\n$snoozeMinutes MIN",
                             "SCHLUMMERN\n$snoozeMinutes MIN",
                             "POSTICIPA\n$snoozeMinutes MIN",
+                            "スヌーズ\n${snoozeMinutes} 分",
                         ),
                         onClick = onSnooze,
                         icon = Icons.Rounded.Snooze,
@@ -199,6 +200,7 @@ fun AlarmRingScreen(
                                     "Plus de minutes",
                                     "Mehr Minuten",
                                     "Più minuti",
+                                    "分を増やす",
                                 )) {
                                     onSnoozeMinutesChange(snoozeMinutes + 1)
                                 }
@@ -208,6 +210,7 @@ fun AlarmRingScreen(
                                     "Moins de minutes",
                                     "Weniger Minuten",
                                     "Meno minuti",
+                                    "分を減らす",
                                 )) {
                                     onSnoozeMinutesChange(snoozeMinutes - 1)
                                 }
@@ -394,7 +397,7 @@ private fun SuccessOverlay(correct: Int, total: Int, onDone: () -> Unit) {
             Spacer(Modifier.height(16.dp))
             Text(com.wakeagenda.app.morning.MorningText.greeting(""), style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
             Text(
-                tr("Alarma desactivada", "Alarm turned off", "Alarme désactivée", "Wecker ausgeschaltet", "Sveglia spenta"),
+                tr("Alarma desactivada", "Alarm turned off", "Alarme désactivée", "Wecker ausgeschaltet", "Sveglia spenta", "アラームを止めました"),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
             )
@@ -407,6 +410,7 @@ private fun SuccessOverlay(correct: Int, total: Int, onDone: () -> Unit) {
                         "+${correct * com.wakeagenda.app.quiz.Scoring.ALARM_CORRECT} XP · $correct bonnes réponses sur $total",
                         "+${correct * com.wakeagenda.app.quiz.Scoring.ALARM_CORRECT} XP · $correct von $total richtig",
                         "+${correct * com.wakeagenda.app.quiz.Scoring.ALARM_CORRECT} XP · $correct corrette su $total",
+                        "+${correct * com.wakeagenda.app.quiz.Scoring.ALARM_CORRECT} XP · ${total} 問中 ${correct} 問正解",
                     ),
                     style = MaterialTheme.typography.titleMedium,
                     color = com.wakeagenda.app.ui.theme.Amber,

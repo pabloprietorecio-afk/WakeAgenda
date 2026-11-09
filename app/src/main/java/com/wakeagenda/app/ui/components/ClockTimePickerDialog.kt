@@ -95,12 +95,14 @@ fun ClockTimePickerDialog(initial: LocalTime, onDismiss: () -> Unit, onConfirm: 
                         "Touche l’heure",
                         "Tippe auf die Stunde",
                         "Tocca l’ora",
+                        "時をタップ",
                     ) else tr(
                         "Toca o arrastra para los minutos",
                         "Tap or drag for the minutes",
                         "Touche ou fais glisser pour les minutes",
                         "Tippe oder ziehe für die Minuten",
                         "Tocca o trascina per i minuti",
+                        "タップまたはドラッグで分を選択",
                     ),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -114,9 +116,10 @@ fun ClockTimePickerDialog(initial: LocalTime, onDismiss: () -> Unit, onConfirm: 
                     onHourPicked = { mode = ClockMode.MINUTE },
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    BigButton(tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla"), onDismiss, Modifier.weight(1f), ButtonStyle.Soft)
+                    BigButton(tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla", "キャンセル"), onDismiss, Modifier.weight(1f), ButtonStyle.Soft)
                     BigButton(tr(
                         "Aceptar",
+                        "OK",
                         "OK",
                         "OK",
                         "OK",

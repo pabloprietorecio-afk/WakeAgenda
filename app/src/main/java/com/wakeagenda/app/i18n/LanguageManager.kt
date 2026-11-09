@@ -18,6 +18,7 @@ enum class AppLanguage(val tag: String, val locale: Locale, val nativeName: Stri
     FR("fr", Locale.forLanguageTag("fr-FR"), "Français"),
     DE("de", Locale.forLanguageTag("de-DE"), "Deutsch"),
     IT("it", Locale.forLanguageTag("it-IT"), "Italiano"),
+    JA("ja", Locale.forLanguageTag("ja-JP"), "日本語"),
     ;
 
     companion object {
@@ -31,7 +32,7 @@ enum class AppLanguage(val tag: String, val locale: Locale, val nativeName: Stri
  *
  * - Se guarda en las mismas preferencias que el resto (`wakeagenda_prefs`, clave `language`).
  * - Si el usuario no ha elegido, se usa el idioma del móvil si la app lo ofrece (español, inglés, francés,
- *   alemán o italiano) y, en cualquier otro caso, inglés.
+ *   alemán, italiano o japonés) y, en cualquier otro caso, inglés.
  * - [wrap] se aplica en `attachBaseContext` de la aplicación y de cada actividad; para textos fuera de
  *   la interfaz (servicios, notificaciones, alarmas) se usa [string] o [Context.localized].
  */
@@ -104,14 +105,15 @@ fun appLocale(): Locale = LanguageManager.currentOrDefault().locale
 fun isSpanish(): Boolean = LanguageManager.currentOrDefault() == AppLanguage.ES
 
 /**
- * Texto en el idioma de la app: `tr("Hola", "Hello", "Bonjour", "Hallo", "Ciao")`. Cada frase lleva sus cinco
- * idiomas juntos (español, inglés, francés, alemán, italiano), y admite plantillas de Kotlin («$nombre»)
- * en todos ellos. Los cinco son obligatorios: así nunca queda un texto sin traducir.
+ * Texto en el idioma de la app: `tr("Hola", "Hello", "Bonjour", "Hallo", "Ciao", "こんにちは")`. Cada frase lleva sus seis
+ * idiomas juntos (español, inglés, francés, alemán, italiano, japonés), y admite plantillas de Kotlin («$nombre»)
+ * en todos ellos. Los seis son obligatorios: así nunca queda un texto sin traducir.
  */
-fun tr(es: String, en: String, fr: String, de: String, ita: String): String = when (LanguageManager.currentOrDefault()) {
+fun tr(es: String, en: String, fr: String, de: String, ita: String, ja: String): String = when (LanguageManager.currentOrDefault()) {
     AppLanguage.ES -> es
     AppLanguage.EN -> en
     AppLanguage.FR -> fr
     AppLanguage.DE -> de
     AppLanguage.IT -> ita
+    AppLanguage.JA -> ja
 }

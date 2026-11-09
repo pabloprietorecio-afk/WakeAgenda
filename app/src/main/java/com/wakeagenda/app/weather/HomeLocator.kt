@@ -25,7 +25,7 @@ class HomeLocator @Inject constructor(
         val place = places.reverse(fix.latitude, fix.longitude)
         prefs.setAutoHomePlace(
             HomePlace(
-                name = place?.name ?: tr("Tu ubicación", "Your location", "Ta position", "Dein Standort", "La tua posizione"),
+                name = place?.name ?: tr("Tu ubicación", "Your location", "Ta position", "Dein Standort", "La tua posizione", "現在地"),
                 latitude = fix.latitude,
                 longitude = fix.longitude,
                 countryCode = place?.countryCode.orEmpty(),

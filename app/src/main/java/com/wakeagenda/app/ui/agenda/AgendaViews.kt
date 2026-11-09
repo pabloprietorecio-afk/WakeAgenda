@@ -117,8 +117,8 @@ internal fun ModeSelector(current: AgendaMode, monthDetail: Boolean, onSelect: (
                                 Icon(Icons.Rounded.SwapHoriz, contentDescription = null, modifier = Modifier.size(13.dp))
                                 Spacer(Modifier.width(2.dp))
                                 Text(
-                                    if (monthDetail) tr("normal", "plain", "simple", "normal", "normale")
-                                    else tr("detalle", "detail", "détail", "Detail", "dettaglio"),
+                                    if (monthDetail) tr("normal", "plain", "simple", "normal", "normale", "シンプル")
+                                    else tr("detalle", "detail", "détail", "Detail", "dettaglio", "詳細"),
                                     style = MaterialTheme.typography.labelSmall,
                                     maxLines = 1,
                                 )
@@ -194,12 +194,14 @@ internal fun WeekView(
             "Semaine précédente",
             "Vorherige Woche",
             "Settimana precedente",
+            "前の週",
         ), tr(
             "Semana siguiente",
             "Next week",
             "Semaine suivante",
             "Nächste Woche",
             "Settimana successiva",
+            "次の週",
         ))
         Column(
             Modifier
@@ -269,18 +271,21 @@ internal fun WeekView(
                             "Libre",
                             "Frei",
                             "Libero",
+                            "空き",
                         ) else if (events.size == 1) tr(
                             "1 evento",
                             "1 event",
                             "1 événement",
                             "1 Termin",
                             "1 evento",
+                            "1 件の予定",
                         ) else tr(
                             "${events.size} eventos",
                             "${events.size} events",
                             "${events.size} événements",
                             "${events.size} Termine",
                             "${events.size} eventi",
+                            "${events.size} 件の予定",
                         ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -335,12 +340,14 @@ internal fun MonthView(
             "Mois précédent",
             "Vorheriger Monat",
             "Mese precedente",
+            "前の月",
         ), tr(
             "Mes siguiente",
             "Next month",
             "Mois suivant",
             "Nächster Monat",
             "Mese successivo",
+            "次の月",
         ))
         if (state.monthDetail) {
             DetailMonthGrid(
@@ -425,6 +432,7 @@ internal fun MonthView(
                         "Aucun événement ce jour-là.",
                         "An diesem Tag gibt es keine Termine.",
                         "Nessun evento in questo giorno.",
+                        "この日の予定はありません。",
                     ),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -588,6 +596,7 @@ private fun DetailCell(
                 "+$hidden de plus",
                 "+$hidden weitere",
                 "+$hidden altri",
+                "ほか ${hidden} 件",
             ), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
         }
     }
@@ -659,12 +668,14 @@ internal fun YearView(
             "Année précédente",
             "Vorheriges Jahr",
             "Anno precedente",
+            "前の年",
         ), tr(
             "Año siguiente",
             "Next year",
             "Année suivante",
             "Nächstes Jahr",
             "Anno successivo",
+            "次の年",
         ))
         Column(
             Modifier

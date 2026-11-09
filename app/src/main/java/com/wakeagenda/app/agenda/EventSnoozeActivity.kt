@@ -62,7 +62,7 @@ class EventSnoozeActivity : ComponentActivity() {
                                         scheduler.snooze(eventId, occurrence, minutes)
                                         Toast.makeText(
                                             this@EventSnoozeActivity,
-                                            tr("Aviso suspendido", "Alert snoozed", "Rappel reporté", "Erinnerung verschoben", "Avviso posticipato"),
+                                            tr("Aviso suspendido", "Alert snoozed", "Rappel reporté", "Erinnerung verschoben", "Avviso posticipato", "通知をスヌーズしました"),
                                             Toast.LENGTH_SHORT,
                                         ).show()
                                     }

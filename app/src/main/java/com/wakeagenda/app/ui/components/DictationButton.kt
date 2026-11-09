@@ -48,7 +48,7 @@ fun DictationButton(
         // Los números dictados en palabras pasan a cifras («cuarenta y cinco» → «45»): así se buscan bien las direcciones.
         if (spoken != null) onResult(SpokenNumbers.toDigits(spoken)) else onCancel()
     }
-    val description = tr("Dictar por voz", "Dictate with your voice", "Dicter à la voix", "Per Sprache diktieren", "Detta a voce")
+    val description = tr("Dictar por voz", "Dictate with your voice", "Dicter à la voix", "Per Sprache diktieren", "Detta a voce", "音声で入力")
     IconButton(
         onClick = {
             val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
@@ -57,7 +57,7 @@ fun DictationButton(
                 putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
                 putExtra(
                     RecognizerIntent.EXTRA_PROMPT,
-                    tr("Habla ahora", "Speak now", "Parle maintenant", "Sprich jetzt", "Parla ora"),
+                    tr("Habla ahora", "Speak now", "Parle maintenant", "Sprich jetzt", "Parla ora", "話してください"),
                 )
             }
             onStart()
@@ -73,6 +73,7 @@ fun DictationButton(
                         "Ce téléphone n’a pas de reconnaissance vocale.",
                         "Dieses Handy hat keine Spracherkennung.",
                         "Questo telefono non ha il riconoscimento vocale.",
+                        "このスマホには音声認識がありません。",
                     ),
                     Toast.LENGTH_LONG,
                 ).show()

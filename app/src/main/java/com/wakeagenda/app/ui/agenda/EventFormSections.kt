@@ -80,7 +80,7 @@ internal fun CategoryPicker(selected: EventCategory, onSelect: (EventCategory) -
     val style = selected.style()
     SoftCard {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            SectionTitle(tr("Categoría", "Category", "Catégorie", "Kategorie", "Categoria"))
+            SectionTitle(tr("Categoría", "Category", "Catégorie", "Kategorie", "Categoria", "カテゴリ"))
             Box {
                 Row(
                     Modifier
@@ -115,11 +115,11 @@ internal fun CategoryPicker(selected: EventCategory, onSelect: (EventCategory) -
 }
 
 private fun QuickRange.label(): String = when (this) {
-    QuickRange.TODAY -> tr("Hoy", "Today", "Aujourd’hui", "Heute", "Oggi")
-    QuickRange.TOMORROW -> tr("Mañana", "Tomorrow", "Demain", "Morgen", "Domani")
-    QuickRange.WEEKEND -> tr("Fin de semana", "Weekend", "Week-end", "Wochenende", "Weekend")
-    QuickRange.THIS_WEEK -> tr("Esta semana", "This week", "Cette semaine", "Diese Woche", "Questa settimana")
-    QuickRange.NEXT_WEEK -> tr("Próxima semana", "Next week", "Semaine prochaine", "Nächste Woche", "Prossima settimana")
+    QuickRange.TODAY -> tr("Hoy", "Today", "Aujourd’hui", "Heute", "Oggi", "今日")
+    QuickRange.TOMORROW -> tr("Mañana", "Tomorrow", "Demain", "Morgen", "Domani", "明日")
+    QuickRange.WEEKEND -> tr("Fin de semana", "Weekend", "Week-end", "Wochenende", "Weekend", "週末")
+    QuickRange.THIS_WEEK -> tr("Esta semana", "This week", "Cette semaine", "Diese Woche", "Questa settimana", "今週")
+    QuickRange.NEXT_WEEK -> tr("Próxima semana", "Next week", "Semaine prochaine", "Nächste Woche", "Prossima settimana", "次の週")
 }
 
 /**
@@ -138,7 +138,7 @@ internal fun WhenCard(
     SoftCard {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                SectionTitle(tr("Cuándo", "When", "Quand", "Wann", "Quando"), Modifier.weight(1f))
+                SectionTitle(tr("Cuándo", "When", "Quand", "Wann", "Quando", "日時"), Modifier.weight(1f))
                 Text(rangeDurationLabel(range), style = MaterialTheme.typography.titleMedium, color = accent)
             }
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -148,13 +148,13 @@ internal fun WhenCard(
             }
             AllDayRow(checked = range.allDay, accent = accent, onChange = onAllDay)
             RangeRow(
-                label = tr("Desde", "From", "Du", "Von", "Dal"),
+                label = tr("Desde", "From", "Du", "Von", "Dal", "開始"),
                 date = range.startDate,
                 time = range.start.toLocalTime().takeIf { !range.allDay },
                 onClick = { onOpen(RangeSide.START) },
             )
             RangeRow(
-                label = tr("Hasta", "To", "Au", "Bis", "Al"),
+                label = tr("Hasta", "To", "Au", "Bis", "Al", "終了"),
                 date = range.endDate,
                 time = range.end.toLocalTime().takeIf { !range.allDay },
                 onClick = { onOpen(RangeSide.END) },
@@ -201,7 +201,7 @@ private fun AllDayRow(checked: Boolean, accent: Color, onChange: (Boolean) -> Un
         Icon(Icons.Rounded.WbSunny, contentDescription = null, tint = accent, modifier = Modifier.size(28.dp))
         Spacer(Modifier.width(12.dp))
         Text(
-            tr("Evento de todo el día", "All-day event", "Toute la journée", "Ganztägiger Termin", "Evento di tutto il giorno"),
+            tr("Evento de todo el día", "All-day event", "Toute la journée", "Ganztägiger Termin", "Evento di tutto il giorno", "終日の予定"),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),
@@ -242,16 +242,16 @@ internal fun ColorPicker(categoryColor: Color, selected: Int?, onSelect: (Int?) 
     SoftCard {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                SectionTitle(tr("Color", "Colour", "Couleur", "Farbe", "Colore"), Modifier.weight(1f))
+                SectionTitle(tr("Color", "Colour", "Couleur", "Farbe", "Colore", "色"), Modifier.weight(1f))
                 Text(
                     EventColors.swatches.firstOrNull { it.argb == selected }?.name?.invoke()
-                        ?: tr("El de la categoría", "Category colour", "Celle de la catégorie", "Farbe der Kategorie", "Quello della categoria"),
+                        ?: tr("El de la categoría", "Category colour", "Celle de la catégorie", "Farbe der Kategorie", "Quello della categoria", "カテゴリの色"),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                ColorDot(categoryColor, selected == null, tr("El de la categoría", "Category colour", "Celle de la catégorie", "Farbe der Kategorie", "Quello della categoria"), auto = true) { onSelect(null) }
+                ColorDot(categoryColor, selected == null, tr("El de la categoría", "Category colour", "Celle de la catégorie", "Farbe der Kategorie", "Quello della categoria", "カテゴリの色"), auto = true) { onSelect(null) }
                 EventColors.swatches.forEach { swatch ->
                     ColorDot(Color(swatch.argb), selected == swatch.argb, swatch.name()) { onSelect(swatch.argb) }
                 }
@@ -291,7 +291,7 @@ internal fun MoreOptionsHeader(open: Boolean, summary: String, onToggle: () -> U
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    tr("Más opciones", "More options", "Plus d’options", "Weitere Optionen", "Altre opzioni"),
+                    tr("Más opciones", "More options", "Plus d’options", "Weitere Optionen", "Altre opzioni", "その他のオプション"),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -304,11 +304,11 @@ internal fun MoreOptionsHeader(open: Boolean, summary: String, onToggle: () -> U
 
 /** «Sin ubicación · 15 minutos antes · No se repite · 2 calendarios». */
 internal fun moreSummary(state: EventEditState, pick: CalendarPickState): String = buildList {
-    add(state.location.trim().ifBlank { tr("Sin ubicación", "No location", "Sans lieu", "Kein Ort", "Nessun luogo") })
+    add(state.location.trim().ifBlank { tr("Sin ubicación", "No location", "Sans lieu", "Kein Ort", "Nessun luogo", "場所なし") })
     add(ReminderOptions.summary(state.reminders.toList()))
     if (state.repeat != EventRepeat.NONE) add(Recurrence.everyLabel(state.repeat, state.repeatEvery))
     if (!state.imported && pick.loaded && pick.selected.isNotEmpty()) {
         val n = pick.selected.size
-        add(if (n == 1) tr("1 calendario", "1 calendar", "1 calendrier", "1 Kalender", "1 calendario") else tr("$n calendarios", "$n calendars", "$n calendriers", "$n Kalender", "$n calendari"))
+        add(if (n == 1) tr("1 calendario", "1 calendar", "1 calendrier", "1 Kalender", "1 calendario", "1 件のカレンダー") else tr("$n calendarios", "$n calendars", "$n calendriers", "$n Kalender", "$n calendari", "${n} 件のカレンダー"))
     }
 }.joinToString(" · ")

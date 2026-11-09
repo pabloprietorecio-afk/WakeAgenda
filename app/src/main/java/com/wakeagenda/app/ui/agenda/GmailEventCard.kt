@@ -74,6 +74,7 @@ fun GmailEventCard(event: Event, accent: Color) {
                         "Créé par Google depuis Gmail",
                         "Von Google aus Gmail erstellt",
                         "Creato da Google da Gmail",
+                        "Gmail をもとに Google が作成",
                     ),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -85,6 +86,7 @@ fun GmailEventCard(event: Event, accent: Color) {
                         "Les détails de la réservation (compagnie, terminal, confirmation…) ne s’affichent que dans Google Agenda.",
                         "Die Buchungsdetails (Gesellschaft, Terminal, Bestätigung …) zeigt nur Google Kalender.",
                         "I dettagli della prenotazione (compagnia, terminal, conferma…) si vedono solo in Google Calendar.",
+                        "予約の詳細（会社、ターミナル、予約番号など）は Google カレンダーにのみ表示されます。",
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -92,7 +94,7 @@ fun GmailEventCard(event: Event, accent: Color) {
             }
         }
         BigButton(
-            text = tr("Ver en Google Calendar", "Open in Google Calendar", "Ouvrir dans Google Agenda", "In Google Kalender öffnen", "Apri in Google Calendar"),
+            text = tr("Ver en Google Calendar", "Open in Google Calendar", "Ouvrir dans Google Agenda", "In Google Kalender öffnen", "Apri in Google Calendar", "Google カレンダーで開く"),
             onClick = { GoogleCalendarLink.open(context, event) },
             icon = Icons.Rounded.CalendarMonth,
             style = ButtonStyle.Blue,
@@ -101,7 +103,7 @@ fun GmailEventCard(event: Event, accent: Color) {
         )
         if (mailUrl != null) {
             BigButton(
-                text = tr("Ver el correo original", "Open the original email", "Voir l’e-mail d’origine", "Original-E-Mail öffnen", "Apri l’email originale"),
+                text = tr("Ver el correo original", "Open the original email", "Voir l’e-mail d’origine", "Original-E-Mail öffnen", "Apri l’email originale", "元のメールを開く"),
                 onClick = { GoogleCalendarLink.openUrl(context, mailUrl) },
                 icon = Icons.Rounded.Email,
                 style = ButtonStyle.Soft,
@@ -204,19 +206,19 @@ private fun FlightSummary(event: Event, flight: FlightInfo, accent: Color) {
             )
         }
         Text(
-            tr("Sale ", "Departs ", "Départ ", "Abflug ", "Partenza ") + hm(start) + place(departureZone),
+            tr("Sale ", "Departs ", "Départ ", "Abflug ", "Partenza ", "出発 ") + hm(start) + place(departureZone),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
-            tr("Llega ", "Arrives ", "Arrivée ", "Ankunft ", "Arrivo ") + hm(end) +
-                (if (nextDay) tr(" (+1 día)", " (+1 day)", " (+1 jour)", " (+1 Tag)", " (+1 giorno)") else "") +
+            tr("Llega ", "Arrives ", "Arrivée ", "Ankunft ", "Arrivo ", "到着 ") + hm(end) +
+                (if (nextDay) tr(" (+1 día)", " (+1 day)", " (+1 jour)", " (+1 Tag)", " (+1 giorno)", "（翌日）") else "") +
                 place(arrivalZone),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
-            tr("Duración: ", "Duration: ", "Durée : ", "Dauer: ", "Durata: ") + durationLabel(minutes),
+            tr("Duración: ", "Duration: ", "Durée : ", "Dauer: ", "Durata: ", "所要時間：") + durationLabel(minutes),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

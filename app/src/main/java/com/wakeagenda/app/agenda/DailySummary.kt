@@ -187,12 +187,12 @@ class DailySummary @Inject constructor(
             if (alarms > 0) add("⏰ $alarms")
             if (events > 0) add("📅 $events")
         }
-        return (listOf(tr("Hoy", "Today", "Aujourd’hui", "Heute", "Oggi")) + parts).joinToString(" · ")
+        return (listOf(tr("Hoy", "Today", "Aujourd’hui", "Heute", "Oggi", "今日")) + parts).joinToString(" · ")
     }
 
     private fun line(item: DayItem): String {
         val time = if (item.allDay) {
-            tr("Todo el día", "All day", "Toute la journée", "Ganztägig", "Tutto il giorno")
+            tr("Todo el día", "All day", "Toute la journée", "Ganztägig", "Tutto il giorno", "終日")
         } else {
             // En la hora local del evento si va en otra zona: «16:20 (Canarias)».
             val device = java.time.ZoneId.systemDefault()
@@ -201,8 +201,8 @@ class DailySummary @Inject constructor(
                 (foreign?.let { " (${com.wakeagenda.app.domain.model.EventTime.zoneLabel(it)})" } ?: "")
         }
         val name = item.title.ifBlank {
-            if (item.isAlarm) tr("Alarma", "Alarm", "Alarme", "Wecker", "Sveglia")
-            else tr("Evento", "Event", "Événement", "Termin", "Evento")
+            if (item.isAlarm) tr("Alarma", "Alarm", "Alarme", "Wecker", "Sveglia", "アラーム")
+            else tr("Evento", "Event", "Événement", "Termin", "Evento", "予定")
         }
         return "${if (item.isAlarm) "⏰" else "📅"} $time · $name"
     }
@@ -265,7 +265,7 @@ class DailySummary @Inject constructor(
         }
         if (items.size > visible) {
             val more = items.size - visible
-            views.addView(R.id.notif_rows, row(tr("+$more más", "+$more more", "+$more de plus", "+$more weitere", "+$more altri"), open))
+            views.addView(R.id.notif_rows, row(tr("+$more más", "+$more more", "+$more de plus", "+$more weitere", "+$more altri", "ほか ${more} 件"), open))
         }
         return views
     }

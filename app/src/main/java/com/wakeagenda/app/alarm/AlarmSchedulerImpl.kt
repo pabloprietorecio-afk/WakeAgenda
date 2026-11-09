@@ -59,8 +59,8 @@ class AlarmSchedulerImpl @Inject constructor(
             .format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
         val notification = androidx.core.app.NotificationCompat.Builder(context, AlarmConstants.CHANNEL_ALARMS_QUIET)
             .setSmallIcon(R.drawable.ic_stat_wakeagenda)
-            .setContentTitle(tr("Alarma suspendida", "Alarm snoozed", "Alarme suspendue", "Wecker pausiert", "Sveglia sospesa"))
-            .setContentText(tr("Vuelve a sonar a las $time", "Rings again at $time", "Sonne à nouveau à $time", "Klingelt wieder um $time", "Suona di nuovo alle $time"))
+            .setContentTitle(tr("Alarma suspendida", "Alarm snoozed", "Alarme suspendue", "Wecker pausiert", "Sveglia sospesa", "アラームをスヌーズしました"))
+            .setContentText(tr("Vuelve a sonar a las $time", "Rings again at $time", "Sonne à nouveau à $time", "Klingelt wieder um $time", "Suona di nuovo alle $time", "${time} に再び鳴ります"))
             .setCategory(androidx.core.app.NotificationCompat.CATEGORY_ALARM)
             .setPriority(androidx.core.app.NotificationCompat.PRIORITY_LOW)
             .setOngoing(true)
@@ -71,8 +71,8 @@ class AlarmSchedulerImpl @Inject constructor(
             .let { builder ->
                 CustomNotificationViews.apply(
                     builder, context, CustomNotificationViews.Look.ALARM,
-                    title = "💤 " + tr("Alarma suspendida", "Alarm snoozed", "Alarme suspendue", "Wecker pausiert", "Sveglia sospesa"),
-                    text = tr("Vuelve a sonar a las $time", "Rings again at $time", "Sonne à nouveau à $time", "Klingelt wieder um $time", "Suona di nuovo alle $time"),
+                    title = "💤 " + tr("Alarma suspendida", "Alarm snoozed", "Alarme suspendue", "Wecker pausiert", "Sveglia sospesa", "アラームをスヌーズしました"),
+                    text = tr("Vuelve a sonar a las $time", "Rings again at $time", "Sonne à nouveau à $time", "Klingelt wieder um $time", "Suona di nuovo alle $time", "${time} に再び鳴ります"),
                     pill = time,
                     detail = tr(
                         "Para apagarla tendrás que responder a las preguntas cuando vuelva a sonar.",
@@ -80,6 +80,7 @@ class AlarmSchedulerImpl @Inject constructor(
                         "Pour l’éteindre, tu répondras aux questions quand elle sonnera à nouveau.",
                         "Zum Ausschalten beantwortest du die Fragen, wenn er wieder klingelt.",
                         "Per spegnerla risponderai alle domande quando suonerà di nuovo.",
+                        "止めるには、次に鳴ったときに質問に答えてください。",
                     ),
                     chronometerBase = android.os.SystemClock.elapsedRealtime() + (triggerAt - System.currentTimeMillis()),
                     countDown = true,

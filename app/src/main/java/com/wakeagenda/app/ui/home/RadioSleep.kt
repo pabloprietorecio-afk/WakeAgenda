@@ -102,8 +102,8 @@ fun SleepTimerButton(compact: Boolean = false, viewModel: RadioSleepViewModel = 
     }
     if (open) SleepTimerDialog(active = sleepAt > 0L, minutesLeft = left, onPick = { viewModel.set(it); open = false }, onDismiss = { open = false })
     val label = if (sleepAt > 0L) {
-        if (compact) SleepTimer.label(left) else tr("Se apaga en ", "Turns off in ", "S’éteint dans ", "Aus in ", "Si spegne tra ") + SleepTimer.label(left)
-    } else if (compact) null else tr("Apagar en…", "Turn off in…", "Éteindre dans…", "Ausschalten in …", "Spegni tra…")
+        if (compact) SleepTimer.label(left) else tr("Se apaga en ", "Turns off in ", "S’éteint dans ", "Aus in ", "Si spegne tra ", "停止まで ") + SleepTimer.label(left)
+    } else if (compact) null else tr("Apagar en…", "Turn off in…", "Éteindre dans…", "Ausschalten in …", "Spegni tra…", "停止までの時間…")
     Row(
         Modifier
             .graphicsLayer { rotationZ = wiggle.value }
@@ -116,7 +116,7 @@ fun SleepTimerButton(compact: Boolean = false, viewModel: RadioSleepViewModel = 
     ) {
         Icon(
             Icons.Rounded.Bedtime,
-            contentDescription = tr("Apagado automático", "Sleep timer", "Minuterie d’arrêt", "Sleep-Timer", "Spegnimento automatico"),
+            contentDescription = tr("Apagado automático", "Sleep timer", "Minuterie d’arrêt", "Sleep-Timer", "Spegnimento automatico", "スリープタイマー"),
             tint = Blue,
             modifier = Modifier.size(if (compact) 18.dp else 22.dp),
         )
@@ -145,7 +145,7 @@ fun SleepTimerDialog(active: Boolean, minutesLeft: Int, onPick: (Int) -> Unit, o
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Bedtime, contentDescription = null, tint = Blue, modifier = Modifier.size(28.dp))
                     Text(
-                        tr("Apagar la radio en…", "Turn the radio off in…", "Éteindre la radio dans…", "Radio ausschalten in …", "Spegni la radio tra…"),
+                        tr("Apagar la radio en…", "Turn the radio off in…", "Éteindre la radio dans…", "Radio ausschalten in …", "Spegni la radio tra…", "ラジオを止めるまでの時間…"),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(start = 10.dp),
@@ -153,7 +153,7 @@ fun SleepTimerDialog(active: Boolean, minutesLeft: Int, onPick: (Int) -> Unit, o
                 }
                 if (active) {
                     Text(
-                        tr("Ahora se apaga en ", "It now turns off in ", "Elle s’éteint dans ", "Sie schaltet sich aus in ", "Ora si spegne tra ") + SleepTimer.label(minutesLeft) + ".",
+                        tr("Ahora se apaga en ", "It now turns off in ", "Elle s’éteint dans ", "Sie schaltet sich aus in ", "Ora si spegne tra ", "停止まで ") + SleepTimer.label(minutesLeft) + ".",
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -181,7 +181,7 @@ fun SleepTimerDialog(active: Boolean, minutesLeft: Int, onPick: (Int) -> Unit, o
                 }
                 // A medida: − 1 h 15 min +
                 Text(
-                    tr("Otra duración", "Another duration", "Autre durée", "Andere Dauer", "Altra durata"),
+                    tr("Otra duración", "Another duration", "Autre durée", "Andere Dauer", "Altra durata", "別の時間"),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -191,7 +191,7 @@ fun SleepTimerDialog(active: Boolean, minutesLeft: Int, onPick: (Int) -> Unit, o
                         enabled = custom > SleepTimer.RANGE.first,
                         modifier = Modifier.size(56.dp),
                         shape = CircleShape,
-                    ) { Icon(Icons.Rounded.Remove, contentDescription = tr("5 minutos menos", "5 minutes less", "5 minutes de moins", "5 Minuten weniger", "5 minuti in meno")) }
+                    ) { Icon(Icons.Rounded.Remove, contentDescription = tr("5 minutos menos", "5 minutes less", "5 minutes de moins", "5 Minuten weniger", "5 minuti in meno", "5 分減らす")) }
                     Text(
                         SleepTimer.label(custom),
                         style = MaterialTheme.typography.headlineSmall,
@@ -205,10 +205,10 @@ fun SleepTimerDialog(active: Boolean, minutesLeft: Int, onPick: (Int) -> Unit, o
                         enabled = custom < SleepTimer.RANGE.last,
                         modifier = Modifier.size(56.dp),
                         shape = CircleShape,
-                    ) { Icon(Icons.Rounded.Add, contentDescription = tr("5 minutos más", "5 minutes more", "5 minutes de plus", "5 Minuten mehr", "5 minuti in più")) }
+                    ) { Icon(Icons.Rounded.Add, contentDescription = tr("5 minutos más", "5 minutes more", "5 minutes de plus", "5 Minuten mehr", "5 minuti in più", "5 分増やす")) }
                 }
                 BigButton(
-                    text = tr("Apagar en ", "Turn off in ", "Éteindre dans ", "Aus in ", "Spegni tra ") + SleepTimer.label(custom),
+                    text = tr("Apagar en ", "Turn off in ", "Éteindre dans ", "Aus in ", "Spegni tra ", "停止まで ") + SleepTimer.label(custom),
                     onClick = { onPick(custom) },
                     icon = Icons.Rounded.Bedtime,
                     style = ButtonStyle.Blue,
@@ -216,7 +216,7 @@ fun SleepTimerDialog(active: Boolean, minutesLeft: Int, onPick: (Int) -> Unit, o
                 )
                 if (active) {
                     BigButton(
-                        text = tr("Quitar el temporizador", "Remove the timer", "Supprimer la minuterie", "Timer entfernen", "Togli il timer"),
+                        text = tr("Quitar el temporizador", "Remove the timer", "Supprimer la minuterie", "Timer entfernen", "Togli il timer", "タイマーを解除"),
                         onClick = { onPick(0) },
                         style = ButtonStyle.Soft,
                         compact = true,
@@ -224,7 +224,7 @@ fun SleepTimerDialog(active: Boolean, minutesLeft: Int, onPick: (Int) -> Unit, o
                     )
                 }
                 BigButton(
-                    text = tr("Cerrar", "Close", "Fermer", "Schließen", "Chiudi"),
+                    text = tr("Cerrar", "Close", "Fermer", "Schließen", "Chiudi", "閉じる"),
                     onClick = onDismiss,
                     style = ButtonStyle.Orange,
                     compact = true,

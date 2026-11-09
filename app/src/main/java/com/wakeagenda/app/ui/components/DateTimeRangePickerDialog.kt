@@ -74,8 +74,8 @@ enum class RangeSide { START, END }
 
 private val weekLettersOf: List<String>
     get() = listOf(
-        tr("L", "M", "L", "M", "L"), tr("M", "T", "M", "D", "M"), tr("X", "W", "M", "M", "M"),
-        tr("J", "T", "J", "D", "G"), tr("V", "F", "V", "F", "V"), tr("S", "S", "S", "S", "S"), tr("D", "S", "D", "S", "D"),
+        tr("L", "M", "L", "M", "L", "月"), tr("M", "T", "M", "D", "M", "火"), tr("X", "W", "M", "M", "M", "水"),
+        tr("J", "T", "J", "D", "G", "木"), tr("V", "F", "V", "F", "V", "金"), tr("S", "S", "S", "S", "S", "土"), tr("D", "S", "D", "S", "D", "日"),
     )
 
 /** «vie 1 ago» (con el año solo si no es el actual). */
@@ -88,15 +88,15 @@ fun rangeDateLabel(date: LocalDate): String {
 fun rangeDurationLabel(range: EventRange): String {
     if (range.allDay) {
         val n = range.dayCount
-        return if (n == 1) tr("Todo el día", "All day", "Toute la journée", "Ganztägig", "Tutto il giorno")
-        else tr("$n días", "$n days", "$n jours", "$n Tage", "$n giorni")
+        return if (n == 1) tr("Todo el día", "All day", "Toute la journée", "Ganztägig", "Tutto il giorno", "終日")
+        else tr("$n días", "$n days", "$n jours", "$n Tage", "$n giorni", "${n} 日間")
     }
     val minutes = range.duration.toMinutes().coerceAtLeast(0)
     val days = minutes / (24 * 60)
     val h = (minutes % (24 * 60)) / 60
     val m = minutes % 60
     val parts = buildList {
-        if (days > 0) add(tr("$days d", "$days d", "$days j", "$days T", "$days g"))
+        if (days > 0) add(tr("$days d", "$days d", "$days j", "$days T", "$days g", "${days} 日"))
         if (h > 0) add("$h h")
         if (m > 0) add("$m min")
     }
@@ -170,10 +170,10 @@ fun DateTimeRangePicker(
     ) {
         Row(Modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onDismiss, modifier = Modifier.size(52.dp)) {
-                Icon(Icons.Rounded.Close, contentDescription = tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla"), modifier = Modifier.size(28.dp))
+                Icon(Icons.Rounded.Close, contentDescription = tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla", "キャンセル"), modifier = Modifier.size(28.dp))
             }
             Text(
-                tr("Fecha y hora", "Date and time", "Date et heure", "Datum und Uhrzeit", "Data e ora"),
+                tr("Fecha y hora", "Date and time", "Date et heure", "Datum und Uhrzeit", "Data e ora", "日付と時刻"),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.weight(1f),
@@ -184,7 +184,7 @@ fun DateTimeRangePicker(
         // Desde | Hasta: tocar una pestaña cambia lo que se está eligiendo.
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SideTab(
-                label = tr("Desde", "From", "Du", "Von", "Dal"),
+                label = tr("Desde", "From", "Du", "Von", "Dal", "開始"),
                 date = range.startDate,
                 time = range.start.toLocalTime().takeIf { !range.allDay },
                 selected = current == RangeSide.START,
@@ -193,7 +193,7 @@ fun DateTimeRangePicker(
                 modifier = Modifier.weight(1f),
             )
             SideTab(
-                label = tr("Hasta", "To", "Au", "Bis", "Al"),
+                label = tr("Hasta", "To", "Au", "Bis", "Al", "終了"),
                 date = range.endDate,
                 time = range.end.toLocalTime().takeIf { !range.allDay },
                 selected = current == RangeSide.END,
@@ -226,7 +226,7 @@ fun DateTimeRangePicker(
         ) {
             if (current == RangeSide.START) {
                 BigButton(
-                    text = tr("Hasta", "To", "Au", "Bis", "Al"),
+                    text = tr("Hasta", "To", "Au", "Bis", "Al", "終了"),
                     onClick = { switchTo(RangeSide.END) },
                     icon = Icons.Rounded.ChevronRight,
                     style = ButtonStyle.Soft,
@@ -234,7 +234,7 @@ fun DateTimeRangePicker(
                 )
             }
             BigButton(
-                text = tr("Aceptar", "OK", "OK", "OK", "OK"),
+                text = tr("Aceptar", "OK", "OK", "OK", "OK", "OK"),
                 onClick = { onConfirm(range, touchedEnd) },
                 icon = Icons.Rounded.Done,
                 style = ButtonStyle.Blue,
@@ -319,7 +319,7 @@ private fun MonthGrid(
     ) {
         Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onPrev, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Rounded.ChevronLeft, contentDescription = tr("Mes anterior", "Previous month", "Mois précédent", "Vorheriger Monat", "Mese precedente"), modifier = Modifier.size(30.dp))
+                Icon(Icons.Rounded.ChevronLeft, contentDescription = tr("Mes anterior", "Previous month", "Mois précédent", "Vorheriger Monat", "Mese precedente", "前の月"), modifier = Modifier.size(30.dp))
             }
             // Mes y año: al tocarlo se elige otro mes u otro año de golpe (con flechas, ir de 1906 a hoy era eterno).
             Row(
@@ -341,7 +341,7 @@ private fun MonthGrid(
                 DropdownBadge(accent, size = 24.dp, modifier = Modifier.padding(start = 6.dp))
             }
             IconButton(onClick = onNext, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Rounded.ChevronRight, contentDescription = tr("Mes siguiente", "Next month", "Mois suivant", "Nächster Monat", "Mese successivo"), modifier = Modifier.size(30.dp))
+                Icon(Icons.Rounded.ChevronRight, contentDescription = tr("Mes siguiente", "Next month", "Mois suivant", "Nächster Monat", "Mese successivo", "次の月"), modifier = Modifier.size(30.dp))
             }
         }
         Row(Modifier.fillMaxWidth()) {
@@ -428,7 +428,7 @@ private fun TimeChooser(side: RangeSide, range: EventRange, accent: Color, onPic
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         ChipRow(
-            title = tr("Hora", "Hour", "Heure", "Std.", "Ora"),
+            title = tr("Hora", "Hour", "Heure", "Std.", "Ora", "時刻"),
             values = (0..23).toList(),
             selected = selected.hour,
             label = { "%02d".format(it) },
@@ -443,7 +443,7 @@ private fun TimeChooser(side: RangeSide, range: EventRange, accent: Color, onPic
             },
         )
         ChipRow(
-            title = tr("Min", "Min", "Min", "Min", "Min"),
+            title = tr("Min", "Min", "Min", "Min", "Min", "最低"),
             values = ((0..55 step 5).toList() + selected.minute).distinct().sorted(),
             selected = selected.minute,
             label = { "%02d".format(it) },
@@ -520,13 +520,13 @@ private fun MonthYearDialog(current: YearMonth, accent: Color, onPick: (YearMont
         SoftCard {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    tr("Ir a…", "Go to…", "Aller à…", "Gehe zu …", "Vai a…"),
+                    tr("Ir a…", "Go to…", "Aller à…", "Gehe zu …", "Vai a…", "移動…"),
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    YearStep("−10", tr("10 años antes", "10 years back", "10 ans avant", "10 Jahre zurück", "10 anni prima")) { year -= 10 }
-                    YearStep("−1", tr("Año anterior", "Previous year", "Année précédente", "Vorheriges Jahr", "Anno precedente")) { year -= 1 }
+                    YearStep("−10", tr("10 años antes", "10 years back", "10 ans avant", "10 Jahre zurück", "10 anni prima", "10 年前へ")) { year -= 10 }
+                    YearStep("−1", tr("Año anterior", "Previous year", "Année précédente", "Vorheriges Jahr", "Anno precedente", "前の年")) { year -= 1 }
                     Text(
                         year.toString(),
                         style = MaterialTheme.typography.headlineSmall,
@@ -535,12 +535,12 @@ private fun MonthYearDialog(current: YearMonth, accent: Color, onPick: (YearMont
                         textAlign = TextAlign.Center,
                         modifier = Modifier.weight(1f),
                     )
-                    YearStep("+1", tr("Año siguiente", "Next year", "Année suivante", "Nächstes Jahr", "Anno successivo")) { year += 1 }
-                    YearStep("+10", tr("10 años después", "10 years ahead", "10 ans après", "10 Jahre vor", "10 anni dopo")) { year += 10 }
+                    YearStep("+1", tr("Año siguiente", "Next year", "Année suivante", "Nächstes Jahr", "Anno successivo", "次の年")) { year += 1 }
+                    YearStep("+10", tr("10 años después", "10 years ahead", "10 ans après", "10 Jahre vor", "10 anni dopo", "10 年後へ")) { year += 10 }
                 }
                 if (year != thisYear) {
                     Text(
-                        tr("Este año", "This year", "Cette année", "Dieses Jahr", "Quest’anno") + " ($thisYear)",
+                        tr("Este año", "This year", "Cette année", "Dieses Jahr", "Quest’anno", "今年") + " ($thisYear)",
                         style = MaterialTheme.typography.titleMedium,
                         color = accent,
                         textAlign = TextAlign.Center,
@@ -573,7 +573,7 @@ private fun MonthYearDialog(current: YearMonth, accent: Color, onPick: (YearMont
                     }
                 }
                 BigButton(
-                    text = tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla"),
+                    text = tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla", "キャンセル"),
                     onClick = onDismiss,
                     style = ButtonStyle.Soft,
                     compact = true,

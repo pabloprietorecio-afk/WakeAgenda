@@ -173,13 +173,14 @@ fun MoreScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         ScreenHeader(
-            tr("Ajustes", "Settings", "Réglages", "Optionen", "Opzioni"),
+            tr("Ajustes", "Settings", "Réglages", "Optionen", "Opzioni", "設定"),
             tr(
                 "Tu perfil y ajustes",
                 "Your profile and settings",
                 "Ton profil et tes réglages",
                 "Dein Profil und deine Einstellungen",
                 "Il tuo profilo e le tue impostazioni",
+                "プロフィールと設定",
             ),
             trailing = { LanguageChip() },
         )
@@ -195,7 +196,7 @@ fun MoreScreen(
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        name.ifBlank { tr("Tu nombre", "Your name", "Ton prénom", "Dein Name", "Il tuo nome") },
+                        name.ifBlank { tr("Tu nombre", "Your name", "Ton prénom", "Dein Name", "Il tuo nome", "あなたの名前") },
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -206,6 +207,7 @@ fun MoreScreen(
                             "Touche le prénom pour le changer, ou l’image pour en choisir une autre",
                             "Tippe auf den Namen, um ihn zu ändern, oder auf das Bild, um ein anderes zu wählen",
                             "Tocca il nome per cambiarlo o l’immagine per sceglierne un’altra",
+                            "名前をタップして変更、写真をタップして別の写真を選べます",
                         ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -217,6 +219,7 @@ fun MoreScreen(
                     "Modifier le nom",
                     "Namen bearbeiten",
                     "Modifica nome",
+                    "名前を編集",
                 ), tint = Orange)
             }
         }
@@ -225,7 +228,7 @@ fun MoreScreen(
             Column {
                 MoreRow(
                     Icons.Rounded.WorkspacePremium, "WakeAgenda Premium",
-                    value = if (isPremium) tr("Activo", "Active", "Actif", "Aktiv", "Attivo") else tr("Sin anuncios", "No ads", "Sans pub", "Ohne Werbung", "Senza annunci"),
+                    value = if (isPremium) tr("Activo", "Active", "Actif", "Aktiv", "Attivo", "有効") else tr("Sin anuncios", "No ads", "Sans pub", "Ohne Werbung", "Senza annunci", "広告なし"),
                     onClick = onOpenPremium,
                 )
                 if (privacyOptionsRequired) {
@@ -235,6 +238,7 @@ fun MoreScreen(
                         "Confidentialité et pub",
                         "Datenschutz und Werbung",
                         "Privacy e annunci",
+                        "プライバシーと広告",
                     )) {
                         context.findActivity()?.let(adsViewModel::showPrivacyOptions)
                     }
@@ -245,6 +249,7 @@ fun MoreScreen(
                     "Statistiques et niveau",
                     "Statistik und Level",
                     "Statistiche e livello",
+                    "統計とレベル",
                 ), onClick = onOpenStats)
                 MoreRow(Icons.Rounded.CalendarMonth, tr(
                     "Importar calendario del móvil",
@@ -252,6 +257,7 @@ fun MoreScreen(
                     "Importer le calendrier du téléphone",
                     "Handy-Kalender importieren",
                     "Importa il calendario del telefono",
+                    "スマホのカレンダーを取り込む",
                 )) { importing = true }
                 SettingsRows(viewModel)
                 MoreRow(Icons.Rounded.Info, tr(
@@ -260,12 +266,14 @@ fun MoreScreen(
                     "À propos",
                     "Über",
                     "Informazioni",
+                    "情報",
                 ), value = tr(
                     "Versión ${BuildConfig.VERSION_NAME}",
                     "Version ${BuildConfig.VERSION_NAME}",
                     "Version ${BuildConfig.VERSION_NAME}",
                     "Version ${BuildConfig.VERSION_NAME}",
                     "Versione ${BuildConfig.VERSION_NAME}",
+                    "バージョン ${BuildConfig.VERSION_NAME}",
                 )) { showCredits = true }
             }
         }
@@ -288,7 +296,7 @@ fun MoreScreen(
         var text by remember { mutableStateOf(name) }
         AlertDialog(
             onDismissRequest = { editing = false },
-            title = { Text(tr("¿Cómo te llamas?", "What's your name?", "Comment t’appelles-tu\u00A0?", "Wie heißt du?", "Come ti chiami?")) },
+            title = { Text(tr("¿Cómo te llamas?", "What's your name?", "Comment t’appelles-tu\u00A0?", "Wie heißt du?", "Come ti chiami?", "お名前は？")) },
             text = {
                 OutlinedTextField(
                     value = text,
@@ -300,7 +308,7 @@ fun MoreScreen(
             },
             confirmButton = {
                 TextButton(onClick = { viewModel.setName(text); editing = false }) {
-                    Text(tr("Guardar", "Save", "Enregistrer", "Speichern", "Salva"), style = MaterialTheme.typography.titleMedium)
+                    Text(tr("Guardar", "Save", "Enregistrer", "Speichern", "Salva", "保存"), style = MaterialTheme.typography.titleMedium)
                 }
             },
             dismissButton = {
@@ -310,6 +318,7 @@ fun MoreScreen(
                     "Annuler",
                     "Abbrechen",
                     "Annulla",
+                    "キャンセル",
                 ), style = MaterialTheme.typography.titleMedium) }
             },
         )
@@ -367,7 +376,7 @@ private fun AvatarPickerDialog(
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(tr("Elige tu imagen", "Choose your picture", "Choisis ton image", "Wähle dein Bild", "Scegli la tua immagine")) },
+        title = { Text(tr("Elige tu imagen", "Choose your picture", "Choisis ton image", "Wähle dein Bild", "Scegli la tua immagine", "写真を選ぶ")) },
         text = {
             Column(
                 Modifier.scrollWithBar(),
@@ -413,6 +422,7 @@ private fun AvatarPickerDialog(
                         "Choisir une photo dans la galerie",
                         "Foto aus der Galerie wählen",
                         "Scegli una foto dalla galleria",
+                        "ギャラリーから写真を選ぶ",
                     ),
                     onClick = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                     icon = Icons.Rounded.PhotoLibrary,
@@ -427,6 +437,7 @@ private fun AvatarPickerDialog(
             "Fermer",
             "Schließen",
             "Chiudi",
+            "閉じる",
         ), style = MaterialTheme.typography.titleMedium) } },
         dismissButton = { TextButton(onClick = onClear) { Text(tr(
             "Quitar imagen",
@@ -434,6 +445,7 @@ private fun AvatarPickerDialog(
             "Retirer l’image",
             "Bild entfernen",
             "Rimuovi l’immagine",
+            "写真を削除",
         ), style = MaterialTheme.typography.titleMedium) } },
     )
 }
@@ -472,6 +484,7 @@ internal fun CityDialog(current: String?, viewModel: MoreViewModel, onDismiss: (
                     "Impossible d’obtenir ta position. Active la localisation du téléphone ou saisis la ville.",
                     "Dein Standort konnte nicht ermittelt werden. Schalte die Standortfreigabe ein oder gib die Stadt ein.",
                     "Impossibile ottenere la tua posizione. Attiva la posizione del telefono o scrivi la città.",
+                    "現在地を取得できませんでした。スマホの位置情報をオンにするか、都市を入力してください。",
                 )
             }
         }
@@ -484,12 +497,13 @@ internal fun CityDialog(current: String?, viewModel: MoreViewModel, onDismiss: (
             "Pas d’autorisation de localisation. Saisis la ville à la main.",
             "Keine Standortberechtigung. Gib die Stadt manuell ein.",
             "Nessun permesso di posizione. Scrivi la città a mano.",
+            "位置情報の許可がありません。都市を手入力してください。",
         )
     }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(tr("Mi ciudad", "My city", "Ma ville", "Meine Stadt", "La mia città")) },
+        title = { Text(tr("Mi ciudad", "My city", "Ma ville", "Meine Stadt", "La mia città", "私の都市")) },
         text = {
             Column(
                 Modifier.scrollWithBar(),
@@ -502,6 +516,7 @@ internal fun CityDialog(current: String?, viewModel: MoreViewModel, onDismiss: (
                         "Sert à la météo de l’accueil, à l’idée du jour, ainsi qu’aux actualités et à la radio de ta région. Si tu n’en choisis aucune, elle est détectée automatiquement par GPS.",
                         "Wird für das Wetter auf dem Startbildschirm, die Idee des Tages sowie lokale Nachrichten und Radio verwendet. Wenn du keine auswählst, wird sie automatisch per GPS erkannt.",
                         "Serve per il meteo della schermata iniziale, l’idea del giorno e le notizie e la radio della tua zona. Se non ne scegli nessuna, viene rilevata automaticamente con il GPS.",
+                        "ホーム画面の天気、今日のアイデア、地域のニュースやラジオに使います。選ばない場合は GPS で自動検出します。",
                     ) +
                         (current?.let { tr(
                             " Ahora: $it.",
@@ -509,6 +524,7 @@ internal fun CityDialog(current: String?, viewModel: MoreViewModel, onDismiss: (
                             " Actuellement\u00A0: $it.",
                             " Aktuell: $it.",
                             " Attualmente: $it.",
+                            " 現在：${it}。",
                         ) } ?: ""),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -516,7 +532,7 @@ internal fun CityDialog(current: String?, viewModel: MoreViewModel, onDismiss: (
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it.take(60) },
-                    label = { Text(tr("Ciudad o población", "City or town", "Ville ou village", "Stadt oder Ort", "Città o paese")) },
+                    label = { Text(tr("Ciudad o población", "City or town", "Ville ou village", "Stadt oder Ort", "Città o paese", "都市または町")) },
                     singleLine = true,
                     shape = MaterialTheme.shapes.medium,
                     textStyle = MaterialTheme.typography.bodyLarge,
@@ -549,12 +565,14 @@ internal fun CityDialog(current: String?, viewModel: MoreViewModel, onDismiss: (
                         "Recherche de ta position…",
                         "Standort wird ermittelt …",
                         "Ricerca della tua posizione…",
+                        "現在地を探しています…",
                     ) else tr(
                         "Usar mi ubicación (GPS)",
                         "Use my location (GPS)",
                         "Utiliser ma position (GPS)",
                         "Meinen Standort verwenden (GPS)",
                         "Usa la mia posizione (GPS)",
+                        "現在地を使う（GPS）",
                     ),
                     onClick = {
                         val fine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
@@ -576,6 +594,7 @@ internal fun CityDialog(current: String?, viewModel: MoreViewModel, onDismiss: (
             "Fermer",
             "Schließen",
             "Chiudi",
+            "閉じる",
         ), style = MaterialTheme.typography.titleMedium) } },
         dismissButton = {
             if (current != null && viewModel.homeIsManual) {
@@ -586,6 +605,7 @@ internal fun CityDialog(current: String?, viewModel: MoreViewModel, onDismiss: (
                         "Détecter automatiquement",
                         "Automatisch erkennen",
                         "Rileva automaticamente",
+                        "自動で検出",
                     ), style = MaterialTheme.typography.titleMedium)
                 }
             }

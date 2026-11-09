@@ -34,6 +34,7 @@ fun SearchField(value: String, onValueChange: (String) -> Unit, placeholder: Str
                     "Effacer la recherche",
                     "Suche löschen",
                     "Cancella la ricerca",
+                    "検索をクリア",
                 )) }
             }
         },

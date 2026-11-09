@@ -220,6 +220,7 @@ class MorningBriefViewModel @Inject constructor(
                 "Aimerais-tu écouter les actualités\u00A0?",
                 "Möchtest du die Nachrichten hören?",
                 "Vuoi ascoltare le notizie?",
+                "ニュースを聞きますか？",
             ))
         }
     }

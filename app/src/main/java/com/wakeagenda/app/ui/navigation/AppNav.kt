@@ -102,12 +102,12 @@ private data class Tab(val route: String, val label: String, val icon: ImageVect
 private fun tabIndexOf(route: String?): Int = tabs.indexOfFirst { it.route == route }
 
 private val tabs: List<Tab> get() = listOf(
-    Tab(Routes.HOME, tr("Inicio", "Home", "Accueil", "Start", "Home"), Icons.Rounded.Home) { Orange },
-    Tab(Routes.ALARMS, tr("Alarmas", "Alarms", "Alarmes", "Wecker", "Sveglie"), Icons.Rounded.Alarm) { Orange },
-    Tab(Routes.AGENDA, tr("Agenda", "Agenda", "Agenda", "Agenda", "Agenda"), Icons.Rounded.CalendarMonth) { Blue },
-    Tab(Routes.IDEAS, tr("Ocio", "Leisure", "Loisirs", "Freizeit", "Svago"), Icons.Rounded.Attractions) { Amber },
-    Tab(Routes.TRIVIA, tr("Trivial", "Trivia", "Quiz", "Quiz", "Quiz"), Icons.Rounded.SportsEsports) { Violet },
-    Tab(Routes.MORE, tr("Ajustes", "Settings", "Réglages", "Optionen", "Opzioni"), Icons.Rounded.Settings) { Orange },
+    Tab(Routes.HOME, tr("Inicio", "Home", "Accueil", "Start", "Home", "ホーム"), Icons.Rounded.Home) { Orange },
+    Tab(Routes.ALARMS, tr("Alarmas", "Alarms", "Alarmes", "Wecker", "Sveglie", "アラーム"), Icons.Rounded.Alarm) { Orange },
+    Tab(Routes.AGENDA, tr("Agenda", "Agenda", "Agenda", "Agenda", "Agenda", "アジェンダ"), Icons.Rounded.CalendarMonth) { Blue },
+    Tab(Routes.IDEAS, tr("Ocio", "Leisure", "Loisirs", "Freizeit", "Svago", "レジャー"), Icons.Rounded.Attractions) { Amber },
+    Tab(Routes.TRIVIA, tr("Trivial", "Trivia", "Quiz", "Quiz", "Quiz", "トリビア"), Icons.Rounded.SportsEsports) { Violet },
+    Tab(Routes.MORE, tr("Ajustes", "Settings", "Réglages", "Optionen", "Opzioni", "設定"), Icons.Rounded.Settings) { Orange },
 )
 
 @Composable

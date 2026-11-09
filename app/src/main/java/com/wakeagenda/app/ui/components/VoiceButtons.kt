@@ -62,12 +62,14 @@ fun SilenceAlarmButton(muted: Boolean, onClick: () -> Unit, modifier: Modifier =
                     "Alarme coupée",
                     "Wecker stummgeschaltet",
                     "Sveglia silenziata",
+                    "アラームを消音しました",
                 ) else tr(
                     "Silenciar la alarma",
                     "Mute the alarm",
                     "Couper l’alarme",
                     "Wecker stummschalten",
                     "Silenzia la sveglia",
+                    "アラームを消音",
                 ),
                 tint = if (muted) MaterialTheme.colorScheme.onSurfaceVariant else Color.White,
                 modifier = Modifier
@@ -95,6 +97,7 @@ fun TalkingLipsButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
         "La voix lit\u00A0: touche pour l’arrêter",
         "Die Stimme liest vor: Tippe, um sie zu stoppen",
         "La voce sta leggendo: tocca per fermarla",
+        "音声で読み上げ中：タップで停止",
     )
     Surface(
         onClick = onClick,

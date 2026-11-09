@@ -39,7 +39,8 @@ data class TopicCandidate(val title: String, val aboutAnswer: Boolean)
 
 object TutorTopics {
 
-    private val quoted = Regex("«([^»]{2,80})»|“([^”]{2,80})”|„([^“”]{2,80})[“”]")
+    // También las comillas japonesas: 「…」 y 『…』 (títulos de obras).
+    private val quoted = Regex("«([^»]{2,80})»|“([^”]{2,80})”|„([^“”]{2,80})[“”]|「([^」]{1,80})」|『([^』]{1,80})』")
 
     /**
      * Temas posibles de una pregunta, del más fiable al menos:
@@ -55,7 +56,7 @@ object TutorTopics {
         val out = LinkedHashMap<String, TopicCandidate>()
         q.topic?.takeIf { it.isNotBlank() }?.let { out[it.lowercase()] = TopicCandidate(it.trim(), false) }
         quoted.findAll(q.text).forEach { m ->
-            val t = (m.groupValues[1].ifEmpty { m.groupValues[2] }.ifEmpty { m.groupValues[3] }).trim()
+            val t = m.groupValues.drop(1).firstOrNull { it.isNotEmpty() }.orEmpty().trim()
             if (t.isNotEmpty()) out.putIfAbsent(t.lowercase(), TopicCandidate(t, false))
         }
         val answerKey = q.options.getOrNull(q.correctIndex).orEmpty().trim().lowercase()
@@ -109,12 +110,17 @@ object TutorTopics {
 
     /** Nombre propio probable: empieza por mayúscula, tiene letras y no es una cifra, año o frase larga. */
     fun looksLikeEntity(answer: String): Boolean {
+        // En japonés no hay mayúsculas: vale un nombre corto en kanji o katakana que no sea una cifra.
+        if (answer.any { isJapanese(it) }) return answer.length in 2..30 && answer.none { it.isDigit() }
         if (answer.length !in 3..60) return false
         if (!answer[0].isUpperCase()) return false
         if (answer.count { it.isLetter() } < 3) return false
         if (answer.split(' ').size > 6) return false
         return true
     }
+
+    private fun isJapanese(c: Char): Boolean =
+        c in '\u3040'..'\u30FF' || c in '\u4E00'..'\u9FFF' || c in '\u3400'..'\u4DBF'
 }
 
 /**

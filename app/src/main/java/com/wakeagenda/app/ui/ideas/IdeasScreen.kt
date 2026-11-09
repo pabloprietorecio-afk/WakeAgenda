@@ -157,12 +157,14 @@ private enum class IdeaCategory(
             "Télévision",
             "Fernsehen",
             "Televisione",
+            "テレビ",
         ) }, Icons.Rounded.Tv, null, { tr(
             "para ver hoy en la tele",
             "to watch on TV today",
             "à regarder à la télé aujourd’hui",
             "im Fernsehen heute zu sehen",
             "da guardare in TV oggi",
+            "今日テレビで見るなら",
         ) },
         { listOf(
             IdeaItem(tr(
@@ -171,12 +173,14 @@ private enum class IdeaCategory(
                 "Soirée film à la maison",
                 "Filmabend zu Hause",
                 "Serata film a casa",
+                "おうちで映画の夜",
             ), tr(
                 "Manta, palomitas y una película elegida entre todos.",
                 "Blanket, popcorn and a movie everyone picked.",
                 "Plaid, pop-corn et un film choisi par tout le monde.",
                 "Decke, Popcorn und ein Film, den alle ausgesucht haben.",
                 "Coperta, popcorn e un film scelto da tutti.",
+                "ブランケット、ポップコーン、みんなで選んだ映画。",
             )),
             IdeaItem(tr(
                 "Serie para dos",
@@ -184,12 +188,14 @@ private enum class IdeaCategory(
                 "Série à deux",
                 "Serie für zwei",
                 "Serie per due",
+                "ふたりでドラマ",
             ), tr(
                 "Un capítulo cada noche: un plan sencillo que se espera con ganas.",
                 "One episode a night: a simple plan you look forward to.",
                 "Un épisode par soir\u00A0: un plan simple dont tu te réjouis d’avance.",
                 "Eine Folge pro Abend: ein einfacher Plan, auf den man sich freut.",
                 "Un episodio a sera: un piano semplice da aspettare con piacere.",
+                "毎晩 1 話ずつ：楽しみになるシンプルなプラン。",
             )),
             IdeaItem(tr(
                 "Documental",
@@ -197,12 +203,14 @@ private enum class IdeaCategory(
                 "Documentaire",
                 "Dokumentarfilm",
                 "Documentario",
+                "ドキュメンタリー",
             ), tr(
                 "Aprender algo nuevo sin salir del sofá.",
                 "Learn something new without leaving the sofa.",
                 "Apprends quelque chose de nouveau sans quitter le canapé.",
                 "Lerne etwas Neues, ohne das Sofa zu verlassen.",
                 "Impara qualcosa di nuovo senza alzarti dal divano.",
+                "ソファにいながら新しいことを学ぶ。",
             )),
         ) },
     ),
@@ -213,12 +221,14 @@ private enum class IdeaCategory(
             "Restaurants",
             "Restaurants",
             "Ristoranti",
+            "レストラン",
         ) }, Icons.Rounded.Restaurant, PlaceKind.RESTAURANT, { tr(
             "restaurante",
             "restaurant",
             "restaurant",
             "Restaurant",
             "ristorante",
+            "レストラン",
         ) },
         { listOf(
             IdeaItem(tr(
@@ -227,12 +237,14 @@ private enum class IdeaCategory(
                 "Dîner surprise",
                 "Überraschungsessen",
                 "Cena a sorpresa",
+                "サプライズディナー",
             ), tr(
                 "Reserva en su restaurante favorito y no se lo cuentes hasta llegar.",
                 "Book their favorite restaurant and don't tell them until you arrive.",
                 "Réserve son restaurant préféré et ne lui dis rien avant d’arriver.",
                 "Reserviere sein Lieblingsrestaurant und sag erst vor Ort Bescheid.",
                 "Prenota il suo ristorante preferito e non dirglielo finché non arrivate.",
+                "相手の好きなレストランを予約して、着くまで内緒に。",
             )),
             IdeaItem(tr(
                 "Una cocina nueva",
@@ -240,12 +252,14 @@ private enum class IdeaCategory(
                 "Une nouvelle cuisine",
                 "Eine neue Küche",
                 "Una cucina nuova",
+                "新しい料理",
             ), tr(
                 "Prueba un país que nunca hayáis probado: japonés, etíope, peruano…",
                 "Try a country's food you've never tried: Japanese, Ethiopian, Peruvian…",
                 "Goûte la cuisine d’un pays que tu n’as jamais essayée\u00A0: japonaise, éthiopienne, péruvienne…",
                 "Probiere die Küche eines Landes, die du noch nie ausprobiert hast: japanisch, äthiopisch, peruanisch …",
                 "Prova la cucina di un paese che non hai mai provato: giapponese, etiope, peruviana…",
+                "食べたことのない国の料理に挑戦：エチオピア、ペルー、ジョージア…",
             )),
             IdeaItem(tr(
                 "Brunch de domingo",
@@ -253,12 +267,14 @@ private enum class IdeaCategory(
                 "Brunch du dimanche",
                 "Sonntagsbrunch",
                 "Brunch della domenica",
+                "日曜のブランチ",
             ), tr(
                 "Un plan tranquilo, con tiempo para charlar y sin prisas.",
                 "A relaxed plan, with time to chat and no rush.",
                 "Un plan tranquille, avec le temps de discuter sans se presser.",
                 "Ein entspannter Plan, mit Zeit zum Plaudern und ohne Eile.",
                 "Un piano rilassato, con tempo per chiacchierare e senza fretta.",
+                "のんびりおしゃべりできる、急がないプラン。",
             )),
         ) },
     ),
@@ -269,12 +285,14 @@ private enum class IdeaCategory(
             "Cafés et desserts",
             "Cafés und Desserts",
             "Caffè e dolci",
+            "カフェとスイーツ",
         ) }, Icons.Rounded.LocalCafe, PlaceKind.CAFE, { tr(
             "café o pastelería",
             "café or bakery",
             "café ou boulangerie",
             "Café oder Bäckerei",
             "caffè o panetteria",
+            "カフェやベーカリー",
         ) },
         { listOf(
             IdeaItem(tr(
@@ -283,12 +301,14 @@ private enum class IdeaCategory(
                 "Goûter tranquille",
                 "Ruhiger Nachmittagssnack",
                 "Merenda tranquilla",
+                "静かな午後のおやつ",
             ), tr(
                 "Un café, un buen trozo de tarta y esa charla pendiente.",
                 "A coffee, a good slice of cake and that conversation you owe each other.",
                 "Un café, une belle part de gâteau et cette conversation que vous vous devez.",
                 "Ein Kaffee, ein gutes Stück Kuchen und das Gespräch, das ihr euch schuldet.",
                 "Un caffè, una bella fetta di torta e quella conversazione che vi dovete.",
+                "コーヒーとおいしいケーキ、そしてずっと話したかったこと。",
             )),
             IdeaItem(tr(
                 "Tarta de cumpleaños",
@@ -296,12 +316,14 @@ private enum class IdeaCategory(
                 "Gâteau d’anniversaire",
                 "Geburtstagstorte",
                 "Torta di compleanno",
+                "誕生日ケーキ",
             ), tr(
                 "Encárgala con su sabor preferido y añade una vela.",
                 "Order it in their favorite flavor and add a candle.",
                 "Commande-la à son parfum préféré et ajoute une bougie.",
                 "Bestelle sie in seiner Lieblingssorte und stecke eine Kerze darauf.",
                 "Ordinala al suo gusto preferito e aggiungi una candelina.",
+                "相手の好きな味で注文して、ろうそくを立てましょう。",
             )),
             IdeaItem(tr(
                 "Ruta de chocolate",
@@ -309,12 +331,14 @@ private enum class IdeaCategory(
                 "Parcours chocolat",
                 "Schokoladenroute",
                 "Percorso al cioccolato",
+                "チョコレート巡り",
             ), tr(
                 "Visita una chocolatería con encanto y comparte una taza espesa.",
                 "Visit a charming chocolate shop and share a thick cup.",
                 "Passe dans une jolie chocolaterie et partagez un chocolat chaud bien épais.",
                 "Besuche eine charmante Chocolaterie und teilt euch eine dicke Tasse.",
                 "Visita una graziosa cioccolateria e dividete una tazza densa.",
+                "素敵なチョコレート店で濃厚なホットチョコをシェア。",
             )),
         ) },
     ),
@@ -325,12 +349,14 @@ private enum class IdeaCategory(
             "Plans loisirs",
             "Freizeitpläne",
             "Piani per il tempo libero",
+            "レジャープラン",
         ) }, Icons.Rounded.Movie, PlaceKind.LEISURE, { tr(
             "plan de ocio",
             "leisure plan",
             "plan loisirs",
             "Freizeitplan",
             "piano per il tempo libero",
+            "レジャー",
         ) },
         { listOf(
             IdeaItem(tr(
@@ -339,12 +365,14 @@ private enum class IdeaCategory(
                 "Soirée cinéma",
                 "Filmabend",
                 "Serata al cinema",
+                "映画の夜",
             ), tr(
                 "Elige un estreno o una película de culto y no olvides las palomitas.",
                 "Pick a new release or a cult classic and don't forget the popcorn.",
                 "Choisis une nouveauté ou un classique culte, et n’oublie pas le pop-corn.",
                 "Wähle eine Neuerscheinung oder einen Kultklassiker und vergiss das Popcorn nicht.",
                 "Scegli un’uscita recente o un cult e non dimenticare i popcorn.",
+                "新作か名作を選んで、ポップコーンを忘れずに。",
             )),
             IdeaItem(tr(
                 "Bolos o juegos",
@@ -352,12 +380,14 @@ private enum class IdeaCategory(
                 "Bowling ou jeux",
                 "Bowling oder Spiele",
                 "Bowling o giochi",
+                "ボウリングやゲーム",
             ), tr(
                 "Un plan divertido para grupos, con partida y picoteo.",
                 "A fun plan for groups, with a game and snacks.",
                 "Un plan sympa en groupe, avec un jeu et des snacks.",
                 "Ein lustiger Plan für Gruppen, mit Spiel und Snacks.",
                 "Un piano divertente per gruppi, con un gioco e qualcosa da sgranocchiare.",
+                "グループで楽しめる、ゲームと軽食のプラン。",
             )),
             IdeaItem(tr(
                 "Escape room",
@@ -365,12 +395,14 @@ private enum class IdeaCategory(
                 "Escape game",
                 "Escape Room",
                 "Escape room",
+                "脱出ゲーム",
             ), tr(
                 "Un reto en equipo; perfecto para cumpleaños de amigos.",
                 "A team challenge; perfect for friends' birthdays.",
                 "Un défi en équipe, parfait pour l’anniversaire d’un ami.",
                 "Eine Teamherausforderung – perfekt für Geburtstage unter Freunden.",
                 "Una sfida di squadra, perfetta per i compleanni tra amici.",
+                "チームで挑戦：友達の誕生日にぴったり。",
             )),
         ) },
     ),
@@ -381,12 +413,14 @@ private enum class IdeaCategory(
             "Culture",
             "Kultur",
             "Cultura",
+            "文化",
         ) }, Icons.Rounded.Museum, PlaceKind.CULTURE, { tr(
             "museo o galería",
             "museum or gallery",
             "musée ou galerie",
             "Museum oder Galerie",
             "museo o galleria",
+            "美術館やギャラリー",
         ) },
         { listOf(
             IdeaItem(tr(
@@ -395,12 +429,14 @@ private enum class IdeaCategory(
                 "Exposition du mois",
                 "Ausstellung des Monats",
                 "Mostra del mese",
+                "今月の展覧会",
             ), tr(
                 "Mira qué exposición hay en tu ciudad y reserva entrada.",
                 "See what exhibition is on in your city and book a ticket.",
                 "Regarde quelle exposition est à l’affiche dans ta ville et réserve un billet.",
                 "Sieh nach, welche Ausstellung in deiner Stadt läuft, und buche ein Ticket.",
                 "Scopri quale mostra c’è nella tua città e prenota un biglietto.",
+                "あなたの都市で開催中の展覧会を調べてチケットを予約。",
             )),
             IdeaItem(tr(
                 "Visita guiada",
@@ -408,12 +444,14 @@ private enum class IdeaCategory(
                 "Visite guidée",
                 "Führung",
                 "Visita guidata",
+                "ガイドツアー",
             ), tr(
                 "Descubre tu propia ciudad con ojos de turista.",
                 "Discover your own city through a tourist's eyes.",
                 "Découvre ta propre ville avec des yeux de touriste.",
                 "Entdecke deine eigene Stadt mit den Augen eines Touristen.",
                 "Scopri la tua città con gli occhi di un turista.",
+                "観光客の目線で自分の街を再発見。",
             )),
             IdeaItem(tr(
                 "Concierto o teatro",
@@ -421,12 +459,14 @@ private enum class IdeaCategory(
                 "Concert ou théâtre",
                 "Konzert oder Theater",
                 "Concerto o teatro",
+                "コンサートや演劇",
             ), tr(
                 "Un plan para hacer en pareja o con amigos que se recuerda.",
                 "A memorable plan for a couple or friends.",
                 "Un plan mémorable à deux ou entre amis.",
                 "Ein unvergesslicher Plan für Paare oder Freunde.",
                 "Un piano memorabile per una coppia o per amici.",
+                "カップルや友人と忘れられないプラン。",
             )),
         ) },
     ),
@@ -437,12 +477,14 @@ private enum class IdeaCategory(
             "Nature",
             "Natur",
             "Natura",
+            "自然",
         ) }, Icons.Rounded.Park, PlaceKind.NATURE, { tr(
             "parque o zona verde",
             "park or green space",
             "parc ou espace vert",
             "Park oder Grünfläche",
             "parco o area verde",
+            "公園や緑地",
         ) },
         { listOf(
             IdeaItem(tr(
@@ -451,12 +493,14 @@ private enum class IdeaCategory(
                 "Pique-nique au parc",
                 "Picknick im Park",
                 "Picnic al parco",
+                "公園でピクニック",
             ), tr(
                 "Una manta, algo rico y el móvil guardado en la mochila.",
                 "A blanket, something tasty and your phone tucked away in the backpack.",
                 "Une couverture, quelque chose de bon et ton téléphone rangé au fond du sac à dos.",
                 "Eine Decke, etwas Leckeres und das Handy im Rucksack verstaut.",
                 "Una coperta, qualcosa di buono e il telefono nascosto nello zaino.",
+                "ブランケットとおいしいもの、スマホはリュックにしまって。",
             )),
             IdeaItem(tr(
                 "Paseo al atardecer",
@@ -464,12 +508,14 @@ private enum class IdeaCategory(
                 "Promenade au coucher du soleil",
                 "Spaziergang bei Sonnenuntergang",
                 "Passeggiata al tramonto",
+                "夕暮れの散歩",
             ), tr(
                 "Treinta minutos andando bajan el ritmo del día.",
                 "Thirty minutes of walking slows down the day.",
                 "Trente minutes de marche ralentissent la journée.",
                 "Dreißig Minuten Gehen entschleunigen den Tag.",
                 "Trenta minuti di cammino rallentano la giornata.",
+                "30 分歩くだけで一日がゆっくりになります。",
             )),
             IdeaItem(tr(
                 "Ruta fácil",
@@ -477,12 +523,14 @@ private enum class IdeaCategory(
                 "Randonnée facile",
                 "Leichte Wanderung",
                 "Escursione facile",
+                "気軽なハイキング",
             ), tr(
                 "Elige un sendero corto y apto para todos.",
                 "Pick a short trail suitable for everyone.",
                 "Choisis un petit sentier adapté à tous.",
                 "Wähle einen kurzen Weg, der für alle geeignet ist.",
                 "Scegli un breve sentiero adatto a tutti.",
+                "誰でも歩ける短いコースを選びましょう。",
             )),
         ) },
     ),
@@ -493,12 +541,14 @@ private enum class IdeaCategory(
             "Bien-être",
             "Wellness",
             "Benessere",
+            "ウェルネス",
         ) }, Icons.Rounded.Spa, PlaceKind.WELLNESS, { tr(
             "spa o centro de bienestar",
             "spa or wellness center",
             "spa ou centre de bien-être",
             "Spa oder Wellnesscenter",
             "spa o centro benessere",
+            "スパやウェルネス施設",
         ) },
         { listOf(
             IdeaItem(tr(
@@ -507,12 +557,14 @@ private enum class IdeaCategory(
                 "Après-midi spa",
                 "Spa-Nachmittag",
                 "Pomeriggio alla spa",
+                "スパの午後",
             ), tr(
                 "Circuito de agua y relax: un regalo que siempre acierta.",
                 "A water circuit and relaxation: a gift that always hits the mark.",
                 "Un parcours aquatique et de la détente\u00A0: un cadeau qui fait toujours mouche.",
                 "Wasserkreislauf und Entspannung: ein Geschenk, das immer ankommt.",
                 "Un percorso d’acqua e relax: un regalo che fa sempre centro.",
+                "温浴とリラクゼーション：いつでも喜ばれる贈り物。",
             )),
             IdeaItem(tr(
                 "Masaje en pareja",
@@ -520,12 +572,14 @@ private enum class IdeaCategory(
                 "Massage en duo",
                 "Paarmassage",
                 "Massaggio di coppia",
+                "ふたりでマッサージ",
             ), tr(
                 "Desconectar juntos también es celebrar.",
                 "Switching off together is also a celebration.",
                 "Se déconnecter ensemble, c’est aussi une façon de fêter.",
                 "Gemeinsam abzuschalten ist auch ein Fest.",
                 "Staccare insieme è anche una celebrazione.",
+                "一緒にリラックスするのもお祝いのひとつ。",
             )),
             IdeaItem(tr(
                 "Clase de yoga",
@@ -533,12 +587,14 @@ private enum class IdeaCategory(
                 "Cours de yoga",
                 "Yoga-Kurs",
                 "Lezione di yoga",
+                "ヨガクラス",
             ), tr(
                 "Una sesión suave para empezar la semana con calma.",
                 "A gentle session to start the week calmly.",
                 "Une séance en douceur pour commencer la semaine sereinement.",
                 "Eine sanfte Einheit für einen ruhigen Wochenstart.",
                 "Una sessione dolce per iniziare la settimana con calma.",
+                "穏やかに週を始めるやさしいセッション。",
             )),
         ) },
     ),
@@ -549,12 +605,14 @@ private enum class IdeaCategory(
             "Cadeaux et fleurs",
             "Geschenke und Blumen",
             "Regali e fiori",
+            "ギフトと花",
         ) }, Icons.Rounded.CardGiftcard, PlaceKind.GIFTS, { tr(
             "tienda de regalos o floristería",
             "gift shop or florist",
             "boutique de cadeaux ou fleuriste",
             "Geschenkeladen oder Blumengeschäft",
             "negozio di regali o fioraio",
+            "ギフトショップや花屋",
         ) },
         { listOf(
             IdeaItem(tr(
@@ -563,12 +621,14 @@ private enum class IdeaCategory(
                 "Bouquet de fleurs",
                 "Blumenstrauß",
                 "Mazzo di fiori",
+                "花束",
             ), tr(
                 "Con su color preferido y una nota escrita a mano.",
                 "In their favorite color with a handwritten note.",
                 "Dans sa couleur préférée, avec un mot écrit à la main.",
                 "In seiner Lieblingsfarbe, mit handgeschriebener Karte.",
                 "Nel suo colore preferito con un biglietto scritto a mano.",
+                "相手の好きな色で、手書きのメッセージを添えて。",
             )),
             IdeaItem(tr(
                 "Libro dedicado",
@@ -576,12 +636,14 @@ private enum class IdeaCategory(
                 "Livre dédicacé",
                 "Buch mit Widmung",
                 "Libro con dedica",
+                "メッセージ入りの本",
             ), tr(
                 "Elige un título que le encaje y escribe unas líneas en la primera página.",
                 "Pick a title that suits them and write a few lines on the first page.",
                 "Choisis un titre qui lui correspond et écris quelques lignes sur la première page.",
                 "Wähle einen Titel, der zu ihm passt, und schreibe ein paar Zeilen auf die erste Seite.",
                 "Scegli un titolo adatto a lui e scrivi qualche riga sulla prima pagina.",
+                "相手に合う一冊を選び、最初のページに数行書きましょう。",
             )),
             IdeaItem(tr(
                 "Álbum de recuerdos",
@@ -589,12 +651,14 @@ private enum class IdeaCategory(
                 "Album souvenirs",
                 "Erinnerungsalbum",
                 "Album dei ricordi",
+                "思い出のアルバム",
             ), tr(
                 "Reúne fotos del año y prepara una pequeña presentación.",
                 "Gather photos from the year and prepare a small presentation.",
                 "Rassemble les photos de l’année et prépare une petite présentation.",
                 "Sammle Fotos aus dem Jahr und bereite eine kleine Präsentation vor.",
                 "Raccogli le foto dell’anno e prepara una piccola presentazione.",
+                "1 年間の写真を集めて、ちょっとした発表を準備。",
             )),
         ) },
     ),
@@ -605,12 +669,14 @@ private enum class IdeaCategory(
             "Fête et boissons",
             "Party und Drinks",
             "Festa e drink",
+            "パーティーとお酒",
         ) }, Icons.Rounded.Nightlife, PlaceKind.NIGHTLIFE, { tr(
             "bar o local de ocio nocturno",
             "bar or nightlife venue",
             "bar ou lieu de sortie nocturne",
             "Bar oder Nachtlokal",
             "bar o locale notturno",
+            "バーやナイトスポット",
         ) },
         { listOf(
             IdeaItem(tr(
@@ -619,12 +685,14 @@ private enum class IdeaCategory(
                 "Un toast entre amis",
                 "Anstoßen mit Freunden",
                 "Brindisi con gli amici",
+                "友達と乾杯",
             ), tr(
                 "Reúne a los de siempre en un sitio con buena música.",
                 "Gather the usual crowd somewhere with good music.",
                 "Réunis la bande habituelle dans un endroit avec de la bonne musique.",
                 "Versammle die übliche Runde an einem Ort mit guter Musik.",
                 "Riunisci la solita compagnia in un posto con della buona musica.",
+                "いつもの仲間と、音楽のいい店に集まって。",
             )),
             IdeaItem(tr(
                 "Fiesta temática",
@@ -632,12 +700,14 @@ private enum class IdeaCategory(
                 "Fête à thème",
                 "Mottoparty",
                 "Festa a tema",
+                "テーマパーティー",
             ), tr(
                 "Disfraces, música de una época y una tarta para soplar.",
                 "Costumes, music from an era and a cake to blow candles on.",
                 "Des déguisements, la musique d’une époque et un gâteau avec des bougies à souffler.",
                 "Kostüme, Musik aus einer Epoche und eine Torte zum Kerzenausblasen.",
                 "Costumi, musica di un’epoca e una torta con le candeline da spegnere.",
+                "仮装、ある時代の音楽、ろうそくを吹き消すケーキ。",
             )),
             IdeaItem(tr(
                 "Karaoke",
@@ -645,12 +715,14 @@ private enum class IdeaCategory(
                 "Karaoké",
                 "Karaoke",
                 "Karaoke",
+                "カラオケ",
             ), tr(
                 "Cantar mal juntos es de los mejores planes.",
                 "Singing badly together is one of the best plans.",
                 "Chanter faux ensemble, c’est l’un des meilleurs plans.",
                 "Gemeinsam schlecht zu singen ist einer der besten Pläne.",
                 "Cantare male insieme è uno dei piani migliori.",
+                "下手でも一緒に歌うのは最高のプラン。",
             )),
         ) },
     ),
@@ -661,12 +733,14 @@ private enum class IdeaCategory(
             "Escapades",
             "Kurztrips",
             "Gite fuori porta",
+            "小旅行",
         ) }, Icons.Rounded.Hotel, PlaceKind.GETAWAY, { tr(
             "alojamiento",
             "accommodation",
             "hébergement",
             "Unterkunft",
             "alloggio",
+            "宿泊施設",
         ) },
         { listOf(
             IdeaItem(tr(
@@ -675,12 +749,14 @@ private enum class IdeaCategory(
                 "Week-end à l’extérieur",
                 "Wochenendtrip",
                 "Weekend fuori porta",
+                "週末の小旅行",
             ), tr(
                 "Una escapada corta sin grandes planes cambia el ánimo.",
                 "A short getaway with no big plans lifts your mood.",
                 "Une petite escapade sans grands projets remonte le moral.",
                 "Ein kurzer Ausflug ohne große Pläne hebt die Stimmung.",
                 "Una breve fuga senza grandi programmi tira su il morale.",
+                "予定を詰め込まない短い旅で気分転換。",
             )),
             IdeaItem(tr(
                 "Hotel con encanto",
@@ -688,12 +764,14 @@ private enum class IdeaCategory(
                 "Hôtel de charme",
                 "Charmantes Hotel",
                 "Hotel di charme",
+                "素敵なホテル",
             ), tr(
                 "Un detalle diferente para un aniversario.",
                 "A different touch for an anniversary.",
                 "Une touche originale pour un anniversaire de couple.",
                 "Mal etwas anderes zum Jahrestag.",
                 "Un tocco diverso per un anniversario.",
+                "記念日にいつもと違う演出を。",
             )),
             IdeaItem(tr(
                 "Casa rural",
@@ -701,12 +779,14 @@ private enum class IdeaCategory(
                 "Maison de campagne",
                 "Landhaus",
                 "Casa di campagna",
+                "田舎の一軒家",
             ), tr(
                 "Naturaleza, chimenea y tiempo sin pantallas.",
                 "Nature, a fireplace and time without screens.",
                 "La nature, une cheminée et du temps sans écrans.",
                 "Natur, ein Kamin und Zeit ohne Bildschirme.",
                 "Natura, un camino e tempo senza schermi.",
+                "自然と暖炉、画面から離れる時間。",
             )),
         ) },
     );
@@ -799,7 +879,7 @@ class IdeasViewModel @Inject constructor(
     /** País de la ciudad de casa, para elegir las emisoras. */
     fun homeCountry(): String? = userPrefs.homePlace.value?.countryCode
 
-    fun permissionDenied(category: String) = set(category, SuggestState.Message(tr("Necesito el permiso de ubicación para buscar cerca de ti.", "I need location permission to search near you.", "J’ai besoin de l’autorisation de localisation pour chercher près de toi.", "Ich brauche die Standortberechtigung, um in deiner Nähe zu suchen.", "Ho bisogno dell’autorizzazione alla posizione per cercare vicino a te.")))
+    fun permissionDenied(category: String) = set(category, SuggestState.Message(tr("Necesito el permiso de ubicación para buscar cerca de ti.", "I need location permission to search near you.", "J’ai besoin de l’autorisation de localisation pour chercher près de toi.", "Ich brauche die Standortberechtigung, um in deiner Nähe zu suchen.", "Ho bisogno dell’autorizzazione alla posizione per cercare vicino a te.", "近くを検索するには位置情報の許可が必要です。")))
 
     internal fun suggest(category: String, kind: PlaceKind) {
         set(category, SuggestState.Loading)
@@ -812,6 +892,7 @@ class IdeasViewModel @Inject constructor(
                     "Impossible d’obtenir ta position. Active la localisation du téléphone et réessaie.",
                     "Dein Standort konnte nicht ermittelt werden. Schalte die Standortfreigabe deines Handys ein und versuche es erneut.",
                     "Impossibile ottenere la tua posizione. Attiva la posizione del telefono e riprova.",
+                    "現在地を取得できませんでした。スマホの位置情報をオンにしてもう一度お試しください。",
                 )))
                 return@launch
             }
@@ -823,6 +904,7 @@ class IdeasViewModel @Inject constructor(
                     "Je n’ai pas trouvé de lieux de ce type près de chez toi.",
                     "Ich habe keine Orte dieser Art in deiner Nähe gefunden.",
                     "Non ho trovato luoghi di questo tipo vicino a te.",
+                    "近くにこの種類の場所が見つかりませんでした。",
                 )))
                 is NearbyResult.NetworkError -> set(
                     category,
@@ -833,6 +915,7 @@ class IdeasViewModel @Inject constructor(
                             "Impossible de lancer la recherche. Vérifie ta connexion et réessaie.",
                             "Die Suche war nicht möglich. Prüfe deine Verbindung und versuche es erneut.",
                             "Impossibile cercare. Controlla la connessione e riprova.",
+                            "検索できませんでした。接続を確認してもう一度お試しください。",
                         ) +
                             if (result.detail.isBlank()) "" else "\n(${result.detail})",
                     ),
@@ -863,6 +946,7 @@ class IdeasViewModel @Inject constructor(
                     "Je ne trouve rien d’intéressant à la télé aujourd’hui. Réessaie demain.",
                     "Heute finde ich nichts Interessantes im Fernsehen. Versuche es morgen.",
                     "Oggi non trovo niente di interessante in TV. Riprova domani.",
+                    "今日はテレビで面白そうなものが見つかりません。明日またどうぞ。",
                 )))
                 is TvResult.NetworkError -> set(
                     category,
@@ -873,6 +957,7 @@ class IdeasViewModel @Inject constructor(
                             "Impossible de charger le programme TV. Vérifie ta connexion et réessaie.",
                             "Das TV-Programm konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
                             "Impossibile caricare la programmazione TV. Controlla la connessione e riprova.",
+                            "テレビ番組表を読み込めませんでした。接続を確認してもう一度お試しください。",
                         ) +
                             if (result.detail.isBlank()) "" else "\n(${result.detail})",
                     ),
@@ -955,13 +1040,14 @@ fun IdeasScreen(onOpenPremium: () -> Unit = {}, viewModel: IdeasViewModel = hilt
             .statusBarsPadding()
             .padding(horizontal = 20.dp),
     ) {
-        val title = tr("Ocio", "Leisure", "Loisirs", "Freizeit", "Svago")
+        val title = tr("Ocio", "Leisure", "Loisirs", "Freizeit", "Svago", "レジャー")
         val subtitle = tr(
             "Regalos, celebraciones y planes cerca de ti",
             "Gifts, celebrations and plans near you",
             "Cadeaux, fêtes et plans près de chez toi",
             "Geschenke, Feiern und Pläne in deiner Nähe",
             "Regali, feste e idee vicino a te",
+            "ギフト、お祝い、近くのプラン",
         )
         // Botonera (como la de Inicio): Radio · TV · Ideas · Mapas, cada botón con su nombre debajo.
         val bar: @Composable (Boolean, Modifier) -> Unit = { fill, modifier ->
@@ -1015,7 +1101,7 @@ fun IdeasScreen(onOpenPremium: () -> Unit = {}, viewModel: IdeasViewModel = hilt
             Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            FilterChip(tr("Todas", "All", "Toutes", "Alle", "Tutte"), Icons.Rounded.Explore, filter == null) { filter = null }
+            FilterChip(tr("Todas", "All", "Toutes", "Alle", "Tutte", "すべて"), Icons.Rounded.Explore, filter == null) { filter = null }
             IdeaCategory.entries.forEach { c ->
                 FilterChip(c.label, c.icon, filter == c.name) { filter = c.name }
             }
@@ -1084,15 +1170,15 @@ private fun OcioBar(
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         val cell = if (fill) Modifier.weight(1f) else Modifier
-        OcioViewButton(Icons.Rounded.Podcasts, tr("Radio", "Radio", "Radio", "Radio", "Radio"),
+        OcioViewButton(Icons.Rounded.Podcasts, tr("Radio", "Radio", "Radio", "Radio", "Radio", "ラジオ"),
             listOf(Color(0xFF5B8DEF), Color(0xFF3A57D6)), ocioView == "radio", cell) { onSelect("radio") }
         OcioViewButton(Icons.Rounded.Tv, "TV", listOf(Color(0xFF4CC38A), Color(0xFF239B63)), ocioView == "tv", cell) {
             onSelect("tv")
         }
-        OcioViewButton(Icons.Rounded.Lightbulb, tr("Ideas", "Ideas", "Idées", "Ideen", "Idee"),
+        OcioViewButton(Icons.Rounded.Lightbulb, tr("Ideas", "Ideas", "Idées", "Ideen", "Idee", "アイデア"),
             listOf(Color(0xFFFFC53D), Color(0xFFF08A24)), ocioView == "sugerencias", cell) { onSelect("sugerencias") }
         OcioViewButton(
-            Icons.Rounded.Map, tr("Mapas", "Maps", "Cartes", "Karten", "Mappe"),
+            Icons.Rounded.Map, tr("Mapas", "Maps", "Cartes", "Karten", "Mappe", "地図"),
             listOf(Color(0xFFFF7A6B), Color(0xFFE5484D)), selected = false, modifier = cell,
             external = true, onLongClick = onChangeMaps, onClick = onMaps,
         )
@@ -1118,7 +1204,7 @@ private fun OcioViewButton(
     val action = if (external) {
         Modifier.combinedClickable(
             role = androidx.compose.ui.semantics.Role.Button,
-            onLongClickLabel = tr("Cambiar la app de mapas", "Change the maps app", "Changer l’appli de cartes", "Karten-App ändern", "Cambia l’app di mappe"),
+            onLongClickLabel = tr("Cambiar la app de mapas", "Change the maps app", "Changer l’appli de cartes", "Karten-App ändern", "Cambia l’app di mappe", "地図アプリを変更"),
             onLongClick = onLongClick,
             onClick = onClick,
         )
@@ -1215,12 +1301,14 @@ private fun CategorySection(
                 "Consultation du programme…",
                 "Programm wird geprüft …",
                 "Controllo del programma…",
+                "番組表を確認中…",
             ) else tr(
                 "Buscando cerca de ti…",
                 "Searching near you…",
                 "Recherche près de chez toi…",
                 "Suche in deiner Nähe …",
                 "Ricerca vicino a te…",
+                "近くを検索中…",
             ), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             // El resultado, el aviso o el error salen en una ventana emergente (ver IdeasScreen).
             is SuggestState.Message, is SuggestState.Result, is SuggestState.Tv -> Unit
@@ -1248,7 +1336,7 @@ private fun SuggestionPopup(
                 }
                 SuggestState.Loading -> Unit
             }
-            BigButton(tr("Cerrar", "Close", "Fermer", "Schließen", "Chiudi"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
+            BigButton(tr("Cerrar", "Close", "Fermer", "Schließen", "Chiudi", "閉じる"), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
         }
     }
 }
@@ -1291,12 +1379,14 @@ private fun SuggestButton(accent: Color, loading: Boolean, wiggleDelayMs: Long, 
             "Recherche…",
             "Suche …",
             "Ricerca…",
+            "検索中…",
         ) else tr(
             "Sugerir",
             "Suggest",
             "Suggérer",
             "Vorschlagen",
             "Suggerisci",
+            "提案",
         ), style = MaterialTheme.typography.titleMedium, color = Color.White)
     }
 }
@@ -1326,6 +1416,7 @@ private fun ResultCard(category: IdeaCategory, state: SuggestState.Result, hasGo
                         "Suggestion près de chez toi · ${category.suggestion}",
                         "Vorschlag in deiner Nähe · ${category.suggestion}",
                         "Suggerimento vicino a te · ${category.suggestion}",
+                        "近くのおすすめ · ${category.suggestion}",
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = accent,
@@ -1341,6 +1432,7 @@ private fun ResultCard(category: IdeaCategory, state: SuggestState.Result, hasGo
                         "Qu’est-ce que cet endroit\u00A0?",
                         "Was ist das für ein Ort?",
                         "Che posto è questo?",
+                        "ここはどんな場所？",
                     ),
                 )
             }
@@ -1358,6 +1450,7 @@ private fun ResultCard(category: IdeaCategory, state: SuggestState.Result, hasGo
                             "Source\u00A0: ${loaded.source}",
                             "Quelle: ${loaded.source}",
                             "Fonte: ${loaded.source}",
+                            "出典：${loaded.source}",
                         ), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -1376,6 +1469,7 @@ private fun ResultCard(category: IdeaCategory, state: SuggestState.Result, hasGo
                                 " ($it avis)",
                                 " ($it Bewertungen)",
                                 " ($it recensioni)",
+                                "（レビュー ${it} 件）",
                             ) } ?: "") + " · ",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -1391,6 +1485,7 @@ private fun ResultCard(category: IdeaCategory, state: SuggestState.Result, hasGo
                         "Les mieux notés près de chez toi. Données de Google.",
                         "Am besten bewertet in deiner Nähe. Daten von Google.",
                         "I meglio valutati vicino a te. Dati di Google.",
+                        "近くの高評価スポット。データ：Google。",
                     )
                     state.googleFailed -> tr(
                         "Google no respondió; se muestran sitios cercanos de OpenStreetMap, sin valoraciones.",
@@ -1398,6 +1493,7 @@ private fun ResultCard(category: IdeaCategory, state: SuggestState.Result, hasGo
                         "Google n’a pas répondu\u00A0; voici des lieux proches d’OpenStreetMap, sans notes.",
                         "Google hat nicht geantwortet; ich zeige Orte in der Nähe von OpenStreetMap, ohne Bewertungen.",
                         "Google non ha risposto; mostro luoghi vicini da OpenStreetMap, senza valutazioni.",
+                        "Google から応答がないため、OpenStreetMap の近くの場所を評価なしで表示しています。",
                     )
                     hasGoogleKey -> tr(
                         "Sitios cercanos de OpenStreetMap, sin valoraciones.",
@@ -1405,6 +1501,7 @@ private fun ResultCard(category: IdeaCategory, state: SuggestState.Result, hasGo
                         "Lieux à proximité d’OpenStreetMap, sans notes.",
                         "Orte in der Nähe von OpenStreetMap, ohne Bewertungen.",
                         "Luoghi vicini da OpenStreetMap, senza valutazioni.",
+                        "OpenStreetMap の近くの場所（評価なし）。",
                     )
                     else -> tr(
                         "Ordenados por cercanía (datos de OpenStreetMap). Las valoraciones requieren activar Google Places.",
@@ -1412,6 +1509,7 @@ private fun ResultCard(category: IdeaCategory, state: SuggestState.Result, hasGo
                         "Triés par distance (données OpenStreetMap). Les notes nécessitent d’activer Google Places.",
                         "Nach Entfernung sortiert (OpenStreetMap-Daten). Bewertungen setzen die Aktivierung von Google Places voraus.",
                         "Ordinati per distanza (dati OpenStreetMap). Le valutazioni richiedono l’attivazione di Google Places.",
+                        "距離順（OpenStreetMap のデータ）。評価を表示するには Google Places を有効にする必要があります。",
                     )
                 },
                 style = MaterialTheme.typography.bodyMedium,
@@ -1425,6 +1523,7 @@ private fun ResultCard(category: IdeaCategory, state: SuggestState.Result, hasGo
                     "Itinéraire",
                     "Route",
                     "Indicazioni",
+                    "経路",
                 ), Icons.Rounded.Directions, accent, Modifier.weight(1f)) {
                     val uri = Uri.parse("geo:${place.latitude},${place.longitude}?q=${place.latitude},${place.longitude}(${Uri.encode(place.name)})")
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -1440,6 +1539,7 @@ private fun ResultCard(category: IdeaCategory, state: SuggestState.Result, hasGo
                     "Une autre suggestion",
                     "Noch ein Vorschlag",
                     "Un altro suggerimento",
+                    "別の提案",
                 ), Icons.Rounded.Refresh, accent, Modifier.fillMaxWidth(), onClick = onNext)
             }
         }
@@ -1462,6 +1562,7 @@ private fun TvResultCard(category: IdeaCategory, state: SuggestState.Tv, onNext:
                     "À la télé aujourd’hui · ${TvSelection.genreLabel(p.genre)}",
                     "Heute im Fernsehen · ${TvSelection.genreLabel(p.genre)}",
                     "In TV oggi · ${TvSelection.genreLabel(p.genre)}",
+                    "今日のテレビ · ${TvSelection.genreLabel(p.genre)}",
                 ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = accent,
@@ -1488,6 +1589,7 @@ private fun TvResultCard(category: IdeaCategory, state: SuggestState.Tv, onNext:
                     "Programme issu de TDTChannels\u00A0; il peut changer. Antena 3 et laSexta ne figurent pas dans ce guide.",
                     "Programm von TDTChannels; es kann sich ändern. Antena 3 und laSexta sind in diesem Programm nicht enthalten.",
                     "Programmazione di TDTChannels; può cambiare. Antena 3 e laSexta non sono presenti in questa guida.",
+                    "番組表は TDTChannels のもので、変更される場合があります。Antena 3 と laSexta はこの番組表にありません。",
                 ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1500,6 +1602,7 @@ private fun TvResultCard(category: IdeaCategory, state: SuggestState.Tv, onNext:
                     "Une autre suggestion",
                     "Noch ein Vorschlag",
                     "Un altro suggerimento",
+                    "別の提案",
                 ), Icons.Rounded.Refresh, accent, Modifier.fillMaxWidth(), onClick = onNext)
             }
         }
@@ -1533,10 +1636,12 @@ private fun distanceText(meters: Int): String =
         "à $meters m",
         "$meters m entfernt",
         "a $meters m",
+        "${meters} m 先",
     ) else { val km = String.format(com.wakeagenda.app.i18n.appLocale(), "%.1f", meters / 1000.0); tr(
         "a $km km",
         "$km km away",
         "à $km km",
         "$km km entfernt",
         "a $km km",
+        "${km} km 先",
     ) }

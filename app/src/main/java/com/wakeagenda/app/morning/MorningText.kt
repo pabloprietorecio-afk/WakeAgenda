@@ -184,12 +184,48 @@ object MorningText {
         "Ogni giorno è una nuova occasione per fare bene.",
     )
 
+    private val phrasesJa = listOf(
+        "今日は、誇りに思える小さなことを始めるのにいい日です。",
+        "深呼吸しましょう。いちばん大変な「起きること」はもう済みました。",
+        "毎朝が白紙のページ。いいページを書きましょう。",
+        "今日すべてをやる必要はありません。最初の一歩だけで十分です。",
+        "何が来ても大丈夫。もっと大変なことも乗り越えてきました。",
+        "朝の笑顔が、その日一日を変えてくれます。",
+        "今日は新しいチャンスの日。思いきり生かしましょう。",
+        "早起きしない才能には、続ける力が勝ちます。",
+        "落ち着いて始めて、やる気を持って進みましょう。",
+        "一日のいちばんいいところは、まだこれからです。",
+        "コップ一杯の水とストレッチ、さあ出発です。",
+        "明日の自分が感謝するようなことを、今日しましょう。",
+        "大きな変化は小さな習慣から。これもそのひとつです。",
+        "これからの数時間をどんな気持ちで過ごすか、選びましょう。",
+        "誰とも比べなくていい。比べるなら昨日の自分と。",
+        "今日は昨日より少しだけ上手に。",
+        "今日の頑張りは明日の休息になります。",
+        "自分を信じて。これまでずっと、いろいろなことを解決してきたのですから。",
+        "あなたには素晴らしい一日がふさわしい。迎えに行きましょう。",
+        "早起きがいつも勝つとは限りませんが、一日をまるごと楽しめます。",
+        "一歩ずつ進めば、遠くまで行けます。",
+        "今日のやる気を、何にも奪わせないで。",
+        "自分をいたわって。よく食べ、体を動かし、自分にやさしく。",
+        "朝から笑いましょう。一日は伝染します。",
+        "一度に一つ、ていねいにやりましょう。",
+        "今日もまた、最高の自分になれる一日です。",
+        "幸運は動き出す人に味方します。",
+        "心配ごとは、動き始めると小さくなります。",
+        "いいニュースで一日を始めましょう。あなたは今ここにいます。",
+        "顔を上げて。世界があなたを待っています。",
+        "毎日が、うまくやれる新しいチャンスです。",
+        "目覚めた今が、いちばん新しいスタートです。",
+    )
+
     private val phrases: List<String> get() = when (com.wakeagenda.app.i18n.LanguageManager.currentOrDefault()) {
         com.wakeagenda.app.i18n.AppLanguage.ES -> phrasesEs
         com.wakeagenda.app.i18n.AppLanguage.EN -> phrasesEn
         com.wakeagenda.app.i18n.AppLanguage.FR -> phrasesFr
         com.wakeagenda.app.i18n.AppLanguage.DE -> phrasesDe
         com.wakeagenda.app.i18n.AppLanguage.IT -> phrasesIt
+        com.wakeagenda.app.i18n.AppLanguage.JA -> phrasesJa
     }
 
     /** La frase cambia cada día y no se repite hasta pasadas [phraseCount] jornadas. */
@@ -199,28 +235,31 @@ object MorningText {
 
     /** «soleado», «lluvioso»... para completar «un día ...». */
     fun weatherAdjective(code: Int): String = when (code) {
-        0 -> tr("soleado", "sunny", "ensoleillé", "sonnig", "soleggiato")
-        1, 2 -> tr("con algunas nubes", "partly cloudy", "partiellement nuageux", "teils bewölkt", "parzialmente nuvoloso")
-        3 -> tr("nublado", "cloudy", "nuageux", "bewölkt", "nuvoloso")
-        45, 48 -> tr("con niebla", "foggy", "brumeux", "neblig", "nebbioso")
-        in 51..67, in 80..82 -> tr("lluvioso", "rainy", "pluvieux", "regnerisch", "piovoso")
-        in 71..77, 85, 86 -> tr("con nieve", "snowy", "neigeux", "verschneit", "nevoso")
-        95, 96, 99 -> tr("de tormenta", "stormy", "orageux", "gewittrig", "temporalesco")
-        else -> tr("variable", "changeable", "variable", "wechselhaft", "variabile")
+        0 -> tr("soleado", "sunny", "ensoleillé", "sonnig", "soleggiato", "晴れ")
+        1, 2 -> tr("con algunas nubes", "partly cloudy", "partiellement nuageux", "teils bewölkt", "parzialmente nuvoloso", "晴れ時々くもり")
+        3 -> tr("nublado", "cloudy", "nuageux", "bewölkt", "nuvoloso", "くもり")
+        45, 48 -> tr("con niebla", "foggy", "brumeux", "neblig", "nebbioso", "霧")
+        in 51..67, in 80..82 -> tr("lluvioso", "rainy", "pluvieux", "regnerisch", "piovoso", "雨")
+        in 71..77, 85, 86 -> tr("con nieve", "snowy", "neigeux", "verschneit", "nevoso", "雪")
+        95, 96, 99 -> tr("de tormenta", "stormy", "orageux", "gewittrig", "temporalesco", "雷雨")
+        else -> tr("variable", "changeable", "variable", "wechselhaft", "variabile", "変わりやすい")
     }
 
     private val hourFormat get() = DateTimeFormatter.ofPattern("HH:mm")
 
     /** Saludo según la hora: una alarma a las 5-12 h da los buenos días, por la tarde las buenas tardes y de noche las buenas noches. */
     fun salutation(hour: Int): String = when (hour) {
-        in 5..12 -> tr("Buenos días", "Good morning", "Bonjour", "Guten Morgen", "Buongiorno")
-        in 13..20 -> tr("Buenas tardes", "Good afternoon", "Bon après-midi", "Guten Tag", "Buon pomeriggio")
-        else -> tr("Buenas noches", "Good evening", "Bonsoir", "Guten Abend", "Buonasera")
+        in 5..12 -> tr("Buenos días", "Good morning", "Bonjour", "Guten Morgen", "Buongiorno", "おはようございます")
+        in 13..20 -> tr("Buenas tardes", "Good afternoon", "Bon après-midi", "Guten Tag", "Buon pomeriggio", "こんにちは")
+        else -> tr("Buenas noches", "Good evening", "Bonsoir", "Guten Abend", "Buonasera", "こんばんは")
     }
 
     fun greeting(name: String, hour: Int = LocalTime.now().hour): String {
         val text = if (name.isBlank()) salutation(hour) else "${salutation(hour)}, ${name.trim()}"
         return when (com.wakeagenda.app.i18n.LanguageManager.currentOrDefault()) {
+            // En japonés el nombre va delante con «さん»: «パブロさん、おはようございます！»
+            com.wakeagenda.app.i18n.AppLanguage.JA ->
+                if (name.isBlank()) "${salutation(hour)}！" else "${name.trim()}さん、${salutation(hour)}！"
             com.wakeagenda.app.i18n.AppLanguage.ES -> "¡$text!"
             // En francés va un espacio fino antes del signo de exclamación.
             com.wakeagenda.app.i18n.AppLanguage.FR -> "$text\u00A0!"
@@ -231,7 +270,7 @@ object MorningText {
     /** «Hoy te espera un día lluvioso en Madrid (14°C).» Sin datos del tiempo devuelve null. */
     fun weatherLine(city: String?, code: Int?, tempC: Int?): String? {
         if (code == null) return null
-        val place = city?.takeIf { it.isNotBlank() }?.let { tr(" en $it", " in $it", " à $it", " in $it", " a $it") }.orEmpty()
+        val place = city?.takeIf { it.isNotBlank() }?.let { tr(" en $it", " in $it", " à $it", " in $it", " a $it", "${it}の") }.orEmpty()
         val temp = tempC?.let { " ($it°C)" }.orEmpty()
         return tr(
             "Hoy te espera un día ${weatherAdjective(code)}$place$temp.",
@@ -239,6 +278,7 @@ object MorningText {
             "Aujourd’hui, le temps sera ${weatherAdjective(code)}$place$temp.",
             "Heute ist es ${weatherAdjective(code)}$place$temp.",
             "Oggi il tempo sarà ${weatherAdjective(code)}$place$temp.",
+            "今日の${place}天気は${weatherAdjective(code)}です${temp}。",
         )
     }
 
@@ -250,6 +290,7 @@ object MorningText {
             "Tu n’as plus d’événements dans ton agenda aujourd’hui.",
             "Du hast heute keine weiteren Termine in deiner Agenda.",
             "Oggi non hai altri eventi nella tua agenda.",
+            "今日はこれ以上予定はありません。",
         )
         else tr(
             "Tu primer evento es a las ${time.format(hourFormat)}: $title.",
@@ -257,6 +298,7 @@ object MorningText {
             "Ton premier événement est à ${time.format(hourFormat)}\u00A0: $title.",
             "Dein erster Termin ist um ${time.format(hourFormat)}: $title.",
             "Il tuo primo evento è alle ${time.format(hourFormat)}: $title.",
+            "最初の予定は ${time.format(hourFormat)} の「${title}」です。",
         )
 
     /** Texto completo que se muestra (sin saludo ni frase). */

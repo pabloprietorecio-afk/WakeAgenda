@@ -82,6 +82,7 @@ fun EventPopupScreen(event: Event?, onDismiss: () -> Unit, onOpen: () -> Unit, o
                     "Chargement du rappel…",
                     "Erinnerung wird geladen …",
                     "Caricamento del promemoria…",
+                    "リマインダーを読み込み中…",
                 ), style = MaterialTheme.typography.titleLarge)
                 return@Column
             }
@@ -97,6 +98,7 @@ fun EventPopupScreen(event: Event?, onDismiss: () -> Unit, onOpen: () -> Unit, o
                     "Dans $minutes min · ${start.format(hourFormat)}",
                     "In $minutes Min. · ${start.format(hourFormat)}",
                     "Tra $minutes min · ${start.format(hourFormat)}",
+                    "あと ${minutes} 分 · ${start.format(hourFormat)}",
                 )
                 minutes <= 0 -> tr(
                     "Ahora · ${start.format(hourFormat)}",
@@ -104,6 +106,7 @@ fun EventPopupScreen(event: Event?, onDismiss: () -> Unit, onOpen: () -> Unit, o
                     "Maintenant · ${start.format(hourFormat)}",
                     "Jetzt · ${start.format(hourFormat)}",
                     "Ora · ${start.format(hourFormat)}",
+                    "今 · ${start.format(hourFormat)}",
                 )
                 else -> "${start.toLocalDate().relativeLabel()} · ${start.format(hourFormat)}"
             }
@@ -119,7 +122,7 @@ fun EventPopupScreen(event: Event?, onDismiss: () -> Unit, onOpen: () -> Unit, o
                     )
                     Spacer(Modifier.height(14.dp))
                     Text(
-                        tr("RECORDATORIO", "REMINDER", "RAPPEL", "ERINNERUNG", "PROMEMORIA") + " · ${event.category.label.uppercase()}",
+                        tr("RECORDATORIO", "REMINDER", "RAPPEL", "ERINNERUNG", "PROMEMORIA", "リマインダー") + " · ${event.category.label.uppercase()}",
                         style = MaterialTheme.typography.titleMedium,
                         color = style.accent,
                     )
@@ -171,7 +174,7 @@ fun EventPopupScreen(event: Event?, onDismiss: () -> Unit, onOpen: () -> Unit, o
 
             Spacer(Modifier.height(24.dp))
             BigButton(
-                text = tr("Entendido", "Got it", "Compris", "Verstanden", "Capito"),
+                text = tr("Entendido", "Got it", "Compris", "Verstanden", "Capito", "了解"),
                 onClick = onDismiss,
                 icon = Icons.Rounded.Done,
                 style = ButtonStyle.Blue,
@@ -179,14 +182,14 @@ fun EventPopupScreen(event: Event?, onDismiss: () -> Unit, onOpen: () -> Unit, o
             )
             Spacer(Modifier.height(12.dp))
             BigButton(
-                text = tr("Suspender", "Snooze", "Reporter", "Später erinnern", "Posticipa"),
+                text = tr("Suspender", "Snooze", "Reporter", "Später erinnern", "Posticipa", "スヌーズ"),
                 onClick = onSnooze,
                 style = ButtonStyle.Soft,
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(12.dp))
             BigButton(
-                text = tr("Abrir WakeAgenda", "Open WakeAgenda", "Ouvrir WakeAgenda", "WakeAgenda öffnen", "Apri WakeAgenda"),
+                text = tr("Abrir WakeAgenda", "Open WakeAgenda", "Ouvrir WakeAgenda", "WakeAgenda öffnen", "Apri WakeAgenda", "WakeAgenda を開く"),
                 onClick = onOpen,
                 style = ButtonStyle.Soft,
                 modifier = Modifier.fillMaxWidth(),

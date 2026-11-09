@@ -89,10 +89,10 @@ import com.wakeagenda.app.domain.model.dayOrder
 import com.wakeagenda.app.domain.model.daysWithin
 import com.wakeagenda.app.domain.model.startDate
 
-enum class AgendaMode(private val es: String, private val en: String, private val fr: String, private val de: String, private val ita: String) {
-    DAY("Día", "Day", "Jour", "Tag", "Giorno"), WEEK("Semana", "Week", "Semaine", "Woche", "Settimana"), MONTH("Mes", "Month", "Mois", "Monat", "Mese"), YEAR("Año", "Year", "Année", "Jahr", "Anno");
+enum class AgendaMode(private val es: String, private val en: String, private val fr: String, private val de: String, private val ita: String, private val ja: String) {
+    DAY("Día", "Day", "Jour", "Tag", "Giorno", "日"), WEEK("Semana", "Week", "Semaine", "Woche", "Settimana", "週"), MONTH("Mes", "Month", "Mois", "Monat", "Mese", "月"), YEAR("Año", "Year", "Année", "Jahr", "Anno", "年");
 
-    val label: String get() = tr(es, en, fr, de, ita)
+    val label: String get() = tr(es, en, fr, de, ita, ja)
 }
 
 data class AgendaUiState(
@@ -239,7 +239,7 @@ fun AgendaScreen(
             SoftCard {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        tr("Calendario a ventana completa", "Full-window calendar", "Calendrier en plein écran", "Kalender im Vollbild", "Calendario a schermo intero"),
+                        tr("Calendario a ventana completa", "Full-window calendar", "Calendrier en plein écran", "Kalender im Vollbild", "Calendario a schermo intero", "全画面カレンダー"),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -250,18 +250,19 @@ fun AgendaScreen(
                             "C’est une fonction Premium : le mois détaillé sur tout l’écran.",
                             "Das ist eine Premium-Funktion: der Monat mit allen Details im Vollbild.",
                             "È una funzione Premium: il mese con tutti i dettagli a schermo intero.",
+                            "これは Premium の機能です：1 か月の詳細を画面いっぱいに表示します。",
                         ),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     BigButton(
-                        text = tr("Ver Premium", "See Premium", "Voir Premium", "Premium ansehen", "Vedi Premium"),
+                        text = tr("Ver Premium", "See Premium", "Voir Premium", "Premium ansehen", "Vedi Premium", "Premium を見る"),
                         onClick = { fullHint = false; onOpenPremium() },
                         style = ButtonStyle.Blue,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     BigButton(
-                        text = tr("Ahora no", "Not now", "Pas maintenant", "Nicht jetzt", "Non ora"),
+                        text = tr("Ahora no", "Not now", "Pas maintenant", "Nicht jetzt", "Non ora", "今はしない"),
                         onClick = { fullHint = false },
                         style = ButtonStyle.Soft,
                         compact = true,
@@ -280,7 +281,7 @@ fun AgendaScreen(
                 Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 12.dp)) {
                     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            tr("Agenda", "Agenda", "Agenda", "Agenda", "Agenda"),
+                            tr("Agenda", "Agenda", "Agenda", "Agenda", "Agenda", "アジェンダ"),
                             style = MaterialTheme.typography.headlineSmall,
                             color = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.weight(1f).padding(start = 8.dp),
@@ -294,7 +295,7 @@ fun AgendaScreen(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(Icons.Rounded.FullscreenExit, contentDescription = tr(
-                                    "Salir de la ventana completa", "Exit full window", "Quitter le plein écran", "Vollbild beenden", "Esci dallo schermo intero",
+                                    "Salir de la ventana completa", "Exit full window", "Quitter le plein écran", "Vollbild beenden", "Esci dallo schermo intero", "全画面を終了",
                                 ), modifier = Modifier.size(28.dp))
                             }
                         }
@@ -329,7 +330,7 @@ fun AgendaScreen(
             SoftCard {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        tr("Mes detalle", "Month detail", "Mois détail", "Monat Detail", "Mese dettaglio"),
+                        tr("Mes detalle", "Month detail", "Mois détail", "Monat Detail", "Mese dettaglio", "月の詳細"),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -340,18 +341,19 @@ fun AgendaScreen(
                             "Passe à Premium pour voir le mois en plein écran (sans pub).",
                             "Wechsle zu Premium, um den Monat im Vollbild zu sehen (ohne Werbung).",
                             "Passa a Premium per vedere il mese a schermo intero (senza annunci).",
+                            "Premium にすると 1 か月を全画面で表示できます（広告なし）。",
                         ),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     BigButton(
-                        text = tr("Ver Premium", "See Premium", "Voir Premium", "Premium ansehen", "Vedi Premium"),
+                        text = tr("Ver Premium", "See Premium", "Voir Premium", "Premium ansehen", "Vedi Premium", "Premium を見る"),
                         onClick = { premiumHint = false; viewModel.toggleMonthDetail(); onOpenPremium() },
                         style = ButtonStyle.Blue,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     BigButton(
-                        text = tr("Continuar", "Continue", "Continuer", "Weiter", "Continua"),
+                        text = tr("Continuar", "Continue", "Continuer", "Weiter", "Continua", "続ける"),
                         onClick = { premiumHint = false; viewModel.toggleMonthDetail() },
                         style = ButtonStyle.Soft,
                         compact = true,
@@ -378,7 +380,7 @@ fun AgendaScreen(
             .padding(horizontal = 20.dp),
     ) {
         Box(Modifier.fillMaxWidth()) {
-            ScreenHeader(tr("Agenda", "Agenda", "Agenda", "Agenda", "Agenda"), state.headerSubtitle())
+            ScreenHeader(tr("Agenda", "Agenda", "Agenda", "Agenda", "Agenda", "アジェンダ"), state.headerSubtitle())
             Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically) {
                 Surface(
                     onClick = { showList = true },
@@ -389,7 +391,7 @@ fun AgendaScreen(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(Icons.Rounded.ViewList, contentDescription = tr(
-                            "Lista de eventos", "Event list", "Liste des événements", "Terminliste", "Elenco eventi",
+                            "Lista de eventos", "Event list", "Liste des événements", "Terminliste", "Elenco eventi", "予定リスト",
                         ), modifier = Modifier.size(26.dp))
                     }
                 }
@@ -405,7 +407,7 @@ fun AgendaScreen(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(Icons.Rounded.Fullscreen, contentDescription = tr(
-                                "Calendario a ventana completa", "Full-window calendar", "Calendrier en plein écran", "Kalender im Vollbild", "Calendario a schermo intero",
+                                "Calendario a ventana completa", "Full-window calendar", "Calendrier en plein écran", "Kalender im Vollbild", "Calendario a schermo intero", "全画面カレンダー",
                             ), modifier = Modifier.size(28.dp))
                         }
                     }
@@ -422,7 +424,7 @@ fun AgendaScreen(
                     Row(Modifier.padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.Today, contentDescription = null, modifier = Modifier.size(22.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text(tr("Hoy", "Today", "Aujourd’hui", "Heute", "Oggi"), style = MaterialTheme.typography.titleMedium)
+                        Text(tr("Hoy", "Today", "Aujourd’hui", "Heute", "Oggi", "今日"), style = MaterialTheme.typography.titleMedium)
                     }
                 }
             }
@@ -500,7 +502,7 @@ fun AgendaScreen(
         }
 
         BigButton(
-            text = tr("Nuevo evento", "New event", "Nouvel événement", "Neuer Termin", "Nuovo evento"),
+            text = tr("Nuevo evento", "New event", "Nouvel événement", "Neuer Termin", "Nuovo evento", "新しい予定"),
             onClick = { onNew(state.selected) },
             icon = Icons.Rounded.Add,
             style = ButtonStyle.Blue,
@@ -529,6 +531,7 @@ private fun WeekStrip(
                     "Semaine précédente",
                     "Vorherige Woche",
                     "Settimana precedente",
+                    "前の週",
                 ), tint = MaterialTheme.colorScheme.onSurface)
             }
             Row(Modifier.weight(1f)) {
@@ -584,6 +587,7 @@ private fun WeekStrip(
                     "Semaine suivante",
                     "Nächste Woche",
                     "Settimana successiva",
+                    "次の週",
                 ), tint = MaterialTheme.colorScheme.onSurface)
             }
         }
@@ -604,6 +608,7 @@ private fun EmptyDay(modifier: Modifier = Modifier) {
             "Jour de repos",
             "Freier Tag",
             "Giorno libero",
+            "休日",
         ), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
         Text(
             tr(
@@ -612,6 +617,7 @@ private fun EmptyDay(modifier: Modifier = Modifier) {
                 "Aucun événement. Ajoutes-en un et tu verras la météo.",
                 "Keine Termine. Füge einen hinzu und du siehst die Wettervorhersage.",
                 "Nessun evento. Aggiungine uno e vedrai le previsioni del tempo.",
+                "予定はありません。予定を追加すると天気予報が表示されます。",
             ),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

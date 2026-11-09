@@ -50,6 +50,10 @@ object Scoring {
                 "Dormiglione", "Mattiniero", "Sveglio", "Vispo", "Curioso",
                 "Furbo", "Saggio", "Erudito", "Maestro", "Leggenda",
             )
+            com.wakeagenda.app.i18n.AppLanguage.JA -> listOf(
+                "ねぼすけ", "早起き", "お目覚め", "冴えてる", "好奇心旺盛",
+                "賢い", "物知り", "博識", "達人", "伝説",
+            )
         }
 
     /** XP necesaria para llegar al nivel [n]: 50·n·(n−1) → nivel 2 = 100, nivel 3 = 300, nivel 4 = 600... */

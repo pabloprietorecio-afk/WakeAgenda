@@ -124,7 +124,7 @@ fun MapsAppChooserSheet(onDismiss: () -> Unit, openAfterPick: Boolean = true, on
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        tr("Tu app de mapas", "Your maps app", "Ton appli de cartes", "Deine Karten-App", "La tua app di mappe"),
+                        tr("Tu app de mapas", "Your maps app", "Ton appli de cartes", "Deine Karten-App", "La tua app di mappe", "地図アプリ"),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -135,6 +135,7 @@ fun MapsAppChooserSheet(onDismiss: () -> Unit, openAfterPick: Boolean = true, on
                             "C’est celle qu’ouvre le bouton « Cartes ».",
                             "Sie öffnet sich mit der Taste „Karten“.",
                             "È quella che apre il pulsante «Mappe».",
+                            "「地図」ボタンで開くアプリです。",
                         ),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -151,6 +152,7 @@ fun MapsAppChooserSheet(onDismiss: () -> Unit, openAfterPick: Boolean = true, on
                         "Google Maps dans le navigateur",
                         "Google Maps im Browser",
                         "Google Maps nel browser",
+                        "ブラウザ版 Google マップ",
                     ),
                     icon = null,
                     selected = current == null,
@@ -166,6 +168,7 @@ fun MapsAppChooserSheet(onDismiss: () -> Unit, openAfterPick: Boolean = true, on
                     "Nous la retiendrons. Pour la changer, appuie longuement sur « Cartes » ou va dans Réglages › Appli de cartes.",
                     "Wir merken sie uns. Zum Ändern „Karten“ lange drücken oder unter Optionen › Karten-App.",
                     "La ricorderemo. Per cambiarla, tieni premuto «Mappe» o vai su Opzioni › App di mappe.",
+                    "この設定は記憶されます。変更するには「地図」を長押しするか、「設定」›「地図アプリ」へ。",
                 ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

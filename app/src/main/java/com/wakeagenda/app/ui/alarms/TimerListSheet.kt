@@ -55,7 +55,7 @@ fun TimerList(
         SoftCard(modifier = modifier) {
             Column(Modifier.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    tr("No hay temporizadores activos", "No active timers", "Aucun minuteur actif", "Keine aktiven Timer", "Nessun timer attivo"),
+                    tr("No hay temporizadores activos", "No active timers", "Aucun minuteur actif", "Keine aktiven Timer", "Nessun timer attivo", "作動中のタイマーはありません"),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -95,8 +95,8 @@ fun TimerRow(
             IconBadge(Icons.Rounded.Timer, tint = Color.White, background = Orange)
             Column(Modifier.weight(1f)) {
                 Text(
-                    if (timer.paused) tr("En pausa", "Paused", "En pause", "Pausiert", "In pausa")
-                    else tr("Temporizador", "Timer", "Minuteur", "Timer", "Timer"),
+                    if (timer.paused) tr("En pausa", "Paused", "En pause", "Pausiert", "In pausa", "一時停止中")
+                    else tr("Temporizador", "Timer", "Minuteur", "Timer", "Timer", "タイマー"),
                     style = MaterialTheme.typography.titleSmall,
                 )
                 Text(QuickTime.clock(remaining), style = MaterialTheme.typography.headlineMedium)
@@ -104,15 +104,15 @@ fun TimerRow(
             IconButton(onClick = { if (timer.paused) onResume(timer.id) else onPause(timer.id) }) {
                 Icon(
                     if (timer.paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-                    contentDescription = if (timer.paused) tr("Continuar", "Resume", "Reprendre", "Fortsetzen", "Riprendi")
-                    else tr("Pausar", "Pause", "Mettre en pause", "Pausieren", "Pausa"),
+                    contentDescription = if (timer.paused) tr("Continuar", "Resume", "Reprendre", "Fortsetzen", "Riprendi", "再開")
+                    else tr("Pausar", "Pause", "Mettre en pause", "Pausieren", "Pausa", "一時停止"),
                     modifier = Modifier.size(32.dp),
                 )
             }
             IconButton(onClick = { onRemove(timer.id) }) {
                 Icon(
                     Icons.Rounded.Delete,
-                    contentDescription = tr("Eliminar", "Delete", "Supprimer", "Löschen", "Elimina"),
+                    contentDescription = tr("Eliminar", "Delete", "Supprimer", "Löschen", "Elimina", "削除"),
                     modifier = Modifier.size(32.dp),
                 )
             }
@@ -142,7 +142,7 @@ fun TimerListSheet(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                tr("Temporizadores activos", "Active timers", "Minuteurs actifs", "Aktive Timer", "Timer attivi"),
+                tr("Temporizadores activos", "Active timers", "Minuteurs actifs", "Aktive Timer", "Timer attivi", "作動中のタイマー"),
                 style = MaterialTheme.typography.headlineSmall,
             )
             Spacer(Modifier.height(12.dp))

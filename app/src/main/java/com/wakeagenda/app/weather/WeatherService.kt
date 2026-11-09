@@ -115,6 +115,7 @@ class WeatherService @Inject constructor(
             "${skyDescription(code)} · max $max° / min $min° · pluie $rainProbability\u00A0%",
             "${skyDescription(code)} · max. $max° / min. $min° · Regen $rainProbability\u00A0%",
             "${skyDescription(code)} · max $max° / min $min° · pioggia $rainProbability%",
+            "${skyDescription(code)} · 最高 ${max}° / 最低 ${min}° · 降水確率 ${rainProbability}%",
         )
         val advice = when {
             code in THUNDER_CODES -> tr(
@@ -123,6 +124,7 @@ class WeatherService @Inject constructor(
                 "Des orages sont prévus. Pense à changer tes plans ou à trouver un endroit couvert.",
                 "Gewitter sind angesagt. Überlege, deine Pläne zu ändern oder einen überdachten Ort zu finden.",
                 "Sono previsti temporali. Valuta di cambiare programmi o di cercare un luogo coperto.",
+                "雷雨が予想されます。予定を変更するか、屋根のある場所を探しましょう。",
             )
             code in SNOW_CODES -> tr(
                 "Se prevé nieve. Abrígate y revisa el estado de los desplazamientos.",
@@ -130,6 +132,7 @@ class WeatherService @Inject constructor(
                 "De la neige est prévue. Habille-toi chaudement et vérifie les conditions de circulation.",
                 "Es ist Schnee angesagt. Zieh dich warm an und prüfe die Straßenverhältnisse.",
                 "È prevista neve. Vestiti bene e controlla le condizioni di viaggio.",
+                "雪が予想されます。暖かい服装で、交通状況を確認しましょう。",
             )
             rainProbability >= 60 -> tr(
                 "Posibilidad de lluvia del $rainProbability%. Considera una ubicación cubierta.",
@@ -137,6 +140,7 @@ class WeatherService @Inject constructor(
                 "$rainProbability\u00A0% de risque de pluie. Pense à un lieu couvert.",
                 "$rainProbability\u00A0% Regenwahrscheinlichkeit. Denk an einen überdachten Ort.",
                 "$rainProbability% di probabilità di pioggia. Valuta un luogo coperto.",
+                "降水確率 ${rainProbability}%。屋根のある場所を検討しましょう。",
             )
             max >= 32 -> tr(
                 "Se esperan $max°C. Recuerda llevar agua y protección solar.",
@@ -144,6 +148,7 @@ class WeatherService @Inject constructor(
                 "Attends-toi à $max°C. Pense à emporter de l’eau et une protection solaire.",
                 "Es wird bis zu $max°C warm. Denk an Wasser und Sonnenschutz.",
                 "Aspettati $max°C. Ricordati di portare acqua e protezione solare.",
+                "最高 ${max}°C の予想です。水と日焼け対策を忘れずに。",
             )
             min <= 2 -> tr(
                 "Se esperan mínimas de $min°C. Abrígate bien.",
@@ -151,6 +156,7 @@ class WeatherService @Inject constructor(
                 "Minimales de $min°C prévues. Habille-toi chaudement.",
                 "Tiefstwerte von $min°C erwartet. Zieh dich warm an.",
                 "Minime di $min°C previste. Vestiti bene.",
+                "最低 ${min}°C の予想です。暖かくしてください。",
             )
             else -> null
         }
@@ -158,16 +164,16 @@ class WeatherService @Inject constructor(
     }
 
     private fun skyDescription(code: Int): String = when (code) {
-        0 -> tr("Despejado", "Clear", "Dégagé", "Klar", "Sereno")
-        1, 2 -> tr("Poco nuboso", "Partly cloudy", "Peu nuageux", "Teils bewölkt", "Poco nuvoloso")
-        3 -> tr("Nublado", "Cloudy", "Nuageux", "Bewölkt", "Nuvoloso")
-        45, 48 -> tr("Niebla", "Fog", "Brouillard", "Nebel", "Nebbia")
-        in 51..57 -> tr("Llovizna", "Drizzle", "Bruine", "Nieselregen", "Pioggerella")
-        in 61..67 -> tr("Lluvia", "Rain", "Pluie", "Regen", "Pioggia")
-        in SNOW_CODES -> tr("Nieve", "Snow", "Neige", "Schnee", "Neve")
-        in 80..82 -> tr("Chubascos", "Showers", "Averses", "Schauer", "Rovesci")
-        in THUNDER_CODES -> tr("Tormenta", "Thunderstorm", "Orage", "Gewitter", "Temporale")
-        else -> tr("Variable", "Changeable", "Variable", "Wechselhaft", "Variabile")
+        0 -> tr("Despejado", "Clear", "Dégagé", "Klar", "Sereno", "晴れ")
+        1, 2 -> tr("Poco nuboso", "Partly cloudy", "Peu nuageux", "Teils bewölkt", "Poco nuvoloso", "晴れ時々くもり")
+        3 -> tr("Nublado", "Cloudy", "Nuageux", "Bewölkt", "Nuvoloso", "くもり")
+        45, 48 -> tr("Niebla", "Fog", "Brouillard", "Nebel", "Nebbia", "霧")
+        in 51..57 -> tr("Llovizna", "Drizzle", "Bruine", "Nieselregen", "Pioggerella", "霧雨")
+        in 61..67 -> tr("Lluvia", "Rain", "Pluie", "Regen", "Pioggia", "降水")
+        in SNOW_CODES -> tr("Nieve", "Snow", "Neige", "Schnee", "Neve", "雪")
+        in 80..82 -> tr("Chubascos", "Showers", "Averses", "Schauer", "Rovesci", "にわか雨")
+        in THUNDER_CODES -> tr("Tormenta", "Thunderstorm", "Orage", "Gewitter", "Temporale", "雷雨")
+        else -> tr("Variable", "Changeable", "Variable", "Wechselhaft", "Variabile", "変わりやすい天気")
     }
 
     private companion object {

@@ -42,6 +42,7 @@ object DescriptionSuggestion {
                 "Souhaiter bon anniversaire et apporter un cadeau.",
                 "Gratulieren und ein Geschenk mitbringen.",
                 "Fare gli auguri e portare un regalo.",
+                "お祝いの言葉を送り、プレゼントを持っていきましょう。",
             )
             DescriptionFamily.MEAL -> tr(
                 "Confirmar la reserva y la hora con los asistentes.",
@@ -49,6 +50,7 @@ object DescriptionSuggestion {
                 "Confirmer la réservation et l’heure avec les participants.",
                 "Reservierung und Uhrzeit mit allen bestätigen.",
                 "Confermare la prenotazione e l’orario con i partecipanti.",
+                "予約と時間をみんなに確認しましょう。",
             )
             DescriptionFamily.HEALTH -> tr(
                 "Llevar la tarjeta sanitaria y los informes anteriores.",
@@ -56,6 +58,7 @@ object DescriptionSuggestion {
                 "Apporter la carte de santé et les comptes rendus précédents.",
                 "Gesundheitskarte und frühere Befunde mitnehmen.",
                 "Portare la tessera sanitaria e i referti precedenti.",
+                "保険証とこれまでの検査結果を持っていきましょう。",
             )
             DescriptionFamily.MEETING -> tr(
                 "Preparar los puntos a tratar y el enlace de la reunión.",
@@ -63,6 +66,7 @@ object DescriptionSuggestion {
                 "Préparer les points à aborder et le lien de la réunion.",
                 "Gesprächspunkte und Meeting-Link vorbereiten.",
                 "Preparare i punti da trattare e il link della riunione.",
+                "話し合う議題と会議のリンクを準備しましょう。",
             )
             DescriptionFamily.TRAVEL -> tr(
                 "Revisar documentación, billetes y equipaje.",
@@ -70,6 +74,7 @@ object DescriptionSuggestion {
                 "Vérifier les papiers, les billets et les bagages.",
                 "Dokumente, Tickets und Gepäck prüfen.",
                 "Controllare documenti, biglietti e bagagli.",
+                "書類、チケット、荷物を確認しましょう。",
             )
             null -> tr(
                 "Notas sobre «$clean».",
@@ -77,6 +82,7 @@ object DescriptionSuggestion {
                 "Notes sur « $clean ».",
                 "Notizen zu „$clean“.",
                 "Note su «$clean».",
+                "「${clean}」についてのメモ。",
             )
         }
     }

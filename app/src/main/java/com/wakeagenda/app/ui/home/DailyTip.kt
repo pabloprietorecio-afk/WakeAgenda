@@ -65,6 +65,7 @@ object DailyTip {
             "C’est l’heure d’un café ou d’une pâtisserie",
             "Zeit für einen Kaffee oder ein Gebäck",
             "È ora di un caffè o di un dolce",
+            "コーヒーやスイーツの時間",
         )
         PlaceKind.CULTURE -> tr(
             "Hoy toca un poco de cultura",
@@ -72,6 +73,7 @@ object DailyTip {
             "C’est l’heure d’un peu de culture",
             "Zeit für ein bisschen Kultur",
             "È ora di un po’ di cultura",
+            "ちょっと文化に触れる時間",
         )
         PlaceKind.NATURE -> tr(
             "Hoy toca aire libre",
@@ -79,6 +81,7 @@ object DailyTip {
             "C’est l’heure de prendre l’air",
             "Zeit für frische Luft",
             "È ora di prendere una boccata d’aria",
+            "外の空気を吸う時間",
         )
         PlaceKind.RESTAURANT -> tr(
             "Hoy toca comer algo rico",
@@ -86,6 +89,7 @@ object DailyTip {
             "C’est l’heure de manger quelque chose de bon",
             "Zeit für etwas Leckeres zu essen",
             "È ora di mangiare qualcosa di buono",
+            "おいしいものを食べる時間",
         )
         PlaceKind.LEISURE -> tr(
             "Hoy toca un plan de ocio",
@@ -93,6 +97,7 @@ object DailyTip {
             "C’est l’heure d’un plan loisirs",
             "Zeit für einen Freizeitplan",
             "È ora di un piano per il tempo libero",
+            "レジャーの時間",
         )
         PlaceKind.GETAWAY -> tr(
             "Hoy toca pensar en una escapada",
@@ -100,6 +105,7 @@ object DailyTip {
             "C’est l’heure de penser à une escapade",
             "Zeit, an einen Kurztrip zu denken",
             "È ora di pensare a una gita fuori porta",
+            "小旅行を考える時間",
         )
         PlaceKind.WELLNESS -> tr(
             "Hoy toca cuidarte",
@@ -107,6 +113,7 @@ object DailyTip {
             "C’est l’heure de prendre soin de toi",
             "Zeit, dir etwas Gutes zu tun",
             "È ora di prenderti cura di te",
+            "自分をいたわる時間",
         )
         PlaceKind.GIFTS -> tr(
             "Hoy toca un detalle especial",
@@ -114,6 +121,7 @@ object DailyTip {
             "C’est l’heure d’un geste spécial",
             "Zeit für eine besondere Geste",
             "È ora di un gesto speciale",
+            "特別な気持ちを伝える時間",
         )
         PlaceKind.NIGHTLIFE -> tr(
             "Hoy toca salir de copas",
@@ -121,6 +129,7 @@ object DailyTip {
             "C’est l’heure de sortir prendre un verre",
             "Zeit, etwas trinken zu gehen",
             "È ora di uscire a bere qualcosa",
+            "飲みに出かける時間",
         )
     }
 
@@ -140,6 +149,7 @@ object DailyTip {
         "Ogni giorno ti propongo un piano diverso per il tuo tempo libero: un caffè, un museo, una passeggiata, " +
             "un buon pasto, un film, una gita fuori porta o un momento per prenderti cura di te. Cerco luoghi reali vicino a dove ti trovi (se consenti la posizione) oppure, in caso contrario, " +
             "dal centro della tua città (rilevata automaticamente o scelta in «Altro → La mia città»). Tocca «Un’altra» per vedere un’altra idea e «Indicazioni» per aprirla nella tua mappa.",
+        "毎日、自由な時間のための違ったプランを提案します：コーヒー、美術館、散歩、おいしい食事、映画、小旅行、自分をいたわる時間など。あなたの近くの実在する場所を探します（位置情報を許可した場合）。許可しない場合は、あなたの都市の中心から探します（自動で検出、または「その他 → 私の都市」で選択）。「別の案」で違うアイデアを、「経路」で地図アプリを開けます。",
     )
 
     fun distanceText(meters: Int): String =
@@ -149,12 +159,14 @@ object DailyTip {
             "à $meters m",
             "$meters m entfernt",
             "a $meters m",
+            "${meters} m 先",
         ) else { val km = "%.1f".format(com.wakeagenda.app.i18n.appLocale(), meters / 1000.0); tr(
             "a $km km",
             "$km km away",
             "à $km km",
             "$km km entfernt",
             "a $km km",
+            "${km} km 先",
         ) }
 }
 
@@ -202,6 +214,7 @@ fun DailyTipDialog(
                             "Quelle est l’idée du jour\u00A0?",
                             "Was ist die Idee des Tages?",
                             "Qual è l’idea del giorno?",
+                            "今日のアイデアとは？",
                         ),
                         modifier = Modifier.align(Alignment.TopEnd),
                     )
@@ -213,6 +226,7 @@ fun DailyTipDialog(
                     "Idée du jour",
                     "Idee des Tages",
                     "Idea del giorno",
+                    "今日のアイデア",
                 ), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                 if (showInfo) {
                     Spacer(Modifier.height(8.dp))
@@ -228,6 +242,7 @@ fun DailyTipDialog(
                             "Source\u00A0: ${info!!.source}",
                             "Quelle: ${info!!.source}",
                             "Fonte: ${info!!.source}",
+                            "出典：${info!!.source}",
                         ), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -240,6 +255,7 @@ fun DailyTipDialog(
                         "Autorise la localisation ou choisis ta ville dans «\u00A0Plus → Ma ville\u00A0» et je te proposerai des plans près de chez toi.",
                         "Erlaube den Standortzugriff oder wähle deine Stadt unter „Mehr → Meine Stadt“, dann schlage ich dir Pläne in deiner Nähe vor.",
                         "Consenti la posizione o scegli la tua città in «Altro → La mia città» e ti suggerirò dei piani vicino a te.",
+                        "位置情報を許可するか、「その他 → 私の都市」で都市を選ぶと、近くのプランを提案します。",
                     ))
                     is TipState.Failed -> Message(state.message)
                     is TipState.Ready -> {
@@ -262,19 +278,21 @@ fun DailyTipDialog(
                             "${DailyTip.distanceText(state.place.distanceMeters)} de toi",
                             "${DailyTip.distanceText(state.place.distanceMeters)} von dir",
                             "${DailyTip.distanceText(state.place.distanceMeters)} da te",
+                            "あなたから ${DailyTip.distanceText(state.place.distanceMeters)}",
                         ) else tr(
                             "${DailyTip.distanceText(state.place.distanceMeters)} del centro de ${state.city}",
                             "${DailyTip.distanceText(state.place.distanceMeters)} from the center of ${state.city}",
                             "${DailyTip.distanceText(state.place.distanceMeters)} du centre de ${state.city}",
                             "${DailyTip.distanceText(state.place.distanceMeters)} vom Zentrum von ${state.city}",
                             "${DailyTip.distanceText(state.place.distanceMeters)} dal centro di ${state.city}",
+                            "${state.city}の中心から ${DailyTip.distanceText(state.place.distanceMeters)}",
                         ))
                             .filter { it.isNotBlank() }.joinToString(" · ")
                         Text(where, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                         Spacer(Modifier.height(16.dp))
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             BigButton(
-                                text = tr("Cómo llegar", "Directions", "Itinéraire", "Route", "Indicazioni"),
+                                text = tr("Cómo llegar", "Directions", "Itinéraire", "Route", "Indicazioni", "経路"),
                                 onClick = {
                                     val p = state.place
                                     val uri = Uri.parse("geo:${p.latitude},${p.longitude}?q=${p.latitude},${p.longitude}(${Uri.encode(p.name)})")
@@ -306,6 +324,7 @@ fun DailyTipDialog(
                                 "Une autre",
                                 "Noch eine",
                                 "Un’altra",
+                                "別の案",
                             ), onAnother, Modifier.weight(1f), ButtonStyle.Soft, Icons.Rounded.Refresh, compact = true)
                         }
                         BigButton(tr(
@@ -314,6 +333,7 @@ fun DailyTipDialog(
                             "Fermer",
                             "Schließen",
                             "Chiudi",
+                            "閉じる",
                         ), onDismiss, Modifier.weight(1f), ButtonStyle.Orange, compact = true)
                     }
                 }

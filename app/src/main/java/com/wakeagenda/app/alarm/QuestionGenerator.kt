@@ -7,23 +7,23 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import kotlin.random.Random
 
-enum class QuestionCategory(private val es: String, private val en: String, private val fr: String, private val de: String, private val ita: String) {
-    GENERAL("Cultura general", "General knowledge", "Culture générale", "Allgemeinwissen", "Cultura generale"),
-    GEOGRAPHY("Geografía", "Geography", "Géographie", "Geografie", "Geografia"),
-    HISTORY("Historia", "History", "Histoire", "Geschichte", "Storia"),
-    POLITICS("Política", "Politics", "Politique", "Politik", "Politica"),
-    GEOPOLITICS("Geopolítica", "Geopolitics", "Géopolitique", "Geopolitik", "Geopolitica"),
-    CURRENT("Actualidad", "Current affairs", "Actualité", "Aktuelles", "Attualità"),
-    SCIENCE("Ciencia", "Science", "Sciences", "Wissenschaft", "Scienza"),
-    ARTS("Arte y literatura", "Art and literature", "Art et littérature", "Kunst und Literatur", "Arte e letteratura"),
-    LANGUAGE("Lengua", "Language", "Langue", "Sprache", "Lingua"),
-    SPORTS("Deportes", "Sports", "Sport", "Sport", "Sport"),
-    TRIVIA("Curiosidades", "Fun facts", "Anecdotes", "Wissenswertes", "Curiosità"),
-    MATH("Cálculo", "Math", "Calcul", "Rechnen", "Calcolo"),
-    LOGIC("Lógica", "Logic", "Logique", "Logik", "Logica"),
+enum class QuestionCategory(private val es: String, private val en: String, private val fr: String, private val de: String, private val ita: String, private val ja: String) {
+    GENERAL("Cultura general", "General knowledge", "Culture générale", "Allgemeinwissen", "Cultura generale", "一般教養"),
+    GEOGRAPHY("Geografía", "Geography", "Géographie", "Geografie", "Geografia", "地理"),
+    HISTORY("Historia", "History", "Histoire", "Geschichte", "Storia", "歴史"),
+    POLITICS("Política", "Politics", "Politique", "Politik", "Politica", "政治"),
+    GEOPOLITICS("Geopolítica", "Geopolitics", "Géopolitique", "Geopolitik", "Geopolitica", "地政学"),
+    CURRENT("Actualidad", "Current affairs", "Actualité", "Aktuelles", "Attualità", "時事"),
+    SCIENCE("Ciencia", "Science", "Sciences", "Wissenschaft", "Scienza", "科学"),
+    ARTS("Arte y literatura", "Art and literature", "Art et littérature", "Kunst und Literatur", "Arte e letteratura", "芸術と文学"),
+    LANGUAGE("Lengua", "Language", "Langue", "Sprache", "Lingua", "言葉"),
+    SPORTS("Deportes", "Sports", "Sport", "Sport", "Sport", "スポーツ"),
+    TRIVIA("Curiosidades", "Fun facts", "Anecdotes", "Wissenswertes", "Curiosità", "雑学"),
+    MATH("Cálculo", "Math", "Calcul", "Rechnen", "Calcolo", "計算"),
+    LOGIC("Lógica", "Logic", "Logique", "Logik", "Logica", "論理"),
     ;
 
-    val label: String get() = tr(es, en, fr, de, ita)
+    val label: String get() = tr(es, en, fr, de, ita, ja)
 }
 
 /**
@@ -167,6 +167,7 @@ object QuestionGenerator {
                 "$percent\u00A0% de $base =",
                 "$percent\u00A0% von $base =",
                 "$percent% di $base =",
+                "${base} の ${percent}% =",
             ) to base * percent / 100
         }
         5 -> { val n = rnd.nextInt(2, 16); "${n}² =" to n * n }
@@ -194,6 +195,7 @@ object QuestionGenerator {
             "lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche",
             "Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag",
             "lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica",
+            "月曜日|火曜日|水曜日|木曜日|金曜日|土曜日|日曜日",
         ).split('|')
 
     private fun logicQuestion(day: Long, slot: Int, rnd: Random): Question = when (rnd.nextInt(6)) {
@@ -207,6 +209,7 @@ object QuestionGenerator {
     private fun letterSequenceQuestion(rnd: Random): Question {
         val alphabet = tr(
             "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ",
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
             "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
             "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
             "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
@@ -232,6 +235,7 @@ object QuestionGenerator {
                 "Quelle lettre vient ensuite\u00A0?",
                 "Welcher Buchstabe kommt als Nächstes?",
                 "Quale lettera viene dopo?",
+                "次に来る文字はどれ？",
             ) + "\n${letters.take(4).joinToString(", ")}, …",
             answer, distractors, rnd,
         )
@@ -248,6 +252,7 @@ object QuestionGenerator {
             "Si aujourd’hui c’est ${weekDays[today]}, quel jour sera-t-on dans $n jours\u00A0?",
             "Wenn heute ${weekDays[today]} ist, welcher Tag ist in $n Tagen?",
             "Se oggi è ${weekDays[today]}, che giorno sarà tra $n giorni?",
+            "今日が${weekDays[today]}なら、${n} 日後は何曜日？",
         )
         else tr(
             "Si hoy es ${weekDays[today]}, ¿qué día fue hace $n días?",
@@ -255,6 +260,7 @@ object QuestionGenerator {
             "Si aujourd’hui c’est ${weekDays[today]}, quel jour était-ce il y a $n jours\u00A0?",
             "Wenn heute ${weekDays[today]} ist, welcher Tag war vor $n Tagen?",
             "Se oggi è ${weekDays[today]}, che giorno era $n giorni fa?",
+            "今日が${weekDays[today]}なら、${n} 日前は何曜日だった？",
         )
         val others = weekDays.indices.filter { it != answerIndex }.shuffled(rnd).take(3).map { weekDays[it].replaceFirstChar(Char::titlecase) }
         return buildQuestion(QuestionCategory.LOGIC, text, weekDays[answerIndex].replaceFirstChar(Char::titlecase), others, rnd)
@@ -279,6 +285,7 @@ object QuestionGenerator {
                 "Il est ${fmt(startMinutes)}. Quelle heure sera-t-il dans $delta minutes\u00A0?",
                 "Es ist ${fmt(startMinutes)}. Wie spät ist es in $delta Minuten?",
                 "Sono le ${fmt(startMinutes)}. Che ore saranno tra $delta minuti?",
+                "今は ${fmt(startMinutes)} です。${delta} 分後は何時？",
             ),
             answer, distractors, rnd,
         )
@@ -313,6 +320,7 @@ object QuestionGenerator {
                 "Quel nombre continue la suite\u00A0?",
                 "Welche Zahl setzt die Folge fort?",
                 "Quale numero continua la sequenza?",
+                "数列の続きになる数はどれ？",
             ) + "\n$shown, …",
             answer.toString(),
             distractors.map { it.toString() },

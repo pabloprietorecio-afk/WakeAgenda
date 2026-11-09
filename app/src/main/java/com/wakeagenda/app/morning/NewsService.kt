@@ -33,6 +33,7 @@ class NewsService @Inject constructor() {
                 "Choisis ta ville dans «\u00A0Plus\u00A0» pour écouter les actualités de ta région.",
                 "Wähle unter „Mehr“ deine Stadt, um die Nachrichten aus deiner Region zu hören.",
                 "Scegli la tua città in «Altro» per ascoltare le notizie della tua zona.",
+                "地域のニュースを聞くには「その他」で都市を選んでください。",
             ))
         }
         val feeds = feedsFor(countryCode)
@@ -42,6 +43,7 @@ class NewsService @Inject constructor() {
                 "Pour l’instant, je n’ai que des actualités d’Espagne.",
                 "Im Moment habe ich nur Nachrichten aus Spanien.",
                 "Per ora ho solo notizie dalla Spagna.",
+                "今のところ、スペインのニュースしかありません。",
             ))
         val collected = mutableListOf<NewsItem>()
         for (feed in feeds) {
@@ -55,6 +57,7 @@ class NewsService @Inject constructor() {
             "Je n’ai pas pu charger les actualités. Vérifie ta connexion.",
             "Ich konnte die Nachrichten nicht laden. Prüfe deine Verbindung.",
             "Impossibile caricare le notizie. Controlla la connessione.",
+            "ニュースを読み込めませんでした。接続を確認してください。",
         ))
         else NewsResult.Headlines(collected.take(maxItems))
     }
@@ -109,6 +112,12 @@ class NewsService @Inject constructor() {
             NewsFeed("ANSA", "https://www.ansa.it/sito/ansait_rss.xml"),
         )
 
+        /** Titulares en japonés: noticias principales de NHK y portada de Yahoo! Japan (feeds públicos). */
+        private val japanese = listOf(
+            NewsFeed("NHK", "https://www.nhk.or.jp/rss/news/cat0.xml"),
+            NewsFeed("Yahoo!ニュース", "https://news.yahoo.co.jp/rss/topics/top-picks.xml"),
+        )
+
         /**
          * Idioma en que están los titulares: el de la interfaz salvo en inglés, que se lee con voz británica.
          * Con la interfaz en francés, alemán o italiano los titulares son de una fuente en ese idioma, así que la
@@ -127,6 +136,7 @@ class NewsService @Inject constructor() {
             com.wakeagenda.app.i18n.AppLanguage.FR -> french
             com.wakeagenda.app.i18n.AppLanguage.DE -> german
             com.wakeagenda.app.i18n.AppLanguage.IT -> italian
+            com.wakeagenda.app.i18n.AppLanguage.JA -> japanese
             com.wakeagenda.app.i18n.AppLanguage.ES -> if (countryCode.equals("ES", ignoreCase = true)) spain else null
         }
 

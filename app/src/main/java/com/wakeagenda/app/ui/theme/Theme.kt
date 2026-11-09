@@ -19,20 +19,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 /** Preferencia de tema del usuario. */
-enum class ThemeMode(private val es: String, private val en: String, private val fr: String, private val de: String, private val ita: String) {
-    SYSTEM("Automático (del sistema)", "Automatic (system)", "Automatique (système)", "Automatisch (System)", "Automatico (sistema)"),
-    LIGHT("Claro", "Light", "Clair", "Hell", "Chiaro"),
-    DARK("Oscuro", "Dark", "Sombre", "Dunkel", "Scuro"),
-    OCEAN("Océano", "Ocean", "Océan", "Ozean", "Oceano"),
-    FOREST("Bosque", "Forest", "Forêt", "Wald", "Foresta"),
-    SUNSET("Atardecer", "Sunset", "Coucher de soleil", "Sonnenuntergang", "Tramonto"),
-    SAND("Arena", "Sand", "Sable", "Sand", "Sabbia"),
-    MIDNIGHT("Medianoche", "Midnight", "Minuit", "Mitternacht", "Mezzanotte"),
-    GOLD("Dorado", "Gold", "Doré", "Gold", "Oro"),
+enum class ThemeMode(private val es: String, private val en: String, private val fr: String, private val de: String, private val ita: String, private val ja: String) {
+    SYSTEM("Automático (del sistema)", "Automatic (system)", "Automatique (système)", "Automatisch (System)", "Automatico (sistema)", "自動（システム）"),
+    LIGHT("Claro", "Light", "Clair", "Hell", "Chiaro", "ライト"),
+    DARK("Oscuro", "Dark", "Sombre", "Dunkel", "Scuro", "ダーク"),
+    OCEAN("Océano", "Ocean", "Océan", "Ozean", "Oceano", "オーシャン"),
+    FOREST("Bosque", "Forest", "Forêt", "Wald", "Foresta", "フォレスト"),
+    SUNSET("Atardecer", "Sunset", "Coucher de soleil", "Sonnenuntergang", "Tramonto", "サンセット"),
+    SAND("Arena", "Sand", "Sable", "Sand", "Sabbia", "サンド"),
+    MIDNIGHT("Medianoche", "Midnight", "Minuit", "Mitternacht", "Mezzanotte", "ミッドナイト"),
+    GOLD("Dorado", "Gold", "Doré", "Gold", "Oro", "ゴールド"),
     ;
 
     /** Nombre en el idioma activo (se calcula al pedirlo, no al cargar la clase). */
-    val label: String get() = tr(es, en, fr, de, ita)
+    val label: String get() = tr(es, en, fr, de, ita, ja)
 }
 
 /** Paleta de acento del tema elegido. */

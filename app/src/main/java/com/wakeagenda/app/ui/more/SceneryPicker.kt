@@ -61,7 +61,7 @@ fun SceneryPickerDialog(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Landscape, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
                     Text(
-                        tr("Paisaje de fondo", "Background scenery", "Paysage de fond", "Hintergrundlandschaft", "Paesaggio di sfondo"),
+                        tr("Paisaje de fondo", "Background scenery", "Paysage de fond", "Hintergrundlandschaft", "Paesaggio di sfondo", "背景の風景"),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(start = 10.dp),
@@ -74,6 +74,7 @@ fun SceneryPickerDialog(
                         "Par défaut, il est choisi selon « Ma ville ».",
                         "Standardmäßig passend zu „Meine Stadt“.",
                         "Di serie si sceglie da solo, in base a «La mia città».",
+                        "標準では「私の都市」をもとに自動で選ばれます。",
                     ),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -81,9 +82,9 @@ fun SceneryPickerDialog(
                 val auto = detected ?: SceneSpec.DEFAULT
                 SceneryOption(
                     scene = auto,
-                    title = tr("Automático", "Automatic", "Automatique", "Automatisch", "Automatico"),
+                    title = tr("Automático", "Automatic", "Automatique", "Automatisch", "Automatico", "自動"),
                     subtitle = if (detected != null) {
-                        tr("Recomendado · ahora: ", "Recommended · now: ", "Recommandé · actuel : ", "Empfohlen · jetzt: ", "Consigliato · ora: ") + detected.scenery.label
+                        tr("Recomendado · ahora: ", "Recommended · now: ", "Recommandé · actuel : ", "Empfohlen · jetzt: ", "Consigliato · ora: ", "おすすめ · 現在：") + detected.scenery.label
                     } else {
                         tr(
                             "Elige «Mi ciudad» para ajustarlo",
@@ -91,6 +92,7 @@ fun SceneryPickerDialog(
                             "Choisis « Ma ville » pour l’adapter",
                             "Wähle „Meine Stadt“, um es anzupassen",
                             "Scegli «La mia città» per adattarlo",
+                            "「私の都市」を選ぶと最適化されます",
                         )
                     },
                     selected = manual == null,
@@ -114,7 +116,7 @@ fun SceneryPickerDialog(
                     }
                 }
                 BigButton(
-                    text = tr("Cerrar", "Close", "Fermer", "Schließen", "Chiudi"),
+                    text = tr("Cerrar", "Close", "Fermer", "Schließen", "Chiudi", "閉じる"),
                     onClick = onDismiss,
                     style = ButtonStyle.Orange,
                     compact = true,
@@ -158,7 +160,7 @@ private fun SceneryOption(
                         .background(primary),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Rounded.Check, contentDescription = tr("Elegido", "Selected", "Choisi", "Ausgewählt", "Scelto"), tint = Color.White, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Rounded.Check, contentDescription = tr("Elegido", "Selected", "Choisi", "Ausgewählt", "Scelto", "選択中"), tint = Color.White, modifier = Modifier.size(20.dp))
                 }
             }
         }

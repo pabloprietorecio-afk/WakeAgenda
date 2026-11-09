@@ -81,13 +81,13 @@ private val CompactControlHeight = 46.dp
 private val ShadowTint = Color(0x332F5BA8)
 /** Inicial de cada día, de lunes a domingo, en el idioma activo (L M X J V S D · M T W T F S S · L M M J V S D · M D M D F S S · L M M G V S D). */
 private fun dayLetters(): List<String> = listOf(
-    tr("L", "M", "L", "M", "L"),
-    tr("M", "T", "M", "D", "M"),
-    tr("X", "W", "M", "M", "M"),
-    tr("J", "T", "J", "D", "G"),
-    tr("V", "F", "V", "F", "V"),
-    tr("S", "S", "S", "S", "S"),
-    tr("D", "S", "D", "S", "D"),
+    tr("L", "M", "L", "M", "L", "月"),
+    tr("M", "T", "M", "D", "M", "火"),
+    tr("X", "W", "M", "M", "M", "水"),
+    tr("J", "T", "J", "D", "G", "木"),
+    tr("V", "F", "V", "F", "V", "金"),
+    tr("S", "S", "S", "S", "S", "土"),
+    tr("D", "S", "D", "S", "D", "日"),
 )
 
 enum class ButtonStyle { Orange, Blue, Green, Danger, Soft }
@@ -336,6 +336,7 @@ fun WakeLogo(modifier: Modifier = Modifier) {
                     "Réveille-toi · Organise-toi · Vis mieux",
                     "Aufwachen · Organisieren · Besser leben",
                     "Svegliati · Organizzati · Vivi meglio",
+                    "起きる · 整える · よりよく生きる",
                 ),
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

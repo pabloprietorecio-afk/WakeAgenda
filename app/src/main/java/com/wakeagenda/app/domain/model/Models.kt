@@ -3,17 +3,17 @@ package com.wakeagenda.app.domain.model
 import com.wakeagenda.app.i18n.tr
 import java.time.DayOfWeek
 
-enum class RepeatMode(private val es: String, private val en: String, private val fr: String, private val de: String, private val ita: String) {
-    ONCE("Una vez", "Once", "Une fois", "Einmalig", "Una volta"),
-    DAILY("Diaria", "Daily", "Quotidienne", "Täglich", "Giornaliera"),
-    WEEKDAYS("Lun a vie", "Mon to Fri", "Lun à ven", "Mo bis Fr", "Lun a ven"),
-    WEEKENDS("Fines de semana", "Weekends", "Week-ends", "Wochenenden", "Weekend"),
-    CUSTOM("Personalizada", "Custom", "Personnalisée", "Benutzerdefiniert", "Personalizzata"),
+enum class RepeatMode(private val es: String, private val en: String, private val fr: String, private val de: String, private val ita: String, private val ja: String) {
+    ONCE("Una vez", "Once", "Une fois", "Einmalig", "Una volta", "1 回のみ"),
+    DAILY("Diaria", "Daily", "Quotidienne", "Täglich", "Giornaliera", "毎日"),
+    WEEKDAYS("Lun a vie", "Mon to Fri", "Lun à ven", "Mo bis Fr", "Lun a ven", "月〜金"),
+    WEEKENDS("Fines de semana", "Weekends", "Week-ends", "Wochenenden", "Weekend", "週末"),
+    CUSTOM("Personalizada", "Custom", "Personnalisée", "Benutzerdefiniert", "Personalizzata", "カスタム"),
     /** Periódica: cada N días/semanas/meses/años desde una fecha (ver [Alarm.repeatUnit]). */
-    EVERY("Periódica", "Recurring", "Périodique", "Regelmäßig", "Periodica"),
+    EVERY("Periódica", "Recurring", "Périodique", "Regelmäßig", "Periodica", "定期"),
     ;
 
-    val label: String get() = tr(es, en, fr, de, ita)
+    val label: String get() = tr(es, en, fr, de, ita, ja)
 }
 
 /** Bit 0 = lunes ... bit 6 = domingo. */
@@ -58,30 +58,30 @@ data class Alarm(
         }
 }
 
-enum class EventCategory(private val es: String, private val en: String, private val fr: String, private val de: String, private val ita: String) {
-    PERSONAL("Personal", "Personal", "Personnel", "Persönlich", "Personale"),
-    WORK("Trabajo", "Work", "Travail", "Arbeit", "Lavoro"),
-    HEALTH("Salud", "Health", "Santé", "Gesundheit", "Salute"),
-    TRAVEL("Viajes", "Travel", "Voyages", "Reisen", "Viaggi"),
-    STUDIES("Estudios", "Studies", "Études", "Studium", "Studi"),
-    FAMILY("Familia", "Family", "Famille", "Familie", "Famiglia"),
-    BIRTHDAY("Cumpleaños", "Birthday", "Anniversaire", "Geburtstag", "Compleanno"),
-    ANNIVERSARY("Aniversarios", "Anniversaries", "Anniversaires de couple", "Jahrestage", "Anniversari"),
+enum class EventCategory(private val es: String, private val en: String, private val fr: String, private val de: String, private val ita: String, private val ja: String) {
+    PERSONAL("Personal", "Personal", "Personnel", "Persönlich", "Personale", "個人"),
+    WORK("Trabajo", "Work", "Travail", "Arbeit", "Lavoro", "仕事"),
+    HEALTH("Salud", "Health", "Santé", "Gesundheit", "Salute", "健康"),
+    TRAVEL("Viajes", "Travel", "Voyages", "Reisen", "Viaggi", "旅行"),
+    STUDIES("Estudios", "Studies", "Études", "Studium", "Studi", "勉強"),
+    FAMILY("Familia", "Family", "Famille", "Familie", "Famiglia", "家族"),
+    BIRTHDAY("Cumpleaños", "Birthday", "Anniversaire", "Geburtstag", "Compleanno", "誕生日"),
+    ANNIVERSARY("Aniversarios", "Anniversaries", "Anniversaires de couple", "Jahrestage", "Anniversari", "記念日"),
     ;
 
-    val label: String get() = tr(es, en, fr, de, ita)
+    val label: String get() = tr(es, en, fr, de, ita, ja)
 }
 
 /** Cada cuánto se repite un evento. */
-enum class EventRepeat(private val es: String, private val en: String, private val fr: String, private val de: String, private val ita: String) {
-    NONE("No se repite", "Does not repeat", "Ne se répète pas", "Wiederholt sich nicht", "Non si ripete"),
-    DAILY("Cada N días", "Every N days", "Tous les N jours", "Alle N Tage", "Ogni N giorni"),
-    WEEKLY("Cada N semanas", "Every N weeks", "Toutes les N semaines", "Alle N Wochen", "Ogni N settimane"),
-    MONTHLY("Cada N meses", "Every N months", "Tous les N mois", "Alle N Monate", "Ogni N mesi"),
-    YEARLY("Cada N años", "Every N years", "Tous les N ans", "Alle N Jahre", "Ogni N anni"),
+enum class EventRepeat(private val es: String, private val en: String, private val fr: String, private val de: String, private val ita: String, private val ja: String) {
+    NONE("No se repite", "Does not repeat", "Ne se répète pas", "Wiederholt sich nicht", "Non si ripete", "繰り返さない"),
+    DAILY("Cada N días", "Every N days", "Tous les N jours", "Alle N Tage", "Ogni N giorni", "N 日ごと"),
+    WEEKLY("Cada N semanas", "Every N weeks", "Toutes les N semaines", "Alle N Wochen", "Ogni N settimane", "N 週間ごと"),
+    MONTHLY("Cada N meses", "Every N months", "Tous les N mois", "Alle N Monate", "Ogni N mesi", "N か月ごと"),
+    YEARLY("Cada N años", "Every N years", "Tous les N ans", "Alle N Jahre", "Ogni N anni", "N 年ごと"),
     ;
 
-    val label: String get() = tr(es, en, fr, de, ita)
+    val label: String get() = tr(es, en, fr, de, ita, ja)
 }
 
 data class Event(
@@ -189,24 +189,24 @@ val Event.endTimeMillis: Long get() = startMillis + durationMillis
 
 /** Opciones de recordatorio previstas en la especificación. */
 /** Unidad de un aviso personalizado. Un mes son 30 días. */
-enum class ReminderUnit(val minutes: Int, private val es: String, private val en: String, private val fr: String, private val de: String, private val ita: String) {
-    MINUTES(1, "Minutos", "Minutes", "Minutes", "Minuten", "Minuti"),
-    HOURS(60, "Horas", "Hours", "Heures", "Stunden", "Ore"),
-    DAYS(24 * 60, "Días", "Days", "Jours", "Tage", "Giorni"),
-    MONTHS(30 * 24 * 60, "Meses", "Months", "Mois", "Monate", "Mesi"),
+enum class ReminderUnit(val minutes: Int, private val es: String, private val en: String, private val fr: String, private val de: String, private val ita: String, private val ja: String) {
+    MINUTES(1, "Minutos", "Minutes", "Minutes", "Minuten", "Minuti", "分"),
+    HOURS(60, "Horas", "Hours", "Heures", "Stunden", "Ore", "時間"),
+    DAYS(24 * 60, "Días", "Days", "Jours", "Tage", "Giorni", "日"),
+    MONTHS(30 * 24 * 60, "Meses", "Months", "Mois", "Monate", "Mesi", "か月"),
     ;
 
-    val label: String get() = tr(es, en, fr, de, ita)
+    val label: String get() = tr(es, en, fr, de, ita, ja)
 }
 
 object ReminderOptions {
     val presets: List<Pair<Int, String>>
         get() = listOf(
-            5 to tr("5 minutos antes", "5 minutes before", "5 minutes avant", "5 Minuten vorher", "5 minuti prima"),
-            15 to tr("15 minutos antes", "15 minutes before", "15 minutes avant", "15 Minuten vorher", "15 minuti prima"),
-            30 to tr("30 minutos antes", "30 minutes before", "30 minutes avant", "30 Minuten vorher", "30 minuti prima"),
-            60 to tr("1 hora antes", "1 hour before", "1 heure avant", "1 Stunde vorher", "1 ora prima"),
-            1440 to tr("1 día antes", "1 day before", "1 jour avant", "1 Tag vorher", "1 giorno prima"),
+            5 to tr("5 minutos antes", "5 minutes before", "5 minutes avant", "5 Minuten vorher", "5 minuti prima", "5 分前"),
+            15 to tr("15 minutos antes", "15 minutes before", "15 minutes avant", "15 Minuten vorher", "15 minuti prima", "15 分前"),
+            30 to tr("30 minutos antes", "30 minutes before", "30 minutes avant", "30 Minuten vorher", "30 minuti prima", "30 分前"),
+            60 to tr("1 hora antes", "1 hour before", "1 heure avant", "1 Stunde vorher", "1 ora prima", "1 時間前"),
+            1440 to tr("1 día antes", "1 day before", "1 jour avant", "1 Tag vorher", "1 giorno prima", "1 日前"),
         )
 
     /** Minutos de un aviso «[count] [unit] antes» (como máximo un año). */
@@ -221,27 +221,27 @@ object ReminderOptions {
     /** «30 minutos antes», «1 hora antes», «2 h 15 min antes»... */
     fun label(minutes: Int): String {
         presets.firstOrNull { it.first == minutes }?.let { return it.second }
-        if (minutes <= 0) return tr("A la hora del evento", "At the time of the event", "À l’heure de l’événement", "Zum Beginn des Termins", "All’ora dell’evento")
+        if (minutes <= 0) return tr("A la hora del evento", "At the time of the event", "À l’heure de l’événement", "Zum Beginn des Termins", "All’ora dell’evento", "予定の時刻")
         val h = minutes / 60
         val m = minutes % 60
         if (minutes % ReminderUnit.MONTHS.minutes == 0) {
             val n = minutes / ReminderUnit.MONTHS.minutes
-            return if (n == 1) tr("1 mes antes", "1 month before", "1 mois avant", "1 Monat vorher", "1 mese prima")
-            else tr("$n meses antes", "$n months before", "$n mois avant", "$n Monate vorher", "$n mesi prima")
+            return if (n == 1) tr("1 mes antes", "1 month before", "1 mois avant", "1 Monat vorher", "1 mese prima", "1 か月前")
+            else tr("$n meses antes", "$n months before", "$n mois avant", "$n Monate vorher", "$n mesi prima", "${n} か月前")
         }
         if (minutes % ReminderUnit.DAYS.minutes == 0) {
             val n = minutes / ReminderUnit.DAYS.minutes
-            return tr("$n días antes", "$n days before", "$n jours avant", "$n Tage vorher", "$n giorni prima")
+            return tr("$n días antes", "$n days before", "$n jours avant", "$n Tage vorher", "$n giorni prima", "${n} 日前")
         }
         return when {
-            h == 0 -> tr("$m min antes", "$m min before", "$m min avant", "$m Min. vorher", "$m min prima")
-            m == 0 -> tr("$h h antes", "$h h before", "$h h avant", "$h Std. vorher", "$h h prima")
-            else -> tr("$h h $m min antes", "$h h $m min before", "$h h $m min avant", "$h Std. $m Min. vorher", "$h h $m min prima")
+            h == 0 -> tr("$m min antes", "$m min before", "$m min avant", "$m Min. vorher", "$m min prima", "${m} 分前")
+            m == 0 -> tr("$h h antes", "$h h before", "$h h avant", "$h Std. vorher", "$h h prima", "${h} 時間前")
+            else -> tr("$h h $m min antes", "$h h $m min before", "$h h $m min avant", "$h Std. $m Min. vorher", "$h h $m min prima", "${h} 時間 ${m} 分前")
         }
     }
 
     /** Lista legible de avisos, del más lejano al más cercano. */
     fun summary(reminders: List<Int>): String =
-        if (reminders.isEmpty()) tr("Sin aviso", "No reminder", "Pas de rappel", "Keine Erinnerung", "Nessun promemoria")
+        if (reminders.isEmpty()) tr("Sin aviso", "No reminder", "Pas de rappel", "Keine Erinnerung", "Nessun promemoria", "リマインダーなし")
         else reminders.distinct().sortedDescending().joinToString(" · ") { label(it) }
 }

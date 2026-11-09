@@ -207,13 +207,14 @@ class AlarmService : Service() {
         )
         val notification = NotificationCompat.Builder(this, AlarmConstants.CHANNEL_ALARMS_WATCH)
             .setSmallIcon(R.drawable.ic_stat_wakeagenda)
-            .setContentTitle(label.ifBlank { tr("Alarma", "Alarm", "Alarme", "Wecker", "Sveglia") })
+            .setContentTitle(label.ifBlank { tr("Alarma", "Alarm", "Alarme", "Wecker", "Sveglia", "アラーム") })
             .setContentText(tr(
                 "Suena la alarma: responde en el móvil para apagarla",
                 "Your alarm is ringing: answer on your phone to turn it off",
                 "Ton alarme sonne : réponds sur le téléphone pour l’éteindre",
                 "Dein Wecker klingelt: Beantworte die Fragen am Handy, um ihn auszuschalten",
                 "La sveglia suona: rispondi sul telefono per spegnerla",
+                "アラームが鳴っています。スマホで答えて止めてください",
             ))
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -239,13 +240,14 @@ class AlarmService : Service() {
         val overlay = android.provider.Settings.canDrawOverlays(this) && !forceHeadsUp
         return NotificationCompat.Builder(this, if (overlay) AlarmConstants.CHANNEL_ALARMS_QUIET else AlarmConstants.CHANNEL_ALARMS)
             .setSmallIcon(R.drawable.ic_stat_wakeagenda)
-            .setContentTitle(label.ifBlank { tr("Alarma", "Alarm", "Alarme", "Wecker", "Sveglia") })
+            .setContentTitle(label.ifBlank { tr("Alarma", "Alarm", "Alarme", "Wecker", "Sveglia", "アラーム") })
             .setContentText(tr(
                 "Toca para responder y apagarla",
                 "Tap to answer and turn it off",
                 "Touche pour répondre et l’éteindre",
                 "Tippe, um zu antworten und ihn auszuschalten",
                 "Tocca per rispondere e spegnerla",
+                "タップして答え、アラームを止める",
             ))
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(if (overlay) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_MAX)
@@ -262,7 +264,7 @@ class AlarmService : Service() {
             .setFullScreenIntent(fullScreen, true)
             .let { builder ->
                 if (isTimer) builder.addAction(
-                    0, tr("Parar", "Stop", "Arrêter", "Stopp", "Ferma"),
+                    0, tr("Parar", "Stop", "Arrêter", "Stopp", "Ferma", "停止"),
                     PendingIntent.getService(
                         this, 2, Intent(this, AlarmService::class.java).setAction(AlarmConstants.ACTION_STOP),
                         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
@@ -270,7 +272,7 @@ class AlarmService : Service() {
                 ) else builder
             }
             .let { builder ->
-                val title = label.ifBlank { tr("Alarma", "Alarm", "Alarme", "Wecker", "Sveglia") }
+                val title = label.ifBlank { tr("Alarma", "Alarm", "Alarme", "Wecker", "Sveglia", "アラーム") }
                 CustomNotificationViews.apply(
                     builder, this, CustomNotificationViews.Look.ALARM,
                     title = if (isTimer) "⏱️ $title" else "⏰ $title",
@@ -280,26 +282,30 @@ class AlarmService : Service() {
                         "Ton minuteur est terminé",
                         "Dein Timer ist abgelaufen",
                         "Il tuo timer è terminato",
+                        "タイマーが終了しました",
                     ) else tr(
                         "¡Hora de despertar! Responde 3 preguntas",
                         "Time to wake up! Answer 3 questions",
                         "C’est l’heure ! Réponds à 3 questions",
                         "Aufstehen! Beantworte 3 Fragen",
                         "È ora di svegliarsi! Rispondi a 3 domande",
+                        "起きる時間です！3 つの質問に答えてください",
                     ),
-                    pill = if (isTimer) tr("Parar", "Stop", "Arrêter", "Stopp", "Ferma") else tr("Responder", "Answer", "Répondre", "Antworten", "Rispondi"),
+                    pill = if (isTimer) tr("Parar", "Stop", "Arrêter", "Stopp", "Ferma", "停止") else tr("Responder", "Answer", "Répondre", "Antworten", "Rispondi", "答える"),
                     detail = if (isTimer) tr(
                         "Toca para pararlo.",
                         "Tap to stop it.",
                         "Touche pour l’arrêter.",
                         "Tippe, um ihn zu stoppen.",
                         "Tocca per fermarlo.",
+                        "タップして止める。",
                     ) else tr(
                         "La alarma no se apaga con un botón: toca para responder y apagarla.",
                         "The alarm doesn’t turn off with a button: tap to answer and switch it off.",
                         "L’alarme ne s’éteint pas avec un bouton : touche pour répondre et l’éteindre.",
                         "Der Wecker lässt sich nicht per Knopf ausschalten: Tippe, um zu antworten und ihn auszuschalten.",
                         "La sveglia non si spegne con un pulsante: tocca per rispondere e spegnerla.",
+                        "このアラームはボタンでは止まりません。タップして質問に答えると止まります。",
                     ),
                     chronometerBase = startedAtMillis,
                 )
@@ -357,13 +363,14 @@ class AlarmService : Service() {
             this, 0, Intent(this, com.wakeagenda.app.MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val title = tr("Alarma sin apagar", "Alarm not turned off", "Alarme non éteinte", "Wecker nicht ausgeschaltet", "Sveglia non spenta")
+        val title = tr("Alarma sin apagar", "Alarm not turned off", "Alarme non éteinte", "Wecker nicht ausgeschaltet", "Sveglia non spenta", "アラームは止められませんでした")
         val text = tr(
             "Sonó a las $time y se detuvo sola",
             "It rang at $time and stopped by itself",
             "Elle a sonné à $time et s’est arrêtée seule",
             "Er klingelte um $time und hörte von selbst auf",
             "Ha suonato alle $time e si è fermata da sola",
+            "${time} に鳴り、自動で止まりました",
         )
         val notification = NotificationCompat.Builder(this, AlarmConstants.CHANNEL_ALARMS_QUIET)
             .setSmallIcon(R.drawable.ic_stat_wakeagenda)
@@ -385,6 +392,7 @@ class AlarmService : Service() {
                         "Personne n’a répondu aux questions et elle s’est arrêtée à la limite d’insistance. Elle ne sonnera plus avant la prochaine fois.",
                         "Niemand hat die Fragen beantwortet, und er hörte an der Klingelgrenze auf. Er klingelt erst beim nächsten Mal wieder.",
                         "Nessuno ha risposto alle domande e si è fermata al limite di insistenza. Non suonerà più fino alla prossima volta.",
+                        "誰も質問に答えなかったため、鳴動時間の上限で止まりました。次の設定時刻まで鳴りません。",
                     ),
                 )
             }

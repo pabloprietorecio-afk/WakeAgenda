@@ -133,6 +133,7 @@ class PremiumManager @Inject constructor(
                 "Google Play n’est pas disponible pour le moment. Réessaie dans quelques secondes.",
                 "Google Play ist gerade nicht verfügbar. Versuche es in ein paar Sekunden erneut.",
                 "Google Play non è disponibile al momento. Riprova tra qualche secondo.",
+                "現在 Google Play を利用できません。数秒後にもう一度お試しください。",
             ))
             connect()
             return
@@ -151,6 +152,7 @@ class PremiumManager @Inject constructor(
                 "Impossible d’ouvrir le paiement (code ${result.responseCode}).",
                 "Die Zahlung konnte nicht geöffnet werden (Code ${result.responseCode}).",
                 "Impossibile aprire il pagamento (codice ${result.responseCode}).",
+                "支払い画面を開けませんでした（コード ${result.responseCode}）。",
             ))
         }
     }
@@ -172,6 +174,7 @@ class PremiumManager @Inject constructor(
                 "L’achat n’a pas abouti (code ${result.responseCode}).",
                 "Der Kauf wurde nicht abgeschlossen (Code ${result.responseCode}).",
                 "L’acquisto non è stato completato (codice ${result.responseCode}).",
+                "購入は完了しませんでした（コード ${result.responseCode}）。",
             ))
         }
     }

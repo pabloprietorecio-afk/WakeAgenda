@@ -70,6 +70,7 @@ fun WelcomeScreen(
                         "Bienvenue",
                         "Willkommen",
                         "Benvenuto",
+                        "ようこそ",
                     ),
                     style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.onBackground,
@@ -81,12 +82,13 @@ fun WelcomeScreen(
                         "Choisis ta langue et règle l’essentiel. Tu pourras tout modifier plus tard dans « Plus ».",
                         "Wähle deine Sprache und richte das Wichtigste ein. Alles lässt sich später unter „Mehr“ ändern.",
                         "Scegli la lingua e imposta le basi. Potrai cambiare tutto più tardi in «Altro».",
+                        "言語を選び、基本の設定をしましょう。あとで「その他」からすべて変更できます。",
                     ),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
 
-                SectionTitle(tr("Idioma", "Language", "Langue", "Sprache", "Lingua"))
+                SectionTitle(tr("Idioma", "Language", "Langue", "Sprache", "Lingua", "言語"))
                 SoftCard(container = card, contentPadding = 14.dp) {
                     LanguageChoices(
                         selected = language,
@@ -95,14 +97,14 @@ fun WelcomeScreen(
                     )
                 }
 
-                SectionTitle(tr("Ajustes", "Settings", "Réglages", "Einstellungen", "Impostazioni"))
+                SectionTitle(tr("Ajustes", "Settings", "Réglages", "Einstellungen", "Impostazioni", "設定"))
                 SoftCard(container = card, contentPadding = 6.dp) {
                     SettingsRows(viewModel, includeLanguage = false, includeMaps = false, includeScenery = false)
                 }
                 Spacer(Modifier.height(8.dp))
             }
             BigButton(
-                text = tr("Empezar", "Get started", "C’est parti", "Los geht’s", "Inizia"),
+                text = tr("Empezar", "Get started", "C’est parti", "Los geht’s", "Inizia", "はじめる"),
                 onClick = onFinish,
                 modifier = Modifier
                     .fillMaxWidth()

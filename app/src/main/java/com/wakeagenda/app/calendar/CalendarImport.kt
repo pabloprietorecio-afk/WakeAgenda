@@ -187,7 +187,7 @@ object CalendarImport {
     }
 
     fun toEvent(raw: RawInstance, zone: ZoneId): Event = Event(
-        title = raw.title?.trim().orEmpty().ifBlank { tr("(Sin título)", "(No title)", "(Sans titre)", "(Ohne Titel)", "(Senza titolo)") },
+        title = raw.title?.trim().orEmpty().ifBlank { tr("(Sin título)", "(No title)", "(Sans titre)", "(Ohne Titel)", "(Senza titolo)", "（タイトルなし）") },
         category = categoryFor(raw.title.orEmpty()),
         startMillis = startMillis(raw, zone),
         location = raw.location?.trim().orEmpty(),
@@ -329,7 +329,7 @@ object CalendarImport {
             else Instant.ofEpochMilli(it).atZone(zone).toLocalDate().toEpochDay()
         }
         return Event(
-            title = raw.title?.trim().orEmpty().ifBlank { tr("(Sin título)", "(No title)", "(Sans titre)", "(Ohne Titel)", "(Senza titolo)") },
+            title = raw.title?.trim().orEmpty().ifBlank { tr("(Sin título)", "(No title)", "(Sans titre)", "(Ohne Titel)", "(Senza titolo)", "（タイトルなし）") },
             category = categoryFor(raw.title.orEmpty()),
             startMillis = start,
             location = raw.location?.trim().orEmpty(),

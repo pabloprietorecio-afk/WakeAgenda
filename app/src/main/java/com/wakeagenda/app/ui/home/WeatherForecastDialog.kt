@@ -134,6 +134,7 @@ fun WeatherForecastDialog(
                                 "Autorise la localisation ou choisis ta ville dans «\u00A0Plus → Ma ville\u00A0» et je te montrerai la météo.",
                                 "Erlaube den Standortzugriff oder wähle deine Stadt unter „Mehr → Meine Stadt“, dann zeige ich dir die Wettervorhersage.",
                                 "Consenti la posizione o scegli la tua città in «Altro → La mia città» e ti mostrerò le previsioni del tempo.",
+                                "位置情報を許可するか、「その他 → 私の都市」で都市を選ぶと、天気予報を表示します。",
                             ))
                             OtherPlaceButton { picking = true }
                         }
@@ -144,6 +145,7 @@ fun WeatherForecastDialog(
                                 "Impossible de consulter la météo. Vérifie ta connexion et réessaie.",
                                 "Das Wetter konnte nicht abgerufen werden. Prüfe deine Verbindung und versuche es erneut.",
                                 "Impossibile controllare il meteo. Controlla la connessione e riprova.",
+                                "天気を確認できませんでした。接続を確認してもう一度お試しください。",
                             ))
                             OtherPlaceButton { picking = true }
                         }
@@ -158,6 +160,7 @@ fun WeatherForecastDialog(
                             "Retour",
                             "Zurück",
                             "Indietro",
+                            "戻る",
                         ), { picking = false }, Modifier.fillMaxWidth(), ButtonStyle.Soft, compact = true)
                     } else {
                         BigButton(tr(
@@ -166,6 +169,7 @@ fun WeatherForecastDialog(
                             "Fermer",
                             "Schließen",
                             "Chiudi",
+                            "閉じる",
                         ), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
                     }
                 }
@@ -184,6 +188,7 @@ private fun OtherPlaceButton(onClick: () -> Unit) {
                 "Consulter un autre lieu",
                 "Anderen Ort abfragen",
                 "Consulta un altro luogo",
+                "別の場所を調べる",
             ),
             onClick,
             Modifier.fillMaxWidth(),
@@ -232,6 +237,7 @@ private fun PlacePicker(onSearch: suspend (String) -> List<Place>, showMine: Boo
                 "Quel temps fait-il à…\u00A0?",
                 "Wie ist das Wetter in …?",
                 "Che tempo fa a…?",
+                "どこの天気を調べますか？",
             ),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
@@ -239,7 +245,7 @@ private fun PlacePicker(onSearch: suspend (String) -> List<Place>, showMine: Boo
         OutlinedTextField(
             value = text,
             onValueChange = { text = it.take(60) },
-            label = { Text(tr("Ciudad o población", "City or town", "Ville ou village", "Stadt oder Ort", "Città o paese")) },
+            label = { Text(tr("Ciudad o población", "City or town", "Ville ou village", "Stadt oder Ort", "Città o paese", "都市または町")) },
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
             singleLine = true,
             shape = MaterialTheme.shapes.medium,
@@ -254,6 +260,7 @@ private fun PlacePicker(onSearch: suspend (String) -> List<Place>, showMine: Boo
                     "Revenir à ma position",
                     "Zurück zu meinem Standort",
                     "Torna alla mia posizione",
+                    "現在地に戻る",
                 ),
                 { onPick(null) },
                 Modifier.fillMaxWidth(),
@@ -274,6 +281,7 @@ private fun PlacePicker(onSearch: suspend (String) -> List<Place>, showMine: Boo
                     "Je ne trouve pas ce lieu. Essaie un autre nom.",
                     "Diesen Ort finde ich nicht. Versuche einen anderen Namen.",
                     "Non trovo questo luogo. Prova con un altro nome.",
+                    "その場所が見つかりません。別の名前で試してください。",
                 ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -327,7 +335,7 @@ private fun ForecastContent(state: ForecastState.Ready, onPickPlace: () -> Unit)
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             today?.let { WeatherForecastParserAdvice(it, data) }
 
-            SectionTitle(tr("Próximas horas", "Next hours", "Prochaines heures", "Nächste Stunden", "Prossime ore"))
+            SectionTitle(tr("Próximas horas", "Next hours", "Prochaines heures", "Nächste Stunden", "Prossime ore", "この先の時間"))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(data.hours) { h ->
                     Column(
@@ -351,11 +359,11 @@ private fun ForecastContent(state: ForecastState.Ready, onPickPlace: () -> Unit)
             }
 
             if (today != null) {
-                SectionTitle(tr("Hoy en detalle", "Today in detail", "Aujourd’hui en détail", "Heute im Detail", "Oggi nel dettaglio"))
+                SectionTitle(tr("Hoy en detalle", "Today in detail", "Aujourd’hui en détail", "Heute im Detail", "Oggi nel dettaglio", "今日の詳細"))
                 Details(today, data)
             }
 
-            SectionTitle(tr("Próximos días", "Next days", "Jours suivants", "Nächste Tage", "Prossimi giorni"))
+            SectionTitle(tr("Próximos días", "Next days", "Jours suivants", "Nächste Tage", "Prossimi giorni", "この先の日"))
             val weekMin = data.days.minOf { it.minC }
             val weekMax = data.days.maxOf { it.maxC }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -370,12 +378,14 @@ private fun ForecastContent(state: ForecastState.Ready, onPickPlace: () -> Unit)
                     "Données\u00A0: ${data.source}. ",
                     "Daten: ${data.source}. ",
                     "Dati: ${data.source}. ",
+                    "データ：${data.source}。",
                 )) + tr(
                     "Previsión orientativa.",
                     "Approximate forecast.",
                     "Prévisions approximatives.",
                     "Ungefähre Vorhersage.",
                     "Previsioni approssimative.",
+                    "予報は目安です。",
                 ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -424,6 +434,7 @@ private fun Hero(city: String, data: WeekForecast, located: Boolean, chosen: Boo
                 "Changer de lieu",
                 "Ort ändern",
                 "Cambia luogo",
+                "場所を変更",
             )
             Row(
                 Modifier
@@ -444,6 +455,7 @@ private fun Hero(city: String, data: WeekForecast, located: Boolean, chosen: Boo
                             "Ta position",
                             "Dein Standort",
                             "La tua posizione",
+                            "現在地",
                         ),
                         tint = ink.copy(alpha = 0.9f),
                         modifier = Modifier.size(18.dp),
@@ -471,6 +483,7 @@ private fun Hero(city: String, data: WeekForecast, located: Boolean, chosen: Boo
                             "Max ${it.maxC}° · Min ${it.minC}°",
                             "Max ${it.maxC}° · Min ${it.minC}°",
                             "Max ${it.maxC}° · Min ${it.minC}°",
+                            "最高 ${it.maxC}° · 最低 ${it.minC}°",
                         ), style = MaterialTheme.typography.titleMedium, color = ink.copy(alpha = 0.85f))
                     }
                 }
@@ -489,16 +502,17 @@ private fun Hero(city: String, data: WeekForecast, located: Boolean, chosen: Boo
 private fun Details(today: DayForecast, data: WeekForecast) {
     val cur = data.current
     val items = listOf(
-        Triple(Icons.Rounded.Thermostat, tr("Sensación", "Feels like", "Ressenti", "Gefühlt", "Percepita"), "${cur.feelsC}°"),
-        Triple(Icons.Rounded.WaterDrop, tr("Humedad", "Humidity", "Humidité", "Luftfeuchtigkeit", "Umidità"), "${cur.humidity}%"),
-        Triple(Icons.Rounded.Air, tr("Viento", "Wind", "Vent", "Wind", "Vento"), "${cur.windKmh} km/h"),
-        Triple(Icons.Rounded.WbSunny, tr("Índice UV", "UV index", "Indice UV", "UV-Index", "Indice UV"), "${today.uv}"),
+        Triple(Icons.Rounded.Thermostat, tr("Sensación", "Feels like", "Ressenti", "Gefühlt", "Percepita", "体感温度"), "${cur.feelsC}°"),
+        Triple(Icons.Rounded.WaterDrop, tr("Humedad", "Humidity", "Humidité", "Luftfeuchtigkeit", "Umidità", "湿度"), "${cur.humidity}%"),
+        Triple(Icons.Rounded.Air, tr("Viento", "Wind", "Vent", "Wind", "Vento", "風"), "${cur.windKmh} km/h"),
+        Triple(Icons.Rounded.WbSunny, tr("Índice UV", "UV index", "Indice UV", "UV-Index", "Indice UV", "UV 指数"), "${today.uv}"),
         Triple(Icons.Rounded.WbTwilight, tr(
             "Amanece",
             "Sunrise",
             "Lever du soleil",
             "Sonnenaufgang",
             "Alba",
+            "日の出",
         ), today.sunrise?.let { "%02d:%02d".format(it.hour, it.minute) } ?: "—"),
         Triple(Icons.Rounded.NightsStay, tr(
             "Anochece",
@@ -506,6 +520,7 @@ private fun Details(today: DayForecast, data: WeekForecast) {
             "Coucher du soleil",
             "Sonnenuntergang",
             "Tramonto",
+            "日の入り",
         ), today.sunset?.let { "%02d:%02d".format(it.hour, it.minute) } ?: "—"),
     )
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -535,6 +550,7 @@ private fun Details(today: DayForecast, data: WeekForecast) {
                     "Précipitations prévues aujourd’hui\u00A0: ${"%.1f".format(es, today.rainMm)} mm",
                     "Erwarteter Niederschlag heute: ${"%.1f".format(es, today.rainMm)} mm",
                     "Precipitazioni previste oggi: ${"%.1f".format(es, today.rainMm)} mm",
+                    "今日の予想降水量：${"%.1f".format(es, today.rainMm)} mm",
                 ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -546,8 +562,8 @@ private fun Details(today: DayForecast, data: WeekForecast) {
 @Composable
 private fun DayRow(day: DayForecast, index: Int, weekMin: Int, weekMax: Int) {
     val name = when (index) {
-        0 -> tr("Hoy", "Today", "Aujourd’hui", "Heute", "Oggi")
-        1 -> tr("Mañana", "Tomorrow", "Demain", "Morgen", "Domani")
+        0 -> tr("Hoy", "Today", "Aujourd’hui", "Heute", "Oggi", "今日")
+        1 -> tr("Mañana", "Tomorrow", "Demain", "Morgen", "Domani", "明日")
         else -> day.date.dayOfWeek.getDisplayName(TextStyle.FULL, es).replaceFirstChar { it.titlecase(es) }
     }
     Row(

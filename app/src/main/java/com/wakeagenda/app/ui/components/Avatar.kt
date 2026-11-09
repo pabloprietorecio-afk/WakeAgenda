@@ -37,6 +37,7 @@ object AvatarCatalog {
             "Personnes",
             "Personen",
             "Persone",
+            "人物",
         ) to listOf("😀", "😎", "🤓", "🥳", "😇", "🤠", "🧑‍🚀", "🧑‍🍳", "🧑‍🎨", "🧑‍🔬", "🧑‍💻", "🦸", "🧙", "🥷", "👩‍⚕️", "👨‍🚒"),
         tr(
             "Animales",
@@ -44,10 +45,11 @@ object AvatarCatalog {
             "Animaux",
             "Tiere",
             "Animali",
+            "動物",
         ) to listOf("🐶", "🐱", "🐼", "🦊", "🦁", "🐯", "🐸", "🐵", "🐧", "🦉", "🐢", "🐬", "🦄", "🐨", "🐰", "🐻"),
-        tr("Paisajes", "Landscapes", "Paysages", "Landschaften", "Paesaggi") to listOf("🏔️", "🌅", "🌄", "🏝️", "🌋", "🌲", "🌸", "🌊", "🏜️", "🌌", "🌈", "🍂"),
-        tr("Vehículos", "Vehicles", "Véhicules", "Fahrzeuge", "Veicoli") to listOf("🚗", "🏎️", "🚲", "🏍️", "🚀", "✈️", "⛵", "🚁", "🚂", "🛵", "🚜", "🚒"),
-        tr("Deportes", "Sports", "Sports", "Sport", "Sport") to listOf("⚽", "🏀", "🎾", "🏐", "🏈", "⚾", "🏓", "🥊", "⛳", "🏊", "🚴", "🧗"),
+        tr("Paisajes", "Landscapes", "Paysages", "Landschaften", "Paesaggi", "風景") to listOf("🏔️", "🌅", "🌄", "🏝️", "🌋", "🌲", "🌸", "🌊", "🏜️", "🌌", "🌈", "🍂"),
+        tr("Vehículos", "Vehicles", "Véhicules", "Fahrzeuge", "Veicoli", "乗り物") to listOf("🚗", "🏎️", "🚲", "🏍️", "🚀", "✈️", "⛵", "🚁", "🚂", "🛵", "🚜", "🚒"),
+        tr("Deportes", "Sports", "Sports", "Sport", "Sport", "スポーツ") to listOf("⚽", "🏀", "🎾", "🏐", "🏈", "⚾", "🏓", "🥊", "⛳", "🏊", "🚴", "🧗"),
     )
 
     const val EMOJI_PREFIX = "emoji:"
@@ -108,6 +110,7 @@ fun Avatar(
                         "Photo de profil",
                         "Profilbild",
                         "Foto del profilo",
+                        "プロフィール写真",
                     ), contentScale = ContentScale.Crop, modifier = Modifier.size(size))
                 } else {
                     Icon(Icons.Rounded.Person, contentDescription = tr(
@@ -116,6 +119,7 @@ fun Avatar(
                         "Profil",
                         "Profil",
                         "Profilo",
+                        "プロフィール",
                     ), tint = Blue, modifier = Modifier.size(size * 0.58f))
                 }
             }
@@ -127,6 +131,7 @@ fun Avatar(
                 "Profil",
                 "Profil",
                 "Profilo",
+                "プロフィール",
             ), tint = Blue, modifier = Modifier.size(size * 0.58f))
         }
     }

@@ -241,6 +241,7 @@ private fun com.wakeagenda.app.calendar.ExternalEventDraft.toEditState(): EventE
         "Invités : ",
         "Gäste: ",
         "Invitati: ",
+        "招待客：",
     ) + attendees.joinToString(", ")
     val notes = listOf(description, guests).filter { it.isNotBlank() }.joinToString("\n\n")
     return timed.copy(
@@ -438,6 +439,7 @@ class EventEditViewModel @Inject constructor(
             "Pas d’autorisation de localisation. Tu peux saisir le lieu à la main.",
             "Keine Standortberechtigung. Du kannst den Ort manuell eingeben.",
             "Nessun permesso di posizione. Puoi scrivere il luogo a mano.",
+            "位置情報の許可がありません。場所を手入力できます。",
         )) }
     }
 
@@ -454,6 +456,7 @@ class EventEditViewModel @Inject constructor(
                     "Impossible d’obtenir ta position. Active la localisation du téléphone et réessaie.",
                     "Dein Standort konnte nicht ermittelt werden. Schalte die Standortfreigabe deines Handys ein und versuche es erneut.",
                     "Impossibile ottenere la tua posizione. Attiva la posizione del telefono e riprova.",
+                    "現在地を取得できませんでした。スマホの位置情報をオンにしてもう一度お試しください。",
                 )) }
                 return@launch
             }
@@ -477,6 +480,7 @@ class EventEditViewModel @Inject constructor(
                     "Position trouvée, mais le nom du lieu n’a pas pu être déterminé. Saisis-le à la main.",
                     "Standort gefunden, aber der Ortsname konnte nicht ermittelt werden. Gib ihn manuell ein.",
                     "Posizione trovata, ma non è stato possibile determinare il nome del luogo. Scrivilo a mano.",
+                    "現在地は見つかりましたが、地名がわかりませんでした。手入力してください。",
                 )) }
                 return@launch
             }
@@ -567,6 +571,7 @@ class EventEditViewModel @Inject constructor(
                         "Ajoute un lieu pour consulter la météo.",
                         "Füge einen Ort hinzu, um das Wetter zu sehen.",
                         "Aggiungi un luogo per vedere il meteo.",
+                        "場所を追加すると天気を確認できます。",
                     ),
                     weatherSummary = null, weatherAdvice = null, weatherCode = null, weatherTempC = null,
                 )
@@ -595,6 +600,7 @@ class EventEditViewModel @Inject constructor(
                             "Je ne trouve pas «\u00A0${result.query}\u00A0». Saisis la rue et la ville ou choisis une suggestion.",
                             "Ich finde „${result.query}“ nicht. Gib Straße und Ort ein oder wähle einen Vorschlag.",
                             "Non trovo «${result.query}». Scrivi via e città o scegli un suggerimento.",
+                            "「${result.query}」が見つかりません。通りと市区町村を入力するか、候補を選んでください。",
                         ),
                     )
                     WeatherResult.OutOfRange -> st.copy(
@@ -605,6 +611,7 @@ class EventEditViewModel @Inject constructor(
                             "Les prévisions ne sont disponibles que pour les 9 prochains jours.",
                             "Die Vorhersage ist nur für die nächsten 9 Tage verfügbar.",
                             "Le previsioni sono disponibili solo per i prossimi 9 giorni.",
+                            "天気予報は今後 9 日間のみ利用できます。",
                         ),
                     )
                     WeatherResult.NetworkError -> st.copy(
@@ -615,6 +622,7 @@ class EventEditViewModel @Inject constructor(
                             "Impossible de consulter la météo. Réessaie.",
                             "Das Wetter konnte nicht abgerufen werden. Versuche es erneut.",
                             "Impossibile controllare il meteo. Riprova.",
+                            "天気を確認できませんでした。もう一度お試しください。",
                         ),
                     )
                 }
@@ -639,7 +647,7 @@ class EventEditViewModel @Inject constructor(
             saveEvent(
                 Event(
                     id = s.id,
-                    title = s.title.trim().ifBlank { tr("Evento", "Event", "Événement", "Termin", "Evento") },
+                    title = s.title.trim().ifBlank { tr("Evento", "Event", "Événement", "Termin", "Evento", "予定") },
                     startMillis = start,
                     location = s.location.trim(),
                     description = s.description.trim(),
@@ -747,6 +755,7 @@ fun EventEditScreen(
                         "Retour",
                         "Zurück",
                         "Indietro",
+                        "戻る",
                     ), modifier = Modifier.size(30.dp))
                 }
                 Text(
@@ -756,12 +765,14 @@ fun EventEditScreen(
                         "Créer un événement",
                         "Termin erstellen",
                         "Crea evento",
+                        "予定を作成",
                     ) else tr(
                         "Editar evento",
                         "Edit event",
                         "Modifier l’événement",
                         "Termin bearbeiten",
                         "Modifica evento",
+                        "予定を編集",
                     ),
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onBackground,
@@ -785,7 +796,7 @@ fun EventEditScreen(
                         titleField.value = v
                         if (v.text != state.title) setTitle(v.text)
                     },
-                    label = { Text(tr("Título del evento", "Event title", "Titre de l’événement", "Titel des Termins", "Titolo dell’evento")) },
+                    label = { Text(tr("Título del evento", "Event title", "Titre de l’événement", "Titel des Termins", "Titolo dell’evento", "予定のタイトル")) },
                     trailingIcon = {
                         // Al pulsar el micro se borra lo escrito: lo dictado lo sustituye.
                         DictationButton(
@@ -841,7 +852,7 @@ fun EventEditScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 IconBadge(Icons.Rounded.LocationOn, tint = Blue, background = BlueSoft, size = 40.dp)
                                 Spacer(Modifier.width(10.dp))
-                                SectionTitle(tr("Dónde", "Where", "Où", "Wo", "Dove"))
+                                SectionTitle(tr("Dónde", "Where", "Où", "Wo", "Dove", "場所"))
                             }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 // Al tocarlo se abre la ventana de búsqueda arriba (las sugerencias no quedan bajo el teclado).
@@ -866,12 +877,14 @@ fun EventEditScreen(
                                     "Recherche de ta position…",
                                     "Standort wird ermittelt …",
                                     "Ricerca della tua posizione…",
+                                    "現在地を探しています…",
                                 ) else tr(
                                     "Usar mi ubicación (GPS)",
                                     "Use my location (GPS)",
                                     "Utiliser ma position (GPS)",
                                     "Meinen Standort verwenden (GPS)",
                                     "Usa la mia posizione (GPS)",
+                                    "現在地を使う（GPS）",
                                 ),
                                 onClick = { requestCurrentLocation() },
                                 icon = Icons.Rounded.MyLocation,
@@ -892,13 +905,13 @@ fun EventEditScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 IconBadge(Icons.Rounded.Notifications, tint = Amber, background = AmberSoft, size = 40.dp)
                                 Spacer(Modifier.width(10.dp))
-                                SectionTitle(tr("Recordatorio", "Reminder", "Rappel", "Erinnerung", "Promemoria"))
+                                SectionTitle(tr("Recordatorio", "Reminder", "Rappel", "Erinnerung", "Promemoria", "リマインダー"))
                             }
                             // Se pueden marcar varios avisos a la vez (p. ej. 5 minutos antes y 1 día antes).
                             val customValues = state.reminders.filter { m -> ReminderOptions.presets.none { it.first == m } }.sorted()
                             BigMultiChoiceRow(
                                 options = ReminderOptions.presets + customValues.map { it to ReminderOptions.label(it) } +
-                                    (CUSTOM_REMINDER to tr("Personalizado", "Custom", "Personnalisé", "Benutzerdefiniert", "Personalizzato")),
+                                    (CUSTOM_REMINDER to tr("Personalizado", "Custom", "Personnalisé", "Benutzerdefiniert", "Personalizzato", "カスタム")),
                                 selected = state.reminders + (if (state.customReminderOpen) setOf(CUSTOM_REMINDER) else emptySet()),
                                 onToggle = { m ->
                                     viewModel.update {
@@ -931,7 +944,7 @@ fun EventEditScreen(
                                         IconButton(
                                             onClick = { viewModel.update { it.copy(customReminderCount = (it.customReminderCount - 1).coerceAtLeast(1)) } },
                                             enabled = state.customReminderCount > 1,
-                                        ) { Icon(Icons.Rounded.Remove, contentDescription = tr("Menos", "Less", "Moins", "Weniger", "Meno"), tint = Blue) }
+                                        ) { Icon(Icons.Rounded.Remove, contentDescription = tr("Menos", "Less", "Moins", "Weniger", "Meno", "減らす"), tint = Blue) }
                                         Text(
                                             state.customReminderCount.toString(),
                                             style = MaterialTheme.typography.headlineSmall,
@@ -940,7 +953,7 @@ fun EventEditScreen(
                                         IconButton(
                                             onClick = { viewModel.update { it.copy(customReminderCount = (it.customReminderCount + 1).coerceAtMost(99)) } },
                                             enabled = state.customReminderCount < 99,
-                                        ) { Icon(Icons.Rounded.Add, contentDescription = tr("Más", "More", "Plus", "Mehr", "Più"), tint = Blue) }
+                                        ) { Icon(Icons.Rounded.Add, contentDescription = tr("Más", "More", "Plus", "Mehr", "Più", "増やす"), tint = Blue) }
                                     }
                                     Box(Modifier.weight(1f)) {
                                         BigButton(
@@ -963,7 +976,7 @@ fun EventEditScreen(
                                 }
                                 val customMinutes = ReminderOptions.minutesOf(state.customReminderCount, state.customReminderUnit)
                                 BigButton(
-                                    text = tr("Añadir aviso", "Add reminder", "Ajouter le rappel", "Erinnerung hinzufügen", "Aggiungi promemoria") +
+                                    text = tr("Añadir aviso", "Add reminder", "Ajouter le rappel", "Erinnerung hinzufügen", "Aggiungi promemoria", "リマインダーを追加") +
                                         " · " + ReminderOptions.label(customMinutes),
                                     onClick = {
                                         viewModel.update { it.copy(reminders = it.reminders + customMinutes, customReminderCount = 1) }
@@ -991,7 +1004,7 @@ fun EventEditScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 IconBadge(Icons.Rounded.Repeat, tint = Blue, background = BlueSoft, size = 40.dp)
                                 Spacer(Modifier.width(10.dp))
-                                SectionTitle(tr("Repetir", "Repeat", "Répéter", "Wiederholen", "Ripeti"))
+                                SectionTitle(tr("Repetir", "Repeat", "Répéter", "Wiederholen", "Ripeti", "繰り返し"))
                             }
                             Box(Modifier.fillMaxWidth()) {
                                 BigButton(
@@ -1044,8 +1057,8 @@ fun EventEditScreen(
                                     Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 BigButton(
-                                    text = state.repeatUntil?.let { tr("Hasta el ", "Until ", "Jusqu’au ", "Bis ", "Fino al ") + it.format(dateFormatter()) }
-                                        ?: tr("Sin fecha de fin", "No end date", "Sans date de fin", "Kein Enddatum", "Senza data di fine"),
+                                    text = state.repeatUntil?.let { tr("Hasta el ", "Until ", "Jusqu’au ", "Bis ", "Fino al ", "終了日：") + it.format(dateFormatter()) }
+                                        ?: tr("Sin fecha de fin", "No end date", "Sans date de fin", "Kein Enddatum", "Senza data di fine", "終了日なし"),
                                     onClick = { showUntil = true },
                                     icon = Icons.Rounded.Event,
                                     style = ButtonStyle.Soft,
@@ -1059,6 +1072,7 @@ fun EventEditScreen(
                                             "Supprimer la date de fin",
                                             "Enddatum entfernen",
                                             "Rimuovi la data di fine",
+                                            "終了日を削除",
                                         ))
                                     }
                                 }
@@ -1070,6 +1084,7 @@ fun EventEditScreen(
                                             "Les modifications et la suppression s’appliquent à toute la série.",
                                             "Änderungen und Löschen gelten für die gesamte Serie.",
                                             "Le modifiche e l’eliminazione si applicano a tutta la serie.",
+                                            "変更と削除はシリーズ全体に適用されます。",
                                         ),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1092,7 +1107,7 @@ fun EventEditScreen(
 
             if (!state.isNew) {
                 BigButton(
-                    text = tr("Eliminar evento", "Delete event", "Supprimer l’événement", "Termin löschen", "Elimina evento"),
+                    text = tr("Eliminar evento", "Delete event", "Supprimer l’événement", "Termin löschen", "Elimina evento", "予定を削除"),
                     onClick = { if (state.repeat != EventRepeat.NONE) showDeleteChoice = true else viewModel.delete(onClose) },
                     icon = Icons.Rounded.Delete,
                     style = ButtonStyle.Danger,
@@ -1116,7 +1131,7 @@ fun EventEditScreen(
                 .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 12.dp),
         ) {
             BigButton(
-                text = tr("Guardar", "Save", "Enregistrer", "Speichern", "Salva"),
+                text = tr("Guardar", "Save", "Enregistrer", "Speichern", "Salva", "保存"),
                 onClick = {
                     val noReminders = state.reminders.isEmpty()
                     viewModel.save {
@@ -1129,6 +1144,7 @@ fun EventEditScreen(
                                     "Attention : cet événement ne sera pas notifié, faute de rappel. Tu le retrouveras dans ton agenda.",
                                     "Achtung: Für diesen Termin gibt es keine Benachrichtigung, da keine Erinnerung gesetzt ist. Du findest ihn in deiner Agenda.",
                                     "Attenzione: questo evento non verrà notificato perché senza promemoria. Lo vedrai nella tua agenda.",
+                                    "ご注意：リマインダーがないため、この予定は通知されません。アジェンダで確認できます。",
                                 ),
                                 android.widget.Toast.LENGTH_LONG,
                             ).show()
@@ -1184,9 +1200,9 @@ fun EventEditScreen(
                         viewModel.update { it.copy(repeatUntil = if (picked.isBefore(it.date)) it.date else picked) }
                     }
                     showUntil = false
-                }) { Text(tr("Aceptar", "OK", "OK", "OK", "OK")) }
+                }) { Text(tr("Aceptar", "OK", "OK", "OK", "OK", "OK")) }
             },
-            dismissButton = { TextButton(onClick = { showUntil = false }) { Text(tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla")) } },
+            dismissButton = { TextButton(onClick = { showUntil = false }) { Text(tr("Cancelar", "Cancel", "Annuler", "Abbrechen", "Annulla", "キャンセル")) } },
         ) { DatePicker(state = pickerState) }
     }
 
@@ -1253,12 +1269,14 @@ private fun WeatherCardContent(state: EventEditState, scene: SceneColors?) {
                         "Mise à jour…",
                         "Wird aktualisiert …",
                         "Aggiornamento…",
+                        "更新中…",
                     ) else tr(
                         "Tiempo previsto",
                         "Forecast",
                         "Prévisions",
                         "Vorhersage",
                         "Previsioni",
+                        "天気予報",
                     ),
                     style = MaterialTheme.typography.labelLarge,
                     color = soft,
@@ -1270,9 +1288,9 @@ private fun WeatherCardContent(state: EventEditState, scene: SceneColors?) {
                 Text(sky, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = ink)
                 // Tres datos siempre en las mismas columnas.
                 Row(Modifier.fillMaxWidth()) {
-                    WeatherStat(tr("Máx", "Max", "Max", "Max", "Max"), "$max°", ink, soft, Modifier.weight(1f))
-                    WeatherStat(tr("Mín", "Min", "Min", "Min", "Min"), "$min°", ink, soft, Modifier.weight(1f))
-                    WeatherStat(tr("Lluvia", "Rain", "Pluie", "Regen", "Pioggia"), "$rain%", ink, soft, Modifier.weight(1f))
+                    WeatherStat(tr("Máx", "Max", "Max", "Max", "Max", "最高"), "$max°", ink, soft, Modifier.weight(1f))
+                    WeatherStat(tr("Mín", "Min", "Min", "Min", "Min", "最低"), "$min°", ink, soft, Modifier.weight(1f))
+                    WeatherStat(tr("Lluvia", "Rain", "Pluie", "Regen", "Pioggia", "降水"), "$rain%", ink, soft, Modifier.weight(1f))
                 }
             } else {
                 when {
@@ -1284,6 +1302,7 @@ private fun WeatherCardContent(state: EventEditState, scene: SceneColors?) {
                         "Indique un lieu et une date pour voir les prévisions.",
                         "Gib einen Ort und ein Datum ein, um die Vorhersage zu sehen.",
                         "Inserisci un luogo e una data per vedere le previsioni.",
+                        "場所と日付を入力すると天気予報が表示されます。",
                     ), style = MaterialTheme.typography.bodyMedium, color = soft)
                 }
             }
@@ -1316,6 +1335,7 @@ private fun CalendarPickCard(pick: CalendarPickState, onToggle: (Long) -> Unit, 
                     "Enregistrer aussi dans ton calendrier",
                     "Auch in deinem Kalender speichern",
                     "Salva anche nel tuo calendario",
+                    "カレンダーにも保存する",
                 ))
             }
             when {
@@ -1327,6 +1347,7 @@ private fun CalendarPickCard(pick: CalendarPickState, onToggle: (Long) -> Unit, 
                             "Pour copier l’événement dans Google Agenda ou un autre calendrier de ton téléphone, et voir les modifications que tu y fais, j’ai besoin de l’autorisation de lire et d’écrire dans ton calendrier. Si la demande n’apparaît pas, active-la dans Réglages → Applications → WakeAgenda → Autorisations de ton téléphone.",
                             "Um den Termin in Google Kalender oder einen anderen Kalender auf deinem Handy zu kopieren und die Änderungen dort zu sehen, brauche ich die Berechtigung, deinen Kalender zu lesen und zu schreiben. Wenn die Abfrage nicht erscheint, aktiviere sie in den Handy-Einstellungen unter Apps → WakeAgenda → Berechtigungen.",
                             "Per copiare l’evento in Google Calendar o in un altro calendario del telefono, e vedere le modifiche che fai lì, ho bisogno del permesso di leggere e scrivere il tuo calendario. Se la richiesta non compare, attivalo in Impostazioni → App → WakeAgenda → Autorizzazioni del telefono.",
+                            "予定を Google カレンダーやスマホの他のカレンダーにコピーし、そこでの変更も反映するには、カレンダーの読み書きの許可が必要です。確認画面が表示されない場合は、スマホの「設定」→「アプリ」→「WakeAgenda」→「権限」でオンにしてください。",
                         ),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1337,6 +1358,7 @@ private fun CalendarPickCard(pick: CalendarPickState, onToggle: (Long) -> Unit, 
                         "Autoriser l’accès au calendrier",
                         "Kalenderzugriff erlauben",
                         "Consenti l’accesso al calendario",
+                        "カレンダーへのアクセスを許可",
                     ), onRequestPermission, Modifier.fillMaxWidth(), ButtonStyle.Soft, Icons.Rounded.Event)
                 }
                 !pick.loaded -> Text(
@@ -1346,6 +1368,7 @@ private fun CalendarPickCard(pick: CalendarPickState, onToggle: (Long) -> Unit, 
                         "Je n’ai pas pu lire les calendriers du téléphone. L’événement sera enregistré uniquement dans WakeAgenda.",
                         "Ich konnte die Kalender des Handys nicht lesen. Der Termin wird nur in WakeAgenda gespeichert.",
                         "Non è stato possibile leggere i calendari del telefono. L’evento verrà salvato solo in WakeAgenda.",
+                        "スマホのカレンダーを読み込めませんでした。予定は WakeAgenda にのみ保存されます。",
                     ),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.error,
@@ -1357,6 +1380,7 @@ private fun CalendarPickCard(pick: CalendarPickState, onToggle: (Long) -> Unit, 
                         "Aucun calendrier du téléphone n’est modifiable.",
                         "Es gibt keine Handy-Kalender, in die du schreiben kannst.",
                         "Non ci sono calendari del telefono in cui si possa scrivere.",
+                        "書き込みできるスマホのカレンダーがありません。",
                     ),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1369,6 +1393,7 @@ private fun CalendarPickCard(pick: CalendarPickState, onToggle: (Long) -> Unit, 
                             "Il sera copié dans les calendriers cochés, et les modifications faites d’un côté apparaîtront de l’autre.",
                             "Er wird in die markierten Kalender kopiert, und Änderungen an einer Stelle erscheinen auch an der anderen.",
                             "Verrà copiato nei calendari selezionati e le modifiche fatte in un posto compariranno anche nell’altro.",
+                            "チェックしたカレンダーにコピーされ、どちらで変更しても両方に反映されます。",
                         ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1390,6 +1415,7 @@ private fun CalendarPickCard(pick: CalendarPickState, onToggle: (Long) -> Unit, 
                                         "Non synchronisé sur le téléphone\u00A0: il n’atteindra le cloud que lorsque tu l’activeras dans les réglages du compte",
                                         "Nicht auf dem Handy synchronisiert: Er gelangt erst in die Cloud, wenn du es in den Kontoeinstellungen aktivierst",
                                         "Non sincronizzato sul telefono: non arriverà nel cloud finché non lo attivi nelle impostazioni dell’account",
+                                        "スマホで同期されていません。アカウント設定でオンにするまでクラウドには届きません",
                                     ),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.error,
@@ -1426,7 +1452,7 @@ private fun DescriptionField(text: String, auto: Boolean, onChange: (String) -> 
             field.value = v
             if (v.text != text) onChange(v.text)
         },
-        label = { Text(tr("Descripción", "Description", "Description", "Beschreibung", "Descrizione")) },
+        label = { Text(tr("Descripción", "Description", "Description", "Beschreibung", "Descrizione", "説明")) },
         trailingIcon = {
             // Al pulsar el micro se borra lo escrito: lo dictado lo sustituye.
             DictationButton(
@@ -1461,7 +1487,7 @@ private fun AlarmReminderRow(checked: Boolean, onChange: (Boolean) -> Unit) {
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                tr("Recordatorio con alarma", "Reminder with alarm", "Rappel avec alarme", "Erinnerung mit Wecker", "Promemoria con sveglia"),
+                tr("Recordatorio con alarma", "Reminder with alarm", "Rappel avec alarme", "Erinnerung mit Wecker", "Promemoria con sveglia", "アラーム付きリマインダー"),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -1472,6 +1498,7 @@ private fun AlarmReminderRow(checked: Boolean, onChange: (Boolean) -> Unit) {
                     "Sonne comme une alarme, sans le résumé final météo et actualités.",
                     "Klingelt wie ein Wecker, ohne die abschließende Wetter- und Nachrichtenübersicht.",
                     "Suona come una sveglia, senza il riepilogo finale di meteo e notizie.",
+                    "アラームのように鳴ります（最後の天気とニュースのまとめはありません）。",
                 ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1503,6 +1530,7 @@ private fun ForeignZoneNote(state: EventEditState) {
             "Heures dans le fuseau de ton téléphone ($here). À $place : $local",
             "Zeiten in der Zone deines Handys ($here). In $place: $local",
             "Orari nel fuso del telefono ($here). A $place: $local",
+            "時刻はスマホのタイムゾーン（${here}）です。${place} では ${local}",
         ),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -128,6 +128,7 @@ class ExternalEventActivity : ComponentActivity() {
                         "Cet événement n’est pas dans WakeAgenda. Ouvre-le dans le calendrier où il a été créé.",
                         "Dieser Termin ist nicht in WakeAgenda. Öffne ihn im Kalender, in dem er erstellt wurde.",
                         "Questo evento non è in WakeAgenda. Aprilo nel calendario in cui è stato creato.",
+                        "この予定は WakeAgenda にありません。作成したカレンダーで開いてください。",
                     ),
                     Toast.LENGTH_LONG,
                 ).show()
@@ -164,6 +165,7 @@ class ExternalEventActivity : ComponentActivity() {
                                         "Enregistré dans WakeAgenda",
                                         "In WakeAgenda gespeichert",
                                         "Salvato in WakeAgenda",
+                                        "WakeAgenda に保存しました",
                                     ),
                                     Toast.LENGTH_SHORT,
                                 ).show()
@@ -272,8 +274,8 @@ private fun ExternalSourceCard(source: SourceApp?, draft: ExternalEventDraft?, e
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        if (label != null) tr("Desde $label", "From $label", "Depuis $label", "Von $label", "Da $label")
-                        else tr("Desde otra app", "From another app", "Depuis une autre app", "Von einer anderen App", "Da un’altra app"),
+                        if (label != null) tr("Desde $label", "From $label", "Depuis $label", "Von $label", "Da $label", "${label} から")
+                        else tr("Desde otra app", "From another app", "Depuis une autre app", "Von einer anderen App", "Da un’altra app", "別のアプリから"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -285,12 +287,14 @@ private fun ExternalSourceCard(source: SourceApp?, draft: ExternalEventDraft?, e
                             "Cet événement est déjà dans ton agenda : vérifie les modifications et appuie sur « Enregistrer l’événement ».",
                             "Dieser Termin ist schon in deiner Agenda: Prüfe die Änderungen und tippe auf „Termin speichern“.",
                             "Questo evento è già nella tua agenda: controlla le modifiche e tocca «Salva evento».",
+                            "この予定はすでにアジェンダにあります。変更内容を確認して「予定を保存」をタップしてください。",
                         ) else tr(
                             "Revisa los datos y pulsa «Guardar evento».",
                             "Check the details and tap “Save event”.",
                             "Vérifie les informations et appuie sur « Enregistrer l’événement ».",
                             "Prüfe die Angaben und tippe auf „Termin speichern“.",
                             "Controlla i dati e tocca «Salva evento».",
+                            "内容を確認して「予定を保存」をタップしてください。",
                         ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -304,6 +308,7 @@ private fun ExternalSourceCard(source: SourceApp?, draft: ExternalEventDraft?, e
                     "C’était un événement d’une journée entière : il est placé à 9 h, comme ceux que tu importes du calendrier.",
                     "Es war ein ganztägiger Termin: Er wird auf 9:00 Uhr gelegt, wie die aus dem Kalender importierten.",
                     "Era un evento di tutto il giorno: viene messo alle 9:00, come quelli che importi dal calendario.",
+                    "終日の予定でした。カレンダーから取り込んだ予定と同じく 9:00 に配置しています。",
                 ))
             }
             if (!editing && draft?.repeatDropped == true) {
@@ -313,6 +318,7 @@ private fun ExternalSourceCard(source: SourceApp?, draft: ExternalEventDraft?, e
                     "La répétition demandée par l’app n’existe pas dans WakeAgenda : il sera enregistré sans répétition. Tu peux en choisir une autre plus bas.",
                     "Die von der App gewünschte Wiederholung gibt es in WakeAgenda nicht: Er wird ohne Wiederholung gespeichert. Weiter unten kannst du eine andere wählen.",
                     "La ripetizione richiesta dall’app non è disponibile in WakeAgenda: verrà salvato senza ripetizione. Puoi sceglierne un’altra più in basso.",
+                    "アプリが指定した繰り返しは WakeAgenda では使えないため、繰り返しなしで保存されます。下で別の繰り返しを選べます。",
                 ))
             }
         }
