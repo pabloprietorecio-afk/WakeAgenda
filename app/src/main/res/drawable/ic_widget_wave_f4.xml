@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fotograma 5 de 8 de la onda animada del widget (trazo blanco; el layout le da el color). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="24dp" android:viewportWidth="48" android:viewportHeight="24">
+    <path android:pathData="M2,9.00 L4,6.80 L6,6.00 L8,6.80 L10,9.00 L12,12.00 L14,15.00 L16,17.20 L18,18.00 L20,17.20 L22,15.00 L24,12.00 L26,9.00 L28,6.80 L30,6.00 L32,6.80 L34,9.00 L36,12.00 L38,15.00 L40,17.20 L42,18.00 L44,17.20 L46,15.00" android:strokeColor="#FFFFFFFF" android:strokeWidth="2.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" />
+</vector>

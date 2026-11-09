@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Onda que ondula en el widget: un ViewFlipper pasa solo los ocho fotogramas (los widgets no admiten otras animaciones). -->
+<ViewFlipper xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="48dp"
+    android:layout_height="24dp"
+    android:autoStart="true"
+    android:flipInterval="130">
+    <ImageView android:layout_width="48dp" android:layout_height="24dp" android:src="@drawable/ic_widget_wave_f0" android:tint="@color/widget_preview_green_text" android:importantForAccessibility="no" />
+    <ImageView android:layout_width="48dp" android:layout_height="24dp" android:src="@drawable/ic_widget_wave_f1" android:tint="@color/widget_preview_green_text" android:importantForAccessibility="no" />
+    <ImageView android:layout_width="48dp" android:layout_height="24dp" android:src="@drawable/ic_widget_wave_f2" android:tint="@color/widget_preview_green_text" android:importantForAccessibility="no" />
+    <ImageView android:layout_width="48dp" android:layout_height="24dp" android:src="@drawable/ic_widget_wave_f3" android:tint="@color/widget_preview_green_text" android:importantForAccessibility="no" />
+    <ImageView android:layout_width="48dp" android:layout_height="24dp" android:src="@drawable/ic_widget_wave_f4" android:tint="@color/widget_preview_green_text" android:importantForAccessibility="no" />
+    <ImageView android:layout_width="48dp" android:layout_height="24dp" android:src="@drawable/ic_widget_wave_f5" android:tint="@color/widget_preview_green_text" android:importantForAccessibility="no" />
+    <ImageView android:layout_width="48dp" android:layout_height="24dp" android:src="@drawable/ic_widget_wave_f6" android:tint="@color/widget_preview_green_text" android:importantForAccessibility="no" />
+    <ImageView android:layout_width="48dp" android:layout_height="24dp" android:src="@drawable/ic_widget_wave_f7" android:tint="@color/widget_preview_green_text" android:importantForAccessibility="no" />
+</ViewFlipper>
