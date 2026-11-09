@@ -98,6 +98,9 @@ android {
 
     kotlinOptions {
         jvmTarget = "17"
+        // play-services-ads 25.x (y los adaptadores de mediación) traen módulos internos compilados con un Kotlin más
+        // nuevo que el del proyecto. Su API pública es Java, así que no se usan esos metadatos: se omite la comprobación.
+        freeCompilerArgs += listOf("-Xskip-metadata-version-check")
     }
 
     buildFeatures {
