@@ -131,10 +131,23 @@ class RadioPlayer @Inject constructor(
                 }
             })
             player = p
-            sessionPlayer = LivePlayer(p, onStop = { stop() }, canSkip = ::canSkip, onSkip = ::skip, onSelect = ::playFromCar)
+            sessionPlayer = LivePlayer(
+                p,
+                onStop = { stop() },
+                canSkip = ::canSkip,
+                onSkip = ::skip,
+                onSelect = ::playFromCar,
+                onResume = ::resumeFromCar,
+            )
         }
 
     private var last: RadioStation? = null
+
+    /**
+     * Emisora ofrecida sin sonar (ver [idleSessionPlayer]): la del coche al conectarlo, con la app recién abierta. No
+     * es [last], que es la que ha sonado de verdad y la que la app vuelve a poner con su botón de reiniciar.
+     */
+    private var cued: RadioStation? = null
 
     // --- Apagado automático (temporizador para dormir) ---
     private val _sleepAt = MutableStateFlow(0L)
@@ -216,27 +229,83 @@ class RadioPlayer @Inject constructor(
     /** Favoritas que se pueden poner, en el orden de la lista (también las ve el coche). */
     fun favoriteStations(): List<RadioStation> = favoriteQueue()
 
+    /** La última emisora que sonó (también tras cerrar la app, si se encuentra por su nombre), o null. */
+    fun lastStation(): RadioStation? = last ?: prefs.lastRadio?.let(::findStation)
+
     /**
      * El reproductor que ve el sistema aunque no suene nada: el coche (Android Auto) necesita una sesión para explorar
      * las emisoras antes de poner ninguna. Sin emisión, el sistema no muestra aviso.
+     *
+     * Si no tiene ninguna emisión (ni siquiera una parada), deja [offer] puesta sin sonar: así la tarjeta del coche
+     * muestra su nombre y la carátula en vez de unas barras grises, y ▶ la pone (ver [resumeFromCar]).
      */
-    fun idleSessionPlayer(): Player {
-        exo()
+    fun idleSessionPlayer(offer: RadioStation? = null): Player {
+        val p = exo()
+        if (offer != null && p.mediaItemCount == 0 && job?.isActive != true) cue(p, offer)
         return checkNotNull(sessionPlayer)
+    }
+
+    private fun cue(p: ExoPlayer, station: RadioStation) {
+        cued = station
+        p.setMediaItem(cueItem(station))
+        if (artworkPng != null) return
+        scope.launch {
+            artworkPng = runCatching { withContext(Dispatchers.Default) { artwork.png(tv = false) } }.getOrNull()
+            // Solo si sigue ofrecida (nadie ha puesto otra entretanto): se cambian los datos, no se sintoniza nada.
+            val item = p.currentMediaItem
+            if (artworkPng != null && cued === station && item != null && isCue(item)) {
+                runCatching { p.replaceMediaItem(p.currentMediaItemIndex, cueItem(station)) }
+            }
+        }
+    }
+
+    /**
+     * Elemento de una emisora ofrecida: nombre (con su edición local) y carátula, y una dirección propia que nunca se
+     * llega a cargar (▶ la sintoniza de verdad; ver [LivePlayer]). ExoPlayer exige una dirección para aceptarlo.
+     */
+    private fun cueItem(station: RadioStation): MediaItem {
+        val name = RadioEditions.resolve(station, RadioEditions.chosen(context, station)).name
+        return MediaItem.Builder()
+            .setMediaId(RadioLibrary.stationId(station))
+            .setUri(Uri.parse("$CUE_SCHEME:" + Uri.encode(station.name)))
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setTitle(name)
+                    .setArtist("Radio · WakeAgenda")
+                    .apply { artworkPng?.let { setArtworkData(it, MediaMetadata.PICTURE_TYPE_FRONT_COVER) } }
+                    .build(),
+            )
+            .build()
+    }
+
+    private fun isCue(item: MediaItem): Boolean = item.localConfiguration?.uri?.scheme == CUE_SCHEME
+
+    /**
+     * ▶ con la radio parada (desde el coche, el aviso o unos auriculares): vuelve a sintonizar la última emisora, o la
+     * ofrecida. Si ya se está buscando una emisión, no se empieza otra (el sistema pide «preparar» y «reproducir»
+     * seguidos). false si no hay ninguna que poner.
+     */
+    private fun resumeFromCar(): Boolean {
+        if (job?.isActive == true) return true
+        val station = last ?: cued ?: return false
+        play(station)
+        return true
     }
 
     /** Elección de una emisora desde el coche: [mediaId] es el de [RadioLibrary.stationId]. */
     private fun playFromCar(mediaId: String) {
         val name = RadioLibrary.stationName(mediaId) ?: return
+        // El sistema puede repetir la elección mientras se busca la emisión: no se vuelve a empezar.
+        if (job?.isActive == true && last?.name == name) return
         findStation(name)?.let { play(it) }
     }
 
-    private fun canSkip(): Boolean = RadioQueue.canStep(favoriteQueue().map { it.name }, last?.name)
+    private fun canSkip(): Boolean = RadioQueue.canStep(favoriteQueue().map { it.name }, (last ?: cued)?.name)
 
     /** Pasa a la favorita anterior (-1) o siguiente (+1). */
     private fun skip(step: Int) {
         val queue = favoriteQueue()
-        val name = RadioQueue.step(queue.map { it.name }, last?.name, step) ?: return
+        val name = RadioQueue.step(queue.map { it.name }, (last ?: cued)?.name, step) ?: return
         queue.firstOrNull { it.name == name }?.let { play(it) }
     }
 
@@ -244,7 +313,9 @@ class RadioPlayer @Inject constructor(
         // Si para esta emisora se eligió una edición local (SER Córdoba, COPE Sevilla…), suena esa.
         val station = RadioEditions.resolve(base, RadioEditions.chosen(context, base))
         last = base
+        cued = null
         known[base.name] = base
+        prefs.setLastRadio(base.name)
         lastName = station.name
         job?.cancel()
         player?.stop()
@@ -322,6 +393,7 @@ class RadioPlayer @Inject constructor(
     private fun refreshMetadata() {
         val p = player ?: return
         val item = p.currentMediaItem ?: return
+        if (isCue(item)) return
         runCatching { p.replaceMediaItem(p.currentMediaItemIndex, item.buildUpon().setMediaMetadata(metadata()).build()) }
     }
 
@@ -402,6 +474,9 @@ class RadioPlayer @Inject constructor(
     }
 
     private companion object {
+        /** Dirección de una emisora ofrecida en el coche, que no se carga nunca (ver [cueItem]). */
+        const val CUE_SCHEME = "wakeagenda-cue"
+
         val SERVERS = listOf(
             "https://de1.api.radio-browser.info",
             "https://nl1.api.radio-browser.info",

@@ -44,6 +44,10 @@ object PlaybackHub {
  *
  * [onSelect] (solo la radio): el coche (Android Auto) elige una emisora poniendo un elemento multimedia sin dirección;
  * en vez de pasárselo al reproductor, se avisa con su identificador y la radio busca la emisión.
+ *
+ * [onResume] (solo la radio): ▶ con la emisión parada (en el coche, la tarjeta con la última emisora). En vez de
+ * preparar la dirección que quedó (puede ser una ya caducada o solo la emisora ofrecida, sin dirección), la radio
+ * vuelve a sintonizarla como al elegirla en la lista. Devuelve false si no hay nada que reanudar.
  */
 class LivePlayer(
     player: Player,
@@ -51,7 +55,11 @@ class LivePlayer(
     private val canSkip: () -> Boolean = { false },
     private val onSkip: (Int) -> Unit = {},
     private val onSelect: ((String) -> Unit)? = null,
+    private val onResume: (() -> Boolean)? = null,
 ) : ForwardingPlayer(player) {
+    /** Parada (o sin emisión todavía) y la radio se encarga de volver a sintonizar. */
+    private fun resumed(): Boolean = playbackState == Player.STATE_IDLE && onResume?.invoke() == true
+
     private fun select(items: List<MediaItem>): Boolean {
         val handler = onSelect ?: return false
         items.firstOrNull()?.let { handler(it.mediaId) }
@@ -111,7 +119,14 @@ class LivePlayer(
 
     override fun isCommandAvailable(command: Int): Boolean = availableCommands.contains(command)
 
+    // El sistema (y el coche) llaman a prepare() y después a play() al pulsar ▶ con la emisión parada.
+    override fun prepare() {
+        if (resumed()) return
+        super.prepare()
+    }
+
     override fun play() {
+        if (resumed()) return
         if (!playWhenReady && playbackState != Player.STATE_IDLE) seekToDefaultPosition()
         if (playbackState == Player.STATE_IDLE && mediaItemCount > 0) prepare()
         super.play()

@@ -31,4 +31,28 @@ object RadioLibrary {
 
     /** Las internacionales y las de otros países del directorio son Premium; las demás, gratis. */
     fun isAllowed(station: RadioStation, premium: Boolean): Boolean = premium || station.country != INTERNATIONAL
+
+    /**
+     * Emisora que el coche ofrece sin elegir (tarjeta de la derecha y botón ▶ sin nada puesto): la última que sonó,
+     * si no la primera favorita y si no la primera de tu país. Siempre una permitida; null si no hay ninguna.
+     */
+    fun resumeStation(
+        last: RadioStation?,
+        favorites: List<RadioStation>,
+        country: List<RadioStation>,
+        premium: Boolean,
+    ): RadioStation? = (listOfNotNull(last) + favorites + country).firstOrNull { isAllowed(it, premium) }
+
+    /**
+     * Carpetas de la raíz (pestañas en el coche). «Favoritas» solo si hay alguna, para no abrir una pestaña vacía;
+     * si no quedara ninguna carpeta, se deja igualmente para que el coche no muestre una pantalla vacía.
+     */
+    fun rootFolders(hasFavorites: Boolean, hasCountry: Boolean, premium: Boolean): List<String> {
+        val folders = buildList {
+            if (hasFavorites) add(FAVORITES_ID)
+            if (hasCountry) add(COUNTRY_ID)
+            if (premium) add(INTERNATIONAL_ID)
+        }
+        return folders.ifEmpty { listOf(FAVORITES_ID) }
+    }
 }

@@ -39,6 +39,34 @@ class RadioLibraryTest {
         assertEquals(items, RadioLibrary.page(items, 0, 0))
     }
 
+    private val cope = RadioStation("COPE", "Información", "https://cope.es/")
+    private val los40 = RadioStation("LOS40", "Música", "https://los40.com/")
+
+    @Test
+    fun resumeOffersLastThenFavoriteThenCountry() {
+        assertEquals(ser, RadioLibrary.resumeStation(ser, listOf(cope), listOf(los40), premium = false))
+        assertEquals(cope, RadioLibrary.resumeStation(null, listOf(cope), listOf(los40), premium = false))
+        assertEquals(los40, RadioLibrary.resumeStation(null, emptyList(), listOf(los40), premium = false))
+        assertNull(RadioLibrary.resumeStation(null, emptyList(), emptyList(), premium = false))
+    }
+
+    @Test
+    fun resumeSkipsPremiumStationsWithoutPremium() {
+        assertEquals(cope, RadioLibrary.resumeStation(intl, listOf(cope), emptyList(), premium = false))
+        assertEquals(intl, RadioLibrary.resumeStation(intl, listOf(cope), emptyList(), premium = true))
+        assertNull(RadioLibrary.resumeStation(intl, listOf(intl), emptyList(), premium = false))
+    }
+
+    @Test
+    fun rootHidesEmptyFavoritesButNeverEndsEmpty() {
+        assertEquals(
+            listOf(RadioLibrary.FAVORITES_ID, RadioLibrary.COUNTRY_ID, RadioLibrary.INTERNATIONAL_ID),
+            RadioLibrary.rootFolders(hasFavorites = true, hasCountry = true, premium = true),
+        )
+        assertEquals(listOf(RadioLibrary.COUNTRY_ID), RadioLibrary.rootFolders(hasFavorites = false, hasCountry = true, premium = false))
+        assertEquals(listOf(RadioLibrary.FAVORITES_ID), RadioLibrary.rootFolders(hasFavorites = false, hasCountry = false, premium = false))
+    }
+
     @Test
     fun internationalStationsNeedPremium() {
         assertTrue(RadioLibrary.isAllowed(ser, premium = false))

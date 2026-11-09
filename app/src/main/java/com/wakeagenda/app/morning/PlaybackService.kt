@@ -9,6 +9,7 @@ import androidx.annotation.OptIn
 import androidx.core.app.NotificationCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.CommandButton
 import androidx.media3.session.DefaultMediaNotificationProvider
@@ -33,6 +34,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 /**
@@ -58,12 +61,26 @@ class PlaybackService : MediaLibraryService() {
     private val stopCommand = SessionCommand(ACTION_STOP, Bundle.EMPTY)
 
     private val callback = object : MediaLibrarySession.Callback {
+        // Los de biblioteca (raíz, carpetas, suscribirse) también: sin ellos Media3 rechaza al coche al pedir la raíz
+        // y Android Auto se queda con la pantalla en negro al abrir la app (los mandos de abajo sí funcionan, porque
+        // usan la sesión y no la biblioteca).
         override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult =
             MediaSession.ConnectionResult.AcceptedResultBuilder(session)
                 .setAvailableSessionCommands(
-                    MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon().add(stopCommand).build(),
+                    MediaSession.ConnectionResult.DEFAULT_SESSION_AND_LIBRARY_COMMANDS.buildUpon().add(stopCommand).build(),
                 )
                 .build()
+
+        // ▶ sin ninguna emisora puesta (p. ej. el coche, los auriculares o el sistema al reanudar): la que se ofrece.
+        // La radio la sintoniza al recibirla (ver [LivePlayer]).
+        override fun onPlaybackResumption(
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo,
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            val station = offeredStation()
+                ?: return Futures.immediateFailedFuture(UnsupportedOperationException("Sin emisora que reanudar"))
+            return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(listOf(stationItem(station)), 0, 0L))
+        }
 
         override fun onCustomCommand(
             session: MediaSession,
@@ -146,15 +163,22 @@ class PlaybackService : MediaLibraryService() {
 
     private fun countryStations(): List<RadioStation> = RadioStations.forCountry(homeCountry()).orEmpty()
 
+    /** La emisora que el coche ofrece sin elegir (ver [RadioLibrary.resumeStation]). */
+    private fun offeredStation(): RadioStation? =
+        RadioLibrary.resumeStation(radio.lastStation(), radio.favoriteStations(), countryStations(), premium.isPremium.value)
+
+    /** Reproductor sin nada sonando, con la emisora ofrecida puesta para que la tarjeta del coche no salga vacía. */
+    private fun idlePlayer(): Player = radio.idleSessionPlayer(offeredStation())
+
     /** Contenido de la carpeta [parentId], o null si no existe. */
     private fun children(parentId: String): List<MediaItem>? {
         val isPremium = premium.isPremium.value
         return when (parentId) {
-            RadioLibrary.ROOT_ID -> buildList {
-                add(folder(RadioLibrary.FAVORITES_ID, folderTitle(RadioLibrary.FAVORITES_ID)!!))
-                if (countryStations().isNotEmpty()) add(folder(RadioLibrary.COUNTRY_ID, folderTitle(RadioLibrary.COUNTRY_ID)!!))
-                if (isPremium) add(folder(RadioLibrary.INTERNATIONAL_ID, folderTitle(RadioLibrary.INTERNATIONAL_ID)!!))
-            }
+            RadioLibrary.ROOT_ID -> RadioLibrary.rootFolders(
+                hasFavorites = radio.favoriteStations().any { RadioLibrary.isAllowed(it, isPremium) },
+                hasCountry = countryStations().isNotEmpty(),
+                premium = isPremium,
+            ).map { id -> folder(id, folderTitle(id)!!) }
             RadioLibrary.FAVORITES_ID ->
                 radio.favoriteStations().filter { RadioLibrary.isAllowed(it, isPremium) }.map(::stationItem)
             RadioLibrary.COUNTRY_ID -> countryStations().map(::stationItem)
@@ -205,7 +229,7 @@ class PlaybackService : MediaLibraryService() {
             DefaultMediaNotificationProvider.Builder(this).build().apply { setSmallIcon(R.drawable.ic_stat_wakeagenda) },
         )
         // La sesión se crea ya, con la tele o la radio si suena, o con la radio en reposo: el coche explora sin que suene nada.
-        val created = MediaLibrarySession.Builder(this, PlaybackHub.current.value ?: radio.idleSessionPlayer(), callback)
+        val created = MediaLibrarySession.Builder(this, PlaybackHub.current.value ?: idlePlayer(), callback)
             .setId("wakeagenda")
             .setCustomLayout(listOf(stopButton()))
             .apply { openApp()?.let { setSessionActivity(it) } }
@@ -217,11 +241,24 @@ class PlaybackService : MediaLibraryService() {
         scope.launch {
             PlaybackHub.current.collect { player ->
                 val current = session ?: return@collect
-                val target = player ?: radio.idleSessionPlayer()
+                val target = player ?: idlePlayer()
                 if (current.player !== target) current.player = target
                 // Sin nada sonando el servicio se da por terminado; si el coche sigue enlazado, vive hasta que se desenlace.
                 if (player == null) shutDown()
             }
+        }
+        // Si cambian las favoritas, el país o Premium con el coche conectado, sus listas se actualizan solas.
+        scope.launch {
+            combine(prefs.favoriteRadio, prefs.homePlace, premium.isPremium) { _, _, _ -> }
+                .drop(1)
+                .collect { refreshLibrary() }
+        }
+    }
+
+    private fun refreshLibrary() {
+        val current = session ?: return
+        for (id in listOf(RadioLibrary.ROOT_ID, RadioLibrary.FAVORITES_ID, RadioLibrary.COUNTRY_ID, RadioLibrary.INTERNATIONAL_ID)) {
+            current.notifyChildrenChanged(id, children(id)?.size ?: 0, null)
         }
     }
 

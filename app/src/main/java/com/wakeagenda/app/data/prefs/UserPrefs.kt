@@ -182,6 +182,13 @@ class UserPrefs @Inject constructor(
         _favoriteRadio.value = next
     }
 
+    /** Última emisora de radio que sonó (por nombre), para ofrecerla en el coche aunque la app se haya cerrado. */
+    val lastRadio: String? get() = prefs.getString(KEY_LAST_RADIO, null)
+
+    fun setLastRadio(name: String) {
+        if (name != lastRadio) prefs.edit().putString(KEY_LAST_RADIO, name).apply()
+    }
+
     /** Calendarios del móvil (ids de CalendarContract) que se mantienen sincronizados con la agenda. */
     val calendarSyncIds: Set<Long>
         get() = readSet(KEY_CAL_IDS).mapNotNull { it.toLongOrNull() }.toSet()
@@ -269,6 +276,7 @@ class UserPrefs @Inject constructor(
         const val KEY_LOCATION_ASKED = "location_asked"
         const val KEY_FAV_TV = "favorite_tv"
         const val KEY_FAV_RADIO = "favorite_radio"
+        const val KEY_LAST_RADIO = "last_radio"
         const val KEY_CAL_IDS = "calendar_sync_ids"
         const val KEY_DISMISSED = "calendar_dismissed_imports"
         const val KEY_EVENT_CALS = "event_calendar_ids"
