@@ -216,14 +216,11 @@ private fun Header(model: WidgetModel) {
     }
 }
 
-/** Los cuatro botones (Noticias, Radio, TV y Tiempo); [spread] los reparte a lo ancho en vez de pegarlos. */
+/** Los tres botones (Noticias, Tiempo y Trivial); [spread] los reparte a lo ancho en vez de pegarlos. */
 @Composable
 private fun RowScope.ActionButtons(model: WidgetModel, size: Dp, iconSize: Dp, spread: Boolean) {
     val context = LocalContext.current
     val c = model.colors
-    val playback = model.playback
-    val radioOn = playback != null && playback.live && !playback.isTv
-    val tvOn = playback != null && playback.isTv
     val weather = model.weather
     @Composable fun gap() { if (spread) Spacer(modifier = GlanceModifier.defaultWeight()) else HSpace(4.dp) }
     RoundIconButton(
@@ -235,27 +232,19 @@ private fun RowScope.ActionButtons(model: WidgetModel, size: Dp, iconSize: Dp, s
     )
     gap()
     RoundIconButton(
-        icon = R.drawable.ic_widget_radio,
-        description = tr("Radio", "Radio", "Radio", "Radio", "Radio", "ラジオ"),
-        background = if (radioOn) c.violetText else c.violetSoft, tint = if (radioOn) c.surface else c.violetText,
-        onClick = actionStartActivity(WidgetLinks.popup(context, WidgetLinks.RADIO)),
-        size = size, iconSize = iconSize,
-    )
-    gap()
-    RoundIconButton(
-        icon = R.drawable.ic_widget_tv,
-        description = tr("Televisión", "Television", "Télévision", "Fernsehen", "Televisione", "テレビ"),
-        background = if (tvOn) c.rightText else c.rightSoft, tint = if (tvOn) c.surface else c.rightText,
-        onClick = actionStartActivity(WidgetLinks.popup(context, WidgetLinks.TV)),
-        size = size, iconSize = iconSize,
-    )
-    gap()
-    RoundIconButton(
         icon = if (weather != null) WidgetWeatherIcons.icon(weather.code) else R.drawable.ic_widget_w_partly,
         description = tr("Previsión del tiempo", "Weather forecast", "Prévisions météo", "Wettervorhersage", "Previsioni del tempo", "天気予報"),
         background = c.accentSoft, tint = c.sun,
         onClick = actionStartActivity(WidgetLinks.popup(context, WidgetLinks.WEATHER)),
         size = size, iconSize = iconSize + 2.dp,
+    )
+    gap()
+    RoundIconButton(
+        icon = R.drawable.ic_widget_trivia,
+        description = tr("Trivial", "Trivia", "Quiz", "Quiz", "Quiz", "クイズ"),
+        background = c.violetSoft, tint = c.violetText,
+        onClick = actionStartActivity(WidgetLinks.open(context, WidgetLinks.TRIVIA)),
+        size = size, iconSize = iconSize,
     )
 }
 
@@ -273,9 +262,9 @@ private fun WideLeft(model: WidgetModel) {
     val clock = RemoteViews(context.packageName, if (playback == null) R.layout.widget_clock else R.layout.widget_clock_small).apply {
         setTextColor(R.id.widget_clock, c.onSurface.getColor(context).toArgb())
     }
-    Column(modifier = GlanceModifier.width(136.dp).fillMaxHeight()) {
+    Column(modifier = GlanceModifier.width(144.dp).fillMaxHeight()) {
         if (playback == null) Spacer(modifier = GlanceModifier.defaultWeight())
-        AndroidRemoteViews(clock, GlanceModifier.fillMaxWidth().height(if (playback == null) 68.dp else 52.dp))
+        AndroidRemoteViews(clock, GlanceModifier.fillMaxWidth().height(if (playback == null) 66.dp else 52.dp))
         VSpace(2.dp)
         if (weather != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -344,7 +333,7 @@ private fun RowScope.WideRight(model: WidgetModel, size: DpSize, agenda: Action)
     val events = model.plan.todayEvents
     Column(modifier = GlanceModifier.defaultWeight().fillMaxHeight()) {
         Row(modifier = GlanceModifier.fillMaxWidth().height(34.dp), verticalAlignment = Alignment.CenterVertically) {
-            ActionButtons(model, size = 34.dp, iconSize = 17.dp, spread = true)
+            ActionButtons(model, size = 36.dp, iconSize = 18.dp, spread = true)
         }
         VSpace(8.dp)
         AlarmBar(model, 38.dp)
