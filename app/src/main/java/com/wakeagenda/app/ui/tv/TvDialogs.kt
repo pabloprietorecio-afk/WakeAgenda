@@ -430,9 +430,14 @@ private fun TvPlayerDialog(channel: TvChannel, isPremium: Boolean, onGoPremium: 
     var fillScreen by rememberSaveable { mutableStateOf(false) }
 
     // La app va en vertical; la TV a pantalla completa deja girar el móvil para verla en horizontal mientras está abierta.
+    // Además, con un canal abierto la pantalla no se apaga sola (también en la ventana de la app, por si el reproductor
+    // se oculta un instante al girar).
     DisposableEffect(Unit) {
         com.wakeagenda.app.ScreenRotation.allow(true)
+        val hostWindow = context.findActivity()?.window
+        hostWindow?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         onDispose {
+            hostWindow?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             if (context.findActivity()?.isChangingConfigurations != true) com.wakeagenda.app.ScreenRotation.allow(false)
         }
     }
@@ -668,6 +673,8 @@ private fun FullScreenWindow(immersive: Boolean, onClose: () -> Unit, content: @
                 layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
             }
             window.isNavigationBarContrastEnforced = false
+            // Mientras se ve un canal, la pantalla no se apaga ni el móvil se bloquea solo.
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             setContentView(
                 ComposeView(context).apply {
                     setParentCompositionContext(parentComposition)

@@ -370,18 +370,36 @@ class HomeViewModel @Inject constructor(
         return Triple(home.latitude to home.longitude, home.name, false)
     }
 
-    /** Descarga hoy y los 5 días siguientes del lugar donde está el usuario (o su ciudad elegida). */
+    /** Lugar elegido en la ventana del tiempo para consultar otro sitio (null = donde está el usuario). Solo para esa ventana. */
+    private var forecastPlace: com.wakeagenda.app.weather.Place? = null
+
+    /** Consulta el tiempo de [place] en la ventana del tiempo; null vuelve a la ubicación del usuario. */
+    fun chooseForecastPlace(place: com.wakeagenda.app.weather.Place?) {
+        forecastPlace = place
+        loadForecast()
+    }
+
+    /** Al cerrar la ventana del tiempo, la próxima vez vuelve a abrirse con la ubicación del usuario. */
+    fun resetForecastPlace() {
+        forecastPlace = null
+    }
+
+    suspend fun searchPlaces(query: String): List<com.wakeagenda.app.weather.Place> =
+        runCatching { placeService.search(query) }.getOrDefault(emptyList())
+
+    /** Descarga hoy y los 5 días siguientes del lugar donde está el usuario (o su ciudad elegida, o el lugar consultado). */
     fun loadForecast() {
         forecastJob?.cancel()
         forecastJob = viewModelScope.launch {
             _forecast.value = ForecastState.Loading
-            val where = locate(withName = true)
+            val where = forecastPlace?.let { Triple(it.latitude to it.longitude, it.name, false) }
+                ?: locate(withName = true)
             if (where == null) {
                 _forecast.value = ForecastState.NoCity
                 return@launch
             }
             val data = weatherService.weekForecast(where.first.first, where.first.second)
-            _forecast.value = if (data == null) ForecastState.Failed else ForecastState.Ready(where.second.orEmpty(), data, where.third)
+            _forecast.value = if (data == null) ForecastState.Failed else ForecastState.Ready(where.second.orEmpty(), data, where.third, chosen = forecastPlace != null)
         }
     }
 
@@ -520,7 +538,12 @@ fun HomeScreen(
     val current by viewModel.current.collectAsStateWithLifecycle()
     if (showForecast) {
         val forecast by viewModel.forecast.collectAsStateWithLifecycle()
-        WeatherForecastDialog(state = forecast, onDismiss = { showForecast = false })
+        WeatherForecastDialog(
+            state = forecast,
+            onDismiss = { showForecast = false; viewModel.resetForecastPlace() },
+            onSearch = viewModel::searchPlaces,
+            onChoosePlace = viewModel::chooseForecastPlace,
+        )
     }
     if (showTip) {
         val tip by viewModel.tip.collectAsStateWithLifecycle()

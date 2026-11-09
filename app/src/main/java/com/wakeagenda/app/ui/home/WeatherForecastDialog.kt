@@ -3,6 +3,24 @@ package com.wakeagenda.app.ui.home
 import com.wakeagenda.app.i18n.tr
 import com.wakeagenda.app.ui.components.scrollWithBar
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.LocationCity
+import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.style.TextOverflow
+import com.wakeagenda.app.weather.Place
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -69,7 +87,8 @@ sealed interface ForecastState {
     data object Loading : ForecastState
     data object NoCity : ForecastState
     data object Failed : ForecastState
-    data class Ready(val city: String, val data: WeekForecast, val located: Boolean = false) : ForecastState
+    /** [chosen]: lugar elegido en la propia ventana para consultar otro sitio (no la ubicación del usuario). */
+    data class Ready(val city: String, val data: WeekForecast, val located: Boolean = false, val chosen: Boolean = false) : ForecastState
 }
 
 private val es: Locale get() = com.wakeagenda.app.i18n.appLocale()
@@ -82,38 +101,202 @@ fun weatherIconTint(code: Int, isDay: Boolean): Color =
     if (!isDay && code in 0..1) Color(0xFF9AA5E8) else weatherVisual(code).tint
 
 @Composable
-fun WeatherForecastDialog(state: ForecastState, onDismiss: () -> Unit) {
-    Dialog(onDismissRequest = onDismiss) {
+fun WeatherForecastDialog(
+    state: ForecastState,
+    onDismiss: () -> Unit,
+    onSearch: suspend (String) -> List<Place>,
+    onChoosePlace: (Place?) -> Unit,
+) {
+    // Buscador para consultar el tiempo de otro lugar, dentro de la misma ventana.
+    var picking by rememberSaveable { mutableStateOf(false) }
+    val chosen = (state as? ForecastState.Ready)?.chosen == true
+    Dialog(onDismissRequest = { if (picking) picking = false else onDismiss() }) {
         SoftCard(contentPadding = 0.dp) {
             Column(Modifier.fillMaxWidth()) {
-                when (state) {
-                    ForecastState.Loading -> Box(Modifier.fillMaxWidth().height(220.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
+                if (picking) {
+                    PlacePicker(
+                        onSearch = onSearch,
+                        showMine = chosen,
+                        onPick = { place ->
+                            picking = false
+                            onChoosePlace(place)
+                        },
+                    )
+                } else {
+                    when (state) {
+                        ForecastState.Loading -> Box(Modifier.fillMaxWidth().height(220.dp), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator()
+                        }
+                        ForecastState.NoCity -> {
+                            Message(tr(
+                                "Permite la ubicación o elige tu ciudad en «Más → Mi ciudad» y te mostraré la previsión del tiempo.",
+                                "Allow location or choose your city in “More → My city” and I will show you the weather forecast.",
+                                "Autorise la localisation ou choisis ta ville dans «\u00A0Plus → Ma ville\u00A0» et je te montrerai la météo.",
+                                "Erlaube den Standortzugriff oder wähle deine Stadt unter „Mehr → Meine Stadt“, dann zeige ich dir die Wettervorhersage.",
+                                "Consenti la posizione o scegli la tua città in «Altro → La mia città» e ti mostrerò le previsioni del tempo.",
+                            ))
+                            OtherPlaceButton { picking = true }
+                        }
+                        ForecastState.Failed -> {
+                            Message(tr(
+                                "No he podido consultar el tiempo. Comprueba tu conexión e inténtalo de nuevo.",
+                                "Could not check the weather. Check your connection and try again.",
+                                "Impossible de consulter la météo. Vérifie ta connexion et réessaie.",
+                                "Das Wetter konnte nicht abgerufen werden. Prüfe deine Verbindung und versuche es erneut.",
+                                "Impossibile controllare il meteo. Controlla la connessione e riprova.",
+                            ))
+                            OtherPlaceButton { picking = true }
+                        }
+                        is ForecastState.Ready -> ForecastContent(state, onPickPlace = { picking = true })
                     }
-                    ForecastState.NoCity -> Message(tr(
-                        "Permite la ubicación o elige tu ciudad en «Más → Mi ciudad» y te mostraré la previsión del tiempo.",
-                        "Allow location or choose your city in “More → My city” and I will show you the weather forecast.",
-                        "Autorise la localisation ou choisis ta ville dans «\u00A0Plus → Ma ville\u00A0» et je te montrerai la météo.",
-                        "Erlaube den Standortzugriff oder wähle deine Stadt unter „Mehr → Meine Stadt“, dann zeige ich dir die Wettervorhersage.",
-                        "Consenti la posizione o scegli la tua città in «Altro → La mia città» e ti mostrerò le previsioni del tempo.",
-                    ))
-                    ForecastState.Failed -> Message(tr(
-                        "No he podido consultar el tiempo. Comprueba tu conexión e inténtalo de nuevo.",
-                        "Could not check the weather. Check your connection and try again.",
-                        "Impossible de consulter la météo. Vérifie ta connexion et réessaie.",
-                        "Das Wetter konnte nicht abgerufen werden. Prüfe deine Verbindung und versuche es erneut.",
-                        "Impossibile controllare il meteo. Controlla la connessione e riprova.",
-                    ))
-                    is ForecastState.Ready -> ForecastContent(state)
                 }
                 Box(Modifier.padding(16.dp)) {
-                    BigButton(tr(
-                        "Cerrar",
-                        "Close",
-                        "Fermer",
-                        "Schließen",
-                        "Chiudi",
-                    ), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
+                    if (picking) {
+                        BigButton(tr(
+                            "Volver",
+                            "Back",
+                            "Retour",
+                            "Zurück",
+                            "Indietro",
+                        ), { picking = false }, Modifier.fillMaxWidth(), ButtonStyle.Soft, compact = true)
+                    } else {
+                        BigButton(tr(
+                            "Cerrar",
+                            "Close",
+                            "Fermer",
+                            "Schließen",
+                            "Chiudi",
+                        ), onDismiss, Modifier.fillMaxWidth(), ButtonStyle.Orange, compact = true)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun OtherPlaceButton(onClick: () -> Unit) {
+    Box(Modifier.padding(horizontal = 16.dp)) {
+        BigButton(
+            tr(
+                "Consultar otro lugar",
+                "Check another place",
+                "Consulter un autre lieu",
+                "Anderen Ort abfragen",
+                "Consulta un altro luogo",
+            ),
+            onClick,
+            Modifier.fillMaxWidth(),
+            ButtonStyle.Soft,
+            icon = Icons.Rounded.Search,
+            compact = true,
+        )
+    }
+}
+
+/**
+ * Buscador de lugares para ver el tiempo de otro sitio: escribir y tocar un resultado. «Mi ubicación» vuelve al
+ * tiempo de donde está el usuario (solo aparece si se estaba consultando otro lugar).
+ */
+@Composable
+private fun PlacePicker(onSearch: suspend (String) -> List<Place>, showMine: Boolean, onPick: (Place?) -> Unit) {
+    var text by rememberSaveable { mutableStateOf("") }
+    var results by remember { mutableStateOf<List<Place>>(emptyList()) }
+    var searching by remember { mutableStateOf(false) }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    LaunchedEffect(text) {
+        val query = text.trim()
+        if (query.length < 2) {
+            results = emptyList()
+            searching = false
+            return@LaunchedEffect
+        }
+        searching = true
+        delay(350)
+        results = onSearch(query)
+        searching = false
+    }
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(max = 520.dp)
+            .scrollWithBar()
+            .padding(start = 16.dp, end = 16.dp, top = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(
+            tr(
+                "¿Qué tiempo hace en…?",
+                "What's the weather in…?",
+                "Quel temps fait-il à…\u00A0?",
+                "Wie ist das Wetter in …?",
+                "Che tempo fa a…?",
+            ),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+        )
+        OutlinedTextField(
+            value = text,
+            onValueChange = { text = it.take(60) },
+            label = { Text(tr("Ciudad o población", "City or town", "Ville ou village", "Stadt oder Ort", "Città o paese")) },
+            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+            singleLine = true,
+            shape = MaterialTheme.shapes.medium,
+            textStyle = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.fillMaxWidth().focusRequester(focus),
+        )
+        if (showMine) {
+            BigButton(
+                tr(
+                    "Volver a mi ubicación",
+                    "Back to my location",
+                    "Revenir à ma position",
+                    "Zurück zu meinem Standort",
+                    "Torna alla mia posizione",
+                ),
+                { onPick(null) },
+                Modifier.fillMaxWidth(),
+                ButtonStyle.Soft,
+                icon = Icons.Rounded.MyLocation,
+                compact = true,
+            )
+        }
+        if (searching) {
+            Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(Modifier.size(28.dp))
+            }
+        } else if (text.trim().length >= 2 && results.isEmpty()) {
+            Text(
+                tr(
+                    "No encuentro ese lugar. Prueba con otro nombre.",
+                    "I can't find that place. Try another name.",
+                    "Je ne trouve pas ce lieu. Essaie un autre nom.",
+                    "Diesen Ort finde ich nicht. Versuche einen anderen Namen.",
+                    "Non trovo questo luogo. Prova con un altro nome.",
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        results.forEach { place ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
+                    .clickable { onPick(place) }
+                    .heightIn(min = 60.dp)
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Rounded.LocationCity, contentDescription = null, tint = Blue, modifier = Modifier.size(26.dp))
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(place.name, style = MaterialTheme.typography.titleMedium)
+                    if (place.subtitle.isNotBlank()) {
+                        Text(place.subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
         }
@@ -132,7 +315,7 @@ private fun Message(text: String) {
 }
 
 @Composable
-private fun ForecastContent(state: ForecastState.Ready) {
+private fun ForecastContent(state: ForecastState.Ready, onPickPlace: () -> Unit) {
     val data = state.data
     val today = data.days.firstOrNull()
     Column(
@@ -140,7 +323,7 @@ private fun ForecastContent(state: ForecastState.Ready) {
             .heightIn(max = 560.dp)
             .scrollWithBar(),
     ) {
-        Hero(state.city, data, state.located)
+        Hero(state.city, data, state.located, state.chosen, onPickPlace)
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             today?.let { WeatherForecastParserAdvice(it, data) }
 
@@ -224,7 +407,7 @@ private fun SectionTitle(text: String) {
 
 /** Cabecera con la escena animada del tiempo de ahora y la temperatura grande. */
 @Composable
-private fun Hero(city: String, data: WeekForecast, located: Boolean) {
+private fun Hero(city: String, data: WeekForecast, located: Boolean, chosen: Boolean, onPickPlace: () -> Unit) {
     val cur = data.current
     val kind = skyKindFor(cur.code)
     val night = !cur.isDay
@@ -234,18 +417,48 @@ private fun Hero(city: String, data: WeekForecast, located: Boolean) {
     Box(Modifier.fillMaxWidth()) {
         WeatherScene(kind, night, LocalDate.now().monthValue in 9..11, Modifier.matchParentSize())
         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(Modifier.align(Alignment.End), verticalAlignment = Alignment.CenterVertically) {
-                if (located) {
-                    Icon(Icons.Rounded.MyLocation, contentDescription = tr(
-                        "Tu ubicación",
-                        "Your location",
-                        "Ta position",
-                        "Dein Standort",
-                        "La tua posizione",
-                    ), tint = ink.copy(alpha = 0.85f), modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(4.dp))
+            // El lugar se puede tocar para consultar el tiempo de otro sitio; la flecha indica que abre un buscador.
+            val pickLabel = tr(
+                "Cambiar el lugar",
+                "Change place",
+                "Changer de lieu",
+                "Ort ändern",
+                "Cambia luogo",
+            )
+            Row(
+                Modifier
+                    .align(Alignment.End)
+                    .clip(RoundedCornerShape(50))
+                    .background(ink.copy(alpha = 0.14f))
+                    .clickable(onClickLabel = pickLabel, onClick = onPickPlace)
+                    .heightIn(min = 44.dp)
+                    .padding(start = 12.dp, end = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (located || chosen) {
+                    Icon(
+                        if (chosen) Icons.Rounded.Place else Icons.Rounded.MyLocation,
+                        contentDescription = if (chosen) null else tr(
+                            "Tu ubicación",
+                            "Your location",
+                            "Ta position",
+                            "Dein Standort",
+                            "La tua posizione",
+                        ),
+                        tint = ink.copy(alpha = 0.9f),
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
                 }
-                Text(city, style = MaterialTheme.typography.titleMedium, color = ink.copy(alpha = 0.85f))
+                Text(
+                    city,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = ink.copy(alpha = 0.9f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.widthIn(max = 220.dp),
+                )
+                Icon(Icons.Rounded.ExpandMore, contentDescription = pickLabel, tint = ink.copy(alpha = 0.9f), modifier = Modifier.size(24.dp))
             }
             Row(verticalAlignment = Alignment.Bottom) {
                 Column(Modifier.weight(1f)) {

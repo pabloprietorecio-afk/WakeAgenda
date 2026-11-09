@@ -7,6 +7,7 @@ object AdIds {
     val banner: String get() = BuildConfig.ADMOB_BANNER_ID
     val interstitial: String get() = BuildConfig.ADMOB_INTERSTITIAL_ID
     val native: String get() = BuildConfig.ADMOB_NATIVE_ID
+    val appOpen: String get() = BuildConfig.ADMOB_APP_OPEN_ID
 
     /**
      * El anuncio nativo de PRUEBA de Google muestra un aviso («native ad validator») por encima de la app

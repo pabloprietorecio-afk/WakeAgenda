@@ -76,12 +76,14 @@ jobs:
           BID: ${{ secrets.ADMOB_BANNER_ID }}
           IID: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
           NID: ${{ secrets.ADMOB_NATIVE_ID }}
+          OID: ${{ secrets.ADMOB_APP_OPEN_ID }}
         run: |
           missing=""
           [ -z "$AID" ] && missing="$missing ADMOB_APP_ID"
           [ -z "$BID" ] && missing="$missing ADMOB_BANNER_ID"
           [ -z "$IID" ] && missing="$missing ADMOB_INTERSTITIAL_ID"
           [ -z "$NID" ] && missing="$missing ADMOB_NATIVE_ID"
+          [ -z "$OID" ] && missing="$missing ADMOB_APP_OPEN_ID"
           if [ -n "$missing" ]; then
             echo "::warning title=AdMob sin configurar::Faltan secretos:$missing. El AAB usará los anuncios de PRUEBA de Google (no generan ingresos). Crea los secretos antes de publicar en producción."
           fi
@@ -94,6 +96,7 @@ jobs:
           ADMOB_BANNER_ID: ${{ secrets.ADMOB_BANNER_ID }}
           ADMOB_INTERSTITIAL_ID: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
           ADMOB_NATIVE_ID: ${{ secrets.ADMOB_NATIVE_ID }}
+          ADMOB_APP_OPEN_ID: ${{ secrets.ADMOB_APP_OPEN_ID }}
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.WAKEAGENDA_KEYSTORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.WAKEAGENDA_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.WAKEAGENDA_KEYSTORE_PASSWORD }}

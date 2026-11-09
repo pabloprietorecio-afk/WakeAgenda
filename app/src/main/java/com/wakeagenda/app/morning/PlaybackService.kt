@@ -3,8 +3,10 @@ package com.wakeagenda.app.morning
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.os.Bundle
 import androidx.annotation.OptIn
+import androidx.core.app.NotificationCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.util.UnstableApi
@@ -22,6 +24,7 @@ import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.wakeagenda.app.R
 import com.wakeagenda.app.ads.PremiumManager
+import com.wakeagenda.app.alarm.AlarmConstants
 import com.wakeagenda.app.data.prefs.UserPrefs
 import com.wakeagenda.app.i18n.tr
 import dagger.hilt.android.AndroidEntryPoint
@@ -217,9 +220,28 @@ class PlaybackService : MediaLibraryService() {
                 val target = player ?: radio.idleSessionPlayer()
                 if (current.player !== target) current.player = target
                 // Sin nada sonando el servicio se da por terminado; si el coche sigue enlazado, vive hasta que se desenlace.
-                if (player == null) stopSelf()
+                if (player == null) shutDown()
             }
         }
+    }
+
+    /**
+     * Cierra el servicio sin dejar pendiente un `startForegroundService()` de Media3. Si Media3 acaba de pedir el primer
+     * plano (al empezar a sonar) y el servicio se cierra antes de que llegue su aviso, Android mata la app con
+     * «did not then call Service.startForeground()». Un aviso mínimo, puesto y quitado al instante, cumple ese
+     * compromiso. Si Android no lo permite (no había nada pendiente), se ignora y el servicio se cierra igualmente.
+     */
+    private fun shutDown() {
+        runCatching {
+            val notification = NotificationCompat.Builder(this, AlarmConstants.CHANNEL_ALARMS_QUIET)
+                .setSmallIcon(R.drawable.ic_stat_wakeagenda)
+                .setPriority(NotificationCompat.PRIORITY_MIN)
+                .setSilent(true)
+                .build()
+            startForeground(SHUTDOWN_NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        }
+        stopSelf()
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
@@ -246,6 +268,7 @@ class PlaybackService : MediaLibraryService() {
 
     companion object {
         private const val ACTION_STOP = "com.wakeagenda.app.action.STOP_PLAYBACK"
+        private const val SHUTDOWN_NOTIFICATION_ID = 7421
 
         /** Arranca el servicio (con la app delante). Si Android no lo permite, suena igual, sin aviso. */
         fun start(context: Context) {

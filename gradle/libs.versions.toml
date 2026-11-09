@@ -14,7 +14,11 @@ coreKtx = "1.13.1"
 coroutines = "1.9.0"
 media3 = "1.4.1"
 junit = "4.13.2"
-playServicesAds = "23.6.0"
+playServicesAds = "25.5.0"
+mediationMeta = "6.22.0.1"
+mediationApplovin = "13.6.4.2"
+unityAds = "4.21.0"
+mediationUnity = "4.21.0.0"
 billing = "8.3.0"
 
 [libraries]
@@ -45,6 +49,10 @@ kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutine
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 junit = { module = "junit:junit", version.ref = "junit" }
 play-services-ads = { module = "com.google.android.gms:play-services-ads", version.ref = "playServicesAds" }
+mediation-meta = { module = "com.google.ads.mediation:facebook", version.ref = "mediationMeta" }
+mediation-applovin = { module = "com.google.ads.mediation:applovin", version.ref = "mediationApplovin" }
+unity-ads = { module = "com.unity3d.ads:unity-ads", version.ref = "unityAds" }
+mediation-unity = { module = "com.google.ads.mediation:unity", version.ref = "mediationUnity" }
 play-billing = { module = "com.android.billingclient:billing", version.ref = "billing" }
 
 [plugins]

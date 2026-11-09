@@ -43,6 +43,7 @@ android {
         buildConfigField("String", "ADMOB_BANNER_ID", "\"" + adId("ADMOB_BANNER_ID", "ca-app-pub-3940256099942544/6300978111") + "\"")
         buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"" + adId("ADMOB_INTERSTITIAL_ID", "ca-app-pub-3940256099942544/1033173712") + "\"")
         buildConfigField("String", "ADMOB_NATIVE_ID", "\"" + adId("ADMOB_NATIVE_ID", "ca-app-pub-3940256099942544/2247696110") + "\"")
+        buildConfigField("String", "ADMOB_APP_OPEN_ID", "\"" + adId("ADMOB_APP_OPEN_ID", "ca-app-pub-3940256099942544/9257395921") + "\"")
         // true si se usan IDs reales (para avisar si una release sale con IDs de prueba).
         buildConfigField("boolean", "ADMOB_REAL_IDS", (admobAppId != "ca-app-pub-3940256099942544~3347511713").toString())
     }
@@ -140,6 +141,11 @@ dependencies {
     implementation(libs.androidx.media3.session)
 
     implementation(libs.play.services.ads)
+    // Mediación de AdMob: otras redes pujan por cada espacio. Se activan en la consola de AdMob (grupos de mediación).
+    implementation(libs.mediation.meta)
+    implementation(libs.mediation.applovin)
+    implementation(libs.unity.ads)
+    implementation(libs.mediation.unity)
     implementation(libs.play.billing)
 
     testImplementation(libs.junit)
