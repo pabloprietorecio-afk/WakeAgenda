@@ -32,6 +32,8 @@ class WakeAgendaApp : Application() {
         if (getProcessName() == packageName) {
             dailySummary.start()
             com.wakeagenda.app.widget.WakeWidgets.watchPlayback(this)
+            // Tras actualizar la app, los widgets ya puestos se repintan con el diseño nuevo.
+            com.wakeagenda.app.widget.WakeWidgets.refreshAll(this)
         }
     }
 
