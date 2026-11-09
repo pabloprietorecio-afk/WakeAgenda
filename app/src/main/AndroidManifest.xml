@@ -78,6 +78,15 @@
             android:turnScreenOn="true"
             android:theme="@style/Theme.WakeAgenda" />
 
+        <!-- Ventana emergente de los botones del widget «Mi día»: translúcida, sin abrir la app ni dejar rastro en recientes. -->
+        <activity
+            android:name=".widget.WidgetPopupActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/Theme.WakeAgenda.Popup" />
+
         <activity
             android:name=".agenda.EventPopupActivity"
             android:screenOrientation="portrait"

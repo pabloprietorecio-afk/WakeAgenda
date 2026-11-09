@@ -155,7 +155,7 @@ private fun DayContent(model: WidgetModel) {
     }
 }
 
-/** Logo, fecha y tiempo de hoy; Noticias, Radio, TV y previsión del tiempo, cada uno abre directamente su ventana en la app. */
+/** Logo, fecha y tiempo de hoy; Noticias, Radio, TV y previsión del tiempo, cada uno abre su ventana emergente sin abrir la app. */
 @Composable
 private fun Header(model: WidgetModel) {
     val context = LocalContext.current
@@ -179,7 +179,7 @@ private fun Header(model: WidgetModel) {
             icon = R.drawable.ic_widget_news,
             description = tr("Noticias", "News", "Actualités", "Nachrichten", "Notizie", "ニュース"),
             background = c.blueSoft, tint = c.blueText,
-            onClick = actionStartActivity(WidgetLinks.open(context, WidgetLinks.NEWS)),
+            onClick = actionStartActivity(WidgetLinks.popup(context, WidgetLinks.NEWS)),
             size = 40.dp, iconSize = 20.dp,
         )
         HSpace(5.dp)
@@ -187,7 +187,7 @@ private fun Header(model: WidgetModel) {
             icon = R.drawable.ic_widget_radio,
             description = tr("Radio", "Radio", "Radio", "Radio", "Radio", "ラジオ"),
             background = if (radioOn) c.violetText else c.violetSoft, tint = if (radioOn) c.surface else c.violetText,
-            onClick = actionStartActivity(WidgetLinks.open(context, WidgetLinks.RADIO)),
+            onClick = actionStartActivity(WidgetLinks.popup(context, WidgetLinks.RADIO)),
             size = 40.dp, iconSize = 20.dp,
         )
         HSpace(5.dp)
@@ -195,7 +195,7 @@ private fun Header(model: WidgetModel) {
             icon = R.drawable.ic_widget_tv,
             description = tr("Televisión", "Television", "Télévision", "Fernsehen", "Televisione", "テレビ"),
             background = if (tvOn) c.rightText else c.rightSoft, tint = if (tvOn) c.surface else c.rightText,
-            onClick = actionStartActivity(WidgetLinks.open(context, WidgetLinks.TV)),
+            onClick = actionStartActivity(WidgetLinks.popup(context, WidgetLinks.TV)),
             size = 40.dp, iconSize = 20.dp,
         )
         HSpace(5.dp)
@@ -203,7 +203,7 @@ private fun Header(model: WidgetModel) {
             icon = if (weather != null) WidgetWeatherIcons.icon(weather.code) else R.drawable.ic_widget_w_partly,
             description = tr("Previsión del tiempo", "Weather forecast", "Prévisions météo", "Wettervorhersage", "Previsioni del tempo", "天気予報"),
             background = c.accentSoft, tint = c.sun,
-            onClick = actionStartActivity(WidgetLinks.open(context, WidgetLinks.WEATHER)),
+            onClick = actionStartActivity(WidgetLinks.popup(context, WidgetLinks.WEATHER)),
             size = 40.dp, iconSize = 22.dp,
         )
     }
@@ -218,7 +218,7 @@ private fun PlaybackStrip(model: WidgetModel, playback: WidgetPlayback, modifier
     val context = LocalContext.current
     val c = model.colors
     val tone = if (playback.isTv) c.rightText else c.violetText
-    val open = actionStartActivity(WidgetLinks.open(context, if (playback.isTv) WidgetLinks.TV else WidgetLinks.RADIO))
+    val open = actionStartActivity(WidgetLinks.popup(context, if (playback.isTv) WidgetLinks.TV else WidgetLinks.RADIO))
     Row(
         modifier = modifier.cornerRadius(16.dp).background(if (playback.isTv) c.rightSoft else c.violetSoft).clickable(open).padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
