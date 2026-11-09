@@ -22,8 +22,16 @@ object PlaybackHub {
         _current.value = tv ?: radio
     }
 
-    fun setTv(player: Player?) {
+    /** true mientras hay un canal de TV puesto; [tvName] es su nombre (para el widget «Mi día»). */
+    @Volatile var tvOn: Boolean = false
+        private set
+    @Volatile var tvName: String? = null
+        private set
+
+    fun setTv(player: Player?, name: String? = null) {
         tv = player
+        tvOn = player != null
+        tvName = if (player != null) name else null
         _current.value = tv ?: radio
     }
 }

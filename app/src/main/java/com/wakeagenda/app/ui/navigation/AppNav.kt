@@ -168,6 +168,13 @@ fun AppNav() {
                 com.wakeagenda.app.widget.WidgetLinks.ALARMS -> goTab(Routes.ALARMS)
                 com.wakeagenda.app.widget.WidgetLinks.AGENDA -> goTab(Routes.AGENDA)
                 com.wakeagenda.app.widget.WidgetLinks.TRIVIA -> goTab(Routes.TRIVIA)
+                com.wakeagenda.app.widget.WidgetLinks.NEWS,
+                com.wakeagenda.app.widget.WidgetLinks.RADIO,
+                com.wakeagenda.app.widget.WidgetLinks.TV,
+                com.wakeagenda.app.widget.WidgetLinks.WEATHER -> {
+                    com.wakeagenda.app.widget.PendingHomeAction.set(target)
+                    goTab(Routes.HOME)
+                }
                 else -> com.wakeagenda.app.widget.WidgetLinks.alarmIdOf(target)?.let { nav.navigate(Routes.alarmEdit(it)) }
             }
         }

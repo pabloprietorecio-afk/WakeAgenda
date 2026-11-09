@@ -19,6 +19,11 @@ object WidgetLinks {
     const val ALARMS = "alarms"
     const val AGENDA = "agenda"
     const val TRIVIA = "trivia"
+    /** Inicio con Noticias, Radio, TV o la previsión del tiempo ya abiertos. */
+    const val NEWS = "news"
+    const val RADIO = "radio"
+    const val TV = "tv"
+    const val WEATHER = "weather"
     private const val ALARM_PREFIX = "alarm:"
 
     /** Abrir esa alarma para verla o cambiarla. */
@@ -63,4 +68,13 @@ object PendingDictation {
         pending = false
         return was
     }
+}
+
+/** Ventana de Inicio que un widget pide abrir (noticias, radio, TV o tiempo); [HomeScreen] la atiende y la borra. */
+object PendingHomeAction {
+    private val _action = MutableStateFlow<String?>(null)
+    val action: StateFlow<String?> = _action.asStateFlow()
+
+    fun set(action: String) { _action.value = action }
+    fun clear() { _action.value = null }
 }

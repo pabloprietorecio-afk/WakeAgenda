@@ -390,7 +390,7 @@ private object TvPlayerHolder {
             .apply { art?.let { setArtworkData(it, androidx.media3.common.MediaMetadata.PICTURE_TYPE_FRONT_COVER) } }
             .build()
         // Aviso del sistema con reproducir/pausar y parar mientras la tele está puesta (también con la app minimizada).
-        com.wakeagenda.app.morning.PlaybackHub.setTv(com.wakeagenda.app.morning.LivePlayer(created, onStop = { stopFromNotification() }))
+        com.wakeagenda.app.morning.PlaybackHub.setTv(com.wakeagenda.app.morning.LivePlayer(created, onStop = { stopFromNotification() }), channel.name)
         com.wakeagenda.app.morning.PlaybackService.start(context)
         return created to true
     }

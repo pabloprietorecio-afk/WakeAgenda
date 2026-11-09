@@ -45,6 +45,7 @@ interface WidgetEntryPoint {
     fun userPrefs(): UserPrefs
     fun weatherService(): WeatherService
     fun questionHistory(): QuestionHistory
+    fun radioPlayer(): com.wakeagenda.app.morning.RadioPlayer
 }
 
 internal fun Context.widgetDeps(): WidgetEntryPoint =
@@ -61,7 +62,12 @@ data class WidgetModel(
     val weather: WidgetWeather?,
     /** Alarma (o temporizador, o evento con alarma) sonando ahora; null si no suena nada. */
     val ringing: Boolean,
+    /** Lo que suena ahora (radio o TV) para la franja del widget «Mi día»; null si no hay nada puesto. */
+    val playback: WidgetPlayback? = null,
 )
+
+/** Radio o TV puesta. [live] suena (o conecta); si no, la radio está parada y se puede reiniciar. */
+data class WidgetPlayback(val isTv: Boolean, val name: String, val live: Boolean)
 
 /**
  * Datos de los widgets y su actualización.
@@ -124,7 +130,37 @@ object WakeWidgets {
             today = now.toLocalDate(),
             weather = storedWeather(context, now.toLocalDate()),
             ringing = RingingState.alarmId.value != null,
+            playback = playback(deps),
         )
+    }
+
+    /** La TV si está puesta; si no, la radio (sonando o parada, como la franja de Inicio). */
+    private fun playback(deps: WidgetEntryPoint): WidgetPlayback? {
+        if (com.wakeagenda.app.morning.PlaybackHub.tvOn) {
+            return WidgetPlayback(true, com.wakeagenda.app.morning.PlaybackHub.tvName ?: "TV", true)
+        }
+        val radio = runCatching { deps.radioPlayer().state.value }.getOrNull() ?: return null
+        val name = radio.station ?: return null
+        return when (radio.status) {
+            com.wakeagenda.app.morning.RadioStatus.Playing, com.wakeagenda.app.morning.RadioStatus.Loading -> WidgetPlayback(false, name, true)
+            com.wakeagenda.app.morning.RadioStatus.Stopped -> WidgetPlayback(false, name, false)
+            else -> null
+        }
+    }
+
+    private var hubWatching = false
+
+    /** Repinta los widgets cuando la radio o la TV empiezan o paran (una sola vez por proceso). */
+    fun watchPlayback(context: Context) {
+        if (hubWatching) return
+        hubWatching = true
+        val app = context.applicationContext
+        scope.launch {
+            com.wakeagenda.app.morning.PlaybackHub.current.collect {
+                kotlinx.coroutines.delay(400)
+                refreshAll(app)
+            }
+        }
     }
 
     // --- Tiempo de hoy ---

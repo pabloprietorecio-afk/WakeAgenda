@@ -4,7 +4,7 @@
     <string name="widget_next_alarm_name">Prossima sveglia</string>
     <string name="widget_next_alarm_description">La tua prossima sveglia a colpo d’occhio, con un pulsante per crearne un’altra.</string>
     <string name="widget_day_name">La mia giornata</string>
-    <string name="widget_day_description">Sveglia, meteo ed eventi di oggi, con accesso rapido per aggiungere o dettare un evento.</string>
+    <string name="widget_day_description">Sveglia, meteo ed eventi di oggi, con accesso diretto a Notizie, Radio, TV e previsioni del tempo.</string>
     <string name="widget_question_name">Domanda del giorno</string>
     <string name="widget_question_description">Una nuova domanda ogni giorno a cui rispondi dalla schermata Home, con il tutor per saperne di più.</string>
     <string name="widget_preview_alarm">Sveglia</string>

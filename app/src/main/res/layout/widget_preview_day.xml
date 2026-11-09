@@ -26,7 +26,7 @@
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:text="@string/widget_preview_today"
             android:textColor="@color/widget_preview_on_surface"
@@ -34,31 +34,61 @@
             android:textStyle="bold" />
 
         <FrameLayout
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:background="@drawable/widget_preview_blue_soft_bg">
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/widget_preview_blue_circle">
 
             <ImageView
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:layout_gravity="center"
-                android:src="@drawable/ic_widget_mic"
+                android:src="@drawable/ic_widget_news"
                 android:tint="@color/widget_preview_blue_text"
                 android:importantForAccessibility="no" />
         </FrameLayout>
 
         <FrameLayout
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/widget_preview_accent_round">
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="5dp"
+            android:background="@drawable/widget_preview_violet_circle">
 
             <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
                 android:layout_gravity="center"
-                android:src="@drawable/ic_widget_plus"
-                android:tint="@color/widget_preview_on_accent"
+                android:src="@drawable/ic_widget_radio"
+                android:tint="@color/widget_preview_violet_text"
+                android:importantForAccessibility="no" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="5dp"
+            android:background="@drawable/widget_preview_green_circle">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_widget_tv"
+                android:tint="@color/widget_preview_green_text"
+                android:importantForAccessibility="no" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="5dp"
+            android:background="@drawable/widget_preview_accent_circle">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_widget_w_partly"
+                android:tint="@color/widget_preview_accent_text"
                 android:importantForAccessibility="no" />
         </FrameLayout>
     </LinearLayout>

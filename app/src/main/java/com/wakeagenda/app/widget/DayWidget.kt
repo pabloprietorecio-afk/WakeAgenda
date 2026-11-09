@@ -14,11 +14,14 @@ import androidx.glance.GlanceModifier
 import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.Action
+import androidx.glance.action.ActionParameters
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.action.ActionCallback
+import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
@@ -91,7 +94,12 @@ private fun DayContent(model: WidgetModel) {
     Column(modifier = GlanceModifier.widgetRoot(c.surface).clickable(agenda).padding(start = 14.dp, top = 10.dp, end = 10.dp, bottom = 14.dp)) {
         Header(model)
         VSpace(8.dp)
+        val playback = model.playback
         if (large) {
+            if (playback != null) {
+                PlaybackStrip(model, playback, GlanceModifier.fillMaxWidth().height(48.dp))
+                VSpace(8.dp)
+            }
             Row(modifier = GlanceModifier.fillMaxWidth().height(68.dp)) {
                 AlarmTile(model, GlanceModifier.defaultWeight().fillMaxHeight(), wide = true)
                 HSpace(10.dp)
@@ -108,7 +116,7 @@ private fun DayContent(model: WidgetModel) {
             } else {
                 // Filas que caben (42 dp + 6 de separación), como mucho 4 (Glance admite 10 hijos por columna); si hay
                 // más eventos, la última fila dice cuántos faltan y abre la agenda.
-                val fixed = 10 + 44 + 8 + 68 + 12 + 18 + 6 + 14
+                val fixed = 10 + 44 + 8 + 68 + 12 + 18 + 6 + 14 + (if (playback != null) 56 else 0)
                 val rows = ((size.height.value - fixed) / 48f).toInt().coerceIn(1, 4)
                 val shown = if (events.size > rows) rows - 1 else events.size
                 Column(modifier = GlanceModifier.fillMaxWidth()) {
@@ -122,6 +130,9 @@ private fun DayContent(model: WidgetModel) {
                     }
                 }
             }
+        } else if (playback != null) {
+            // Tamaño pequeño: mientras suena la radio o la TV, la franja ocupa el sitio de la alarma y los eventos.
+            PlaybackStrip(model, playback, GlanceModifier.fillMaxWidth().defaultWeight())
         } else {
             Row(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
                 AlarmTile(model, GlanceModifier.width(98.dp).fillMaxHeight(), wide = false)
@@ -144,49 +155,113 @@ private fun DayContent(model: WidgetModel) {
     }
 }
 
-/** Logo, fecha y tiempo; micrófono (evento dictado) y + (evento nuevo). */
+/** Logo, fecha y tiempo de hoy; Noticias, Radio, TV y previsión del tiempo, cada uno abre directamente su ventana en la app. */
 @Composable
 private fun Header(model: WidgetModel) {
     val context = LocalContext.current
     val c = model.colors
+    val playback = model.playback
+    val radioOn = playback != null && playback.live && !playback.isTv
+    val tvOn = playback != null && playback.isTv
+    val weather = model.weather
     Row(modifier = GlanceModifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
-        WidgetIcon(R.drawable.ic_widget_logo, c.accent, 28.dp)
-        HSpace(10.dp)
+        WidgetIcon(R.drawable.ic_widget_logo, c.accent, 26.dp)
+        HSpace(8.dp)
         Column(modifier = GlanceModifier.defaultWeight()) {
             Label(WidgetPlanner.headerDate(model.today), c.onSurface, 15.sp, bold = true)
-            val weather = model.weather
-            if (weather != null) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    WidgetIcon(WidgetWeatherIcons.icon(weather.code), c.sun, 14.dp)
-                    HSpace(4.dp)
-                    Label(
-                        "${weather.maxC}° / ${weather.minC}°" + (weather.place.takeIf { it.isNotBlank() }?.let { " · $it" } ?: ""),
-                        c.onSurfaceSoft, 12.sp,
-                    )
-                }
-            } else {
-                Label(
-                    model.plan.todayEvents.size.let { if (it == 0) tr("Nada en la agenda", "Nothing scheduled", "Rien de prévu", "Nichts geplant", "Niente in agenda", "予定なし") else eventCount(it) },
-                    c.onSurfaceSoft, 12.sp,
-                )
-            }
+            Label(
+                if (weather != null) "${weather.maxC}° / ${weather.minC}°"
+                else model.plan.todayEvents.size.let { if (it == 0) tr("Nada en la agenda", "Nothing scheduled", "Rien de prévu", "Nichts geplant", "Niente in agenda", "予定なし") else eventCount(it) },
+                c.onSurfaceSoft, 12.sp,
+            )
         }
         RoundIconButton(
-            icon = R.drawable.ic_widget_mic,
-            description = tr("Dictar un evento", "Dictate an event", "Dicter un événement", "Termin diktieren", "Detta un evento", "予定を音声入力"),
-            background = c.blueSoft,
-            tint = c.blueText,
-            onClick = actionStartActivity(WidgetLinks.open(context, WidgetLinks.DICTATE_EVENT)),
-            iconSize = 20.dp,
+            icon = R.drawable.ic_widget_news,
+            description = tr("Noticias", "News", "Actualités", "Nachrichten", "Notizie", "ニュース"),
+            background = c.blueSoft, tint = c.blueText,
+            onClick = actionStartActivity(WidgetLinks.open(context, WidgetLinks.NEWS)),
+            size = 40.dp, iconSize = 20.dp,
         )
-        HSpace(8.dp)
+        HSpace(5.dp)
         RoundIconButton(
-            icon = R.drawable.ic_widget_plus,
-            description = tr("Nuevo evento", "New event", "Nouvel événement", "Neuer Termin", "Nuovo evento", "新しい予定"),
-            background = c.accent,
-            tint = c.onAccent,
-            onClick = actionStartActivity(WidgetLinks.open(context, WidgetLinks.NEW_EVENT)),
+            icon = R.drawable.ic_widget_radio,
+            description = tr("Radio", "Radio", "Radio", "Radio", "Radio", "ラジオ"),
+            background = if (radioOn) c.violetText else c.violetSoft, tint = if (radioOn) c.surface else c.violetText,
+            onClick = actionStartActivity(WidgetLinks.open(context, WidgetLinks.RADIO)),
+            size = 40.dp, iconSize = 20.dp,
         )
+        HSpace(5.dp)
+        RoundIconButton(
+            icon = R.drawable.ic_widget_tv,
+            description = tr("Televisión", "Television", "Télévision", "Fernsehen", "Televisione", "テレビ"),
+            background = if (tvOn) c.rightText else c.rightSoft, tint = if (tvOn) c.surface else c.rightText,
+            onClick = actionStartActivity(WidgetLinks.open(context, WidgetLinks.TV)),
+            size = 40.dp, iconSize = 20.dp,
+        )
+        HSpace(5.dp)
+        RoundIconButton(
+            icon = if (weather != null) WidgetWeatherIcons.icon(weather.code) else R.drawable.ic_widget_w_partly,
+            description = tr("Previsión del tiempo", "Weather forecast", "Prévisions météo", "Wettervorhersage", "Previsioni del tempo", "天気予報"),
+            background = c.accentSoft, tint = c.sun,
+            onClick = actionStartActivity(WidgetLinks.open(context, WidgetLinks.WEATHER)),
+            size = 40.dp, iconSize = 22.dp,
+        )
+    }
+}
+
+/**
+ * Lo que suena (radio o TV): onda de sonido, nombre y parar. En la radio, parada, el mismo botón la reinicia.
+ * Las ondas de un widget no se pueden animar: es una onda fija que se aplana al parar.
+ */
+@Composable
+private fun PlaybackStrip(model: WidgetModel, playback: WidgetPlayback, modifier: GlanceModifier) {
+    val context = LocalContext.current
+    val c = model.colors
+    val tone = if (playback.isTv) c.rightText else c.violetText
+    val open = actionStartActivity(WidgetLinks.open(context, if (playback.isTv) WidgetLinks.TV else WidgetLinks.RADIO))
+    Row(
+        modifier = modifier.cornerRadius(16.dp).background(if (playback.isTv) c.rightSoft else c.violetSoft).clickable(open).padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        WidgetIcon(if (playback.live) R.drawable.ic_widget_wave else R.drawable.ic_widget_wave_flat, tone, 32.dp)
+        HSpace(10.dp)
+        Column(modifier = GlanceModifier.defaultWeight()) {
+            Label(playback.name, c.onSurface, 14.sp, bold = true)
+            Label(
+                when {
+                    !playback.live -> tr("Parada", "Stopped", "Arrêtée", "Gestoppt", "Ferma", "停止中")
+                    playback.isTv -> tr("TV en directo", "Live TV", "TV en direct", "Live-TV", "TV in diretta", "テレビ放送中")
+                    else -> tr("Sonando", "Playing", "En cours", "Läuft", "In riproduzione", "再生中")
+                },
+                c.onSurfaceSoft, 12.sp,
+            )
+        }
+        RoundIconButton(
+            icon = if (playback.live) R.drawable.ic_widget_stop else R.drawable.ic_widget_play,
+            description = if (playback.live) tr("Parar", "Stop", "Arrêter", "Stoppen", "Ferma", "停止") else tr("Reproducir", "Play", "Lire", "Abspielen", "Riproduci", "再生"),
+            background = tone, tint = c.surface,
+            onClick = actionRunCallback<TogglePlaybackAction>(),
+            size = 40.dp, iconSize = 20.dp,
+        )
+    }
+}
+
+/** Parar la TV o la radio (o reiniciar la radio parada) desde el widget. */
+class TogglePlaybackAction : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        val hub = com.wakeagenda.app.morning.PlaybackHub
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+            if (hub.tvOn) {
+                hub.current.value?.stop()
+            } else {
+                val radio = context.widgetDeps().radioPlayer()
+                when (radio.state.value.status) {
+                    com.wakeagenda.app.morning.RadioStatus.Stopped, com.wakeagenda.app.morning.RadioStatus.Error -> radio.restart()
+                    else -> radio.stop()
+                }
+            }
+        }
+        WakeWidgets.updateAllNow(context)
     }
 }
 
