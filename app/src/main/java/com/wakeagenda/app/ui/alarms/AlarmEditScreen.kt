@@ -70,6 +70,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -814,6 +815,12 @@ fun AlarmEditScreen(
     }
 
     if (showTimeInput) {
+        // Al pasar de la hora a los minutos el teclado reajusta la pantalla y la desplazaba hacia abajo: mientras el
+        // diálogo está abierto se mantiene la posición que tenía al abrirlo (detrás no se puede desplazar a mano).
+        LaunchedEffect(Unit) {
+            val locked = pageScroll.value
+            snapshotFlow { pageScroll.value }.collect { if (it != locked) pageScroll.scrollTo(locked) }
+        }
         TimeInputDialog(
             hour = state.hour,
             minute = state.minute,
