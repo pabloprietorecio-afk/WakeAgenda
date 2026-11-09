@@ -1,7 +1,7 @@
 package com.wakeagenda.app.ui.alarms
 
 import com.wakeagenda.app.i18n.tr
-import com.wakeagenda.app.ui.components.scrollWithBar
+import com.wakeagenda.app.ui.components.scrollIndicator
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -320,11 +320,16 @@ fun AlarmEditScreen(
 
     if (!state.loaded) return
 
+    // Mientras el dedo está sobre el selector de hora la pantalla no se desplaza: deslizar para cambiar la hora (o
+    // empezar el gesto en una flecha o en el hueco entre las cifras) no debe arrastrar la pantalla hacia abajo.
+    val pageScroll = rememberScrollState()
+    var adjustingTime by remember { mutableStateOf(false) }
     Column(
         Modifier
             .fillMaxSize()
             .statusBarsPadding()
-            .scrollWithBar()
+            .scrollIndicator(pageScroll)
+            .verticalScroll(pageScroll, enabled = !adjustingTime)
             .padding(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
@@ -372,7 +377,17 @@ fun AlarmEditScreen(
         }
 
         // Selector de hora: dos columnas grandes con flechas (mantener pulsado para avanzar rápido)
-        SoftCard {
+        SoftCard(
+            Modifier.pointerInput(Unit) {
+                // Solo observa (no consume): marca si hay algún dedo sobre el selector.
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                        adjustingTime = event.changes.any { it.pressed }
+                    }
+                }
+            },
+        ) {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 // El reloj de alarma, muy tenue, de fondo detrás de las cifras.
                 Icon(
