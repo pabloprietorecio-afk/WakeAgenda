@@ -4,6 +4,8 @@ import android.app.NotificationManager
 import android.content.Intent
 import android.content.Context
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -42,12 +44,21 @@ class EventPopupViewModel @Inject constructor(
     }
 }
 
+/**
+ * Tiempo sin tocar la ventana durante el que se fuerza la pantalla encendida. Después la pantalla se apaga con el
+ * tiempo de espera normal del móvil, pero la ventana sigue abierta y vuelve a verse al encender la pantalla.
+ */
+private const val KEEP_SCREEN_ON_MILLIS = 30_000L
+
 /** Ventana emergente a pantalla completa que avisa de un evento, incluso con el móvil bloqueado. */
 @AndroidEntryPoint
 class EventPopupActivity : ComponentActivity() {
 
     private val viewModel: EventPopupViewModel by viewModels()
     @Inject lateinit var userPrefs: com.wakeagenda.app.data.prefs.UserPrefs
+
+    private val screenHandler = Handler(Looper.getMainLooper())
+    private val releaseScreen = Runnable { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LanguageManager.wrap(newBase))
@@ -57,7 +68,6 @@ class EventPopupActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setShowWhenLocked(true)
         setTurnScreenOn(true)
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         enableEdgeToEdge()
         viewModel.load(eventIdFrom(intent), occurrenceFrom(intent))
 
@@ -87,6 +97,34 @@ class EventPopupActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         viewModel.load(eventIdFrom(intent), occurrenceFrom(intent))
+    }
+
+    /** Cada vez que la ventana se ve (al saltar el aviso o al volver a encender la pantalla) se mantiene 30 s encendida. */
+    override fun onResume() {
+        super.onResume()
+        keepScreenOn()
+    }
+
+    /** Cualquier toque reinicia la cuenta atrás para que la pantalla no se apague mientras se usa. */
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        keepScreenOn()
+    }
+
+    override fun onStop() {
+        screenHandler.removeCallbacks(releaseScreen)
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        super.onStop()
+    }
+
+    /**
+     * Mantiene la pantalla encendida [KEEP_SCREEN_ON_MILLIS] y luego deja que se apague con normalidad. La ventana no
+     * se cierra: con showWhenLocked vuelve a aparecer sobre el bloqueo al pulsar el botón de encendido.
+     */
+    private fun keepScreenOn() {
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        screenHandler.removeCallbacks(releaseScreen)
+        screenHandler.postDelayed(releaseScreen, KEEP_SCREEN_ON_MILLIS)
     }
 
     private fun eventIdFrom(intent: Intent) = intent.getLongExtra(EXTRA_EVENT_ID, -1L)
