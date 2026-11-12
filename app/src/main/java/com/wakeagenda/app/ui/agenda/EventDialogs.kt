@@ -8,14 +8,13 @@ import com.wakeagenda.app.ui.components.WeatherScene
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.TextButton
-import com.wakeagenda.app.ui.alarms.SelectionMark
 import com.wakeagenda.app.ui.components.IconActionButton
 import com.wakeagenda.app.ui.components.NavDestination
 import com.wakeagenda.app.ui.components.NavigateButton
@@ -79,6 +78,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.wakeagenda.app.domain.model.EventCategory
 import com.wakeagenda.app.domain.model.EventListing
+import com.wakeagenda.app.domain.model.EventSchedule
+import com.wakeagenda.app.domain.model.ScheduleRow
+import com.wakeagenda.app.ui.components.scrollIndicator
+import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material.icons.rounded.History
 import java.time.Instant
 import androidx.compose.material.icons.rounded.Repeat
 import com.wakeagenda.app.domain.model.Recurrence
@@ -439,7 +443,6 @@ fun DeleteSeriesDialog(date: LocalDate, onThisOne: () -> Unit, onWholeSeries: ()
  * categoría. Pulsar uno abre su ficha y desde ahí se edita o se borra. Una pulsación larga empieza a marcar eventos
  * (como en las alarmas) para borrar varios de golpe; las series se borran enteras.
  */
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun EventListDialog(
     events: List<Event>,
@@ -458,7 +461,6 @@ fun EventListDialog(
     var searchOpen by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     val searchFocus = remember { androidx.compose.ui.focus.FocusRequester() }
-    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val zone = ZoneId.systemDefault()
     val list = remember(events, category, includePast, query) {
         EventListing.build(events, System.currentTimeMillis(), zone, category, includePast, query)
@@ -553,37 +555,12 @@ fun EventListDialog(
                         }
                     }
                 } else {
-                    Text(
-                        tr("Todos los eventos", "All events", "Tous les événements", "Alle Termine", "Tutti gli eventi", "すべての予定"),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Box {
-                        BigButton(
-                            text = category?.label ?: tr("Todas las categorías", "All categories", "Toutes les catégories", "Alle Kategorien", "Tutte le categorie", "すべてのカテゴリ"),
-                            onClick = { menuOpen = true },
-                            style = ButtonStyle.Soft,
-                            compact = true,
-                            dropdown = true,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                            DropdownMenuItem(
-                                text = { Text(tr("Todas las categorías", "All categories", "Toutes les catégories", "Alle Kategorien", "Tutte le categorie", "すべてのカテゴリ")) },
-                                onClick = { category = null; menuOpen = false },
-                            )
-                            EventCategory.entries.forEach { c ->
-                                DropdownMenuItem(text = { Text(c.label) }, onClick = { category = c; menuOpen = false })
-                            }
-                        }
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        BigButton(
-                            text = if (includePast) tr("Ocultar pasados", "Hide past events", "Masquer les passés", "Vergangene ausblenden", "Nascondi passati", "過去の予定を隠す")
-                            else tr("Mostrar pasados", "Show past events", "Afficher les passés", "Vergangene anzeigen", "Mostra passati", "過去の予定を表示"),
-                            onClick = { includePast = !includePast },
-                            style = ButtonStyle.Soft,
-                            compact = true,
+                    // Cabecera: título y lupa; debajo, los filtros en chips (ocupan menos y dejan más sitio a la lista).
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            tr("Todos los eventos", "All events", "Tous les événements", "Alle Termine", "Tutti gli eventi", "すべての予定"),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.weight(1f),
                         )
                         // Lupa: abre o cierra la caja de búsqueda (al cerrarla se borra el texto y vuelve la lista completa).
@@ -597,6 +574,31 @@ fun EventListDialog(
                             },
                             style = ButtonStyle.Soft,
                             tint = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box {
+                            ListChip(
+                                text = category?.label ?: tr("Todas las categorías", "All categories", "Toutes les catégories", "Alle Kategorien", "Tutte le categorie", "すべてのカテゴリ"),
+                                selected = category != null,
+                                trailing = Icons.Rounded.ArrowDropDown,
+                                onClick = { menuOpen = true },
+                            )
+                            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                                DropdownMenuItem(
+                                    text = { Text(tr("Todas las categorías", "All categories", "Toutes les catégories", "Alle Kategorien", "Tutte le categorie", "すべてのカテゴリ")) },
+                                    onClick = { category = null; menuOpen = false },
+                                )
+                                EventCategory.entries.forEach { c ->
+                                    DropdownMenuItem(text = { Text(c.label) }, onClick = { category = c; menuOpen = false })
+                                }
+                            }
+                        }
+                        ListChip(
+                            text = tr("Pasados", "Past", "Passés", "Vergangene", "Passati", "過去"),
+                            selected = includePast,
+                            leading = Icons.Rounded.History,
+                            onClick = { includePast = !includePast },
                         )
                     }
                     if (searchOpen) {
@@ -628,42 +630,31 @@ fun EventListDialog(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 } else {
-                    val byDay = list.groupBy { Instant.ofEpochMilli(it.startMillis).atZone(zone).toLocalDate() }
-                    Column(Modifier.heightIn(max = 460.dp).scrollWithBar(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        byDay.forEach { (day, items) ->
-                            Text(day.longLabel(), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            items.forEach { ev ->
-                                val accent = ev.accentColor()
-                                val isMarked = ev.id in marked
-                                Row(
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(16.dp))
-                                        .background(if (isMarked) Orange.copy(alpha = 0.18f) else accent.copy(alpha = 0.10f))
-                                        .then(if (isMarked) Modifier.border(2.dp, Orange, RoundedCornerShape(16.dp)) else Modifier)
-                                        .combinedClickable(
-                                            onClick = {
-                                                if (selecting) selected = if (ev.id in marked) marked - ev.id else marked + ev.id
-                                                else detail = ev
-                                            },
-                                            onLongClick = {
-                                                haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
-                                                selected = if (ev.id in marked) marked - ev.id else marked + ev.id
-                                            },
-                                        )
-                                        .padding(12.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                ) {
-                                    if (selecting) SelectionMark(isMarked)
-                                    Column(Modifier.weight(1f)) {
-                                        Text(ev.title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 2)
-                                        Text(
-                                            ev.timeRange() + " · " + ev.category.label,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
+                    // Formato «Programación»: mes, semanas y días, con la fecha a la izquierda y la línea de «ahora».
+                    val today = LocalDate.now(zone)
+                    val rows = remember(list) { EventSchedule.build(list, zone, today, System.currentTimeMillis()) }
+                    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+                    val maxHeight = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.62f).dp
+                    androidx.compose.foundation.lazy.LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxWidth().heightIn(max = maxHeight).scrollIndicator(listState),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        rows.forEach { row ->
+                            when (row) {
+                                is ScheduleRow.Month -> item(key = "m${row.month}") { MonthBanner(row.month) }
+                                is ScheduleRow.Week -> item(key = "w${row.start}") { WeekLabel(row.start, row.end) }
+                                is ScheduleRow.Day -> item(key = "d${row.date}") {
+                                    ScheduleDay(
+                                        date = row.date,
+                                        events = row.events,
+                                        nowIndex = row.nowIndex,
+                                        isToday = row.date == today,
+                                        marked = marked,
+                                        selecting = selecting,
+                                        onOpen = { ev -> detail = ev },
+                                        onToggle = { ev -> selected = if (ev.id in marked) marked - ev.id else marked + ev.id },
+                                    )
                                 }
                             }
                         }
@@ -683,5 +674,33 @@ fun EventListDialog(
                 }
             }
         }
+    }
+}
+
+/** Chip de filtro de la lista de eventos: más bajo que un botón grande, con estado marcado en el color de la app. */
+@Composable
+private fun ListChip(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    leading: ImageVector? = null,
+    trailing: ImageVector? = null,
+) {
+    val background = if (selected) com.wakeagenda.app.ui.theme.OrangeSoft else MaterialTheme.colorScheme.surfaceVariant
+    val content = MaterialTheme.colorScheme.onSurface
+    Row(
+        Modifier
+            .heightIn(min = 44.dp)
+            .clip(RoundedCornerShape(22.dp))
+            .background(background)
+            .then(if (selected) Modifier.border(1.5.dp, Orange, RoundedCornerShape(22.dp)) else Modifier)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .padding(start = if (leading != null) 12.dp else 16.dp, end = if (trailing != null) 8.dp else 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        if (leading != null) Icon(leading, contentDescription = null, tint = content, modifier = Modifier.size(20.dp))
+        Text(text, style = MaterialTheme.typography.titleSmall, color = content, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (trailing != null) Icon(trailing, contentDescription = null, tint = content, modifier = Modifier.size(24.dp))
     }
 }

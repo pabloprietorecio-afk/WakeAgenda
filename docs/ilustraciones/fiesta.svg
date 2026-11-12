@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 108">
+<defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBE6CC"/><stop offset="1" stop-color="#F6D3A8"/></linearGradient>
+<path id="l" d="M0-7C5-5 6 2 0 7C-6 2-5-5 0-7Z"/></defs>
+<rect width="300" height="108" fill="url(#a)"/>
+<g><use href="#l" fill="#E5772E" transform="translate(150 18) rotate(30)"/><use href="#l" fill="#F2A100" transform="translate(186 10) rotate(-40)"/><use href="#l" fill="#C8452C" transform="translate(228 20) rotate(70)"/><use href="#l" fill="#D9902F" transform="translate(262 8) rotate(10)"/><use href="#l" fill="#E5772E" transform="translate(290 28) rotate(-60)"/><use href="#l" fill="#C8452C" transform="translate(132 44) rotate(-20) scale(0.8)"/><use href="#l" fill="#F2A100" transform="translate(246 44) rotate(45) scale(0.8)"/></g>
+<rect x="110" y="88" width="190" height="20" fill="#B5733F"/>
+<rect x="110" y="86" width="190" height="4" fill="#C98A52"/>
+<rect x="140" y="56" width="6" height="30" rx="1.5" fill="#FFF1D6"/><rect x="150" y="62" width="6" height="24" rx="1.5" fill="#FFF1D6"/>
+<path d="M143 47q4 5 0 8q-4-3 0-8Z" fill="#FFB020"/><path d="M153 53q4 5 0 8q-4-3 0-8Z" fill="#FFB020"/>
+<ellipse cx="200" cy="87" rx="40" ry="7" fill="#FFFFFF" stroke="#EADCCB"/>
+<g fill="#6CB97C"><circle cx="168" cy="85" r="3"/><circle cx="232" cy="85" r="3"/><circle cx="176" cy="88" r="2.4"/></g>
+<g fill="#FFB347"><circle cx="224" cy="88" r="2.6"/><circle cx="182" cy="86" r="2"/></g>
+<ellipse cx="176" cy="72" rx="9" ry="5.5" fill="#B9672A" transform="rotate(-25 176 72)"/><circle cx="168" cy="67" r="2.4" fill="#FFF4E0"/><circle cx="166" cy="70" r="2.4" fill="#FFF4E0"/>
+<ellipse cx="224" cy="72" rx="9" ry="5.5" fill="#B9672A" transform="rotate(25 224 72)"/><circle cx="232" cy="67" r="2.4" fill="#FFF4E0"/><circle cx="234" cy="70" r="2.4" fill="#FFF4E0"/>
+<ellipse cx="200" cy="72" rx="25" ry="14" fill="#C9772F"/>
+<ellipse cx="195" cy="66" rx="13" ry="5.5" fill="#E0974C"/>
+<path d="M186 76Q200 82 214 76" stroke="#A85F22" stroke-width="1.5" fill="none"/>
+<ellipse cx="263" cy="91" rx="15" ry="11" fill="#F28C28"/>
+<ellipse cx="263" cy="91" rx="6" ry="11" fill="none" stroke="#D9701A" stroke-width="1.5"/>
+<path d="M249 91Q263 99 277 91" stroke="#D9701A" stroke-width="1" fill="none"/>
+<rect x="261.5" y="76" width="3" height="6" rx="1" fill="#6B4A2B"/>
+<ellipse cx="270" cy="79" rx="5" ry="2.5" fill="#6CB97C" transform="rotate(-20 270 79)"/>
+<ellipse cx="287" cy="96" rx="10" ry="8" fill="#F6A23C"/>
+<ellipse cx="287" cy="96" rx="4" ry="8" fill="none" stroke="#E0861F" stroke-width="1.2"/>
+<rect x="285.5" y="86" width="2.5" height="4.5" rx="1" fill="#6B4A2B"/>
+</svg>

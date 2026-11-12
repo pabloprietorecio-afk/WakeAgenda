@@ -1,0 +1,133 @@
+package com.wakeagenda.app.domain
+
+import com.wakeagenda.app.domain.model.Event
+import com.wakeagenda.app.domain.model.EventArt
+import com.wakeagenda.app.domain.model.EventArtPicker
+import com.wakeagenda.app.domain.model.EventCategory
+import com.wakeagenda.app.domain.model.EventSchedule
+import com.wakeagenda.app.domain.model.ScheduleRow
+import com.wakeagenda.app.domain.model.Season
+import com.wakeagenda.app.domain.model.seasonOf
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.YearMonth
+import java.time.ZoneId
+
+class EventScheduleTest {
+    private val zone = ZoneId.of("Europe/Madrid")
+    private val today = LocalDate.of(2026, 11, 12) // jueves
+
+    private fun at(y: Int, m: Int, d: Int, h: Int, min: Int = 0) =
+        LocalDateTime.of(y, m, d, h, min).atZone(zone).toInstant().toEpochMilli()
+
+    private fun ev(id: Long, title: String, start: Long, allDay: Boolean = false) =
+        Event(id = id, title = title, startMillis = start, allDay = allDay)
+
+    private val now = at(2026, 11, 12, 19, 57)
+
+    // Los eventos de las capturas de Google Calendar.
+    private val entrega = ev(1, "Entrega pedido 843296", at(2026, 11, 12, 17, 30))
+    private val cumple = ev(2, "Cumple Maca", at(2026, 11, 13, 10))
+    private val prueba = ev(3, "Prueba", at(2026, 11, 13, 15))
+    private val cena = ev(4, "Reservation at Mercado Caión", at(2026, 11, 13, 21))
+    private val desdeGoogle = ev(5, "Prueba desde goog", at(2026, 11, 14, 9), allDay = true)
+    private val gracias = ev(6, "Acción gracias Ana Javi Pozuelo", at(2026, 11, 27, 13))
+    private val diciembre = ev(7, "Evento de diciembre", at(2026, 12, 6, 12))
+
+    @Test
+    fun nothingToShowGivesNoRows() {
+        assertEquals(emptyList<ScheduleRow>(), EventSchedule.build(emptyList(), zone, today, now))
+    }
+
+    @Test
+    fun rowsFollowTheGoogleScheduleLayout() {
+        val rows = EventSchedule.build(listOf(entrega, cumple, prueba, cena, desdeGoogle, gracias, diciembre), zone, today, now)
+        val nov = YearMonth.of(2026, 11)
+        val expected = listOf(
+            ScheduleRow.Month(nov),
+            ScheduleRow.Week(LocalDate.of(2026, 11, 9), LocalDate.of(2026, 11, 15)),
+            ScheduleRow.Day(LocalDate.of(2026, 11, 12), listOf(entrega), nowIndex = 1),
+            ScheduleRow.Day(LocalDate.of(2026, 11, 13), listOf(cumple, prueba, cena)),
+            ScheduleRow.Day(LocalDate.of(2026, 11, 14), listOf(desdeGoogle)),
+            ScheduleRow.Week(LocalDate.of(2026, 11, 16), LocalDate.of(2026, 11, 22)),
+            ScheduleRow.Week(LocalDate.of(2026, 11, 23), LocalDate.of(2026, 11, 29)),
+            ScheduleRow.Day(LocalDate.of(2026, 11, 27), listOf(gracias)),
+            // La semana del 30 nov al 6 dic tiene su evento en diciembre: la cabecera del mes va antes que su rótulo.
+            ScheduleRow.Month(YearMonth.of(2026, 12)),
+            ScheduleRow.Week(LocalDate.of(2026, 11, 30), LocalDate.of(2026, 12, 6)),
+            ScheduleRow.Day(LocalDate.of(2026, 12, 6), listOf(diciembre)),
+        )
+        assertEquals(expected, rows)
+    }
+
+    @Test
+    fun theNowLineGoesBeforeTheFirstEventThatHasNotStarted() {
+        val later = ev(8, "Más tarde", at(2026, 11, 12, 21))
+        val allDay = ev(9, "Todo el día", at(2026, 11, 12, 9), allDay = true)
+        val day = EventSchedule.build(listOf(entrega, later, allDay), zone, today, now)
+            .filterIsInstance<ScheduleRow.Day>().single()
+        // Los de todo el día van primero y siempre antes de la línea.
+        assertEquals(listOf(allDay, entrega, later), day.events)
+        assertEquals(2, day.nowIndex)
+    }
+
+    @Test
+    fun beforeAnythingStartsTheLineGoesFirst() {
+        val day = EventSchedule.build(listOf(entrega), zone, today, at(2026, 11, 12, 8))
+            .filterIsInstance<ScheduleRow.Day>().single()
+        assertEquals(0, day.nowIndex)
+    }
+
+    @Test
+    fun manyEmptyWeeksBecomeOneLabel() {
+        val far = ev(10, "Muy lejos", at(2027, 3, 3, 10)) // miércoles
+        val rows = EventSchedule.build(listOf(entrega, far), zone, today, now)
+        val weeks = rows.filterIsInstance<ScheduleRow.Week>()
+        // Semana de hoy, el bloque vacío (16 nov – 28 feb) y la semana del evento.
+        assertEquals(3, weeks.size)
+        assertEquals(ScheduleRow.Week(LocalDate.of(2026, 11, 16), LocalDate.of(2027, 2, 28)), weeks[1])
+        assertEquals(listOf(YearMonth.of(2026, 11), YearMonth.of(2027, 3)), rows.filterIsInstance<ScheduleRow.Month>().map { it.month })
+    }
+
+    @Test
+    fun illustrationsFollowTheTitleThenTheCategory() {
+        assertEquals(EventArt.DELIVERY, EventArtPicker.pick("Entrega pedido 843296", EventCategory.PERSONAL))
+        assertEquals(EventArt.BIRTHDAY, EventArtPicker.pick("Cumple Maca", EventCategory.BIRTHDAY))
+        assertEquals(EventArt.DINNER, EventArtPicker.pick("Reservation at Mercado Caión", EventCategory.PERSONAL))
+        assertEquals(EventArt.FEAST, EventArtPicker.pick("Acción gracias Ana Javi Pozuelo", EventCategory.PERSONAL))
+        assertEquals(EventArt.DINNER, EventArtPicker.pick("Cena con Iñaki", EventCategory.FAMILY))
+        assertEquals(EventArt.DELIVERY, EventArtPicker.pick("Recoger paquete DHL", EventCategory.PERSONAL))
+        assertEquals(EventArt.TRAVEL, EventArtPicker.pick("Flight to Tenerife", EventCategory.TRAVEL))
+        assertEquals(EventArt.HEALTH, EventArtPicker.pick("Dentista", EventCategory.HEALTH))
+        assertEquals(EventArt.WORK, EventArtPicker.pick("Reunión de equipo", EventCategory.WORK))
+        assertEquals(EventArt.FEAST, EventArtPicker.pick("Ana y Javi", EventCategory.ANNIVERSARY))
+        assertEquals(EventArt.DINNER, EventArtPicker.pick("レストラン予約", EventCategory.PERSONAL))
+        assertNull(EventArtPicker.pick("Prueba", EventCategory.PERSONAL))
+    }
+
+    @Test
+    fun aWorkDeadlineIsNotAParcel() {
+        assertEquals(EventArt.WORK, EventArtPicker.pick("Entrega del proyecto", EventCategory.WORK))
+        assertNull(EventArtPicker.pick("Entrega de la práctica", EventCategory.STUDIES))
+    }
+
+    @Test
+    fun wordsInsideOtherWordsDoNotCount() {
+        // «cena» no debe salir de «escena», ni «fiesta» de nada que no empiece así.
+        assertNull(EventArtPicker.pick("Ensayo escena final", EventCategory.PERSONAL))
+        assertNull(EventArtPicker.pick("Sacar dinero", EventCategory.PERSONAL))
+        assertNull(EventArtPicker.pick("Café con Noelia", EventCategory.PERSONAL))
+    }
+
+    @Test
+    fun monthBannersFollowTheSeasons() {
+        assertEquals(Season.AUTUMN, seasonOf(YearMonth.of(2026, 11)))
+        assertEquals(Season.WINTER, seasonOf(YearMonth.of(2026, 12)))
+        assertEquals(Season.WINTER, seasonOf(YearMonth.of(2027, 2)))
+        assertEquals(Season.SPRING, seasonOf(YearMonth.of(2027, 4)))
+        assertEquals(Season.SUMMER, seasonOf(YearMonth.of(2027, 7)))
+    }
+}
