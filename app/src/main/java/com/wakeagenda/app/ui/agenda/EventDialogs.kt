@@ -160,18 +160,20 @@ fun DayEventsDialog(
                     ) {
                         sorted.forEach { event ->
                             val accent = event.accentColor()
-                            Column(
+                            Box(
                                 Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(20.dp))
-                                    .background(accent.copy(alpha = 0.08f))
-                                    .padding(14.dp),
-                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                                    .background(accent.copy(alpha = 0.08f)),
                             ) {
-                                EventDetailBody(event)
-                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    EditIconButton(onClick = { onEdit(event) })
-                                    DeleteIconButton(onClick = { pendingDelete = event })
+                                // El dibujo del evento (el mismo de la lista), de fondo y discreto.
+                                EventArtBackdrop(event, Modifier.matchParentSize())
+                                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    EventDetailBody(event)
+                                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        EditIconButton(onClick = { onEdit(event) })
+                                        DeleteIconButton(onClick = { pendingDelete = event })
+                                    }
                                 }
                             }
                         }
@@ -295,7 +297,11 @@ fun EventDetailDialog(event: Event, onEdit: () -> Unit, onDismiss: () -> Unit, o
     Dialog(onDismissRequest = onDismiss) {
         SoftCard {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(Modifier.heightIn(max = 460.dp).scrollWithBar()) { EventDetailBody(event) }
+                Box {
+                    // El dibujo del evento, de fondo y discreto, detrás de la ficha.
+                    EventArtBackdrop(event, Modifier.matchParentSize())
+                    Column(Modifier.heightIn(max = 460.dp).scrollWithBar()) { EventDetailBody(event) }
+                }
                 // Solo si se llega desde el aviso del evento (no al consultar los eventos desde la agenda).
                 if (onSnooze != null) {
                     BigButton(

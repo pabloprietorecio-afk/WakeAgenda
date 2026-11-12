@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 108">
+<rect width="300" height="108" fill="#F6E3EA"/>
+<rect x="140" y="0" width="160" height="96" fill="#3A2E4F"/>
+<polygon points="190,0 210,0 248,90 170,90" fill="#FFE7A8" opacity="0.28"/>
+<polygon points="250,0 266,0 292,90 232,90" fill="#FFE7A8" opacity="0.2"/>
+<rect x="140" y="88" width="160" height="20" fill="#9A6440"/><rect x="140" y="88" width="160" height="3" fill="#C98A52"/>
+<path d="M140 0H178Q170 30 176 60Q168 80 172 96H140Z" fill="#C8303C"/>
+<path d="M300 0H262Q270 30 264 60Q272 80 268 96H300Z" fill="#C8303C"/>
+<g stroke="#9E1F2B" stroke-width="2" fill="none" opacity="0.6"><path d="M150 0Q146 40 150 96M162 0Q158 40 162 96M290 0Q294 40 290 96M278 0Q282 40 278 96"/></g>
+<path d="M140 0H300V12Q280 20 260 12Q240 20 220 12Q200 20 180 12Q160 20 140 12Z" fill="#E5484D"/>
+<g fill="#FFC23D"><circle cx="160" cy="13" r="2"/><circle cx="200" cy="13" r="2"/><circle cx="240" cy="13" r="2"/><circle cx="280" cy="13" r="2"/></g>
+<path d="M218 88V58" stroke="#2B3245" stroke-width="2"/><path d="M210 88h16" stroke="#2B3245" stroke-width="2.5"/>
+<rect x="214" y="46" width="8" height="14" rx="4" fill="#5B6680"/><g stroke="#9AA3B5" stroke-width="0.8"><path d="M214 50h8M214 53h8"/></g>
+<path d="M236 70l12-22 4 2-10 22Z" fill="#E0A800"/><ellipse cx="236" cy="76" rx="9" ry="7" fill="#F2A100" transform="rotate(-20 236 76)"/><circle cx="235" cy="76" r="2.4" fill="#5A3B2B"/>
+<path d="M104 84L110 104H128L134 84Z" fill="#FFFFFF"/>
+<g fill="#E5484D"><path d="M108 84L113 104H117L114 84Z"/><path d="M120 84L121 104H125L126 84Z"/></g>
+<g fill="#FFF3D6"><circle cx="110" cy="82" r="4"/><circle cx="117" cy="80" r="4.5"/><circle cx="124" cy="81" r="4"/><circle cx="131" cy="83" r="3.6"/><circle cx="114" cy="77" r="3.4"/><circle cx="122" cy="76" r="3.4"/></g>
+<g transform="rotate(-12 184 70)"><rect x="174" y="62" width="30" height="16" rx="2" fill="#FFC23D"/><circle cx="174" cy="70" r="3" fill="#3A2E4F"/><circle cx="204" cy="70" r="3" fill="#3A2E4F"/><path d="M196 63V77" stroke="#E0A800" stroke-width="1" stroke-dasharray="2 2"/><rect x="179" y="67" width="12" height="2" rx="1" fill="#E0A800"/><rect x="179" y="71" width="8" height="2" rx="1" fill="#E0A800"/></g>
+</svg>

@@ -33,7 +33,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
@@ -52,8 +55,6 @@ import com.wakeagenda.app.domain.model.seasonOf
 import com.wakeagenda.app.i18n.appLocale
 import com.wakeagenda.app.i18n.tr
 import com.wakeagenda.app.ui.alarms.SelectionMark
-import com.wakeagenda.app.ui.components.accentColor
-import com.wakeagenda.app.ui.components.onAccent
 import com.wakeagenda.app.ui.theme.Orange
 import com.wakeagenda.app.ui.theme.OrangeDeep
 import java.time.LocalDate
@@ -80,7 +81,24 @@ private fun EventArt.style(): ArtStyle = when (this) {
     EventArt.TRAVEL -> ArtStyle(R.drawable.art_card_travel, Color(0xFFD6EBFA))
     EventArt.HEALTH -> ArtStyle(R.drawable.art_card_health, Color(0xFFE0F2F0))
     EventArt.WORK -> ArtStyle(R.drawable.art_card_work, Color(0xFFECE9FC))
+    EventArt.PERSONAL -> ArtStyle(R.drawable.art_card_personal, Color(0xFFE6EEFA))
+    EventArt.FAMILY -> ArtStyle(R.drawable.art_card_family, Color(0xFFDCEFF1))
+    EventArt.STUDY -> ArtStyle(R.drawable.art_card_study, Color(0xFFEDEFFB))
+    EventArt.HOLIDAY -> ArtStyle(R.drawable.art_card_holiday, Color(0xFFFCE6EB))
+    EventArt.CAR -> ArtStyle(R.drawable.art_card_car, Color(0xFFE7ECF2))
+    EventArt.TIME_CHANGE -> ArtStyle(R.drawable.art_card_time_change, Color(0xFFFDEBD0))
+    EventArt.SPORT -> ArtStyle(R.drawable.art_card_sport, Color(0xFFE2F3E8))
+    EventArt.SHOW -> ArtStyle(R.drawable.art_card_show, Color(0xFFF6E3EA))
+    EventArt.PET -> ArtStyle(R.drawable.art_card_pet, Color(0xFFFDEFDD))
+    EventArt.SHOPPING -> ArtStyle(R.drawable.art_card_shopping, Color(0xFFF2E9FB))
+    EventArt.HOME -> ArtStyle(R.drawable.art_card_home, Color(0xFFE6EFF5))
+    EventArt.ADMIN -> ArtStyle(R.drawable.art_card_admin, Color(0xFFEDF0F5))
+    EventArt.BEAUTY -> ArtStyle(R.drawable.art_card_beauty, Color(0xFFFCE9EF))
 }
+
+/** Dibujo del evento (según su título o su categoría). */
+@DrawableRes
+internal fun Event.artImage(): Int = EventArtPicker.pick(title, category).style().image
 
 private class SeasonStyle(@DrawableRes val image: Int, val background: Color, val ink: Color, val inkSoft: Color)
 
@@ -214,17 +232,14 @@ private fun NowLine() {
     }
 }
 
-/** Tarjeta de un evento: ilustrada si su título o su categoría encajan con un tema; si no, lisa en su color. */
+/** Tarjeta de un evento, con el dibujo de su tema a la derecha (según su título o, si no, su categoría). */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ScheduleCard(event: Event, isMarked: Boolean, selecting: Boolean, onOpen: () -> Unit, onToggle: () -> Unit) {
     val shape = RoundedCornerShape(14.dp)
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
-    val art = EventArtPicker.pick(event.title, event.category)?.style()
-    val accent = event.accentColor()
-    val fill = art?.background ?: lerp(accent, Color.Black, 0.14f)
-    val ink = if (art != null) ArtInk else onAccent(fill)
-    val inkSoft = if (art != null) ArtInkSoft else ink.copy(alpha = 0.9f)
+    val art = EventArtPicker.pick(event.title, event.category).style()
+    val fill = art.background
     Row(verticalAlignment = Alignment.CenterVertically) {
         if (selecting) SelectionMark(isMarked)
         Box(
@@ -241,29 +256,27 @@ private fun ScheduleCard(event: Event, isMarked: Boolean, selecting: Boolean, on
                     },
                 ),
         ) {
-            if (art != null) {
-                // El dibujo ocupa la derecha y se funde con el fondo hacia el texto, que queda siempre legible.
-                Box(Modifier.matchParentSize()) {
-                    Image(
-                        painterResource(art.image),
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        alignment = Alignment.CenterEnd,
-                        modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(0.66f),
-                    )
-                    Box(
-                        Modifier.matchParentSize().background(
-                            Brush.horizontalGradient(
-                                0f to fill, 0.34f to fill, 0.48f to fill.copy(alpha = 0.7f), 0.66f to fill.copy(alpha = 0f), 1f to fill.copy(alpha = 0f),
-                            ),
+            // El dibujo ocupa la derecha y se funde con el fondo hacia el texto, que queda siempre legible.
+            Box(Modifier.matchParentSize()) {
+                Image(
+                    painterResource(art.image),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    alignment = Alignment.CenterEnd,
+                    modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(0.66f),
+                )
+                Box(
+                    Modifier.matchParentSize().background(
+                        Brush.horizontalGradient(
+                            0f to fill, 0.34f to fill, 0.48f to fill.copy(alpha = 0.7f), 0.66f to fill.copy(alpha = 0f), 1f to fill.copy(alpha = 0f),
                         ),
-                    )
-                }
+                    ),
+                )
             }
             Column(
                 Modifier
-                    .fillMaxWidth(if (art != null) 0.70f else 1f)
-                    .heightIn(min = if (art != null) 96.dp else 0.dp)
+                    .fillMaxWidth(0.70f)
+                    .heightIn(min = 96.dp)
                     .padding(horizontal = 14.dp, vertical = 11.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
@@ -271,28 +284,28 @@ private fun ScheduleCard(event: Event, isMarked: Boolean, selecting: Boolean, on
                     event.title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = ink,
+                    color = ArtInk,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(event.timeRange(), style = MaterialTheme.typography.bodyMedium, color = inkSoft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(event.timeRange(), style = MaterialTheme.typography.bodyMedium, color = ArtInkSoft, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (event.repeat != EventRepeat.NONE) {
                         Icon(
                             Icons.Rounded.Repeat,
                             contentDescription = tr("Se repite", "Repeats", "Se répète", "Wiederholt sich", "Si ripete", "繰り返し"),
-                            tint = inkSoft,
+                            tint = ArtInkSoft,
                             modifier = Modifier.padding(start = 6.dp).size(16.dp),
                         )
                     }
                 }
                 if (event.location.isNotBlank()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Place, contentDescription = null, tint = inkSoft, modifier = Modifier.size(15.dp))
+                        Icon(Icons.Rounded.Place, contentDescription = null, tint = ArtInkSoft, modifier = Modifier.size(15.dp))
                         Text(
                             event.location,
                             style = MaterialTheme.typography.bodySmall,
-                            color = inkSoft,
+                            color = ArtInkSoft,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(start = 3.dp),
@@ -301,5 +314,33 @@ private fun ScheduleCard(event: Event, isMarked: Boolean, selecting: Boolean, on
                 }
             }
         }
+    }
+}
+
+/**
+ * Fondo discreto con el dibujo del evento para su ficha (detalle del día): arriba a la derecha, suave y fundido hacia
+ * la izquierda y hacia abajo, para que no estorbe al texto. Va detrás del contenido, con `Modifier.matchParentSize()`.
+ */
+@Composable
+internal fun EventArtBackdrop(event: Event, modifier: Modifier = Modifier) {
+    val strength = if (com.wakeagenda.app.ui.theme.LocalDarkTheme.current) 0.22f else 0.38f
+    Box(modifier) {
+        Image(
+            painterResource(event.artImage()),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            alignment = Alignment.CenterEnd,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .fillMaxWidth(0.8f)
+                .height(150.dp)
+                .graphicsLayer { alpha = strength; compositingStrategy = CompositingStrategy.Offscreen }
+                .drawWithContent {
+                    drawContent()
+                    // Se desvanece hacia la izquierda y hacia abajo (sin bordes duros sobre el fondo de la tarjeta).
+                    drawRect(Brush.horizontalGradient(0f to Color.Transparent, 0.45f to Color.Black), blendMode = BlendMode.DstIn)
+                    drawRect(Brush.verticalGradient(0.55f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+                },
+        )
     }
 }

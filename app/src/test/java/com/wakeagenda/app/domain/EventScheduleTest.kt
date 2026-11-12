@@ -9,7 +9,6 @@ import com.wakeagenda.app.domain.model.ScheduleRow
 import com.wakeagenda.app.domain.model.Season
 import com.wakeagenda.app.domain.model.seasonOf
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -105,21 +104,60 @@ class EventScheduleTest {
         assertEquals(EventArt.WORK, EventArtPicker.pick("Reunión de equipo", EventCategory.WORK))
         assertEquals(EventArt.FEAST, EventArtPicker.pick("Ana y Javi", EventCategory.ANNIVERSARY))
         assertEquals(EventArt.DINNER, EventArtPicker.pick("レストラン予約", EventCategory.PERSONAL))
-        assertNull(EventArtPicker.pick("Prueba", EventCategory.PERSONAL))
+        // Sin palabras de ningún tema: el dibujo de su categoría (todos los eventos tienen uno).
+        assertEquals(EventArt.PERSONAL, EventArtPicker.pick("Prueba", EventCategory.PERSONAL))
+        assertEquals(EventArt.FAMILY, EventArtPicker.pick("Visita abuelos", EventCategory.FAMILY))
+        assertEquals(EventArt.STUDY, EventArtPicker.pick("Tema 4", EventCategory.STUDIES))
     }
 
     @Test
     fun aWorkDeadlineIsNotAParcel() {
         assertEquals(EventArt.WORK, EventArtPicker.pick("Entrega del proyecto", EventCategory.WORK))
-        assertNull(EventArtPicker.pick("Entrega de la práctica", EventCategory.STUDIES))
+        assertEquals(EventArt.STUDY, EventArtPicker.pick("Entrega de la práctica", EventCategory.STUDIES))
     }
 
     @Test
     fun wordsInsideOtherWordsDoNotCount() {
         // «cena» no debe salir de «escena», ni «fiesta» de nada que no empiece así.
-        assertNull(EventArtPicker.pick("Ensayo escena final", EventCategory.PERSONAL))
-        assertNull(EventArtPicker.pick("Sacar dinero", EventCategory.PERSONAL))
-        assertNull(EventArtPicker.pick("Café con Noelia", EventCategory.PERSONAL))
+        assertEquals(EventArt.PERSONAL, EventArtPicker.pick("Ensayo escena final", EventCategory.PERSONAL))
+        assertEquals(EventArt.PERSONAL, EventArtPicker.pick("Sacar dinero", EventCategory.PERSONAL))
+        assertEquals(EventArt.PERSONAL, EventArtPicker.pick("Café con Noelia", EventCategory.PERSONAL))
+        assertEquals(EventArt.HEALTH, EventArtPicker.pick("Operación de rodilla en el hospital", EventCategory.PERSONAL))
+        assertEquals(EventArt.WORK, EventArtPicker.pick("Concertar reunión", EventCategory.PERSONAL))
+    }
+
+    @Test
+    fun newThemesFromTheTitle() {
+        // Festivos (los de los calendarios de festivos de Google, como en las capturas).
+        assertEquals(EventArt.HOLIDAY, EventArtPicker.pick("Día de la Constitución Española", EventCategory.PERSONAL))
+        assertEquals(EventArt.HOLIDAY, EventArtPicker.pick("La Inmaculada Concepción", EventCategory.PERSONAL))
+        assertEquals(EventArt.HOLIDAY, EventArtPicker.pick("Fiesta Nacional de España", EventCategory.PERSONAL))
+        assertEquals(EventArt.HOLIDAY, EventArtPicker.pick("Tag der Deutschen Einheit", EventCategory.PERSONAL))
+        assertEquals(EventArt.HOLIDAY, EventArtPicker.pick("文化の日", EventCategory.PERSONAL))
+        // Una cena de Navidad es una cena.
+        assertEquals(EventArt.DINNER, EventArtPicker.pick("Cena Navidad", EventCategory.PERSONAL))
+        // Taller de coche o moto, ITV.
+        assertEquals(EventArt.CAR, EventArtPicker.pick("Taller avenida Europa 17", EventCategory.PERSONAL))
+        assertEquals(EventArt.CAR, EventArtPicker.pick("ITV moto", EventCategory.PERSONAL))
+        assertEquals(EventArt.CAR, EventArtPicker.pick("Cambio de aceite", EventCategory.PERSONAL))
+        assertEquals(EventArt.PERSONAL, EventArtPicker.pick("Taller de cerámica", EventCategory.PERSONAL))
+        // Cambio de hora.
+        assertEquals(EventArt.TIME_CHANGE, EventArtPicker.pick("Cambio de hora", EventCategory.PERSONAL))
+        assertEquals(EventArt.TIME_CHANGE, EventArtPicker.pick("Horario de verano", EventCategory.PERSONAL))
+        assertEquals(EventArt.TIME_CHANGE, EventArtPicker.pick("Daylight Saving Time ends", EventCategory.PERSONAL))
+        // Y el resto.
+        assertEquals(EventArt.SPORT, EventArtPicker.pick("Pádel con Luis", EventCategory.PERSONAL))
+        assertEquals(EventArt.SHOW, EventArtPicker.pick("Concierto Coldplay", EventCategory.PERSONAL))
+        assertEquals(EventArt.SHOW, EventArtPicker.pick("Cine", EventCategory.FAMILY))
+        assertEquals(EventArt.PET, EventArtPicker.pick("Veterinario Toby", EventCategory.PERSONAL))
+        assertEquals(EventArt.PET, EventArtPicker.pick("Peluquería canina", EventCategory.PERSONAL))
+        assertEquals(EventArt.BEAUTY, EventArtPicker.pick("Peluquería", EventCategory.PERSONAL))
+        assertEquals(EventArt.SHOPPING, EventArtPicker.pick("Compra Mercadona", EventCategory.PERSONAL))
+        assertEquals(EventArt.HOME, EventArtPicker.pick("Revisión caldera", EventCategory.PERSONAL))
+        assertEquals(EventArt.ADMIN, EventArtPicker.pick("Cita previa Hacienda", EventCategory.PERSONAL))
+        assertEquals(EventArt.STUDY, EventArtPicker.pick("Reunión de padres", EventCategory.PERSONAL))
+        assertEquals(EventArt.HEALTH, EventArtPicker.pick("Análisis de sangre", EventCategory.PERSONAL))
+        assertEquals(EventArt.TRAVEL, EventArtPicker.pick("Vuelo a Roma", EventCategory.PERSONAL))
     }
 
     @Test

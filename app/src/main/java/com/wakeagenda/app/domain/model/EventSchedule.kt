@@ -83,56 +83,169 @@ object EventSchedule {
     fun mondayOf(date: LocalDate): LocalDate = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
 }
 
-/** Ilustración que acompaña a un evento en la lista, según lo que dice su título o, si no, su categoría. */
-enum class EventArt { DELIVERY, BIRTHDAY, DINNER, FEAST, TRAVEL, HEALTH, WORK }
+/** Ilustración que acompaña a un evento (en la lista y de fondo en su ficha), según su título o su categoría. */
+enum class EventArt {
+    DELIVERY, BIRTHDAY, DINNER, FEAST, TRAVEL, HEALTH, WORK,
+    PERSONAL, FAMILY, STUDY, HOLIDAY, CAR, TIME_CHANGE, SPORT, SHOW, PET, SHOPPING, HOME, ADMIN, BEAUTY,
+}
 
 object EventArtPicker {
 
     private fun normalized(text: String): String =
         Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")
 
-    // Prefijos de palabra (admiten plurales y derivados) en los idiomas de la app.
-    private val delivery = listOf(
-        "entrega", "pedido", "paquet", "envio", "recogida", "mensajer", "delivery", "parcel", "package", "shipment",
-        "livraison", "colis", "lieferung", "paket", "consegna", "pacco", "spedizion", "amazon", "correos",
-    )
-    // Palabras cortas que como prefijo darían falsos positivos («dinero», «Noelia»): solo exactas.
-    private val deliveryExact = listOf("dhl", "seur", "mrw", "gls", "fedex")
-    private val dinner = listOf(
-        "reserva", "restaura", "cena", "comida", "almuerzo", "desayuno", "tapeo", "dinner", "lunch", "brunch", "breakfast",
-        "dejeuner", "abendessen", "mittagessen", "fruhstuck", "pranzo", "ristorante", "colazione",
-    )
-    private val dinnerExact = listOf("diner", "cenar")
-    private val feast = listOf(
-        "fiesta", "celebra", "thanksgiving", "party", "feier", "festa", "navidad", "nochebuena", "nochevieja",
-        "christmas", "weihnacht", "natale", "boda", "wedding", "mariage", "hochzeit", "matrimonio",
-    )
-    private val feastExact = listOf("fete", "noel")
-    private val japanese = listOf(
-        "配達" to EventArt.DELIVERY, "荷物" to EventArt.DELIVERY, "宅配" to EventArt.DELIVERY,
-        "ディナー" to EventArt.DINNER, "ランチ" to EventArt.DINNER, "レストラン" to EventArt.DINNER, "予約" to EventArt.DINNER,
-        "パーティ" to EventArt.FEAST, "クリスマス" to EventArt.FEAST, "結婚式" to EventArt.FEAST,
+    /** Palabras de un tema: [prefixes] admiten plurales y derivados, [exact] solo la palabra tal cual, [phrases] varias seguidas. */
+    private class Words(
+        val prefixes: List<String> = emptyList(),
+        val exact: List<String> = emptyList(),
+        val phrases: List<String> = emptyList(),
+        val japanese: List<String> = emptyList(),
+    ) {
+        fun matches(tokens: List<String>, joined: String, original: String): Boolean =
+            prefixes.any { p -> tokens.any { it.startsWith(p) } } ||
+                exact.any { it in tokens } ||
+                phrases.any { joined.contains(" $it ") } ||
+                japanese.any { original.contains(it) }
+    }
+
+    // El orden importa: lo más concreto primero (una cena de Navidad es una cena, un festivo antes que una fiesta, la
+    // peluquería canina antes que la de personas…).
+    private val themes: List<Pair<EventArt, Words>> = listOf(
+        EventArt.TIME_CHANGE to Words(
+            exact = listOf("dst", "zeitumstellung", "sommerzeit", "winterzeit"),
+            phrases = listOf(
+                "cambio de hora", "cambio horario", "cambio de horario", "horario de verano", "horario de invierno",
+                "daylight saving", "clocks go back", "clocks go forward", "clocks change", "summer time", "winter time",
+                "changement d heure", "changement d horaire", "heure d ete", "heure d hiver",
+                "ora legale", "ora solare", "cambio dell ora", "cambio d ora",
+            ),
+            japanese = listOf("夏時間", "サマータイム", "時刻変更"),
+        ),
+        EventArt.DINNER to Words(
+            prefixes = listOf("reserva", "restaura", "cena", "comida", "almuerzo", "desayuno", "tapeo", "dinner", "lunch", "brunch", "breakfast", "dejeuner", "abendessen", "mittagessen", "fruhstuck", "pranzo", "ristorante", "colazione"),
+            exact = listOf("diner", "cenar"),
+            japanese = listOf("ディナー", "ランチ", "レストラン", "予約", "食事"),
+        ),
+        EventArt.HOLIDAY to Words(
+            prefixes = listOf("festivo", "feriado", "holiday", "feiertag", "festivita", "inmaculada", "immacolata", "hispanidad", "epifania", "toussaint", "armistice", "ferragosto", "ognissanti", "fronleichnam", "himmelfahrt", "pfingst", "karfreitag", "ostermontag", "neujahr"),
+            exact = listOf("ferie", "navidad", "nochebuena", "nochevieja", "christmas", "noel", "weihnachten", "natale", "reyes", "pascua", "easter"),
+            phrases = listOf(
+                "dia de la constitucion", "fiesta nacional", "todos los santos", "asuncion de la virgen", "dia del trabajo",
+                "dia del trabajador", "fiesta del trabajo", "viernes santo", "jueves santo", "lunes de pascua", "ano nuevo",
+                "san jose", "santiago apostol", "dia de la comunidad", "dia de andalucia", "dia de canarias", "diada",
+                "new year", "independence day", "labor day", "labour day", "memorial day", "boxing day", "good friday",
+                "jour de l an", "fete nationale", "fete du travail", "jour ferie", "tag der deutschen einheit", "tag der arbeit",
+                "festa della repubblica", "festa della liberazione", "festa dei lavoratori", "santo stefano",
+            ),
+            japanese = listOf("祝日", "休日", "元日", "建国記念", "天皇誕生日", "憲法記念日", "敬老の日", "文化の日", "勤労感謝", "昭和の日", "みどりの日", "こどもの日", "海の日", "山の日", "春分", "秋分"),
+        ),
+        EventArt.DELIVERY to Words(
+            prefixes = listOf("entrega", "pedido", "paquet", "envio", "recogida", "mensajer", "delivery", "parcel", "package", "shipment", "livraison", "colis", "lieferung", "paket", "consegna", "pacco", "spedizion", "amazon", "correos"),
+            exact = listOf("dhl", "seur", "mrw", "gls", "fedex"),
+            japanese = listOf("配達", "荷物", "宅配"),
+        ),
+        EventArt.CAR to Words(
+            prefixes = listOf("coche", "mecanic", "neumatic", "motocic", "vehicul", "chapista", "werkstatt", "reifen", "tagliando", "pneu", "garage", "garaje", "mechanic", "tyre", "tire"),
+            exact = listOf("itv", "moto", "motos", "auto", "autos", "car", "tuv", "kfz", "gomme", "carrozzeria", "officina"),
+            phrases = listOf("cambio de aceite", "cambio aceite", "lavado de coche", "revision del coche", "controle technique", "oil change", "car wash", "revisione auto"),
+            japanese = listOf("車検", "整備", "タイヤ", "洗車"),
+        ),
+        EventArt.PET to Words(
+            prefixes = listOf("veterinari", "perro", "perra", "gato", "gata", "mascota", "cachorr", "tierarzt", "katze", "gatto", "veterinaire", "chien", "puppy", "kitten"),
+            exact = listOf("vet", "dog", "cat", "pet", "pets", "cane", "hund", "hunde"),
+            phrases = listOf("peluqueria canina"),
+            japanese = listOf("動物病院", "犬", "猫", "ペット"),
+        ),
+        EventArt.HEALTH to Words(
+            prefixes = listOf("medic", "dentist", "doctor", "hospital", "clinic", "analisis", "fisio", "pediatra", "oculista", "oftalmolog", "dermatolog", "ginecolog", "traumatolog", "vacuna", "farmacia", "physio", "arzt", "zahnarzt", "krankenhaus", "ospedale", "hopital", "dentiste", "medecin", "kine", "psicolog", "terapia"),
+            exact = listOf("gp", "dr", "ambulatorio"),
+            phrases = listOf("centro de salud", "revision medica"),
+            japanese = listOf("病院", "歯医者", "診察", "健診", "クリニック"),
+        ),
+        EventArt.TRAVEL to Words(
+            prefixes = listOf("vuelo", "viaje", "aeropuerto", "hotel", "flight", "airport", "voyage", "aeroport", "flug", "reise", "flughafen", "volo", "viaggio", "aeroporto", "treno", "crucero", "cruise", "vacacion", "vacation", "urlaub", "vacanz"),
+            exact = listOf("tren", "train", "vol", "zug", "renfe", "ryanair", "iberia", "vueling"),
+            japanese = listOf("旅行", "飛行機", "空港", "新幹線", "ホテル"),
+        ),
+        EventArt.SPORT to Words(
+            prefixes = listOf("gimnasi", "entren", "futbol", "padel", "tenis", "baloncesto", "correr", "running", "maraton", "yoga", "pilates", "piscina", "natacion", "ciclismo", "crossfit", "spinning", "senderismo", "workout", "training", "football", "soccer", "tennis", "swim", "cycling", "hike", "hiking", "fussball", "schwimm", "turnier", "palestra", "allenament", "calcio", "partita", "nuoto", "golf", "marathon"),
+            exact = listOf("gym", "partido", "carrera", "match", "run", "bici", "sport", "deporte", "piscine", "foot", "basket"),
+            japanese = listOf("ジム", "試合", "ヨガ", "サッカー", "テニス", "ランニング", "練習"),
+        ),
+        EventArt.SHOW to Words(
+            prefixes = listOf("cine", "pelicula", "concierto", "teatro", "musical", "espectaculo", "museo", "exposicion", "monologo", "movie", "cinema", "theatre", "theater", "museum", "exhibition", "spectacle", "musee", "kino", "konzert", "ausstellung", "mostra"),
+            exact = listOf("show", "gig", "festival", "opera", "concert", "concerts", "concerto"),
+            japanese = listOf("映画", "コンサート", "劇場", "美術館", "ライブ", "博物館"),
+        ),
+        EventArt.STUDY to Words(
+            prefixes = listOf("examen", "clase", "colegio", "escuela", "instituto", "universidad", "facultad", "curso", "tutoria", "matricula", "deberes", "exam", "lecture", "homework", "ecole", "schule", "prufung", "klausur", "vorlesung", "esame", "lezione", "scuola", "universita", "biblioteca", "library"),
+            exact = listOf("cole", "class", "school", "cours", "course", "uni"),
+            phrases = listOf("reunion de padres"),
+            japanese = listOf("試験", "授業", "学校", "大学", "塾"),
+        ),
+        EventArt.BEAUTY to Words(
+            prefixes = listOf("peluquer", "barber", "manicur", "pedicur", "estetica", "depilacion", "masaje", "hairdress", "haircut", "massage", "coiffeur", "coiffure", "friseur", "parrucchier", "barbier", "estetist"),
+            exact = listOf("spa", "nails"),
+            phrases = listOf("corte de pelo"),
+            japanese = listOf("美容院", "散髪", "マッサージ", "ネイル"),
+        ),
+        EventArt.SHOPPING to Words(
+            prefixes = listOf("compra", "supermercado", "mercadona", "carrefour", "rebajas", "shopping", "groceries", "grocery", "einkauf", "supermarkt", "spesa", "supermercato", "saldi", "soldes", "achats", "mercado"),
+            exact = listOf("super", "lidl", "aldi", "ikea", "mall", "courses"),
+            phrases = listOf("black friday"),
+            japanese = listOf("買い物", "スーパー", "ショッピング"),
+        ),
+        EventArt.HOME to Words(
+            prefixes = listOf("mudanza", "fontaner", "electricista", "reforma", "limpieza", "caldera", "calefaccion", "pintor", "cerrajer", "persiana", "plumber", "electrician", "cleaning", "boiler", "demenagement", "plombier", "umzug", "handwerker", "klempner", "reinigung", "trasloco", "idraulico", "pulizi", "termostato", "lavavajillas", "lavadora"),
+            exact = listOf("moving", "menage", "obras", "butano"),
+            phrases = listOf("aire acondicionado", "revision del gas", "revision de gas"),
+            japanese = listOf("引っ越し", "修理", "掃除"),
+        ),
+        EventArt.ADMIN to Words(
+            prefixes = listOf("banco", "hacienda", "declaracion", "notari", "gestori", "ayuntamiento", "seguro", "pasaporte", "recibo", "factura", "impuesto", "juzgado", "abogad", "tramite", "notary", "insurance", "passport", "invoice", "banque", "impot", "notaire", "assurance", "passeport", "mairie", "steuer", "notar", "versicherung", "finanzamt", "reisepass", "rathaus", "assicurazion", "passaporto", "notaio", "certificado"),
+            exact = listOf("dni", "nie", "renta", "pago", "bank", "tax", "taxes", "banca", "tasse"),
+            phrases = listOf("cita previa"),
+            japanese = listOf("銀行", "税", "役所", "保険"),
+        ),
+        EventArt.FEAST to Words(
+            prefixes = listOf("fiesta", "celebra", "thanksgiving", "party", "feier", "festa", "boda", "wedding", "mariage", "hochzeit", "matrimonio", "aniversario", "anniversary"),
+            exact = listOf("fete"),
+            phrases = listOf("accion de gracias", "accion gracias"),
+            japanese = listOf("パーティ", "クリスマス", "結婚式"),
+        ),
+        EventArt.WORK to Words(
+            prefixes = listOf("reunion", "meeting", "entrevista", "interview", "oficina", "conferencia", "conference", "besprechung", "riunione", "colloquio", "entretien", "webinar"),
+            exact = listOf("office", "zoom", "teams", "call"),
+            japanese = listOf("会議", "打ち合わせ", "面接"),
+        ),
     )
 
-    /** La ilustración de un evento, o null si no encaja con ninguna (entonces la tarjeta va lisa, en su color). */
-    fun pick(title: String, category: EventCategory): EventArt? {
+    /**
+     * La ilustración de un evento: la del primer tema cuyas palabras aparecen en el título y, si ninguno encaja, la de
+     * su categoría. Todos los eventos tienen una.
+     */
+    fun pick(title: String, category: EventCategory): EventArt {
         if (category == EventCategory.BIRTHDAY) return EventArt.BIRTHDAY
         val tokens = normalized(title).split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
-        fun any(prefixes: List<String>) = prefixes.any { p -> tokens.any { it.startsWith(p) } }
+        val joined = " " + tokens.joinToString(" ") + " "
         // «Entrega» en trabajo o estudios es una fecha de entrega, no un paquete.
-        val deliveryAllowed = category != EventCategory.WORK && category != EventCategory.STUDIES
-        when {
-            deliveryAllowed && (any(delivery) || deliveryExact.any { it in tokens }) -> return EventArt.DELIVERY
-            any(dinner) || dinnerExact.any { it in tokens } -> return EventArt.DINNER
-            any(feast) || feastExact.any { it in tokens } || ("accion" in tokens && "gracias" in tokens) -> return EventArt.FEAST
+        val workLike = category == EventCategory.WORK || category == EventCategory.STUDIES
+        for ((art, words) in themes) {
+            if (art == EventArt.DELIVERY && workLike) continue
+            if (words.matches(tokens, joined, title)) return art
         }
-        japanese.firstOrNull { (word, _) -> title.contains(word) }?.let { return it.second }
+        // «Taller» suelto (o «Taller Pepe») es el del coche; «Taller de cerámica» no.
+        val taller = tokens.indexOf("taller")
+        if (taller >= 0 && tokens.getOrNull(taller + 1) !in listOf("de", "del", "para", "sobre")) return EventArt.CAR
         return when (category) {
             EventCategory.TRAVEL -> EventArt.TRAVEL
             EventCategory.HEALTH -> EventArt.HEALTH
             EventCategory.WORK -> EventArt.WORK
+            EventCategory.STUDIES -> EventArt.STUDY
+            EventCategory.FAMILY -> EventArt.FAMILY
             EventCategory.ANNIVERSARY -> EventArt.FEAST
-            else -> null
+            EventCategory.BIRTHDAY -> EventArt.BIRTHDAY
+            EventCategory.PERSONAL -> EventArt.PERSONAL
         }
     }
 }

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 108">
+<rect width="300" height="108" fill="#E2F3E8"/>
+<rect x="0" y="80" width="300" height="28" fill="#7CC46C"/>
+<g fill="#8CCB7A"><rect x="0" y="80" width="40" height="28"/><rect x="80" y="80" width="40" height="28"/><rect x="160" y="80" width="40" height="28"/><rect x="240" y="80" width="40" height="28"/></g>
+<path d="M0 80H300" stroke="#FFFFFF" stroke-width="2"/>
+<path d="M150 10V64H290V10" stroke="#FFFFFF" stroke-width="3" fill="none"/>
+<g stroke="#FFFFFF" stroke-width="0.8" opacity="0.7"><path d="M150 20H290M150 30H290M150 40H290M150 50H290M162 10V64M176 10V64M190 10V64M204 10V64M218 10V64M232 10V64M246 10V64M260 10V64M274 10V64"/></g>
+<circle cx="172" cy="80" r="14" fill="#FFFFFF"/>
+<polygon points="172,73 178,77.5 176,84 168,84 166,77.5" fill="#2B3245"/>
+<g stroke="#2B3245" stroke-width="1.2"><path d="M172 73V66M178 77.5L185 75M176 84L180 90M168 84L164 90M166 77.5L159 75"/></g>
+<g transform="rotate(25 218 64)"><ellipse cx="218" cy="48" rx="12" ry="15" fill="none" stroke="#E5484D" stroke-width="3"/><g stroke="#E5484D" stroke-width="0.7" opacity="0.7"><path d="M208 42H228M206 48H230M208 54H228M212 34V62M218 33V63M224 34V62"/></g><rect x="216" y="62" width="4" height="22" rx="2" fill="#2B3245"/></g>
+<circle cx="240" cy="90" r="5" fill="#E3F06A"/><path d="M236 87q4 3 8 6" stroke="#FFFFFF" stroke-width="1" fill="none"/>
+<rect x="252" y="78" width="36" height="5" rx="2.5" fill="#5B6680"/>
+<rect x="250" y="70" width="7" height="20" rx="2" fill="#2B3245"/><rect x="283" y="70" width="7" height="20" rx="2" fill="#2B3245"/>
+<rect x="246" y="73" width="5" height="14" rx="2" fill="#3E4659"/><rect x="289" y="73" width="5" height="14" rx="2" fill="#3E4659"/>
+<rect x="196" y="78" width="12" height="20" rx="4" fill="#5BB8F5"/><rect x="198" y="74" width="8" height="5" rx="1.5" fill="#2F7BF5"/><rect x="196" y="84" width="12" height="5" fill="#FFFFFF" opacity="0.7"/>
+<path d="M120 98Q120 90 128 90H140Q146 90 150 96L156 98V102H120Z" fill="#FF7A1A"/><path d="M120 102H156" stroke="#FFFFFF" stroke-width="2.5"/><path d="M134 92l2 4M138 91l2 4" stroke="#FFFFFF" stroke-width="1"/>
+</svg>

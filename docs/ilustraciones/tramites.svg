@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 108">
+<rect width="300" height="108" fill="#EDF0F5"/>
+<rect x="0" y="94" width="300" height="14" fill="#D3D9E3"/>
+<polygon points="200,10 290,10 296,22 194,22" fill="#C9D2DF"/><polygon points="245,0 296,12 194,12" fill="#B3BFD0"/>
+<rect x="198" y="22" width="94" height="6" fill="#DCE2EB"/>
+<g fill="#FFFFFF"><rect x="204" y="28" width="8" height="54"/><rect x="224" y="28" width="8" height="54"/><rect x="258" y="28" width="8" height="54"/><rect x="278" y="28" width="8" height="54"/></g>
+<rect x="198" y="28" width="94" height="54" fill="#E8ECF2" opacity="0.5"/>
+<g fill="#FFFFFF"><rect x="204" y="28" width="8" height="54"/><rect x="224" y="28" width="8" height="54"/><rect x="258" y="28" width="8" height="54"/><rect x="278" y="28" width="8" height="54"/></g>
+<rect x="238" y="52" width="14" height="30" rx="7" fill="#7E889C"/>
+<rect x="194" y="82" width="102" height="6" fill="#C9D2DF"/><rect x="190" y="88" width="110" height="6" fill="#B3BFD0"/>
+<circle cx="245" cy="16" r="3" fill="#FFC23D"/>
+<g transform="rotate(-6 166 62)"><rect x="140" y="34" width="50" height="62" rx="3" fill="#FFFFFF"/>
+<g fill="#D3D9E3"><rect x="147" y="42" width="30" height="3" rx="1.5"/><rect x="147" y="50" width="36" height="2.4" rx="1.2"/><rect x="147" y="56" width="34" height="2.4" rx="1.2"/><rect x="147" y="62" width="36" height="2.4" rx="1.2"/><rect x="147" y="68" width="22" height="2.4" rx="1.2"/></g>
+<circle cx="174" cy="84" r="8" fill="none" stroke="#E5484D" stroke-width="2"/><circle cx="174" cy="84" r="5" fill="none" stroke="#E5484D" stroke-width="1"/>
+<path d="M148 86q4-6 8 0t8-2" stroke="#2F5D9E" stroke-width="1.5" fill="none"/></g>
+<g transform="rotate(35 196 70)"><rect x="193" y="52" width="5" height="34" rx="2.5" fill="#2B3245"/><polygon points="193,86 198,86 195.5,93" fill="#FFC23D"/></g>
+<g><ellipse cx="128" cy="92" rx="10" ry="3" fill="#E0A800"/><rect x="118" y="86" width="20" height="6" fill="#F2A100"/><ellipse cx="128" cy="86" rx="10" ry="3" fill="#FFC23D"/><rect x="118" y="80" width="20" height="6" fill="#F2A100"/><ellipse cx="128" cy="80" rx="10" ry="3" fill="#FFD86B"/></g>
+</svg>
