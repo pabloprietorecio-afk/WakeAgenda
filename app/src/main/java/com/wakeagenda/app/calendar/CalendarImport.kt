@@ -234,6 +234,12 @@ object CalendarImport {
         return key.split(':').getOrNull(1)?.toLongOrNull()
     }
 
+    /** Inicio (ms) de la ocurrencia a la que se refiere «cal:<id>:<inicio>», o null si es una serie u otra cosa. */
+    fun instanceBeginOf(key: String?): Long? {
+        if (key == null || !key.startsWith("cal:") || isSeriesKey(key)) return null
+        return key.split(':').getOrNull(2)?.toLongOrNull()
+    }
+
     private fun parseDate(text: String): LocalDate? =
         text.take(8).takeIf { it.length == 8 && it.all(Char::isDigit) }?.let {
             runCatching { LocalDate.of(it.substring(0, 4).toInt(), it.substring(4, 6).toInt(), it.substring(6, 8).toInt()) }.getOrNull()

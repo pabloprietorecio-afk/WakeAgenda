@@ -13,8 +13,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
@@ -43,8 +43,10 @@ sealed interface SyncResult {
  * - Solo los [CalendarImport.MAX_REMINDERS] eventos más próximos programan aviso, para no agotar el límite de alarmas
  *   de Android; el resto se guarda sin aviso y lo recibe cuando se acerca, en una sincronización posterior.
  * - Lo que ya no está en el calendario del móvil (borrado, movido de hora, calendario desactivado) se quita de la agenda.
- * - Si se activa la sincronización automática: se actualiza al abrir la app y mientras está abierta cuando el
- *   calendario del móvil cambia; con la app cerrada lo hace la tarea de [CalendarBackgroundSync].
+ * - Si se activa la sincronización automática: se actualiza SIEMPRE al abrir o volver a la app y, mientras está
+ *   abierta, cada vez que el calendario del móvil cambia; con la app cerrada lo hace [CalendarBackgroundSync].
+ * - Las peticiones automáticas se atienden de una en una y nunca se cancela una sincronización a medias: si el
+ *   calendario cambia mientras se sincroniza, se vuelve a sincronizar al terminar (ningún cambio se queda fuera).
  * - Tras importar se cuadran en los dos sentidos los eventos creados en WakeAgenda y copiados al móvil ([CalendarTwoWay]).
  */
 @Singleton
@@ -59,7 +61,29 @@ class CalendarSyncer @Inject constructor(
     private val mutex = CalendarLock.mutex
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var observer: ContentObserver? = null
-    private var debounce: Job? = null
+
+    /**
+     * Peticiones de sincronización automática (el valor es la espera antes de empezar, en ms). CONFLATED: las que
+     * llegan mientras se sincroniza se juntan en UNA sola pasada más, que empieza al acabar la actual.
+     */
+    private val requests = Channel<Long>(Channel.CONFLATED)
+
+    init {
+        scope.launch {
+            for (wait in requests) {
+                if (wait > 0) delay(wait)
+                // Lo que llegó durante la espera ya lo cubre esta misma pasada.
+                requests.tryReceive()
+                try {
+                    syncIfWanted()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // Un fallo suelto no para las siguientes: se reintenta en el próximo cambio o al volver a la app.
+                }
+            }
+        }
+    }
 
     suspend fun sync(calendarIds: Set<Long>, zone: ZoneId = ZoneId.systemDefault()): SyncResult = mutex.withLock {
         if (!source.hasPermission()) return@withLock SyncResult.NoPermission
@@ -157,13 +181,16 @@ class CalendarSyncer @Inject constructor(
 
     // ── Sincronización automática ────────────────────────────────────────────────────────────────────────────────
 
-    /** Llamar al pasar la app a primer plano. */
+    /** Llamar al pasar la app a primer plano: se sincroniza siempre (lo que cambió fuera se ve nada más volver). */
     fun onAppStarted() {
         if (!source.hasPermission()) return
-        scope.launch { autoSync(force = false) }
+        requests.trySend(0L)
         if (observer == null) {
             val obs = object : ContentObserver(Handler(Looper.getMainLooper())) {
-                override fun onChange(selfChange: Boolean) = requestSync()
+                override fun onChange(selfChange: Boolean) {
+                    // Google avisa de muchos cambios seguidos: se espera a que se calme antes de sincronizar.
+                    requests.trySend(DEBOUNCE_MILLIS)
+                }
             }
             try {
                 context.contentResolver.registerContentObserver(CalendarContract.Events.CONTENT_URI, true, obs)
@@ -174,25 +201,10 @@ class CalendarSyncer @Inject constructor(
         }
     }
 
-    /** Llamar al salir de primer plano. */
+    /** Llamar al salir de primer plano. Lo que ya estaba pedido se termina; desde aquí vigila [CalendarBackgroundSync]. */
     fun onAppStopped() {
         observer?.let { runCatching { context.contentResolver.unregisterContentObserver(it) } }
         observer = null
-        debounce?.cancel()
-    }
-
-    /** Google suele avisar de muchos cambios seguidos: se espera a que se calme antes de sincronizar. */
-    private fun requestSync() {
-        debounce?.cancel()
-        debounce = scope.launch {
-            delay(DEBOUNCE_MILLIS)
-            autoSync(force = true)
-        }
-    }
-
-    private suspend fun autoSync(force: Boolean) {
-        if (!force && System.currentTimeMillis() - prefs.lastCalendarSyncAt < MIN_INTERVAL_MILLIS) return
-        syncIfWanted()
     }
 
     /**
@@ -210,7 +222,6 @@ class CalendarSyncer @Inject constructor(
     private companion object {
         const val WINDOW_DAYS = 365L
         const val DAY_MILLIS = 24L * 60 * 60 * 1000
-        const val DEBOUNCE_MILLIS = 3_000L
-        const val MIN_INTERVAL_MILLIS = 5L * 60 * 1000
+        const val DEBOUNCE_MILLIS = 2_000L
     }
 }

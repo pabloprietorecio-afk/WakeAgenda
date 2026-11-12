@@ -59,6 +59,10 @@ import javax.inject.Inject
 
 data class ImportUiState(
     val hasPermission: Boolean = false,
+    /** También puede modificar el calendario: sin esto, lo que se borra o cambia aquí no llega a Google Calendar. */
+    val canWrite: Boolean = false,
+    /** Se pidió el permiso de escritura y no se concedió: Android ya no vuelve a preguntar, hay que ir a Ajustes. */
+    val writeDenied: Boolean = false,
     /** Se pidió el permiso y sigue sin concederse: Android ya no vuelve a preguntar, hay que ir a Ajustes. */
     val permissionDenied: Boolean = false,
     val loading: Boolean = false,
@@ -79,11 +83,13 @@ class ImportCalendarViewModel @Inject constructor(
     private val source: DeviceCalendarSource,
     private val syncer: CalendarSyncer,
     private val prefs: UserPrefs,
+    private val writer: com.wakeagenda.app.calendar.DeviceCalendarWriter,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
         ImportUiState(
             hasPermission = source.hasPermission(),
+            canWrite = writer.hasWritePermission(),
             // Quien ya había sincronizado conserva su elección; quien llega por primera vez lo tiene activado.
             keepSynced = prefs.calendarSyncIds.isEmpty() || prefs.calendarAutoSync,
         ),
@@ -93,9 +99,12 @@ class ImportCalendarViewModel @Inject constructor(
     /** Se llama al abrir el diálogo y al volver de pedir el permiso o de los ajustes. Limpia el resultado anterior. */
     fun refresh(afterPermissionRequest: Boolean = false) {
         val granted = source.hasPermission()
+        val canWrite = writer.hasWritePermission()
         _state.update {
             it.copy(
                 hasPermission = granted,
+                canWrite = canWrite,
+                writeDenied = granted && !canWrite && (afterPermissionRequest || it.writeDenied),
                 permissionDenied = !granted && (afterPermissionRequest || it.permissionDenied),
                 loading = granted,
                 resultMessage = null,
@@ -257,7 +266,9 @@ class ImportCalendarViewModel @Inject constructor(
 fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { viewModel.refresh(afterPermissionRequest = true) }
+    // Lectura y escritura a la vez: así lo que se borre o cambie aquí también se borra o cambia en Google Calendar.
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { viewModel.refresh(afterPermissionRequest = true) }
+    val calendarPermissions = arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)
     // Al volver de los ajustes de la app se vuelve a mirar si ya se concedió el permiso.
     val settingsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { viewModel.refresh() }
     LaunchedEffect(Unit) { viewModel.refresh() }
@@ -289,12 +300,12 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
                     !state.hasPermission -> {
                         Text(
                             tr(
-                                "Necesito leer los calendarios de tu teléfono (Google, Outlook/Hotmail… los que tengas añadidos en sus ajustes). Solo los leo; no cambio nada en ellos.",
-                                "I need to read the calendars on your phone (Google, Outlook/Hotmail… whichever you have added in its settings). I only read them; I don't change anything in them.",
-                                "J’ai besoin de lire les calendriers de ton téléphone (Google, Outlook/Hotmail… ceux que tu as ajoutés dans ses réglages). Je ne fais que les lire\u00A0; je n’y modifie rien.",
-                                "Ich muss die Kalender auf deinem Handy lesen (Google, Outlook/Hotmail … je nachdem, was du in den Einstellungen hinzugefügt hast). Ich lese sie nur; ich ändere nichts daran.",
-                                "Ho bisogno di leggere i calendari del tuo telefono (Google, Outlook/Hotmail… quelli che hai aggiunto nelle sue impostazioni). Li leggo soltanto; non modifico nulla.",
-                                "スマホのカレンダー（Google、Outlook/Hotmail など、設定で追加したもの）を読み取る必要があります。読み取るだけで、何も変更しません。",
+                                "Necesito acceso a los calendarios de tu teléfono (Google, Outlook/Hotmail… los que tengas añadidos en sus ajustes) para traer tus eventos y, cuando borres o cambies uno aquí, hacerlo también allí.",
+                                "I need access to the calendars on your phone (Google, Outlook/Hotmail… whichever you have added in its settings) to bring in your events and, when you delete or change one here, do the same there.",
+                                "J’ai besoin d’accéder aux calendriers de ton téléphone (Google, Outlook/Hotmail… ceux que tu as ajoutés dans ses réglages) pour importer tes événements et, quand tu en supprimes ou modifies un ici, faire de même là-bas.",
+                                "Ich brauche Zugriff auf die Kalender deines Handys (Google, Outlook/Hotmail … je nachdem, was du in den Einstellungen hinzugefügt hast), um deine Termine zu holen und, wenn du hier einen löschst oder änderst, das dort ebenfalls zu tun.",
+                                "Ho bisogno di accedere ai calendari del tuo telefono (Google, Outlook/Hotmail… quelli che hai aggiunto nelle sue impostazioni) per importare i tuoi eventi e, quando ne elimini o modifichi uno qui, fare lo stesso lì.",
+                                "スマホのカレンダー（Google、Outlook/Hotmail など、設定で追加したもの）へのアクセスが必要です。予定を取り込み、ここで削除や変更をしたときに向こうにも反映するためです。",
                             ),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -338,7 +349,7 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
                                 "Berechtigung erteilen",
                                 "Concedi il permesso",
                                 "許可する",
-                            ), { permissionLauncher.launch(Manifest.permission.READ_CALENDAR) }, Modifier.fillMaxWidth(), ButtonStyle.Blue, Icons.Rounded.CalendarMonth)
+                            ), { permissionLauncher.launch(calendarPermissions) }, Modifier.fillMaxWidth(), ButtonStyle.Blue, Icons.Rounded.CalendarMonth)
                         }
                     }
                     state.completed -> Unit // solo se ve el resultado de arriba
@@ -368,6 +379,42 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        if (!state.canWrite) {
+                            Text(
+                                tr(
+                                    "Falta el permiso para modificar el calendario: lo que borres o cambies aquí no se borrará ni cambiará en Google Calendar.",
+                                    "Permission to modify the calendar is missing: what you delete or change here won't be deleted or changed in Google Calendar.",
+                                    "L’autorisation de modifier le calendrier manque\u00A0: ce que tu supprimes ou modifies ici ne le sera pas dans Google Agenda.",
+                                    "Die Berechtigung, den Kalender zu ändern, fehlt: Was du hier löschst oder änderst, wird in Google Kalender nicht gelöscht oder geändert.",
+                                    "Manca il permesso di modificare il calendario: ciò che elimini o modifichi qui non verrà eliminato né modificato in Google Calendar.",
+                                    "カレンダーを変更する許可がありません。ここで削除・変更しても Google カレンダーには反映されません。",
+                                ),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                            BigButton(
+                                tr(
+                                    "Permitir modificar el calendario",
+                                    "Allow modifying the calendar",
+                                    "Autoriser la modification du calendrier",
+                                    "Ändern des Kalenders erlauben",
+                                    "Consenti di modificare il calendario",
+                                    "カレンダーの変更を許可",
+                                ),
+                                {
+                                    if (state.writeDenied) {
+                                        settingsLauncher.launch(
+                                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
+                                        )
+                                    } else {
+                                        permissionLauncher.launch(calendarPermissions)
+                                    }
+                                },
+                                Modifier.fillMaxWidth(),
+                                ButtonStyle.Soft,
+                                Icons.Rounded.CalendarMonth,
+                            )
+                        }
                         Column(Modifier.heightIn(max = 280.dp).scrollWithBar()) {
                             state.calendars.forEach { cal ->
                                 Row(
@@ -422,12 +469,12 @@ fun ImportCalendarDialog(onDismiss: () -> Unit, viewModel: ImportCalendarViewMod
                                 ), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                                 Text(
                                     tr(
-                                        "Se actualiza al abrir la app y mientras la usas",
-                                        "Updates when you open the app and while you use it",
-                                        "Se met à jour à l’ouverture de l’appli et pendant son utilisation",
-                                        "Aktualisiert sich beim Öffnen der App und während der Nutzung",
-                                        "Si aggiorna all’apertura dell’app e mentre la usi",
-                                        "アプリを開いたときと使用中に更新します",
+                                        "Se actualiza sola: al abrir la app, mientras la usas y también con la app cerrada",
+                                        "Updates by itself: when you open the app, while you use it and even when it's closed",
+                                        "Se met à jour tout seul\u00A0: à l’ouverture de l’appli, pendant son utilisation et même appli fermée",
+                                        "Aktualisiert sich von selbst: beim Öffnen der App, während der Nutzung und auch bei geschlossener App",
+                                        "Si aggiorna da solo: all’apertura dell’app, mentre la usi e anche ad app chiusa",
+                                        "自動で更新します：アプリを開いたとき、使用中、アプリを閉じているときも",
                                     ),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -293,7 +293,14 @@ class EventEditViewModel @Inject constructor(
     private val calendarSource: DeviceCalendarSource,
     private val calendarWriter: DeviceCalendarWriter,
     private val prefs: UserPrefs,
+    @dagger.hilt.android.qualifiers.ApplicationContext private val appContext: android.content.Context,
 ) : ViewModel() {
+
+    /**
+     * El evento está unido a un calendario del móvil (importado o copiado): borrarlo o editarlo lo cambia también
+     * allí, así que antes hay que tener permiso para modificar el calendario.
+     */
+    val touchesPhoneCalendar: Boolean get() = _state.value.imported || linkedCalendarIds.isNotEmpty()
 
     private val _calendarPick = MutableStateFlow(CalendarPickState())
     val calendarPick: StateFlow<CalendarPickState> = _calendarPick.asStateFlow()
@@ -670,6 +677,7 @@ class EventEditViewModel @Inject constructor(
                     endTimeZone = s.endTimeZone,
                 ),
                 calendarIds,
+                onCalendarResult = { showCalendarWriteNotice(appContext, it, CalendarChange.EDIT) },
             )
             onSaved()
         }
@@ -678,7 +686,7 @@ class EventEditViewModel @Inject constructor(
     fun delete(onDeleted: () -> Unit) {
         val id = _state.value.id
         viewModelScope.launch {
-            if (id > 0) deleteEvent(id)
+            if (id > 0) showCalendarWriteNotice(appContext, deleteEvent(id), CalendarChange.DELETE)
             onDeleted()
         }
     }
@@ -692,7 +700,7 @@ class EventEditViewModel @Inject constructor(
         val id = _state.value.id
         val day = occurrenceDate.toEpochDay()
         viewModelScope.launch {
-            if (id > 0) deleteOccurrence(id, day)
+            if (id > 0) showCalendarWriteNotice(appContext, deleteOccurrence(id, day), CalendarChange.DELETE)
             onDeleted()
         }
     }
@@ -722,6 +730,8 @@ fun EventEditScreen(
     val addressSearch by viewModel.addressSearch.collectAsStateWithLifecycle()
     val calendarPick by viewModel.calendarPick.collectAsStateWithLifecycle()
     val calendarPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { viewModel.refreshCalendars() }
+    // Borrar o editar un evento unido a Google Calendar necesita permiso para modificarlo: si falta, se pide antes.
+    val calendarGate = rememberCalendarWriteGate()
     val context = LocalContext.current
     val adsViewModel: AdsViewModel = hiltViewModel()
     val activity = context.findActivity()
@@ -1111,7 +1121,10 @@ fun EventEditScreen(
             if (!state.isNew) {
                 BigButton(
                     text = tr("Eliminar evento", "Delete event", "Supprimer l’événement", "Termin löschen", "Elimina evento", "予定を削除"),
-                    onClick = { if (state.repeat != EventRepeat.NONE) showDeleteChoice = true else viewModel.delete(onClose) },
+                    onClick = {
+                        if (state.repeat != EventRepeat.NONE) showDeleteChoice = true
+                        else calendarGate(viewModel.touchesPhoneCalendar) { viewModel.delete(onClose) }
+                    },
                     icon = Icons.Rounded.Delete,
                     style = ButtonStyle.Danger,
                     compact = true,
@@ -1137,7 +1150,7 @@ fun EventEditScreen(
                 text = tr("Guardar", "Save", "Enregistrer", "Speichern", "Salva", "保存"),
                 onClick = {
                     val noReminders = state.reminders.isEmpty()
-                    viewModel.save {
+                    calendarGate(state.imported) { viewModel.save {
                         if (noReminders) {
                             android.widget.Toast.makeText(
                                 context,
@@ -1153,7 +1166,7 @@ fun EventEditScreen(
                             ).show()
                         }
                         onSaved(); if (showAdOnSave) activity?.let(adsViewModel::onItemSaved)
-                    }
+                    } }
                 },
                 icon = Icons.Rounded.Done,
                 style = ButtonStyle.Blue,
@@ -1212,8 +1225,8 @@ fun EventEditScreen(
     if (showDeleteChoice) {
         DeleteSeriesDialog(
             date = viewModel.occurrenceDate,
-            onThisOne = { showDeleteChoice = false; viewModel.deleteThisOccurrence(onClose) },
-            onWholeSeries = { showDeleteChoice = false; viewModel.delete(onClose) },
+            onThisOne = { showDeleteChoice = false; calendarGate(state.imported) { viewModel.deleteThisOccurrence(onClose) } },
+            onWholeSeries = { showDeleteChoice = false; calendarGate(viewModel.touchesPhoneCalendar) { viewModel.delete(onClose) } },
             onDismiss = { showDeleteChoice = false },
         )
     }

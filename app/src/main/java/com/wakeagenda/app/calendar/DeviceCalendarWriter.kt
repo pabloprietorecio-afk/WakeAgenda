@@ -34,7 +34,16 @@ data class DeviceEventRow(
     val duration: String? = null,
     val rrule: String? = null,
     val exdate: String? = null,
-)
+    /** Si es una ocurrencia modificada de una serie: el id de la serie (local o de sincronización). */
+    val originalId: Long? = null,
+    val originalSyncId: String? = null,
+) {
+    /** Ocurrencia modificada de una serie (una «excepción»): no se puede borrar sin más, se cancela. */
+    val isException: Boolean get() = originalId != null || !originalSyncId.isNullOrBlank()
+}
+
+/** Campos de la copia del móvil que se pueden escribir por separado (ver [DeviceCalendarWriter.update]). */
+enum class DeviceField { TITLE, LOCATION, DESCRIPTION, TIMING, REPEAT }
 
 /**
  * Crea, actualiza y borra en los calendarios del móvil las copias de los eventos de WakeAgenda. Android se encarga de
@@ -62,15 +71,51 @@ class DeviceCalendarWriter @Inject constructor(@ApplicationContext private val c
         }
     }
 
-    /** Actualiza la copia; false si no existe ya o no se pudo escribir. */
-    suspend fun update(deviceEventId: Long, event: Event): Boolean = withContext(Dispatchers.IO) {
+    /**
+     * Actualiza la copia; false si no existe ya o no se pudo escribir. Con [fields] solo se escriben esos campos (el
+     * resto se queda como está en el calendario) y con [withReminders] = false no se tocan sus avisos.
+     */
+    suspend fun update(
+        deviceEventId: Long,
+        event: Event,
+        fields: Set<DeviceField>? = null,
+        withReminders: Boolean = true,
+    ): Boolean = withContext(Dispatchers.IO) {
         if (!hasWritePermission()) return@withContext false
         try {
             val uri = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, deviceEventId)
-            (context.contentResolver.update(uri, values(event, null), null, null) > 0).also { if (it) writeReminders(deviceEventId, event) }
+            val all = values(event, null)
+            val values = if (fields == null) all else ContentValues(all).apply {
+                val wanted = keysFor(fields)
+                all.keySet().filterNot { it in wanted }.forEach(::remove)
+            }
+            val updated = if (values.size() == 0) {
+                // Nada que escribir en el evento (p. ej. solo cambiaron los avisos): basta con que la copia siga ahí.
+                read(listOf(deviceEventId)).containsKey(deviceEventId)
+            } else {
+                context.contentResolver.update(uri, values, null, null) > 0
+            }
+            updated.also { if (it && withReminders) writeReminders(deviceEventId, event) }
         } catch (e: RuntimeException) {
             false
         }
+    }
+
+    /** Columnas del calendario que corresponden a cada grupo de [DeviceField]. */
+    private fun keysFor(fields: Set<DeviceField>): Set<String> = buildSet {
+        if (DeviceField.TITLE in fields) add(CalendarContract.Events.TITLE)
+        if (DeviceField.LOCATION in fields) add(CalendarContract.Events.EVENT_LOCATION)
+        if (DeviceField.DESCRIPTION in fields) add(CalendarContract.Events.DESCRIPTION)
+        if (DeviceField.TIMING in fields || DeviceField.REPEAT in fields) {
+            addAll(
+                listOf(
+                    CalendarContract.Events.DTSTART, CalendarContract.Events.DTEND, CalendarContract.Events.DURATION,
+                    CalendarContract.Events.EVENT_TIMEZONE, CalendarContract.Events.EVENT_END_TIMEZONE, CalendarContract.Events.ALL_DAY,
+                ),
+            )
+        }
+        // La regla solo se reescribe si cambió la repetición; las fechas excluidas del original nunca se tocan.
+        if (DeviceField.REPEAT in fields) add(CalendarContract.Events.RRULE)
     }
 
     /**
@@ -102,6 +147,62 @@ class DeviceCalendarWriter @Inject constructor(@ApplicationContext private val c
         } catch (e: RuntimeException) {
             false
         }
+    }
+
+    /**
+     * Cancela una sola ocurrencia de una serie del calendario del móvil, como hace la app de Google Calendar: se crea
+     * una «excepción» cancelada para la ocurrencia que empieza en [instanceBeginMillis] (el BEGIN de la tabla de
+     * ocurrencias). Google la sube como «esta ocurrencia eliminada».
+     */
+    suspend fun cancelInstance(seriesDeviceId: Long, instanceBeginMillis: Long): Boolean = withContext(Dispatchers.IO) {
+        if (!hasWritePermission()) return@withContext false
+        try {
+            val uri = CalendarContract.Events.CONTENT_EXCEPTION_URI.buildUpon().also { ContentUris.appendId(it, seriesDeviceId) }.build()
+            val values = ContentValues().apply {
+                put(CalendarContract.Events.ORIGINAL_INSTANCE_TIME, instanceBeginMillis)
+                put(CalendarContract.Events.STATUS, CalendarContract.Events.STATUS_CANCELED)
+            }
+            context.contentResolver.insert(uri, values) != null
+        } catch (e: RuntimeException) {
+            false
+        }
+    }
+
+    /** Cancela una ocurrencia modificada (excepción) de una serie: borrarla sin más haría reaparecer la original. */
+    suspend fun cancelException(deviceEventId: Long): Boolean = withContext(Dispatchers.IO) {
+        if (!hasWritePermission()) return@withContext false
+        try {
+            val uri = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, deviceEventId)
+            val values = ContentValues().apply { put(CalendarContract.Events.STATUS, CalendarContract.Events.STATUS_CANCELED) }
+            context.contentResolver.update(uri, values, null, null) > 0
+        } catch (e: RuntimeException) {
+            false
+        }
+    }
+
+    /**
+     * Inicio (BEGIN, ms) de la ocurrencia de la serie [deviceEventId] que cae en el día [epochDay] (en tu zona; en las
+     * de todo el día, en UTC, que es como las guarda Android), o null si ese día no tiene ninguna.
+     */
+    suspend fun instanceBegin(deviceEventId: Long, epochDay: Long, zone: ZoneId = ZoneId.systemDefault()): Long? = withContext(Dispatchers.IO) {
+        val day = java.time.LocalDate.ofEpochDay(epochDay)
+        // Se mira un día de más por cada lado: las de todo el día van a medianoche UTC.
+        val from = day.minusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        val to = day.plusDays(2).atStartOfDay(zone).toInstant().toEpochMilli()
+        val uri = CalendarContract.Instances.CONTENT_URI.buildUpon().also {
+            ContentUris.appendId(it, from)
+            ContentUris.appendId(it, to)
+        }.build()
+        val projection = arrayOf(CalendarContract.Instances.BEGIN, CalendarContract.Instances.ALL_DAY)
+        val selection = "${CalendarContract.Instances.EVENT_ID} = ?"
+        context.contentResolver.query(uri, projection, selection, arrayOf(deviceEventId.toString()), null)?.use { c ->
+            while (c.moveToNext()) {
+                val begin = c.getLong(0)
+                val instantZone = if (c.getInt(1) == 1) java.time.ZoneOffset.UTC else zone
+                if (java.time.Instant.ofEpochMilli(begin).atZone(instantZone).toLocalDate() == day) return@withContext begin
+            }
+        }
+        null
     }
 
     /**
@@ -139,6 +240,8 @@ class DeviceCalendarWriter @Inject constructor(@ApplicationContext private val c
             CalendarContract.Events.DURATION,
             CalendarContract.Events.RRULE,
             CalendarContract.Events.EXDATE,
+            CalendarContract.Events.ORIGINAL_ID,
+            CalendarContract.Events.ORIGINAL_SYNC_ID,
         )
         for (chunk in ids.distinct().chunked(400)) {
             val selection = "${CalendarContract.Events._ID} IN (${chunk.joinToString(",") { "?" }}) AND ${CalendarContract.Events.DELETED} = 0"
@@ -150,6 +253,7 @@ class DeviceCalendarWriter @Inject constructor(@ApplicationContext private val c
                     val row = DeviceEventRow(
                         c.getLong(0), c.getLong(1), c.getString(2), c.getLong(3), c.getInt(4) == 1, c.getString(5), c.getString(6),
                         endMillis = c.getLong(7), duration = c.getString(8), rrule = c.getString(9), exdate = c.getString(10),
+                        originalId = if (c.isNull(11)) null else c.getLong(11), originalSyncId = c.getString(12),
                     )
                     found[row.id] = row
                 }

@@ -3,6 +3,7 @@ package com.wakeagenda.app.calendar
 import android.content.Context
 import android.provider.CalendarContract
 import androidx.work.Constraints
+import androidx.work.Data
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
@@ -43,13 +44,19 @@ class CalendarSyncWorker(context: Context, params: WorkerParameters) : Coroutine
     }
 }
 
-/** Se despierta cuando cambia el calendario del móvil (también con la app cerrada), sincroniza y se vuelve a armar. */
+/**
+ * Se despierta cuando cambia el calendario del móvil (también con la app cerrada) y sincroniza. Hay dos «vigilantes»
+ * que se relevan: nada más empezar, este arma el otro, así un cambio que llegue MIENTRAS se sincroniza también
+ * despierta una sincronización (antes se perdía hasta la tarea periódica). Al terminar se vuelve a armar a sí mismo.
+ */
 class CalendarChangeWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
+        val slot = inputData.getInt(CalendarBackgroundSync.KEY_SLOT, 0)
+        runCatching { CalendarBackgroundSync.armChangeTrigger(applicationContext, 1 - slot, ExistingWorkPolicy.KEEP) }
         try {
             runBackgroundSync(applicationContext)
         } finally {
-            CalendarBackgroundSync.armChangeTrigger(applicationContext)
+            runCatching { CalendarBackgroundSync.armChangeTrigger(applicationContext, slot) }
         }
         return Result.success()
     }
@@ -63,6 +70,7 @@ class CalendarChangeWorker(context: Context, params: WorkerParameters) : Corouti
 object CalendarBackgroundSync {
     private const val PERIODIC_NAME = "wakeagenda-calendar-periodic"
     private const val CHANGE_NAME = "wakeagenda-calendar-change"
+    internal const val KEY_SLOT = "slot"
     private val scheduled = AtomicBoolean(false)
 
     /** Idempotente: se puede llamar cuantas veces haga falta; solo encola la primera vez por proceso. */
@@ -75,20 +83,26 @@ object CalendarBackgroundSync {
                 ExistingPeriodicWorkPolicy.KEEP,
                 PeriodicWorkRequestBuilder<CalendarSyncWorker>(15, TimeUnit.MINUTES).build(),
             )
-            armChangeTrigger(context, ExistingWorkPolicy.KEEP)
+            armChangeTrigger(context, 0, ExistingWorkPolicy.KEEP)
         } catch (e: RuntimeException) {
             scheduled.set(false) // WorkManager no disponible ahora: se reintenta en la próxima llamada
         }
     }
 
-    internal fun armChangeTrigger(context: Context, policy: ExistingWorkPolicy = ExistingWorkPolicy.APPEND_OR_REPLACE) {
+    /** El primer vigilante se llama como antes, para que las instalaciones que ya lo tenían armado sigan con él. */
+    private fun changeName(slot: Int) = if (slot == 0) CHANGE_NAME else "$CHANGE_NAME-$slot"
+
+    internal fun armChangeTrigger(context: Context, slot: Int, policy: ExistingWorkPolicy = ExistingWorkPolicy.APPEND_OR_REPLACE) {
         val constraints = Constraints.Builder()
             .addContentUriTrigger(CalendarContract.Events.CONTENT_URI, true)
-            // Google avisa de muchos cambios seguidos: se espera a que se calmen.
-            .setTriggerContentUpdateDelay(15, TimeUnit.SECONDS)
-            .setTriggerContentMaxDelay(2, TimeUnit.MINUTES)
+            // Google avisa de muchos cambios seguidos: se espera a que se calmen, pero poco (antes 15 s / 2 min).
+            .setTriggerContentUpdateDelay(5, TimeUnit.SECONDS)
+            .setTriggerContentMaxDelay(1, TimeUnit.MINUTES)
             .build()
-        val request = OneTimeWorkRequestBuilder<CalendarChangeWorker>().setConstraints(constraints).build()
-        WorkManager.getInstance(context).enqueueUniqueWork(CHANGE_NAME, policy, request)
+        val request = OneTimeWorkRequestBuilder<CalendarChangeWorker>()
+            .setConstraints(constraints)
+            .setInputData(Data.Builder().putInt(KEY_SLOT, slot).build())
+            .build()
+        WorkManager.getInstance(context).enqueueUniqueWork(changeName(slot), policy, request)
     }
 }

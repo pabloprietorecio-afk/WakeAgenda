@@ -56,6 +56,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.wakeagenda.app.data.prefs.UserPrefs
 import com.wakeagenda.app.domain.model.Event
+import com.wakeagenda.app.calendar.touchesPhoneCalendar
 import com.wakeagenda.app.domain.model.Recurrence
 import com.wakeagenda.app.domain.repository.EventRepository
 import com.wakeagenda.app.ui.components.BigButton
@@ -132,26 +133,33 @@ class AgendaViewModel @Inject constructor(
     private val prefs: UserPrefs,
     private val deleteEventUseCase: com.wakeagenda.app.domain.usecase.DeleteEventUseCase,
     private val deleteOccurrenceUseCase: com.wakeagenda.app.domain.usecase.DeleteEventOccurrenceUseCase,
+    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
 ) : ViewModel() {
 
     /**
      * Borra [event] desde las listas de la agenda. En una serie, [wholeSeries] decide entre toda la serie o solo la
-     * ocurrencia que se está viendo.
+     * ocurrencia que se está viendo. Si el borrado no llega al calendario del móvil (Google…), se avisa.
      */
     fun deleteEvent(event: Event, wholeSeries: Boolean) {
         viewModelScope.launch {
-            if (wholeSeries || event.repeat == com.wakeagenda.app.domain.model.EventRepeat.NONE) {
+            val result = if (wholeSeries || event.repeat == com.wakeagenda.app.domain.model.EventRepeat.NONE) {
                 deleteEventUseCase(event.id)
             } else {
                 val day = java.time.Instant.ofEpochMilli(event.startMillis).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay()
                 deleteOccurrenceUseCase(event.id, day)
             }
+            showCalendarWriteNotice(context, result, CalendarChange.DELETE)
         }
     }
 
     /** Borra los eventos marcados en «Todos los eventos» (las series, enteras). */
     fun deleteEvents(ids: Set<Long>) {
-        viewModelScope.launch { ids.forEach { deleteEventUseCase(it) } }
+        viewModelScope.launch {
+            val results = ids.map { deleteEventUseCase(it) }
+            // Un solo aviso, con el problema más relevante (falta de permiso antes que el resto).
+            val worst = results.filter { it.needsNotice }.minByOrNull { it.ordinal }
+            worst?.let { showCalendarWriteNotice(context, it, CalendarChange.DELETE) }
+        }
     }
 
     init {
@@ -224,6 +232,14 @@ fun AgendaScreen(
     adsViewModel: com.wakeagenda.app.ads.AdsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // Borrar un evento unido a Google Calendar necesita permiso para modificarlo: si falta, se pide antes.
+    val calendarGate = rememberCalendarWriteGate()
+    val deleteEvent: (Event, Boolean) -> Unit = { event, whole ->
+        calendarGate(event.touchesPhoneCalendar) { viewModel.deleteEvent(event, whole) }
+    }
+    val deleteEvents: (Set<Long>) -> Unit = { ids ->
+        calendarGate(state.allEvents.any { it.id in ids && it.touchesPhoneCalendar }) { viewModel.deleteEvents(ids) }
+    }
     var showList by remember { mutableStateOf(false) }
     val isPremium by adsViewModel.isPremium.collectAsStateWithLifecycle()
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -307,7 +323,7 @@ fun AgendaScreen(
                         onSelect = viewModel::select,
                         onOpenDay = viewModel::openDay,
                         onEdit = { fullMonth = false; onEdit(it) },
-                        onDelete = viewModel::deleteEvent,
+                        onDelete = deleteEvent,
                         onOpen = { detail = it },
                         modifier = Modifier.weight(1f),
                     )
@@ -321,7 +337,7 @@ fun AgendaScreen(
             date = java.time.Instant.ofEpochMilli(shown.startMillis).atZone(ZoneId.systemDefault()).toLocalDate(),
             events = listOf(shown),
             onEdit = { detail = null; fullMonth = false; onEdit(it) },
-            onDelete = viewModel::deleteEvent,
+            onDelete = deleteEvent,
             onDismiss = { detail = null },
         )
     }
@@ -367,8 +383,8 @@ fun AgendaScreen(
         EventListDialog(
             events = state.allEvents,
             onEdit = { showList = false; onEdit(it) },
-            onDelete = viewModel::deleteEvent,
-            onDeleteMany = viewModel::deleteEvents,
+            onDelete = deleteEvent,
+            onDeleteMany = deleteEvents,
             onDismiss = { showList = false },
         )
     }
@@ -488,7 +504,7 @@ fun AgendaScreen(
                 onSelect = viewModel::select,
                 onOpenDay = viewModel::openDay,
                 onEdit = onEdit,
-                onDelete = viewModel::deleteEvent,
+                onDelete = deleteEvent,
                 onOpen = { detail = it },
                 modifier = Modifier.weight(1f),
             )

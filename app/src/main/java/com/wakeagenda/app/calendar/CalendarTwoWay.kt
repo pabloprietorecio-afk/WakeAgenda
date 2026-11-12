@@ -19,6 +19,34 @@ object CalendarLock {
     val mutex = Mutex()
 }
 
+/** Qué pasó al llevar un cambio de WakeAgenda (borrar o editar) al calendario del móvil y, desde él, a Google, Outlook… */
+enum class CalendarWriteResult {
+    /** Hecho también en el calendario del móvil. */
+    DONE,
+
+    /** No había nada que cambiar allí (no estaba enlazado, ya no existía o no cambió nada que compartan). */
+    NOTHING,
+
+    /** Falta el permiso para modificar el calendario: el cambio se quedó solo en WakeAgenda. */
+    NO_PERMISSION,
+
+    /** El calendario es de solo lectura (Festivos, Cumpleaños, suscripciones…). */
+    READ_ONLY,
+
+    /** El cambio no se puede hacer desde aquí (p. ej. una sola fecha de una serie que la app no sabe representar). */
+    UNSUPPORTED,
+
+    /** El sistema no dejó escribir: se quedó solo en WakeAgenda. */
+    FAILED;
+
+    /** El cambio no llegó al calendario del móvil y conviene decírselo al usuario. */
+    val needsNotice: Boolean get() = this != DONE && this != NOTHING
+}
+
+/** El evento está unido a un calendario del móvil (importado de él o copiado en él): borrarlo o editarlo le afecta. */
+val Event.touchesPhoneCalendar: Boolean
+    get() = externalId?.startsWith("cal:") == true || calendarLinks.isNotEmpty()
+
 /**
  * Sincronización en los dos sentidos de los eventos creados en WakeAgenda con los calendarios del móvil
  * (y, a través de ellos, con Google Calendar, Outlook…).
@@ -75,31 +103,88 @@ class CalendarTwoWay @Inject constructor(
     }
 
     /** Borra las copias de un evento que se elimina de la app. Lo que no se pueda borrar se deja (no bloquea el borrado). */
-    suspend fun deleteLinked(event: Event) {
-        for (link in CalendarExport.parseLinks(event.calendarLinks)) writer.delete(link.deviceEventId)
+    suspend fun deleteLinked(event: Event): CalendarWriteResult {
+        val links = CalendarExport.parseLinks(event.calendarLinks)
+        if (links.isEmpty()) return CalendarWriteResult.NOTHING
+        if (!writer.hasWritePermission()) return CalendarWriteResult.NO_PERMISSION
+        val failed = links.filterNot { writer.delete(it.deviceEventId) }.map { it.deviceEventId }
+        if (failed.isEmpty()) return CalendarWriteResult.DONE
+        // Si una copia ya no estaba (borrada antes en el móvil), no es un fallo.
+        val stillThere = writer.readSafely(failed)
+        return if (stillThere.isEmpty()) CalendarWriteResult.DONE else CalendarWriteResult.FAILED
     }
 
     /**
-     * Borra en el calendario original un evento importado que el usuario elimina de WakeAgenda. Si es una serie (o un
-     * evento suelto) se borra entero; si es una ocurrencia suelta de una serie del móvil, solo se excluye esa fecha.
-     * Los calendarios de solo lectura (festivos, suscripciones) no lo permiten: queda apuntado en la lista de ignorados.
+     * Borra en el calendario original un evento importado que el usuario elimina de WakeAgenda, como lo haría la app de
+     * Google Calendar:
+     * - un evento suelto o una serie importada como tal: se borra entero;
+     * - una ocurrencia modificada de una serie: se cancela (borrarla haría reaparecer la ocurrencia original);
+     * - una ocurrencia suelta de una serie que la app no sabe representar: se cancela solo esa fecha.
+     * Los calendarios de solo lectura (festivos, cumpleaños, suscripciones) no lo permiten: la sincronización deja de
+     * traerlo porque queda en la lista de ignorados.
      */
-    suspend fun deleteImported(event: Event) {
-        val deviceId = CalendarImport.deviceEventIdOf(event.externalId) ?: return
-        val row = writer.read(listOf(deviceId))[deviceId] ?: return
-        if (row.rrule == null || CalendarImport.isSeriesKey(event.externalId)) {
-            writer.delete(deviceId)
-        } else {
-            val zone = if (row.allDay) java.time.ZoneOffset.UTC else ZoneId.systemDefault()
-            writer.excludeDay(deviceId, java.time.Instant.ofEpochMilli(event.startMillis).atZone(zone).toLocalDate().toEpochDay())
+    suspend fun deleteImported(event: Event): CalendarWriteResult {
+        val deviceId = CalendarImport.deviceEventIdOf(event.externalId) ?: return CalendarWriteResult.NOTHING
+        if (!writer.hasWritePermission()) return CalendarWriteResult.NO_PERMISSION
+        val row = writer.read(listOf(deviceId))[deviceId] ?: return CalendarWriteResult.NOTHING // ya no estaba
+        if (!isWritable(row.calendarId)) return CalendarWriteResult.READ_ONLY
+        val ok = when {
+            row.isException -> writer.cancelException(deviceId)
+            row.rrule.isNullOrBlank() || CalendarImport.isSeriesKey(event.externalId) -> writer.delete(deviceId)
+            else -> {
+                val begin = CalendarImport.instanceBeginOf(event.externalId)
+                if (begin != null) writer.cancelInstance(deviceId, begin) else false
+            }
         }
+        return if (ok) CalendarWriteResult.DONE else CalendarWriteResult.FAILED
     }
 
     /** Quita del calendario original una sola fecha de una serie importada. */
-    suspend fun deleteImportedDay(event: Event, epochDay: Long) {
-        val deviceId = CalendarImport.deviceEventIdOf(event.externalId) ?: return
-        writer.excludeDay(deviceId, epochDay)
+    suspend fun deleteImportedDay(event: Event, epochDay: Long): CalendarWriteResult {
+        val deviceId = CalendarImport.deviceEventIdOf(event.externalId) ?: return CalendarWriteResult.NOTHING
+        if (!writer.hasWritePermission()) return CalendarWriteResult.NO_PERMISSION
+        val row = writer.read(listOf(deviceId))[deviceId] ?: return CalendarWriteResult.NOTHING
+        if (!isWritable(row.calendarId)) return CalendarWriteResult.READ_ONLY
+        if (row.rrule.isNullOrBlank()) return CalendarWriteResult.NOTHING // en el original ya no se repite
+        // Lo normal (y lo que hace Google Calendar) es cancelar esa ocurrencia; si no se encuentra, se excluye la fecha.
+        val begin = writer.instanceBegin(deviceId, epochDay)
+        val ok = if (begin != null) writer.cancelInstance(deviceId, begin) else writer.excludeDay(deviceId, epochDay)
+        return if (ok) CalendarWriteResult.DONE else CalendarWriteResult.FAILED
     }
+
+    /**
+     * Lleva al calendario original lo que el usuario cambió en WakeAgenda de un evento importado ([previous] era como
+     * estaba guardado y [edited] como queda). Solo se escriben los campos que cambiaron: así no se pisan los que la app
+     * guarda recortados (notas largas) o adaptados (avisos personalizados). Sin esto, la siguiente sincronización
+     * devolvía el evento a como estaba en el calendario y el cambio se perdía.
+     */
+    suspend fun updateImported(previous: Event, edited: Event): CalendarWriteResult {
+        val deviceId = CalendarImport.deviceEventIdOf(previous.externalId) ?: return CalendarWriteResult.NOTHING
+        val changed = ImportedEdits.changedFields(previous, edited)
+        val reminders = ImportedEdits.remindersChanged(previous, edited)
+        if (changed.isEmpty() && !reminders) return CalendarWriteResult.NOTHING
+        if (!writer.hasWritePermission()) return CalendarWriteResult.NO_PERMISSION
+        val row = writer.read(listOf(deviceId))[deviceId] ?: return CalendarWriteResult.NOTHING
+        if (!isWritable(row.calendarId)) return CalendarWriteResult.READ_ONLY
+        val plan = ImportedEdits.plan(
+            changed = changed,
+            rowRecurring = !row.rrule.isNullOrBlank(),
+            rowIsException = row.isException,
+            seriesKey = CalendarImport.isSeriesKey(previous.externalId),
+            descriptionWasCut = ImportedEdits.descriptionWasCut(previous),
+        ) ?: return CalendarWriteResult.UNSUPPORTED
+        if (plan.fields.isEmpty() && !reminders) return CalendarWriteResult.UNSUPPORTED
+        val ok = writer.update(deviceId, edited, plan.fields, withReminders = reminders)
+        return when {
+            !ok -> CalendarWriteResult.FAILED
+            plan.skipped -> CalendarWriteResult.UNSUPPORTED
+            else -> CalendarWriteResult.DONE
+        }
+    }
+
+    /** Se puede escribir en el calendario (si no aparece en la lista, se intenta igualmente). */
+    private suspend fun isWritable(calendarId: Long): Boolean =
+        source.calendars().firstOrNull { it.id == calendarId }?.writable ?: true
 
     /** Resultado de [reconcile]: eventos actualizados desde el móvil, copias actualizadas y eventos borrados. */
     data class Outcome(val pulled: Int = 0, val pushed: Int = 0, val deleted: Int = 0)

@@ -2,6 +2,7 @@ package com.wakeagenda.app.domain.usecase
 
 import com.wakeagenda.app.calendar.CalendarLock
 import com.wakeagenda.app.calendar.CalendarTwoWay
+import com.wakeagenda.app.calendar.CalendarWriteResult
 import com.wakeagenda.app.domain.model.Alarm
 import com.wakeagenda.app.domain.model.Event
 import com.wakeagenda.app.domain.repository.AlarmRepository
@@ -77,8 +78,14 @@ class SaveEventUseCase @Inject constructor(
     /**
      * Guarda el evento. Con [calendarIds] distinto de null (y un evento creado en la app) se copia también a esos
      * calendarios del móvil y se quita de los que ya no estén en la lista; con null no se toca ningún calendario.
+     * Un evento importado del móvil que se edita se cambia también en su calendario original; [onCalendarResult] dice
+     * si llegó allí.
      */
-    suspend operator fun invoke(event: Event, calendarIds: Set<Long>? = null): Long {
+    suspend operator fun invoke(
+        event: Event,
+        calendarIds: Set<Long>? = null,
+        onCalendarResult: (CalendarWriteResult) -> Unit = {},
+    ): Long {
         // Guardar reemplaza la fila entera: se conservan los datos que la pantalla de edición no maneja
         // (enlace con el calendario del móvil y, en eventos importados, su identificador para no duplicarlos).
         val previous = if (event.id > 0) repository.getEvent(event.id) else null
@@ -94,6 +101,21 @@ class SaveEventUseCase @Inject constructor(
             timeZone = event.timeZone ?: previous?.timeZone,
             endTimeZone = event.endTimeZone ?: previous?.endTimeZone,
         )
+        if (previous != null && base.externalId?.startsWith("cal:") == true) {
+            return CalendarLock.mutex.withLock {
+                val id = repository.upsert(base)
+                scheduler.schedule(base.copy(id = id))
+                val result = try {
+                    calendar.updateImported(previous, base)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    CalendarWriteResult.FAILED
+                }
+                onCalendarResult(result)
+                id
+            }
+        }
         if (calendarIds == null || base.externalId != null) {
             val id = repository.upsert(base)
             scheduler.schedule(base.copy(id = id))
@@ -122,35 +144,42 @@ class DeleteEventUseCase @Inject constructor(
     private val calendar: CalendarTwoWay,
     private val prefs: com.wakeagenda.app.data.prefs.UserPrefs,
 ) {
-    suspend operator fun invoke(id: Long) {
+    /**
+     * Borra el evento de la agenda y también del calendario del móvil (el original si es importado, sus copias si se
+     * creó aquí). El resultado dice si el borrado llegó al calendario del móvil; el de la agenda se hace siempre.
+     */
+    suspend operator fun invoke(id: Long): CalendarWriteResult {
         scheduler.cancel(id)
-        CalendarLock.mutex.withLock {
+        return CalendarLock.mutex.withLock {
             val event = repository.getEvent(id)
+            var result = CalendarWriteResult.NOTHING
             // Un evento importado sigue en el calendario del móvil: se apunta para que la sincronización no lo traiga de nuevo.
             event?.externalId?.takeIf { it.startsWith("cal:") }?.let {
                 prefs.dismissImport(it)
                 // Y se borra también del calendario original (si el permiso y el calendario lo permiten).
-                try {
-                    calendar.deleteImported(event)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    // Sin permiso o en un calendario de solo lectura: basta con ignorarlo en WakeAgenda.
-                }
+                result = attempt { calendar.deleteImported(event) }
             }
             if (event != null && event.calendarLinks.isNotEmpty()) {
-                try {
-                    calendar.deleteLinked(event)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    // No impide borrar el evento de la agenda.
-                }
+                val links = attempt { calendar.deleteLinked(event) }
+                if (result == CalendarWriteResult.NOTHING || links.needsNotice) result = links
             }
             repository.delete(id)
+            result
         }
     }
 }
+
+/** Ejecuta una escritura en el calendario del móvil sin que un fallo del sistema impida el resto. */
+private suspend fun attempt(block: suspend () -> CalendarWriteResult): CalendarWriteResult =
+    try {
+        block()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: SecurityException) {
+        CalendarWriteResult.NO_PERMISSION
+    } catch (e: Exception) {
+        CalendarWriteResult.FAILED
+    }
 
 private fun localDay(millis: Long): Long =
     java.time.Instant.ofEpochMilli(millis).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toEpochDay()
@@ -161,21 +190,19 @@ class DeleteEventOccurrenceUseCase @Inject constructor(
     private val scheduler: EventReminderScheduler,
     private val calendar: CalendarTwoWay,
 ) {
-    suspend operator fun invoke(id: Long, epochDay: Long) {
-        val event = repository.getEvent(id) ?: return
+    /** El resultado dice si la fecha también se quitó del calendario original (en eventos importados). */
+    suspend operator fun invoke(id: Long, epochDay: Long): CalendarWriteResult {
+        val event = repository.getEvent(id) ?: return CalendarWriteResult.NOTHING
+        var result = CalendarWriteResult.NOTHING
         if (event.externalId?.startsWith("cal:") == true) {
             CalendarLock.mutex.withLock {
-                try {
-                    calendar.deleteImportedDay(event, epochDay)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    // La fecha queda excluida en WakeAgenda aunque el calendario original no se pueda modificar.
-                }
+                // La fecha queda excluida en WakeAgenda aunque el calendario original no se pueda modificar.
+                result = attempt { calendar.deleteImportedDay(event, epochDay) }
             }
         }
         val updated = event.copy(excludedDays = event.excludedDays + epochDay)
         repository.upsert(updated)
         scheduler.schedule(updated)
+        return result
     }
 }
