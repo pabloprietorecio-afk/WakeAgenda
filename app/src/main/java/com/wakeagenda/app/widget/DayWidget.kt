@@ -196,7 +196,7 @@ private fun DayRoot(model: WidgetModel, agenda: Action, content: @Composable () 
     }
 }
 
-/** Logo, fecha y tiempo de hoy; Noticias, Radio, TV y previsión del tiempo, cada uno abre su ventana emergente sin abrir la app. */
+/** Logo, fecha y tiempo de hoy; el micrófono, Noticias, Tiempo y Trivial, cada uno abre lo suyo sin abrir la app. */
 @Composable
 private fun Header(model: WidgetModel) {
     val c = model.colors
@@ -212,17 +212,29 @@ private fun Header(model: WidgetModel) {
                 c.onSurfaceSoft, 12.sp,
             )
         }
-        ActionButtons(model, size = 38.dp, iconSize = 19.dp, spread = false)
+        // En los «Mi día» más estrechos no caben cuatro botones junto a la fecha: el Trivial se queda en la app.
+        ActionButtons(model, size = 36.dp, iconSize = 18.dp, spread = false, trivia = LocalSize.current.width >= 300.dp)
     }
 }
 
-/** Los tres botones (Noticias, Tiempo y Trivial); [spread] los reparte a lo ancho en vez de pegarlos. */
+/**
+ * Los botones de arriba: el micrófono «Háblame» (naranja y algo más grande, el protagonista), Noticias, Tiempo y, si
+ * cabe, Trivial. [spread] los reparte a lo ancho en vez de pegarlos.
+ */
 @Composable
-private fun RowScope.ActionButtons(model: WidgetModel, size: Dp, iconSize: Dp, spread: Boolean) {
+private fun RowScope.ActionButtons(model: WidgetModel, size: Dp, iconSize: Dp, spread: Boolean, trivia: Boolean = true) {
     val context = LocalContext.current
     val c = model.colors
     val weather = model.weather
     @Composable fun gap() { if (spread) Spacer(modifier = GlanceModifier.defaultWeight()) else HSpace(4.dp) }
+    RoundIconButton(
+        icon = R.drawable.ic_widget_mic,
+        description = tr("Háblame", "Talk to me", "Parle-moi", "Sprich mit mir", "Parlami", "話しかけて"),
+        background = c.accent, tint = c.onAccent,
+        onClick = actionStartActivity(com.wakeagenda.app.voice.VoiceCommandActivity.intent(context)),
+        size = size + 4.dp, iconSize = iconSize + 3.dp,
+    )
+    gap()
     RoundIconButton(
         icon = R.drawable.ic_widget_news,
         description = tr("Noticias", "News", "Actualités", "Nachrichten", "Notizie", "ニュース"),
@@ -238,6 +250,7 @@ private fun RowScope.ActionButtons(model: WidgetModel, size: Dp, iconSize: Dp, s
         onClick = actionStartActivity(WidgetLinks.popup(context, WidgetLinks.WEATHER)),
         size = size, iconSize = iconSize + 2.dp,
     )
+    if (!trivia) return
     gap()
     RoundIconButton(
         icon = R.drawable.ic_widget_trivia,
@@ -332,10 +345,13 @@ private fun PlaybackBlock(model: WidgetModel, playback: WidgetPlayback) {
 private fun RowScope.WideRight(model: WidgetModel, size: DpSize, agenda: Action) {
     val events = model.plan.todayEvents
     Column(modifier = GlanceModifier.defaultWeight().fillMaxHeight()) {
-        Row(modifier = GlanceModifier.fillMaxWidth().height(34.dp), verticalAlignment = Alignment.CenterVertically) {
-            ActionButtons(model, size = 36.dp, iconSize = 18.dp, spread = true)
+        // Cuatro botones repartidos en lo que deja la hora grande (el micrófono, 4 dp mayor).
+        val room = size.width.value - 26f - 154f
+        val button = ((room - 4f - 3 * 4f) / 4f).coerceIn(30f, 36f).dp
+        Row(modifier = GlanceModifier.fillMaxWidth().height(40.dp), verticalAlignment = Alignment.CenterVertically) {
+            ActionButtons(model, size = button, iconSize = 18.dp, spread = true)
         }
-        VSpace(8.dp)
+        VSpace(6.dp)
         AlarmBar(model, 38.dp)
         VSpace(6.dp)
         Column(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
@@ -343,7 +359,7 @@ private fun RowScope.WideRight(model: WidgetModel, size: DpSize, agenda: Action)
                 events.isEmpty() -> FreeDay(model, GlanceModifier.fillMaxSize())
                 else -> {
                     // Filas completas que caben según la altura del tamaño (42 dp + 6 de separación); con una sola, ocupa lo que quede.
-                    val rows = ((size.height.value - 24 - 42 - 44) / 48f).toInt().coerceIn(1, 4)
+                    val rows = ((size.height.value - 24 - 46 - 44) / 48f).toInt().coerceIn(1, 4)
                     if (rows == 1) {
                         EventRow(model, events[0], null, GlanceModifier.defaultWeight(), more = events.size - 1)
                     } else {

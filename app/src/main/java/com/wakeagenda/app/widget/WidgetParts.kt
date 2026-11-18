@@ -84,7 +84,7 @@ internal fun RoundIconButton(
     }
 }
 
-/** Botón con texto (y un icono opcional delante), 44 dp de alto. */
+/** Botón con texto (y un icono opcional delante), 44 dp de alto salvo que se pida otro [height]. */
 @Composable
 internal fun PillButton(
     text: String,
@@ -93,24 +93,27 @@ internal fun PillButton(
     onClick: Action,
     modifier: GlanceModifier = GlanceModifier,
     @DrawableRes icon: Int? = null,
+    height: Dp = 44.dp,
+    iconSize: Dp = 18.dp,
+    textSize: TextUnit = 14.sp,
 ) {
     Box(
         modifier = modifier
-            .height(44.dp)
-            .cornerRadius(22.dp)
+            .height(height)
+            .cornerRadius(height / 2)
             .background(background)
             .clickable(onClick),
         contentAlignment = Alignment.Center,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = GlanceModifier.padding(horizontal = 12.dp)) {
             if (icon != null) {
-                WidgetIcon(icon, content, 18.dp)
+                WidgetIcon(icon, content, iconSize)
                 Spacer(GlanceModifier.width(6.dp))
             }
             Text(
                 text = text,
                 maxLines = 1,
-                style = TextStyle(color = content, fontSize = 14.sp, fontWeight = FontWeight.Bold),
+                style = TextStyle(color = content, fontSize = textSize, fontWeight = FontWeight.Bold),
             )
         }
     }

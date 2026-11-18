@@ -26,6 +26,7 @@ import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
+import androidx.glance.layout.ContentScale
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
@@ -50,11 +51,12 @@ class NextAlarmWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Responsive(setOf(COMPACT, MEDIUM, LARGE))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val initial = WakeWidgets.load(context)
+        // Con el paisaje de la app de fondo, como «Mi día».
+        val initial = WakeWidgets.load(context, withBackground = true)
         provideContent {
             // Cada repintado pedido por la app sube la versión: así un widget que sigue abierto vuelve a leer los datos.
             val version by WakeWidgets.version.collectAsState()
-            val model by produceState(initial, version) { value = WakeWidgets.load(context) }
+            val model by produceState(initial, version) { value = WakeWidgets.load(context, withBackground = true) }
             NextAlarmContent(model)
         }
     }
@@ -74,64 +76,146 @@ class NextAlarmWidgetReceiver : GlanceAppWidgetReceiver() {
 private fun NextAlarmContent(model: WidgetModel) {
     val context = LocalContext.current
     val compact = LocalSize.current.height < 100.dp
-    val alarm = model.plan.nextAlarm
+    val voice = actionStartActivity(com.wakeagenda.app.voice.VoiceCommandActivity.intent(context))
+    val add = actionStartActivity(WidgetLinks.open(context, WidgetLinks.NEW_ALARM))
     when {
         model.ringing -> Ringing(model.colors, compact, actionStartActivity(WidgetLinks.open(context, null)))
-        alarm == null -> NoAlarm(
-            model.colors, compact,
-            add = actionStartActivity(WidgetLinks.open(context, WidgetLinks.NEW_ALARM)),
-            voice = actionStartActivity(com.wakeagenda.app.voice.VoiceCommandActivity.intent(context)),
-        )
-        else -> NextAlarm(
-            colors = model.colors,
-            alarm = alarm,
-            compact = compact,
-            large = LocalSize.current.height >= 150.dp,
-            open = actionStartActivity(WidgetLinks.open(context, WidgetLinks.alarm(alarm.alarmId))),
-            add = actionStartActivity(WidgetLinks.open(context, WidgetLinks.NEW_ALARM)),
-            voice = actionStartActivity(com.wakeagenda.app.voice.VoiceCommandActivity.intent(context)),
-        )
+        compact -> CompactAlarm(model, voice, add)
+        else -> SceneAlarm(model, voice, add)
     }
 }
 
+/**
+ * 2 × 2 y mayores, con el estilo de «Mi día»: el paisaje de la app de fondo, la próxima alarma en una tarjeta (o «Sin
+ * alarmas») y abajo, como protagonista, el botón grande «Háblame» con el micrófono, y al lado el «+» para crear una alarma.
+ */
 @Composable
-private fun NextAlarm(colors: WidgetColors, alarm: NextAlarmInfo, compact: Boolean, large: Boolean, open: Action, add: Action, voice: Action) {
-    if (compact) {
-        CompactRow(
-            background = colors.surface,
-            disc = colors.accent,
-            discIcon = R.drawable.ic_widget_alarm,
-            discTint = colors.onAccent,
-            title = alarm.time,
-            titleColor = colors.onSurface,
-            subtitle = alarm.dayLabel,
-            subtitleColor = colors.onSurfaceSoft,
-            onClick = open,
-        )
-        return
-    }
-    Box(modifier = GlanceModifier.widgetRoot(colors.surface).clickable(open), contentAlignment = Alignment.BottomEnd) {
-        Orbit(colors.accent)
-        Column(modifier = GlanceModifier.fillMaxSize().padding(start = 14.dp, top = 10.dp, end = 10.dp, bottom = 14.dp)) {
+private fun SceneAlarm(model: WidgetModel, voice: Action, add: Action) {
+    val context = LocalContext.current
+    val c = model.colors
+    val alarm = model.plan.nextAlarm
+    val large = LocalSize.current.height >= 150.dp
+    val open = actionStartActivity(WidgetLinks.open(context, alarm?.let { WidgetLinks.alarm(it.alarmId) } ?: WidgetLinks.ALARMS))
+    SceneRoot(model, open) {
+        Column(modifier = GlanceModifier.fillMaxSize().padding(10.dp)) {
+            // Tarjeta de la alarma: la hora en grande, qué día suena y su repetición.
+            Column(
+                modifier = GlanceModifier.fillMaxWidth().defaultWeight().cornerRadius(18.dp).background(c.accentSoft)
+                    .clickable(if (alarm != null) open else add).padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    WidgetIcon(R.drawable.ic_widget_alarm, c.accentText, 15.dp)
+                    HSpace(5.dp)
+                    Label(
+                        alarm?.dayLabel ?: tr("Alarma", "Alarm", "Alarme", "Wecker", "Sveglia", "アラーム"),
+                        c.accentText, 12.sp, bold = true,
+                    )
+                }
+                if (alarm != null) {
+                    Label(alarm.time, c.onSurface, if (large) 40.sp else 32.sp, bold = true)
+                    if (alarm.detail.isNotBlank()) Label(alarm.detail, c.onSurfaceSoft, 12.sp, maxLines = if (large) 2 else 1)
+                } else {
+                    Label(tr("Sin alarmas", "No alarms", "Aucune alarme", "Keine Wecker", "Nessuna sveglia", "アラームなし"), c.onSurface, if (large) 22.sp else 18.sp, bold = true)
+                    Label(
+                        tr("Dímelo: «despiértame a las 7»", "Just say: “wake me up at 7”", "Dis : «\u00A0réveille-moi à 7h\u00A0»", "Sag: „Weck mich um 7“", "Dimmi: «svegliami alle 7»", "「7時に起こして」と言ってね"),
+                        c.onSurfaceSoft, 12.sp, maxLines = 2,
+                    )
+                }
+            }
+            VSpace(8.dp)
+            // El micrófono manda: botón ancho y alto con texto; el «+», redondo y más discreto al lado.
             Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                WidgetIcon(R.drawable.ic_widget_alarm, colors.accentText, 16.dp)
-                HSpace(6.dp)
-                Label(alarm.dayLabel, colors.accentText, 13.sp, bold = true, modifier = GlanceModifier.defaultWeight())
-                VoiceButton(colors, voice)
+                PillButton(
+                    text = tr("Háblame", "Talk to me", "Parle-moi", "Sprich mit mir", "Parlami", "話しかけて"),
+                    background = c.accent,
+                    content = c.onAccent,
+                    onClick = voice,
+                    modifier = GlanceModifier.defaultWeight(),
+                    icon = R.drawable.ic_widget_mic,
+                    height = if (large) 52.dp else 46.dp,
+                    iconSize = if (large) 24.dp else 21.dp,
+                    textSize = if (large) 16.sp else 15.sp,
+                )
+                HSpace(8.dp)
+                RoundIconButton(
+                    icon = R.drawable.ic_widget_plus,
+                    description = tr("Nueva alarma", "New alarm", "Nouvelle alarme", "Neuer Wecker", "Nuova sveglia", "新しいアラーム"),
+                    background = c.surface,
+                    tint = c.accentText,
+                    onClick = add,
+                    size = if (large) 52.dp else 46.dp,
+                    iconSize = 22.dp,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * 2 × 1 (y 4 × 1): el micrófono grande a la izquierda, la próxima alarma al lado y, si cabe, el «+». Sobre el paisaje de
+ * la app como los otros tamaños.
+ */
+@Composable
+private fun CompactAlarm(model: WidgetModel, voice: Action, add: Action) {
+    val context = LocalContext.current
+    val c = model.colors
+    val alarm = model.plan.nextAlarm
+    val wide = LocalSize.current.width >= 200.dp
+    val open = actionStartActivity(WidgetLinks.open(context, alarm?.let { WidgetLinks.alarm(it.alarmId) } ?: WidgetLinks.NEW_ALARM))
+    SceneRoot(model, open) {
+        Row(
+            modifier = GlanceModifier.fillMaxSize().padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RoundIconButton(
+                icon = R.drawable.ic_widget_mic,
+                description = tr("Háblame", "Talk to me", "Parle-moi", "Sprich mit mir", "Parlami", "話しかけて"),
+                background = c.accent,
+                tint = c.onAccent,
+                onClick = voice,
+                size = 48.dp,
+                iconSize = 24.dp,
+            )
+            HSpace(10.dp)
+            Column(modifier = GlanceModifier.defaultWeight().clickable(open)) {
+                if (alarm != null) {
+                    Label(alarm.time, c.onSurface, 24.sp, bold = true)
+                    Label(alarm.dayLabel, c.accentText, 12.sp, bold = true)
+                } else {
+                    Label(tr("Háblame", "Talk to me", "Parle-moi", "Sprich mit mir", "Parlami", "話しかけて"), c.onSurface, 18.sp, bold = true)
+                    Label(tr("Sin alarmas", "No alarms", "Aucune alarme", "Keine Wecker", "Nessuna sveglia", "アラームなし"), c.onSurfaceSoft, 12.sp)
+                }
+            }
+            if (wide) {
                 HSpace(6.dp)
                 RoundIconButton(
                     icon = R.drawable.ic_widget_plus,
                     description = tr("Nueva alarma", "New alarm", "Nouvelle alarme", "Neuer Wecker", "Nuova sveglia", "新しいアラーム"),
-                    background = colors.accent,
-                    tint = colors.onAccent,
+                    background = c.accentSoft,
+                    tint = c.accentText,
                     onClick = add,
+                    size = 40.dp,
+                    iconSize = 20.dp,
                 )
             }
-            Label(alarm.time, colors.onSurface, if (large) 46.sp else 40.sp, bold = true)
-            if (alarm.detail.isNotBlank()) {
-                Label(alarm.detail, colors.onSurfaceSoft, 12.sp, maxLines = if (large) 2 else 1, modifier = GlanceModifier.padding(end = 8.dp))
-            }
         }
+    }
+}
+
+/** Raíz con el paisaje de la app (el mismo que «Mi día») detrás del contenido. */
+@Composable
+private fun SceneRoot(model: WidgetModel, onClick: Action, content: @Composable () -> Unit) {
+    Box(modifier = GlanceModifier.widgetRoot(model.colors.surface).clickable(onClick)) {
+        model.background?.let {
+            Image(
+                provider = ImageProvider(it),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = GlanceModifier.fillMaxSize(),
+            )
+        }
+        content()
     }
 }
 
@@ -180,67 +264,7 @@ private fun Ringing(colors: WidgetColors, compact: Boolean, open: Action) {
     }
 }
 
-@Composable
-private fun NoAlarm(colors: WidgetColors, compact: Boolean, add: Action, voice: Action) {
-    val title = tr("Sin alarmas", "No alarms", "Aucune alarme", "Keine Wecker", "Nessuna sveglia", "アラームなし")
-    if (compact) {
-        CompactRow(
-            background = colors.surface,
-            disc = colors.accentSoft,
-            discIcon = R.drawable.ic_widget_plus,
-            discTint = colors.accentText,
-            title = title,
-            titleColor = colors.onSurface,
-            subtitle = tr("Toca para crear una", "Tap to create one", "Touche pour en créer une", "Tippe, um einen zu erstellen", "Tocca per crearne una", "タップして作成"),
-            subtitleColor = colors.onSurfaceSoft,
-            onClick = add,
-        )
-        return
-    }
-    Column(modifier = GlanceModifier.widgetRoot(colors.surface).clickable(add).padding(start = 14.dp, top = 12.dp, end = 10.dp, bottom = 14.dp)) {
-        Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Image(
-                provider = ImageProvider(R.drawable.widget_orbit_small),
-                contentDescription = null,
-                colorFilter = ColorFilter.tint(colors.accent),
-                modifier = GlanceModifier.size(40.dp),
-            )
-            Spacer(GlanceModifier.defaultWeight())
-            VoiceButton(colors, voice)
-        }
-        VSpace(8.dp)
-        Label(title, colors.onSurface, 15.sp, bold = true)
-        Label(
-            tr("Crea la primera en segundos", "Create your first one in seconds", "Crée la première en quelques secondes", "Erstelle den ersten in Sekunden", "Crea la prima in pochi secondi", "数秒で最初のアラームを作成"),
-            colors.onSurfaceSoft, 12.sp, maxLines = 2,
-        )
-        Spacer(GlanceModifier.defaultWeight())
-        PillButton(
-            text = tr("Nueva alarma", "New alarm", "Nouvelle alarme", "Neuer Wecker", "Nuova sveglia", "新しいアラーム"),
-            background = colors.accent,
-            content = colors.onAccent,
-            onClick = add,
-            modifier = GlanceModifier.fillMaxWidth(),
-            icon = R.drawable.ic_widget_plus,
-        )
-    }
-}
 
-/** Micrófono «Avísame por voz»: abre el dictado con el bocadillo de ejemplo, sin abrir la app. */
-@Composable
-private fun VoiceButton(colors: WidgetColors, onClick: Action) {
-    // En el widget más estrecho (2 columnas) el micrófono se encoge un poco para que quepa junto al «+».
-    val narrow = LocalSize.current.width < 160.dp
-    RoundIconButton(
-        size = if (narrow) 38.dp else 44.dp,
-        iconSize = if (narrow) 19.dp else 22.dp,
-        icon = R.drawable.ic_widget_mic,
-        description = tr("Avísame por voz", "Voice reminder", "Rappel vocal", "Sprach-Erinnerung", "Promemoria vocale", "音声リマインダー"),
-        background = colors.accentSoft,
-        tint = colors.accentText,
-        onClick = onClick,
-    )
-}
 
 /** Tamaño 2 × 1: disco con icono y dos líneas de texto. */
 @Composable
