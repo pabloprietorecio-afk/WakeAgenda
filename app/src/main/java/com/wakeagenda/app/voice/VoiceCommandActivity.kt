@@ -94,11 +94,13 @@ import javax.inject.Inject
  * «Avísame por voz»: ventana translúcida que abre el dictado del móvil y crea un aviso con lo que se diga
  * («avísame en 5 minutos», «a las 18:30 llamar a mamá»). Se abre desde el micrófono de la pantalla de inicio de la
  * app, desde el widget «Próxima alarma» y desde el botón de los ajustes rápidos. Mientras se escucha, un bocadillo
- * semitransparente enseña un ejemplo de lo que se puede decir.
+ * semitransparente enseña un ejemplo de lo que se puede decir y, al hablar, lo que se va entendiendo.
+ *
+ * Escucha con [android.speech.SpeechRecognizer] (sin la ventana de Google encima). Necesita permiso de micrófono; si
+ * el usuario no lo da, o el reconocedor falla, se usa la ventana de voz de Google como plan B.
  *
  * El aviso es un temporizador con el texto dictado: suena por el mismo camino que una alarma y se puede pausar o
- * borrar desde la lista de temporizadores. No hace falta permiso de micrófono: el audio lo oye la app de
- * reconocimiento de voz del sistema.
+ * borrar desde la lista de temporizadores.
  */
 @AndroidEntryPoint
 class VoiceCommandActivity : ComponentActivity() {
@@ -111,6 +113,8 @@ class VoiceCommandActivity : ComponentActivity() {
         data class Done(val timerId: Long, val reminder: VoiceReminder) : Stage
         data class NotUnderstood(val heard: String) : Stage
         data object NoRecognizer : Stage
+        /** Se abrió el micrófono pero no se oyó nada. */
+        data object NotHeard : Stage
         /** Lista de todo lo que se puede decir («¿qué puedo pedir?»). */
         data object Help : Stage
     }
@@ -119,6 +123,17 @@ class VoiceCommandActivity : ComponentActivity() {
     /** Ejemplo principal del bocadillo («avísame en 5 minutos») y otro que cambia en cada apertura. */
     private val example by lazy { VoicePhrases.examples(LanguageManager.currentOrDefault()).first() }
     private val otherExample by lazy { VoicePhrases.examples(LanguageManager.currentOrDefault()).drop(1).random() }
+
+    /** Nivel de voz (0..1) para animar el micrófono, y lo que se va entendiendo mientras se habla. */
+    private var level by androidx.compose.runtime.mutableFloatStateOf(0f)
+    private var partial by mutableStateOf("")
+    private var speech: android.speech.SpeechRecognizer? = null
+    private var busyRetried = false
+
+    private val micPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        // Sin permiso de micrófono se usa la ventana de voz de Google (que no lo necesita).
+        if (granted) listenInApp() else listenWithSystemDialog()
+    }
 
     private val recognizer = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val spoken = if (result.resultCode == Activity.RESULT_OK) {
@@ -146,10 +161,120 @@ class VoiceCommandActivity : ComponentActivity() {
                 VoiceScreen()
             }
         }
+        // Cristal esmerilado: lo que hay detrás (inicio o la app) se ve desenfocado tras el bocadillo.
+        if (windowManager.isCrossWindowBlurEnabled) {
+            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+            window.attributes = window.attributes.apply { blurBehindRadius = BLUR_RADIUS }
+        }
         if (savedInstanceState == null) listen()
     }
 
+    override fun onStop() {
+        super.onStop()
+        // Si el usuario se va a otra app mientras escuchamos, se deja de escuchar y se cierra sin crear nada.
+        if (stage == Stage.Listening && speech != null) {
+            stopSpeech()
+            finish()
+        }
+    }
+
+    override fun onDestroy() {
+        stopSpeech()
+        super.onDestroy()
+    }
+
+    /** Escucha con la pantalla propia si se puede; si no, con la ventana de voz de Google. */
     private fun listen() {
+        stage = Stage.Listening
+        partial = ""
+        level = 0f
+        val available = android.speech.SpeechRecognizer.isRecognitionAvailable(this)
+        val granted = androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.RECORD_AUDIO) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        when {
+            !available -> listenWithSystemDialog()
+            granted -> listenInApp()
+            else -> micPermission.launch(android.Manifest.permission.RECORD_AUDIO)
+        }
+    }
+
+    /** Reconocimiento sin ventana de Google: el bocadillo de WakeAgenda se ve entero y el texto aparece en directo. */
+    private fun listenInApp() {
+        stopSpeech()
+        val recognizer = try {
+            android.speech.SpeechRecognizer.createSpeechRecognizer(this)
+        } catch (e: Exception) {
+            listenWithSystemDialog()
+            return
+        }
+        speech = recognizer
+        recognizer.setRecognitionListener(object : android.speech.RecognitionListener {
+            override fun onReadyForSpeech(params: Bundle?) {}
+            override fun onBeginningOfSpeech() {}
+            override fun onRmsChanged(rmsdB: Float) {
+                // El nivel llega entre −2 y 10 dB aprox.; se suaviza para que el micrófono no tiemble.
+                val target = ((rmsdB + 2f) / 12f).coerceIn(0f, 1f)
+                level = level * 0.6f + target * 0.4f
+            }
+            override fun onBufferReceived(buffer: ByteArray?) {}
+            override fun onEndOfSpeech() { level = 0f }
+            override fun onEvent(eventType: Int, params: Bundle?) {}
+
+            override fun onPartialResults(partialResults: Bundle?) {
+                partialResults?.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION)
+                    ?.firstOrNull()?.takeIf { it.isNotBlank() }?.let { partial = it }
+            }
+
+            override fun onResults(results: Bundle?) {
+                val text = results?.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION)
+                    ?.firstOrNull()?.trim()?.takeIf { it.isNotEmpty() } ?: partial.trim()
+                stopSpeech()
+                if (text.isEmpty()) stage = Stage.NotHeard else handle(text)
+            }
+
+            override fun onError(error: Int) {
+                val heard = partial.trim()
+                stopSpeech()
+                when (error) {
+                    android.speech.SpeechRecognizer.ERROR_NO_MATCH,
+                    android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT ->
+                        if (heard.isNotEmpty()) handle(heard) else stage = Stage.NotHeard
+                    android.speech.SpeechRecognizer.ERROR_RECOGNIZER_BUSY ->
+                        // Otro dictado acababa de cerrarse: un segundo intento suele bastar.
+                        if (!busyRetried) {
+                            busyRetried = true
+                            window.decorView.postDelayed({ listenInApp() }, 400)
+                        } else listenWithSystemDialog()
+                    else -> listenWithSystemDialog()
+                }
+            }
+        })
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, appLocale().toLanguageTag())
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+            putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
+        }
+        recognizer.startListening(intent)
+    }
+
+    /** «Ya he terminado de hablar»: tocar el micrófono corta la escucha y se procesa lo dicho. */
+    private fun finishSpeaking() {
+        speech?.stopListening()
+    }
+
+    private fun stopSpeech() {
+        speech?.let {
+            it.cancel()
+            it.destroy()
+        }
+        speech = null
+        level = 0f
+    }
+
+    /** Plan B: la ventana de voz de Google (sin permiso de micrófono, o si el reconocedor propio falla). */
+    private fun listenWithSystemDialog() {
         stage = Stage.Listening
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
@@ -194,16 +319,19 @@ class VoiceCommandActivity : ComponentActivity() {
         Box(
             Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.28f))
+                .background(Color.Black.copy(alpha = 0.40f))
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
-                    if (stage != Stage.Listening) finish()
+                    // Tocar fuera del bocadillo cierra (y, si estaba escuchando, deja de escuchar sin crear nada).
+                    stopSpeech()
+                    finish()
                 },
+            contentAlignment = Alignment.Center,
         ) {
             Column(
                 Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
-                    .padding(top = 56.dp, start = 22.dp, end = 22.dp),
+                    .padding(horizontal = 22.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 AnimatedContent(
@@ -218,6 +346,7 @@ class VoiceCommandActivity : ComponentActivity() {
                         Stage.Listening -> ListeningBubble()
                         is Stage.Done -> DoneBubble(s)
                         is Stage.NotUnderstood -> NotUnderstoodBubble(s.heard)
+                        Stage.NotHeard -> NotUnderstoodBubble("")
                         Stage.Help -> HelpBubble()
                         Stage.NoRecognizer -> InfoBubble(
                             tr(
@@ -268,27 +397,44 @@ class VoiceCommandActivity : ComponentActivity() {
     private fun ListeningBubble() {
         val pulse = rememberInfiniteTransition(label = "micPulse")
         val ring by pulse.animateFloat(0f, 1f, infiniteRepeatable(tween(1400)), label = "ring")
-        val beat by pulse.animateFloat(0.94f, 1.06f, infiniteRepeatable(tween(520), RepeatMode.Reverse), label = "beat")
+        val beat by pulse.animateFloat(0.96f, 1.04f, infiniteRepeatable(tween(520), RepeatMode.Reverse), label = "beat")
+        // Con la escucha propia el micrófono crece con la voz; con la ventana de Google solo late.
+        val voice by androidx.compose.animation.core.animateFloatAsState(level, tween(90), label = "voice")
         val accent = Orange
+        val live = partial
         Bubble {
-            Box(Modifier.size(96.dp), contentAlignment = Alignment.Center) {
-                // Ondas que salen del micrófono mientras escucha.
+            Box(Modifier.size(120.dp), contentAlignment = Alignment.Center) {
+                // Ondas que salen del micrófono: más grandes y marcadas cuanto más fuerte se habla.
                 Canvas(Modifier.fillMaxSize()) {
-                    val r0 = size.minDimension * 0.30f
-                    for (k in 0..1) {
-                        val p = (ring + k * 0.5f) % 1f
-                        drawCircle(accent.copy(alpha = (1f - p) * 0.35f), radius = r0 + p * size.minDimension * 0.22f, center = Offset(size.width / 2, size.height / 2))
+                    val r0 = size.minDimension * 0.27f
+                    val reach = size.minDimension * (0.16f + 0.10f * voice)
+                    for (k in 0..2) {
+                        val p = (ring + k / 3f) % 1f
+                        drawCircle(
+                            accent.copy(alpha = (1f - p) * (0.22f + 0.30f * voice)),
+                            radius = r0 + p * reach,
+                            center = Offset(size.width / 2, size.height / 2),
+                        )
                     }
                 }
                 Box(
                     Modifier
-                        .size(60.dp)
-                        .graphicsLayer { scaleX = beat; scaleY = beat }
+                        .size(66.dp)
+                        .graphicsLayer {
+                            val sc = beat + 0.18f * voice
+                            scaleX = sc; scaleY = sc
+                        }
                         .clip(CircleShape)
-                        .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(accent, OrangeDeep))),
+                        .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(accent, OrangeDeep)))
+                        .clickable { finishSpeaking() },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Icons.Rounded.Mic, contentDescription = null, tint = Color.White, modifier = Modifier.size(34.dp))
+                    Icon(
+                        Icons.Rounded.Mic,
+                        contentDescription = tr("He terminado de hablar", "I’m done speaking", "J’ai fini de parler", "Ich bin fertig", "Ho finito di parlare", "話し終わりました"),
+                        tint = Color.White,
+                        modifier = Modifier.size(36.dp),
+                    )
                 }
             }
             Spacer(Modifier.height(10.dp))
@@ -297,25 +443,40 @@ class VoiceCommandActivity : ComponentActivity() {
                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onSurface,
             )
-            Spacer(Modifier.height(6.dp))
-            Text(
-                tr("Ejemplo: di", "Example: say", "Exemple : dis", "Beispiel: sag", "Esempio: di", "例：こう言ってね"),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                "«$example»",
-                style = MaterialTheme.typography.titleMedium.copy(fontStyle = FontStyle.Italic, fontWeight = FontWeight.SemiBold),
-                color = accent,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                tr("¿Dudas? Di «¿qué puedo pedir?»", "Not sure? Say «what can I say?»", "Un doute ? Dis «que puis-je dire ?»", "Unsicher? Sag «was kann ich sagen?»", "Dubbi? Di «cosa posso dire?»", "迷ったら「何が言える？」と言ってね"),
-                style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
+            Spacer(Modifier.height(8.dp))
+            AnimatedContent(targetState = live.isBlank(), label = "liveText") { empty ->
+                if (!empty) {
+                    // Lo que se va entendiendo, en directo.
+                    Text(
+                        "«${partial.replaceFirstChar { it.uppercase() }}»",
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+                        color = accent,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                } else {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            tr("Ejemplo: di", "Example: say", "Exemple : dis", "Beispiel: sag", "Esempio: di", "例：こう言ってね"),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            "«$example»",
+                            style = MaterialTheme.typography.titleLarge.copy(fontStyle = FontStyle.Italic, fontWeight = FontWeight.SemiBold),
+                            color = accent,
+                            textAlign = TextAlign.Center,
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            tr("¿Dudas? Di «¿qué puedo pedir?»", "Not sure? Say «what can I say?»", "Un doute ? Dis «que puis-je dire ?»", "Unsicher? Sag «was kann ich sagen?»", "Dubbi? Di «cosa posso dire?»", "迷ったら「何が言える？」と言ってね"),
+                            style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+            }
         }
     }
 
@@ -364,16 +525,19 @@ class VoiceCommandActivity : ComponentActivity() {
             RoundBadge(Icons.Rounded.QuestionMark, Orange)
             Spacer(Modifier.height(10.dp))
             Text(
-                tr("No te he entendido", "I didn’t get that", "Je n’ai pas compris", "Das habe ich nicht verstanden", "Non ho capito", "聞き取れませんでした"),
+                if (heard.isBlank()) tr("No te he oído", "I didn’t hear anything", "Je n’ai rien entendu", "Ich habe nichts gehört", "Non ho sentito nulla", "何も聞こえませんでした")
+                else tr("No te he entendido", "I didn’t get that", "Je n’ai pas compris", "Das habe ich nicht verstanden", "Non ho capito", "聞き取れませんでした"),
                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onSurface,
             )
-            Text(
-                "«$heard»",
-                style = MaterialTheme.typography.bodyLarge.copy(fontStyle = FontStyle.Italic),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
+            if (heard.isNotBlank()) {
+                Text(
+                    "«$heard»",
+                    style = MaterialTheme.typography.bodyLarge.copy(fontStyle = FontStyle.Italic),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
             Spacer(Modifier.height(8.dp))
             Text(
                 tr("Prueba con: ", "Try: ", "Essaie : ", "Versuch: ", "Prova: ", "例：") + "«$otherExample»",
@@ -495,6 +659,7 @@ class VoiceCommandActivity : ComponentActivity() {
 
     companion object {
         private const val AUTO_CLOSE_MS = 4_500L
+        private const val BLUR_RADIUS = 48
 
         /** Abre «Avísame por voz» (desde la app, el widget o los ajustes rápidos). */
         fun intent(context: Context): Intent =

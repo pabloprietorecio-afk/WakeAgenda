@@ -22,11 +22,18 @@
     <uses-permission android:name="android.permission.WRITE_CALENDAR" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- «Avísame por voz»: escucha con la pantalla propia de WakeAgenda (sin la ventana de Google). El audio lo
+         procesa el servicio de reconocimiento de voz del móvil; la app no lo guarda ni lo envía. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <!-- Android 11+: necesario para localizar el motor de voz (TextToSpeech) y las apps de mapas («Ir» del evento). -->
     <queries>
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <!-- Reconocimiento de voz propio («Avísame por voz»). -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
         </intent>
         <intent>
             <action android:name="android.intent.action.VIEW" />
