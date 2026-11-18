@@ -39,6 +39,7 @@ object VoicePhrases {
             VoiceHelp(VoiceCategory.ALARMS, "Alarmas", "Despertarte con tus 3 preguntas", listOf(
                 "**despiértame mañana** a las **7**",
                 "**pon una alarma** de **lunes a viernes** a las **7:30**",
+                "**despiértame cada 2 días** a las **7**",
                 "**despiértame** todos los **sábados** a las **9**",
                 "**borra la alarma** de las **7**",
                 "**desactiva la alarma** de las **8**",
@@ -52,6 +53,8 @@ object VoicePhrases {
             VoiceHelp(VoiceCategory.AGENDA, "Agenda", "Citas, reuniones y cumpleaños", listOf(
                 "**apunta el viernes** a las **10** reunión con Luis **en la oficina**",
                 "**cita** con el dentista **el 3 de diciembre de 17 a 18**",
+                "**apunta** veterinario **el jueves día 26** a las **17**",
+                "**apunta** revisión **dentro de 2 semanas** a las **10**",
                 "**apunta mañana todo el día** excursión",
             )),
             VoiceHelp(VoiceCategory.MEDIA, "Radio, TV y más", "Emisoras, canales, noticias, tiempo y Trivial", listOf(
@@ -79,6 +82,7 @@ object VoicePhrases {
             VoiceHelp(VoiceCategory.ALARMS, "Alarms", "Wake up with your 3 questions", listOf(
                 "**wake me up tomorrow** at **7**",
                 "**set an alarm** on **weekdays** at **7:30**",
+                "**wake me up every other day** at **7**",
                 "**wake me up** every **Saturday** at **9**",
                 "**delete the alarm** at **7**",
                 "**turn off the alarm** at **8**",
@@ -92,6 +96,7 @@ object VoicePhrases {
             VoiceHelp(VoiceCategory.AGENDA, "Calendar", "Appointments, meetings and birthdays", listOf(
                 "**add** meeting with John **on Friday from 10 to 11**",
                 "dentist **appointment on December 3rd** at **9 am**",
+                "**add** dentist **in 2 weeks** at **10**",
                 "**add tomorrow all day** trip to the mountains",
             )),
             VoiceHelp(VoiceCategory.MEDIA, "Radio, TV and more", "Stations, channels, news, weather and Trivia", listOf(
@@ -117,6 +122,7 @@ object VoicePhrases {
             VoiceHelp(VoiceCategory.ALARMS, "Alarmes", "Te réveiller avec tes 3 questions", listOf(
                 "**réveille-moi demain** à **7h**",
                 "**mets une alarme** du **lundi au vendredi** à **7h30**",
+                "**réveille-moi tous les 2 jours** à **7h**",
                 "**supprime l'alarme** de **7h**",
             )),
             VoiceHelp(VoiceCategory.REMINDERS, "Rappels rapides", "Être prévenu dans un moment", listOf(
@@ -127,6 +133,7 @@ object VoicePhrases {
             VoiceHelp(VoiceCategory.AGENDA, "Agenda", "Rendez-vous, réunions et anniversaires", listOf(
                 "**note** réunion **vendredi à 10h**",
                 "**rendez-vous** chez le médecin **le 3 décembre à 17h**",
+                "**note** dentiste **dans 2 semaines** à **10h**",
             )),
             VoiceHelp(VoiceCategory.MEDIA, "Radio, TV et plus", "Stations, chaînes, infos, météo et Trivial", listOf(
                 "**mets France Inter**",
@@ -146,6 +153,7 @@ object VoicePhrases {
             VoiceHelp(VoiceCategory.ALARMS, "Wecker", "Mit deinen 3 Fragen aufwachen", listOf(
                 "**weck mich morgen** um **7 Uhr**",
                 "**stell einen Wecker** **werktags** um **7:30**",
+                "**weck mich alle 2 Tage** um **7 Uhr**",
                 "**lösche den Wecker** um **7 Uhr**",
             )),
             VoiceHelp(VoiceCategory.REMINDERS, "Schnelle Erinnerungen", "In einer Weile erinnert werden", listOf(
@@ -156,6 +164,7 @@ object VoicePhrases {
             VoiceHelp(VoiceCategory.AGENDA, "Kalender", "Termine, Besprechungen und Geburtstage", listOf(
                 "**trag ein** Termin **am Freitag um 10 Uhr**",
                 "**Besprechung am 3. Dezember** um **17 Uhr**",
+                "**trag ein** Zahnarzt **in 2 Wochen** um **10 Uhr**",
             )),
             VoiceHelp(VoiceCategory.MEDIA, "Radio, TV und mehr", "Sender, Kanäle, Nachrichten, Wetter und Quiz", listOf(
                 "**spiel Deutschlandfunk**",
@@ -175,6 +184,7 @@ object VoicePhrases {
             VoiceHelp(VoiceCategory.ALARMS, "Sveglie", "Svegliarti con le tue 3 domande", listOf(
                 "**svegliami domani** alle **7**",
                 "**metti una sveglia** **dal lunedì al venerdì** alle **7:30**",
+                "**svegliami ogni 2 giorni** alle **7**",
                 "**cancella la sveglia** delle **7**",
             )),
             VoiceHelp(VoiceCategory.REMINDERS, "Promemoria rapidi", "Essere avvisato tra poco", listOf(
@@ -185,6 +195,7 @@ object VoicePhrases {
             VoiceHelp(VoiceCategory.AGENDA, "Agenda", "Appuntamenti, riunioni e compleanni", listOf(
                 "**segna** riunione **venerdì alle 10**",
                 "**appuntamento** dal dentista **il 3 dicembre alle 17**",
+                "**segna** dentista **tra 2 settimane** alle **10**",
             )),
             VoiceHelp(VoiceCategory.MEDIA, "Radio, TV e altro", "Stazioni, canali, notizie, meteo e Trivia", listOf(
                 "**metti Rai Radio 1**",

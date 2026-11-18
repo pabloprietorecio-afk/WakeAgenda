@@ -7,7 +7,7 @@ import java.time.LocalDate
 import java.time.ZonedDateTime
 
 /** Repetición de una alarma dictada (se traduce a RepeatMode al guardarla). */
-enum class AlarmRepeat { ONCE, DAILY, WEEKDAYS, WEEKENDS, CUSTOM }
+enum class AlarmRepeat { ONCE, DAILY, WEEKDAYS, WEEKENDS, CUSTOM, EVERY }
 
 /** Qué hacer con alarmas que ya existen. */
 enum class AlarmOp { DELETE, DISABLE, ENABLE }
@@ -26,6 +26,8 @@ sealed interface VoiceCommand {
         /** Días (bit 0 = lunes … bit 6 = domingo), solo con [AlarmRepeat.CUSTOM]. */
         val daysMask: Int,
         val label: String,
+        /** Con [AlarmRepeat.EVERY]: cada cuántos días («cada 2 días» = 2, «cada 2 semanas» = 14); [date] es el primero. */
+        val everyDays: Int = 0,
     ) : VoiceCommand
 
     /** Borrar, desactivar o activar la alarma de [hour]:[minute] (o todas con [all]). */
@@ -217,6 +219,37 @@ object VoiceCommands {
         DayOfWeek.SUNDAY to "domingos?|sundays?|dimanches?|sonntags?|domenica|日曜",
     ).map { (day, names) -> Regex("""(?<![\p{L}])(?:$names)(?![\p{L}])|(?:$names)(?=日)""") to day }
 
+    /** «cada 2 días», «días alternos», «un día sí y otro no», «cada 2 semanas», «every other day», «tous les 2 jours»… */
+    private val smallNumber = """\d{1,2}|dos|tres|cuatro|cinco|two|three|four|five|other|second|deux|trois|quatre|cinq|zwei|drei|vier|funf|zweiten|dritten|due|tre|quattro|cinque"""
+    private val everyN = Regex(
+        """(?:cada|every|tous\s+les|toutes\s+les|alle|jeden|ogni)\s+($smallNumber)\s+""" +
+            """(dias?|semanas?|days?|weeks?|jours?|semaines?|tagen?|tag|wochen?|woche|giorni|giorno|settimane?)(?![\p{L}])|""" +
+            """(dias\s+alternos|un\s+dia\s+si\s+y\s+(?:otro|un\s+dia)\s+no|every\s+other\s+day|un\s+jour\s+sur\s+deux|""" +
+            """a\s+giorni\s+alterni|un\s+giorno\s+si\s+e\s+(?:uno|un\s+giorno)\s+no)""",
+    )
+
+    private val startingFrom = Regex(
+        """(?:a\s+partir\s+(?:del?|de\s+el)|desde\s+(?:el\s+)?|empezando\s+(?:el\s+)?|starting(?:\s+on|\s+from)?|from|""" +
+            """a\s+partir\s+du|des\s+le|ab|a\s+partire\s+da(?:l|lla)?)\s*$""",
+    )
+
+    private fun everyDays(norm: String): Pair<Int, IntRange>? {
+        val m = everyN.find(norm) ?: return null
+        if (m.groupValues[3].isNotEmpty()) return 2 to m.range
+        val n = when (val w = m.groupValues[1]) {
+            "other", "second", "zweiten" -> 2
+            "dos", "two", "deux", "zwei", "due" -> 2
+            "tres", "three", "trois", "drei", "dritten", "tre" -> 3
+            "cuatro", "four", "quatre", "vier", "quattro" -> 4
+            "cinco", "five", "cinq", "funf", "cinque" -> 5
+            else -> w.toIntOrNull() ?: return null
+        }
+        val weeks = Regex("""^(?:semana|week|semaine|woche|settiman)""").containsMatchIn(m.groupValues[2])
+        val days = if (weeks) n * 7 else n
+        if (days !in 2..99) return null
+        return days to m.range
+    }
+
     private fun setAlarm(spoken: String, now: ZonedDateTime, language: AppLanguage): VoiceCommand? {
         val text = VoiceReminderParser.prepare(spoken, language)
         val norm = VoiceReminderParser.normalize(text)
@@ -238,7 +271,9 @@ object VoiceCommands {
 
         var repeat = AlarmRepeat.ONCE
         var mask = 0
+        val every = everyDays(norm)
         when {
+            every != null -> { repeat = AlarmRepeat.EVERY; removed += every.second }
             daily.containsMatchIn(norm) -> { repeat = AlarmRepeat.DAILY; daily.find(norm)?.let { removed += it.range } }
             weekdaysRx.containsMatchIn(norm) -> { repeat = AlarmRepeat.WEEKDAYS; weekdaysRx.find(norm)?.let { removed += it.range } }
             weekendsRx.containsMatchIn(norm) -> { repeat = AlarmRepeat.WEEKENDS; weekendsRx.find(norm)?.let { removed += it.range } }
@@ -262,19 +297,25 @@ object VoiceCommands {
             }
         }
 
-        // Día concreto solo para las de una vez («mañana», «el viernes», «el 3 de diciembre»).
+        // Día concreto solo para las de una vez («mañana», «el viernes», «el 3 de diciembre») y como primer día de las
+        // de «cada N días» («a partir del lunes»); sin él, empiezan hoy si aún llega la hora, si no mañana.
         var date: LocalDate? = null
-        if (repeat == AlarmRepeat.ONCE) {
+        if (repeat == AlarmRepeat.ONCE || repeat == AlarmRepeat.EVERY) {
             VoiceEventParser.findDate(norm, now.toLocalDate(), language)?.let { d ->
                 date = d.date
                 if (d.end > d.start) removed += d.start until d.end
+                // «a partir del lunes», «desde el 3 de diciembre»: fuera también lo de delante.
+                startingFrom.find(norm.substring(0, d.start))?.let { removed += it.range }
             }
             // «Hoy» o sin día y la hora ya pasó: la próxima vez que llegue (mañana); así se ve en la confirmación.
             if (date == now.toLocalDate() && !now.toLocalTime().isBefore(java.time.LocalTime.of(hour, minute))) date = null
+            if (repeat == AlarmRepeat.EVERY && date == null) {
+                date = if (now.toLocalTime().isBefore(java.time.LocalTime.of(hour, minute))) now.toLocalDate() else now.toLocalDate().plusDays(1)
+            }
         }
 
         val label = VoiceReminderParser.label(text, norm, removed, Regex(alarmVerbs.pattern + "|" + """(?:^|\s)$alarmWord(?=\s|$)"""))
-        return VoiceCommand.SetAlarm(hour, minute, date, repeat, if (repeat == AlarmRepeat.CUSTOM) mask else 0, label)
+        return VoiceCommand.SetAlarm(hour, minute, date, repeat, if (repeat == AlarmRepeat.CUSTOM) mask else 0, label, every?.first ?: 0)
     }
 
     private val changeVerb = Regex(

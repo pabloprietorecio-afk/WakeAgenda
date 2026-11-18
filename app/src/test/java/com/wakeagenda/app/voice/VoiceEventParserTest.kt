@@ -140,4 +140,17 @@ class VoiceEventParserTest {
         assertEquals(LocalDateTime.of(2026, 12, 3, 10, 0), es("apunta dentista el 3 de diciembre a las 10")!!.range.start)
         assertEquals("Reunión con 3 clientes", es("apunta el viernes a las 10 reunión con 3 clientes")!!.title)
     }
+
+    @Test fun `dentro de N y la semana que viene`() {
+        // Hoy es miércoles 18/11/2026.
+        assertEquals(dt(11, 26, 10, 0), es("apunta dentista dentro de dos jueves a las 10")!!.range.start)
+        assertEquals(dt(11, 28, 10, 0), es("apunta dentista dentro de dos sábados a las 10")!!.range.start)
+        assertEquals(dt(12, 2, 10, 0), es("apunta dentista dentro de 2 semanas a las 10")!!.range.start)
+        assertEquals(dt(11, 21, 10, 0), es("apunta dentista en tres días a las 10")!!.range.start)
+        val e = es("apunta dentista el jueves de la semana que viene a las 10")!!
+        assertEquals("Dentista", e.title)
+        assertEquals(dt(11, 26, 10, 0), e.range.start)
+        assertEquals(dt(11, 26, 10, 0), es("apunta dentista el jueves que viene a las 10")!!.range.start)
+        assertEquals(dt(11, 19, 10, 0), es("apunta dentista el jueves a las 10")!!.range.start)
+    }
 }

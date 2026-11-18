@@ -178,6 +178,18 @@ object VoiceEventParser {
     private val weekdayRegex = Regex(
         """(?<![\p{L}])(?:(?:el|este|on|this|le|ce|am|il|questo|diesen)\s+)?(?:(?:proximo|next|prochain|nachsten|kommenden|prossimo)\s+)?($weekdayAlt)(?:\s+(?:que\s+viene|proximo|prochain|prossimo))?(?![\p{L}])""",
     )
+    /** «dentro de 2 semanas», «en 3 días», «en un mes», «in 2 weeks», «dans 3 jours», «in 2 Wochen», «tra 2 settimane». */
+    private val offsetDate = Regex(
+        """(?<![\p{L}])(?:dentro\s+de|en|in|dans|d'ici|tra|fra)\s+(\d{1,2}|un|una|uno|a|an|one|une|ein|einer|einem|einen)\s+""" +
+            """(dias?|semanas?|meses|mes|days?|weeks?|months?|jours?|semaines?|mois|tagen?|wochen?|monaten?|monat|giorni|giorno|settimane?|mesi|mese)(?![\p{L}])""",
+    )
+    /** «dentro de 2 jueves»: el segundo jueves que llega. */
+    private val nthWeekday = Regex("""(?<![\p{L}])dentro\s+de\s+(\d)\s+($weekdayAlt)s?(?![\p{L}])""")
+    /** «el jueves de la semana que viene»: el de la semana siguiente (de lunes a domingo), aunque mañana sea jueves. */
+    private val weekdayNextWeek = Regex(
+        """(?<![\p{L}])(?:(?:el|este|le|il|am|on)\s+)?($weekdayAlt)\s+(?:de\s+la\s+(?:semana\s+que\s+viene|proxima\s+semana|semana\s+proxima)|""" +
+            """de\s+la\s+semaine\s+prochaine|della\s+(?:prossima\s+settimana|settimana\s+prossima)|der\s+nachsten\s+woche|(?:of\s+)?next\s+week)(?![\p{L}])""",
+    )
     private val japaneseWeekday = Regex("""(来週の)?([月火水木金土日])曜日?""")
 
     /** «el 3 de diciembre (de 2027)», «3 dicembre», «le 3 décembre», «am 3. Dezember», «December 3rd», «the 3rd of December». */
@@ -218,7 +230,32 @@ object VoiceEventParser {
             found += FoundDate(date, m.range.first, if (keepWords) m.range.first else m.range.last + 1, DateKind.RELATIVE)
         }
 
+        offsetDate.findAll(norm).forEach { m ->
+            val n = m.groupValues[1].toIntOrNull() ?: 1
+            val unit = m.groupValues[2]
+            val date = when {
+                Regex("""^(?:semana|week|semaine|woche|settiman)""").containsMatchIn(unit) -> today.plusWeeks(n.toLong())
+                Regex("""^(?:mes|month|mois|monat|mese|mesi)""").containsMatchIn(unit) -> today.plusMonths(n.toLong())
+                else -> today.plusDays(n.toLong())
+            }
+            found += FoundDate(date, m.range.first, m.range.last + 1, DateKind.EXPLICIT)
+        }
+        nthWeekday.findAll(norm).forEach { m ->
+            val day = weekdays[m.groupValues[2]] ?: return@forEach
+            val n = m.groupValues[1].toInt().coerceIn(1, 9)
+            var date = today
+            do date = date.plusDays(1) while (date.dayOfWeek != day)
+            found += FoundDate(date.plusWeeks(n - 1L), m.range.first, m.range.last + 1, DateKind.EXPLICIT)
+        }
+        weekdayNextWeek.findAll(norm).forEach { m ->
+            val day = weekdays[m.groupValues[1]] ?: return@forEach
+            val monday = today.with(java.time.temporal.TemporalAdjusters.next(DayOfWeek.MONDAY))
+            found += FoundDate(monday.plusDays(day.value - 1L), m.range.first, m.range.last + 1, DateKind.EXPLICIT)
+        }
+        val spans = found.toList()
+
         weekdayRegex.findAll(norm).forEach { m ->
+            if (spans.any { it.start <= m.range.first && m.range.last < it.end }) return@forEach
             val day = weekdays[m.groupValues[1]] ?: return@forEach
             val next = Regex("""proximo|next|prochain|nachsten|kommenden|prossimo|que\s+viene""").containsMatchIn(m.value)
             var date = today

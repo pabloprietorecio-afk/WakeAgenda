@@ -437,7 +437,11 @@ class VoiceCommandActivity : ComponentActivity() {
             AlarmRepeat.WEEKDAYS -> com.wakeagenda.app.domain.model.RepeatMode.WEEKDAYS
             AlarmRepeat.WEEKENDS -> com.wakeagenda.app.domain.model.RepeatMode.WEEKENDS
             AlarmRepeat.CUSTOM -> com.wakeagenda.app.domain.model.RepeatMode.CUSTOM
+            AlarmRepeat.EVERY -> com.wakeagenda.app.domain.model.RepeatMode.EVERY
         }
+        // «Cada 2 semanas» se guarda como semanas (así se ve en la alarma); «cada 3 días», como días.
+        val weekly = c.repeat == AlarmRepeat.EVERY && c.everyDays % 7 == 0
+        val every = if (weekly) c.everyDays / 7 else c.everyDays
         val alarm = com.wakeagenda.app.domain.model.Alarm(
             hour = c.hour,
             minute = c.minute,
@@ -445,6 +449,12 @@ class VoiceCommandActivity : ComponentActivity() {
             repeatMode = mode,
             customDaysMask = c.daysMask,
             dateEpochDay = c.date?.toEpochDay(),
+            repeatUnit = when {
+                c.repeat != AlarmRepeat.EVERY -> com.wakeagenda.app.domain.model.EventRepeat.NONE
+                weekly -> com.wakeagenda.app.domain.model.EventRepeat.WEEKLY
+                else -> com.wakeagenda.app.domain.model.EventRepeat.DAILY
+            },
+            repeatEvery = if (c.repeat == AlarmRepeat.EVERY) every.coerceIn(1, com.wakeagenda.app.domain.model.Recurrence.MAX_EVERY) else 1,
         )
         lifecycleScope.launch {
             val id = saveAlarm(alarm)
@@ -1352,6 +1362,8 @@ class VoiceCommandActivity : ComponentActivity() {
             com.wakeagenda.app.domain.model.RepeatMode.CUSTOM -> java.time.DayOfWeek.values().toList()
                 .filter { com.wakeagenda.app.domain.model.DaysMask.has(alarm.customDaysMask, it) }
                 .joinToString(" · ") { it.getDisplayName(TextStyle.SHORT, appLocale()).replaceFirstChar { c -> c.uppercase() } }
+            com.wakeagenda.app.domain.model.RepeatMode.EVERY ->
+                com.wakeagenda.app.domain.model.Recurrence.everyLabel(alarm.repeatUnit, alarm.repeatEvery)
             else -> mode.label
         }
     }

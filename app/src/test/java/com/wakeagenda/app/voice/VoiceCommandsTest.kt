@@ -130,4 +130,21 @@ class VoiceCommandsTest {
             }
         }
     }
+
+    @Test fun `alarma cada N dias`() {
+        val now = java.time.ZonedDateTime.of(2026, 11, 18, 21, 50, 0, 0, java.time.ZoneId.of("Europe/Madrid"))
+        fun p(t: String, l: AppLanguage = AppLanguage.ES) = VoiceCommands.parse(t, now, l, emptyList())
+        val tomorrow = java.time.LocalDate.of(2026, 11, 19)
+        assertEquals(VoiceCommand.SetAlarm(7, 0, tomorrow, AlarmRepeat.EVERY, 0, "", 2), p("pon una alarma cada dos días a las siete"))
+        assertEquals(VoiceCommand.SetAlarm(7, 0, tomorrow, AlarmRepeat.EVERY, 0, "", 2), p("alarma a las 7 días alternos"))
+        assertEquals(VoiceCommand.SetAlarm(6, 30, tomorrow, AlarmRepeat.EVERY, 0, "", 2), p("despiértame un día sí y otro no a las 6 y media"))
+        assertEquals(VoiceCommand.SetAlarm(21, 30, tomorrow, AlarmRepeat.EVERY, 0, "", 2), p("pon una alarma a las 21:30 cada 2 días"))
+        assertEquals(
+            VoiceCommand.SetAlarm(8, 0, java.time.LocalDate.of(2026, 11, 23), AlarmRepeat.EVERY, 0, "", 14),
+            p("despiértame cada dos semanas a las 8 a partir del lunes"),
+        )
+        assertEquals(VoiceCommand.SetAlarm(7, 0, tomorrow, AlarmRepeat.EVERY, 0, "", 2), p("wake me up every other day at 7", AppLanguage.EN))
+        // «Cada día» sigue siendo diaria.
+        assertEquals(AlarmRepeat.DAILY, (p("despiértame cada día a las 7") as VoiceCommand.SetAlarm).repeat)
+    }
 }
