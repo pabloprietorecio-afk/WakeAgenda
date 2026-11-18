@@ -23,6 +23,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -108,12 +111,14 @@ class VoiceCommandActivity : ComponentActivity() {
         data class Done(val timerId: Long, val reminder: VoiceReminder) : Stage
         data class NotUnderstood(val heard: String) : Stage
         data object NoRecognizer : Stage
+        /** Lista de todo lo que se puede decir («¿qué puedo pedir?»). */
+        data object Help : Stage
     }
 
     private var stage by mutableStateOf<Stage>(Stage.Listening)
     /** Ejemplo principal del bocadillo («avísame en 5 minutos») y otro que cambia en cada apertura. */
-    private val example by lazy { examples().first() }
-    private val otherExample by lazy { examples().drop(1).random() }
+    private val example by lazy { VoicePhrases.examples(LanguageManager.currentOrDefault()).first() }
+    private val otherExample by lazy { VoicePhrases.examples(LanguageManager.currentOrDefault()).drop(1).random() }
 
     private val recognizer = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val spoken = if (result.resultCode == Activity.RESULT_OK) {
@@ -160,6 +165,10 @@ class VoiceCommandActivity : ComponentActivity() {
     }
 
     private fun handle(spoken: String) {
+        if (VoiceReminderParser.isHelpRequest(spoken)) {
+            stage = Stage.Help
+            return
+        }
         val now = ZonedDateTime.now()
         val reminder = VoiceReminderParser.parse(spoken, now, LanguageManager.currentOrDefault())
         if (reminder == null) {
@@ -209,6 +218,7 @@ class VoiceCommandActivity : ComponentActivity() {
                         Stage.Listening -> ListeningBubble()
                         is Stage.Done -> DoneBubble(s)
                         is Stage.NotUnderstood -> NotUnderstoodBubble(s.heard)
+                        Stage.Help -> HelpBubble()
                         Stage.NoRecognizer -> InfoBubble(
                             tr(
                                 "Este móvil no tiene reconocimiento de voz.",
@@ -301,7 +311,7 @@ class VoiceCommandActivity : ComponentActivity() {
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                tr("o también «$otherExample»", "or «$otherExample»", "ou «$otherExample»", "oder «$otherExample»", "oppure «$otherExample»", "または「$otherExample」"),
+                tr("¿Dudas? Di «¿qué puedo pedir?»", "Not sure? Say «what can I say?»", "Un doute ? Dis «que puis-je dire ?»", "Unsicher? Sag «was kann ich sagen?»", "Dubbi? Di «cosa posso dire?»", "迷ったら「何が言える？」と言ってね"),
                 style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -373,8 +383,63 @@ class VoiceCommandActivity : ComponentActivity() {
             )
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                BubbleButton(tr("Cerrar", "Close", "Fermer", "Schließen", "Chiudi", "閉じる"), filled = false, modifier = Modifier.weight(1f)) { finish() }
+                BubbleButton(tr("Ver frases", "See phrases", "Voir les phrases", "Sätze ansehen", "Vedi frasi", "例を見る"), filled = false, modifier = Modifier.weight(1f)) { stage = Stage.Help }
                 BubbleButton(tr("Repetir", "Try again", "Réessayer", "Nochmal", "Riprova", "もう一度"), filled = true, modifier = Modifier.weight(1f)) { listen() }
+            }
+        }
+    }
+
+    /** Todo lo que se puede pedir, por grupos, con un botón para volver a hablar. */
+    @Composable
+    private fun HelpBubble() {
+        Bubble {
+            Text(
+                tr("Esto es lo que puedes pedir", "Here’s what you can say", "Voici ce que tu peux dire", "Das kannst du sagen", "Ecco cosa puoi dire", "こんなふうに言えます"),
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(12.dp))
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 380.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                VoicePhrases.helpGroups(LanguageManager.currentOrDefault()).forEach { (title, phrases) ->
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            title,
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                            color = Orange,
+                        )
+                        phrases.forEach { p ->
+                            Text(
+                                "«$p»",
+                                style = MaterialTheme.typography.bodyLarge.copy(fontStyle = FontStyle.Italic),
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                    }
+                }
+                Text(
+                    tr(
+                        "Lo que digas después de la hora («sacar la ropa») será el texto del aviso.",
+                        "Whatever you say after the time («take the laundry out») becomes the reminder text.",
+                        "Ce que tu dis après l’heure («sortir le linge») devient le texte du rappel.",
+                        "Was du nach der Zeit sagst («Wäsche aufhängen»), wird der Text der Erinnerung.",
+                        "Quello che dici dopo l’ora («stendere i panni») diventa il testo del promemoria.",
+                        "時間のあとに言ったこと（「洗濯物」）が通知の文になります。",
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.height(16.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                BubbleButton(tr("Cerrar", "Close", "Fermer", "Schließen", "Chiudi", "閉じる"), filled = false, modifier = Modifier.weight(1f)) { finish() }
+                BubbleButton(tr("Hablar", "Speak", "Parler", "Sprechen", "Parla", "話す"), filled = true, modifier = Modifier.weight(1f)) { listen() }
             }
         }
     }
@@ -437,44 +502,5 @@ class VoiceCommandActivity : ComponentActivity() {
                 .setData(Uri.parse("wakeagenda://voice"))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
 
-        /** Frases de ejemplo del bocadillo, en el idioma de la app. */
-        fun examples(): List<String> = when (LanguageManager.currentOrDefault()) {
-            com.wakeagenda.app.i18n.AppLanguage.ES -> listOf(
-                "avísame en 5 minutos",
-                "recuérdame en media hora sacar la ropa",
-                "a las 18:30 llamar a mamá",
-                "mañana a las 9 dentista",
-            )
-            com.wakeagenda.app.i18n.AppLanguage.EN -> listOf(
-                "remind me in 5 minutes",
-                "in half an hour take the laundry out",
-                "at 6:30 pm call mum",
-                "tomorrow at 9 am dentist",
-            )
-            com.wakeagenda.app.i18n.AppLanguage.FR -> listOf(
-                "rappelle-moi dans 5 minutes",
-                "dans une demi-heure sortir le linge",
-                "à 18h30 appeler maman",
-                "demain à 9h dentiste",
-            )
-            com.wakeagenda.app.i18n.AppLanguage.DE -> listOf(
-                "erinnere mich in 5 Minuten",
-                "in einer halben Stunde Wäsche aufhängen",
-                "um 18:30 Mama anrufen",
-                "morgen um 9 Uhr Zahnarzt",
-            )
-            com.wakeagenda.app.i18n.AppLanguage.IT -> listOf(
-                "ricordami tra 5 minuti",
-                "tra mezz'ora stendere i panni",
-                "alle 18:30 chiamare la mamma",
-                "domani alle 9 dentista",
-            )
-            com.wakeagenda.app.i18n.AppLanguage.JA -> listOf(
-                "5分後に教えて",
-                "30分後に洗濯物",
-                "18時30分に母に電話",
-                "明日の9時に歯医者",
-            )
-        }
     }
 }

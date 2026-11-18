@@ -2,8 +2,10 @@ package com.wakeagenda.app.voice
 
 import com.wakeagenda.app.i18n.AppLanguage
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -92,16 +94,16 @@ class VoiceReminderParserTest {
         assertEquals(at(18, 18, 30), VoiceReminderParser.parse("18時30分に母に電話", now, AppLanguage.JA)!!.at)
     }
 
-    @Test fun `los ejemplos del bocadillo se entienden`() {
-        listOf(
-            AppLanguage.ES to listOf("avísame en 5 minutos", "recuérdame en media hora sacar la ropa", "a las 18:30 llamar a mamá", "mañana a las 9 dentista"),
-            AppLanguage.EN to listOf("remind me in 5 minutes", "in half an hour take the laundry out", "at 6:30 pm call mum", "tomorrow at 9 am dentist"),
-            AppLanguage.FR to listOf("rappelle-moi dans 5 minutes", "dans une demi-heure sortir le linge", "à 18h30 appeler maman", "demain à 9h dentiste"),
-            AppLanguage.DE to listOf("erinnere mich in 5 Minuten", "in einer halben Stunde Wäsche aufhängen", "um 18:30 Mama anrufen", "morgen um 9 Uhr Zahnarzt"),
-            AppLanguage.IT to listOf("ricordami tra 5 minuti", "tra mezz'ora stendere i panni", "alle 18:30 chiamare la mamma", "domani alle 9 dentista"),
-            AppLanguage.JA to listOf("5分後に教えて", "30分後に洗濯物", "18時30分に母に電話", "明日の9時に歯医者"),
-        ).forEach { (lang, phrases) ->
-            phrases.forEach { p -> assertNotNull("No entiende: $p", VoiceReminderParser.parse(p, now, lang)) }
+    @Test fun `todas las frases de ejemplo y de la lista se entienden`() {
+        AppLanguage.entries.forEach { lang ->
+            val phrases = VoicePhrases.examples(lang) + VoicePhrases.helpGroups(lang).flatMap { it.second }
+            phrases.forEach { p -> assertNotNull("No entiende ($lang): $p", VoiceReminderParser.parse(p, now, lang)) }
         }
+    }
+
+    @Test fun `que puedo pedir`() {
+        listOf("¿Qué puedo pedir?", "qué puedo decir", "ayuda", "What can I say?", "help", "Que puis-je dire ?", "Was kann ich sagen?", "Cosa posso dire?", "何が言える？")
+            .forEach { assertTrue(it, VoiceReminderParser.isHelpRequest(it)) }
+        assertFalse(VoiceReminderParser.isHelpRequest("avísame en 5 minutos"))
     }
 }

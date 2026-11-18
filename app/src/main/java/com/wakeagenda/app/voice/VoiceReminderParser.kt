@@ -40,11 +40,21 @@ object VoiceReminderParser {
         return VoiceReminder(minutes, label(spoken, norm, removed), at)
     }
 
+    /** «¿Qué puedo pedir?», «ayuda», «what can I say»…: el usuario quiere ver la lista de frases. */
+    fun isHelpRequest(spoken: String): Boolean = helpWords.containsMatchIn(normalize(spoken))
+
+    private val helpWords = Regex(
+        """(que\s+(puedo|se\s+puede)\s+(pedir|decir)|^\s*ayuda|what\s+can\s+i\s+(say|ask)|^\s*help|""" +
+            """que\s+(puis|peux)[- ]je\s+(dire|demander)|^\s*aide|was\s+kann\s+ich\s+(sagen|fragen)|^\s*hilfe|""" +
+            """cosa\s+posso\s+(dire|chiedere)|^\s*aiuto|何(が|を)(言|い)え|ヘルプ)""",
+    )
+
     // ---------- Normalización ----------
 
     internal fun normalize(text: String): String = buildString(text.length) {
         for (c in text) {
-            val base = java.text.Normalizer.normalize(c.toString(), java.text.Normalizer.Form.NFD).firstOrNull() ?: c
+            // Solo se quitan las tildes del alfabeto latino: en japonés «が» no puede quedarse en «か».
+            val base = if (c.code < 0x0250) java.text.Normalizer.normalize(c.toString(), java.text.Normalizer.Form.NFD).firstOrNull() ?: c else c
             append(base.lowercaseChar())
         }
     }
