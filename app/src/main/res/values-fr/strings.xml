@@ -2,6 +2,7 @@
 <!-- Widgets: nombre, descripción y vista previa en el selector de widgets (sigue el idioma del móvil). -->
 <resources>
     <string name="widget_next_alarm_name">Prochaine alarme</string>
+    <string name="voice_reminder_label">Rappel vocal</string>
     <string name="widget_next_alarm_description">Ta prochaine alarme en un coup d’œil, avec un bouton pour en créer une autre.</string>
     <string name="widget_day_name">Ma journée</string>
     <string name="widget_day_description">L’alarme, la météo et les événements du jour, avec un accès direct aux actualités, à la radio, à la TV et aux prévisions météo.</string>

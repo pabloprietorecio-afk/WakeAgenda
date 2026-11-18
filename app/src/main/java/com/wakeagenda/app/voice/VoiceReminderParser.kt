@@ -1,0 +1,238 @@
+package com.wakeagenda.app.voice
+
+import com.wakeagenda.app.i18n.AppLanguage
+import com.wakeagenda.app.ui.components.SpokenNumbers
+import java.time.ZonedDateTime
+import java.time.temporal.ChronoUnit
+
+/** Lo que se entendió de una orden de voz: sonar en el instante [at] (dentro de unos [minutes] minutos) con el texto [label] (puede ir vacío). */
+data class VoiceReminder(val minutes: Int, val label: String, val at: ZonedDateTime)
+
+/**
+ * Entiende órdenes habladas del tipo «avísame en 15 minutos», «recuérdame dentro de una hora y media que saque la
+ * ropa», «a las 18:30 llamar a mamá» o «mañana a las 9 dentista». Lógica pura y comprobable (sin Android).
+ *
+ * Idiomas: ES, EN, FR, DE, IT y JA (lo básico de cada uno). Los números pueden venir en cifras (lo normal en el
+ * reconocedor de voz) o, en español, en palabras: el texto se pasa antes por SpokenNumbers.
+ */
+object VoiceReminderParser {
+
+    /** Tope: 7 días. Más allá ya es cosa de la agenda, no de un aviso rápido. */
+    const val MAX_MINUTES = 7 * 24 * 60
+
+    fun parse(spoken: String, now: ZonedDateTime, language: AppLanguage): VoiceReminder? {
+        if (spoken.isBlank()) return null
+        // Números en palabras → cifras («veinte minutos» → «20 minutos»); «a la una» → «a las 1».
+        val text = SpokenNumbers.toDigits(spoken, language)
+            .replace(Regex("""(?i)\ba\s+la\s+una\b"""), "a las 1")
+        return parseText(text, now, language)
+    }
+
+    private fun parseText(spoken: String, now: ZonedDateTime, language: AppLanguage): VoiceReminder? {
+        // Minúsculas y sin tildes, letra a letra: así las posiciones coinciden con el texto original (para la etiqueta).
+        val norm = normalize(spoken)
+        val removed = ArrayList<IntRange>()
+
+        val rel = relative(norm, removed)
+        val at = if (rel != null) now.plusMinutes(rel.toLong()) else absolute(norm, now, removed, language) ?: return null
+        val minutes = if (rel != null) rel else ((ChronoUnit.SECONDS.between(now, at) + 30) / 60).toInt().coerceAtLeast(1)
+        if (minutes !in 1..MAX_MINUTES) return null
+        return VoiceReminder(minutes, label(spoken, norm, removed), at)
+    }
+
+    // ---------- Normalización ----------
+
+    internal fun normalize(text: String): String = buildString(text.length) {
+        for (c in text) {
+            val base = java.text.Normalizer.normalize(c.toString(), java.text.Normalizer.Form.NFD).firstOrNull() ?: c
+            append(base.lowercaseChar())
+        }
+    }
+
+    // ---------- «dentro de N minutos» ----------
+
+    private const val NUM = """(\d+(?:[.,]\d+)?|un|una|uno|a|an|one|une|ein|eine|einer|einen|einem)"""
+    private const val HOUR = """(?:horas?|hours?|heures?|stunden?|ore|ora|時間)(?![\p{L}])"""
+    private const val MIN = """(?:minutos?|minutes?|minuten|minuti|minuto|mins?)(?![\p{L}])|分"""
+    private const val HALF_AFTER = """(?:\s*(?:y\s+media|and\s+a\s+half|et\s+demie|e\s+mezz[ao]|einhalb|半))?"""
+    private const val QUARTER_AFTER = """(?:\s*(?:y\s+cuarto|e\s+un\s+quarto|et\s+quart))?"""
+    private const val PREP = """(?:(?:en|dentro\s+de|de\s+aqui\s+a|in|within|after|dans|d'ici|innerhalb\s+von|tra|fra|entro)\s+)?"""
+
+    private val halfHour = Regex("""(?:media\s+hora|half\s+an?\s+hour|(?:une\s+)?demi[- ]heure|(?:eine[rn]?\s+)?halbe[nr]?\s+stunde|mezz'?\s*ora|mezza\s+ora|30分)""")
+    private val quarterHour = Regex("""(?:un\s+cuarto\s+de\s+hora|(?:a\s+)?quarter\s+(?:of\s+an\s+)?hour|un\s+quart\s+d'heure|(?:eine[rn]?\s+)?viertelstunde|un\s+quarto\s+d'ora)""")
+    private val hoursPart = Regex("""$NUM\s*$HOUR$HALF_AFTER$QUARTER_AFTER""")
+    private val minutesPart = Regex("""$NUM\s*(?:$MIN)""")
+    private val prepBefore = Regex("""(?:en|dentro\s+de|de\s+aqui\s+a|in|within|after|dans|d'ici|innerhalb\s+von|tra|fra|entro)\s+$""")
+    private val clockBefore = Regex("""(?:(?:a\s+las?|sobre\s+las?|hacia\s+las?|at|um|alle|vers|gegen)\s+|[:時]\s*)$""")
+    private val joiner = Regex("""^\s*(?:y|and|et|und|e|,)?\s*""")
+    private val japaneseAfter = Regex("""^\s*(?:後|あと|で)""")
+
+    private fun relative(norm: String, removed: MutableList<IntRange>): Int? {
+        var total = 0
+        var start = -1
+        var end = -1
+
+        fun take(range: IntRange, value: Int) {
+            total += value
+            if (start < 0 || range.first < start) start = range.first
+            if (range.last + 1 > end) end = range.last + 1
+        }
+
+        // Primero las fórmulas fijas («media hora», «un cuarto de hora»).
+        halfHour.find(norm)?.let { take(it.range, 30) }
+        if (start < 0) quarterHour.find(norm)?.let { take(it.range, 15) }
+
+        if (start < 0) {
+            val h = hoursPart.find(norm)?.takeIf { it.isWord(norm) }
+            val m = minutesPart.find(norm, h?.range?.last?.plus(1) ?: 0)?.takeIf { it.isWord(norm) }
+                ?: if (h == null) minutesPart.find(norm)?.takeIf { it.isWord(norm) } else null
+            if (h != null) {
+                val hours = number(h.groupValues[1]) ?: return null
+                var mins = Math.round(hours * 60).toInt()
+                val tail = h.value
+                if (Regex("""(media|half|demie|mezz|einhalb|半)""").containsMatchIn(tail)) mins += 30
+                if (Regex("""(cuarto|quarto|quart)""").containsMatchIn(tail)) mins += 15
+                take(h.range, mins)
+            }
+            // Los minutos solo cuentan si van justo después de las horas («1 hora y 20 minutos») o solos.
+            if (m != null && (h == null || joiner.find(norm.substring(h.range.last + 1, m.range.first))?.value?.length == m.range.first - h.range.last - 1)) {
+                val mins = number(m.groupValues[1]) ?: return null
+                take(m.range, Math.round(mins).toInt())
+            }
+        }
+        if (start < 0 || total <= 0) return null
+        // «a las 18 horas» o «18時30分» son horas de reloj, no cuentas atrás: eso lo resuelve [absolute].
+        if (clockBefore.containsMatchIn(norm.substring(0, start))) return null
+
+        // Se borra también la preposición de delante («en», «dentro de», «in»…) y el «後» japonés de detrás.
+        prepBefore.find(norm.substring(0, start))?.let { start = it.range.first }
+        japaneseAfter.find(norm.substring(end))?.let { end += it.value.length }
+        removed += start until end
+        return total
+    }
+
+    /** Que el número no sea el final de otra palabra («a» dentro de «para»). */
+    private fun MatchResult.isWord(text: String): Boolean {
+        val i = range.first
+        return i == 0 || !text[i - 1].isLetterOrDigit() || text[i].isDigit()
+    }
+
+    private fun number(token: String): Double? = when (token) {
+        "un", "una", "uno", "a", "an", "one", "une", "ein", "eine", "einer", "einen", "einem" -> 1.0
+        else -> token.replace(',', '.').toDoubleOrNull()
+    }
+
+    // ---------- «a las 18:30», «mañana a las 9» ----------
+
+    private val tomorrow = Regex("""(?<![\p{L}])(?:pasado\s+manana|manana|tomorrow|apres[- ]demain|demain|ubermorgen|morgen|dopodomani|domani|明後日|明日)(?![\p{L}])""")
+    private val atTime = Regex(
+        """(?:(?:a\s+las?|sobre\s+las?|hacia\s+las?|at|vers|um|gegen|alle|all'|verso\s+le)\s+)?""" +
+            """(\d{1,2})(?:\s*(?::|\.(?=\d)|h(?![\p{L}])|horas?(?![\p{L}])|heures?|uhr|時)\s*(\d{2})?)?\s*""" +
+            """(y\s+media|y\s+cuarto|menos\s+cuarto|e\s+mezz[ao]|e\s+un\s+quarto|et\s+demie|et\s+quart|半)?\s*(?:分)?\s*""" +
+            """(de\s+la\s+manana|de\s+la\s+madrugada|de\s+la\s+tarde|de\s+la\s+noche|del\s+mediodia|a\.?\s*m\.?(?![\p{L}])|p\.?\s*m\.?(?![\p{L}])|in\s+the\s+morning|in\s+the\s+evening|in\s+the\s+afternoon|du\s+matin|du\s+soir|de\s+l'apres-midi|morgens|abends|nachmittags|di\s+mattina|di\s+sera|del\s+pomeriggio|午前|午後)?""",
+    )
+    private val timeIntro = Regex("""(?:a\s+las?|sobre\s+las?|hacia\s+las?|at|vers|um|gegen|alle|all'|verso\s+le)\s+$""")
+    private val japanesePrefix = Regex("""(午前|午後)\s*$""")
+
+    private fun absolute(norm: String, now: ZonedDateTime, removed: MutableList<IntRange>, language: AppLanguage): ZonedDateTime? {
+        // Hace falta una hora «de reloj»: con introducción («a las 7», «at 7»), con minutos («18:30»), con
+        // «uhr/heures/時», o con «de la tarde/pm». Un número suelto («llamar a 3 amigos») no es una hora.
+        val match = atTime.findAll(norm).firstOrNull { m ->
+            if (!m.isWord(norm)) return@firstOrNull false
+            val hasIntro = m.value.trimStart().let { v -> !v.first().isDigit() }
+            val hasMinutes = m.groups[2] != null
+            val hasUnit = Regex("""\d\s*(h(?![\p{L}])|horas?(?![\p{L}])|heures?|uhr|時)""").containsMatchIn(m.value)
+            val hasPeriod = !m.groups[4]?.value.isNullOrBlank() || japanesePrefix.containsMatchIn(norm.substring(0, m.range.first))
+            hasIntro || hasMinutes || hasUnit || hasPeriod
+        } ?: return null
+
+        var hour = match.groupValues[1].toInt()
+        var minute = match.groupValues[2].toIntOrNull() ?: 0
+        if (hour > 23 || minute > 59) return null
+        when {
+            match.groupValues[3].contains("media") || match.groupValues[3].contains("mezz") ||
+                match.groupValues[3].contains("demie") || match.groupValues[3] == "半" -> minute = 30
+            match.groupValues[3].contains("menos") -> { minute = 45; hour = (hour + 23) % 24 }
+            match.groupValues[3].contains("cuarto") || match.groupValues[3].contains("quart") -> minute = 15
+        }
+        val period = match.groupValues[4] +
+            (japanesePrefix.find(norm.substring(0, match.range.first))?.value ?: "")
+        val pm = Regex("""(tarde|noche|p\.?\s*m|evening|afternoon|soir|apres-midi|abends|nachmittags|sera|pomeriggio|午後)""").containsMatchIn(period)
+        val am = Regex("""(manana|madrugada|a\.?\s*m|morning|matin|morgens|mattina|午前)""").containsMatchIn(period)
+        val noon = period.contains("mediodia")
+        if (pm && hour < 12) hour += 12
+        if (am && hour == 12) hour = 0
+        if (noon && hour < 12 && hour != 0) hour = if (hour <= 4) hour + 12 else hour
+
+        var start = match.range.first
+        var end = match.range.last + 1
+        japanesePrefix.find(norm.substring(0, start))?.let { start = it.range.first }
+        // La hora sin «a las» delante: si lo hay justo antes (caso «a la una» ya incluido), se borra también.
+        timeIntro.find(norm.substring(0, start))?.let { start = it.range.first }
+
+        val dayMatch = tomorrow.find(norm)
+        val days = when {
+            dayMatch == null -> 0
+            dayMatch.value.startsWith("pasado") || dayMatch.value.startsWith("apres") || dayMatch.value == "ubermorgen" ||
+                dayMatch.value == "dopodomani" || dayMatch.value == "明後日" -> 2
+            else -> 1
+        }
+        // «mañana» también es «por la mañana» en español: solo cuenta como día si no forma parte de la hora.
+        val dayCounts = dayMatch != null && (dayMatch.range.first >= end || dayMatch.range.last < start) &&
+            !(language == AppLanguage.ES && norm.substring(maxOf(0, dayMatch.range.first - 9), dayMatch.range.first).endsWith("de la "))
+        if (dayCounts) removed += dayMatch!!.range.first..dayMatch.range.last
+
+        val base = now.truncatedTo(ChronoUnit.MINUTES)
+        val target = if (dayCounts) {
+            base.plusDays(days.toLong()).withHour(hour).withMinute(minute)
+        } else {
+            // Sin día: la próxima vez que llegue esa hora. Si no se dijo mañana/tarde y ya pasó, se prueba +12 h
+            // («a las 6» dicho a las 16:00 son las 18:00) y, si no, al día siguiente.
+            val today = base.withHour(hour).withMinute(minute)
+            val candidates = buildList {
+                add(today)
+                if (!am && !pm && hour in 1..11) add(today.plusHours(12))
+                add(today.plusDays(1))
+            }
+            candidates.first { it.isAfter(now) }
+        }
+        removed += start until end
+        return target
+    }
+
+    // ---------- Texto del aviso ----------
+
+    /** Palabras de orden que no forman parte del recordatorio («avísame», «remind me»…). */
+    private val commandWords = Regex(
+        """(?:^|\s)(?:oye\s+|hey\s+|ok\s+)?(?:wake\s*agenda|wakeagenda)[,.:]?|""" +
+            """(?:^|\s)(?:avisame|recuerdame|despiertame|ponme|pon|programa|crea|anade|""" +
+            """remind\s+me|tell\s+me|alert\s+me|wake\s+me(?:\s+up)?|set|create|add|""" +
+            """rappelle[- ]moi|previens[- ]moi|reveille[- ]moi|mets|""" +
+            """erinnere\s+mich|weck\s+mich|stell|""" +
+            """ricordami|avvisami|svegliami|metti|imposta)(?=\s|$|[,.])|""" +
+            """(?:^|\s)(?:una?\s+|an?\s+|the\s+|un\s+|une\s+|einen?\s+)?(?:alarma|aviso|recordatorio|temporizador|alarm|reminder|timer|alarme|rappel|minuteur|wecker|erinnerung|sveglia|promemoria)(?=\s|$|[,.])|""" +
+            """(?:お知らせ|教えて|リマインド|して|ください)""",
+    )
+    private val leadingFillers = Regex(
+        """^(?:\s|[,.;:])*(?:(?:para|que|de|a|por|sobre|to|that|for|about|of|pour|de|que|an|dass|zu|fur|di|che|per|su)(?:\s+|$)|[,.;:]\s*|[にはを]\s*)*""",
+    )
+
+    private fun label(original: String, norm: String, removed: List<IntRange>): String {
+        val keep = BooleanArray(original.length) { true }
+        removed.forEach { r -> for (i in r) if (i in keep.indices) keep[i] = false }
+        commandWords.findAll(norm).forEach { m -> for (i in m.range) keep[i] = false }
+        val text = buildString { original.forEachIndexed { i, c -> append(if (keep[i]) c else ' ') } }
+            .replace(Regex("""\s+"""), " ").trim()
+        val normText = normalize(text)
+        // Se quitan los conectores sueltos del principio («para», «que», «to»…) y la puntuación sobrante.
+        var cut = leadingFillers.find(normText)?.value?.length ?: 0
+        var result = text.substring(cut).trim().trimEnd('.', ',', ';', ':', '!', '?', '。').trim()
+        // Repetimos por si quedaban dos conectores («para que»).
+        repeat(2) {
+            cut = leadingFillers.find(normalize(result))?.value?.length ?: 0
+            result = result.substring(cut).trim()
+        }
+        if (result.length < 2 || result.none { it.isLetter() }) return ""
+        return result.replaceFirstChar { it.uppercase() }
+    }
+}

@@ -38,6 +38,7 @@ class AlarmRingViewModel @Inject constructor(
     private val stats: StatsRepository,
     private val history: QuestionHistory,
     private val prefs: com.wakeagenda.app.data.prefs.UserPrefs,
+    private val timers: TimerManager,
 ) : ViewModel() {
 
 
@@ -77,7 +78,7 @@ class AlarmRingViewModel @Inject constructor(
         _state.value = RingUiState(questions = questions)
         viewModelScope.launch {
             val label = if (AlarmConstants.isTimerAlarm(alarmId)) {
-                TimerManager.title()
+                timers.titleOf(alarmId)
             } else if (AlarmConstants.isEventAlarm(alarmId)) {
                 eventRepository.getEvent(AlarmConstants.eventIdOf(alarmId))?.title.orEmpty()
             } else repository.getAlarm(alarmId)?.label.orEmpty()

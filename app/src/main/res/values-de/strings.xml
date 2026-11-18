@@ -2,6 +2,7 @@
 <!-- Widgets: nombre, descripción y vista previa en el selector de widgets (sigue el idioma del móvil). -->
 <resources>
     <string name="widget_next_alarm_name">Nächster Wecker</string>
+    <string name="voice_reminder_label">Sprach-Erinnerung</string>
     <string name="widget_next_alarm_description">Dein nächster Wecker auf einen Blick, mit einer Taste für einen neuen.</string>
     <string name="widget_day_name">Mein Tag</string>
     <string name="widget_day_description">Wecker, Wetter und Termine von heute, mit direktem Zugriff auf Nachrichten, Radio, TV und die Wettervorhersage.</string>

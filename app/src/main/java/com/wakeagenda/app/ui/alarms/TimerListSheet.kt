@@ -96,8 +96,10 @@ fun TimerRow(
             Column(Modifier.weight(1f)) {
                 Text(
                     if (timer.paused) tr("En pausa", "Paused", "En pause", "Pausiert", "In pausa", "一時停止中")
-                    else tr("Temporizador", "Timer", "Minuteur", "Timer", "Timer", "タイマー"),
+                    else timer.label.ifBlank { tr("Temporizador", "Timer", "Minuteur", "Timer", "Timer", "タイマー") },
                     style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 )
                 Text(QuickTime.clock(remaining), style = MaterialTheme.typography.headlineMedium)
             }

@@ -77,7 +77,11 @@ private fun NextAlarmContent(model: WidgetModel) {
     val alarm = model.plan.nextAlarm
     when {
         model.ringing -> Ringing(model.colors, compact, actionStartActivity(WidgetLinks.open(context, null)))
-        alarm == null -> NoAlarm(model.colors, compact, actionStartActivity(WidgetLinks.open(context, WidgetLinks.NEW_ALARM)))
+        alarm == null -> NoAlarm(
+            model.colors, compact,
+            add = actionStartActivity(WidgetLinks.open(context, WidgetLinks.NEW_ALARM)),
+            voice = actionStartActivity(com.wakeagenda.app.voice.VoiceCommandActivity.intent(context)),
+        )
         else -> NextAlarm(
             colors = model.colors,
             alarm = alarm,
@@ -85,12 +89,13 @@ private fun NextAlarmContent(model: WidgetModel) {
             large = LocalSize.current.height >= 150.dp,
             open = actionStartActivity(WidgetLinks.open(context, WidgetLinks.alarm(alarm.alarmId))),
             add = actionStartActivity(WidgetLinks.open(context, WidgetLinks.NEW_ALARM)),
+            voice = actionStartActivity(com.wakeagenda.app.voice.VoiceCommandActivity.intent(context)),
         )
     }
 }
 
 @Composable
-private fun NextAlarm(colors: WidgetColors, alarm: NextAlarmInfo, compact: Boolean, large: Boolean, open: Action, add: Action) {
+private fun NextAlarm(colors: WidgetColors, alarm: NextAlarmInfo, compact: Boolean, large: Boolean, open: Action, add: Action, voice: Action) {
     if (compact) {
         CompactRow(
             background = colors.surface,
@@ -112,6 +117,8 @@ private fun NextAlarm(colors: WidgetColors, alarm: NextAlarmInfo, compact: Boole
                 WidgetIcon(R.drawable.ic_widget_alarm, colors.accentText, 16.dp)
                 HSpace(6.dp)
                 Label(alarm.dayLabel, colors.accentText, 13.sp, bold = true, modifier = GlanceModifier.defaultWeight())
+                VoiceButton(colors, voice)
+                HSpace(6.dp)
                 RoundIconButton(
                     icon = R.drawable.ic_widget_plus,
                     description = tr("Nueva alarma", "New alarm", "Nouvelle alarme", "Neuer Wecker", "Nuova sveglia", "新しいアラーム"),
@@ -174,7 +181,7 @@ private fun Ringing(colors: WidgetColors, compact: Boolean, open: Action) {
 }
 
 @Composable
-private fun NoAlarm(colors: WidgetColors, compact: Boolean, add: Action) {
+private fun NoAlarm(colors: WidgetColors, compact: Boolean, add: Action, voice: Action) {
     val title = tr("Sin alarmas", "No alarms", "Aucune alarme", "Keine Wecker", "Nessuna sveglia", "アラームなし")
     if (compact) {
         CompactRow(
@@ -190,13 +197,17 @@ private fun NoAlarm(colors: WidgetColors, compact: Boolean, add: Action) {
         )
         return
     }
-    Column(modifier = GlanceModifier.widgetRoot(colors.surface).clickable(add).padding(start = 14.dp, top = 12.dp, end = 14.dp, bottom = 14.dp)) {
-        Image(
-            provider = ImageProvider(R.drawable.widget_orbit_small),
-            contentDescription = null,
-            colorFilter = ColorFilter.tint(colors.accent),
-            modifier = GlanceModifier.size(40.dp),
-        )
+    Column(modifier = GlanceModifier.widgetRoot(colors.surface).clickable(add).padding(start = 14.dp, top = 12.dp, end = 10.dp, bottom = 14.dp)) {
+        Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Image(
+                provider = ImageProvider(R.drawable.widget_orbit_small),
+                contentDescription = null,
+                colorFilter = ColorFilter.tint(colors.accent),
+                modifier = GlanceModifier.size(40.dp),
+            )
+            Spacer(GlanceModifier.defaultWeight())
+            VoiceButton(colors, voice)
+        }
         VSpace(8.dp)
         Label(title, colors.onSurface, 15.sp, bold = true)
         Label(
@@ -213,6 +224,22 @@ private fun NoAlarm(colors: WidgetColors, compact: Boolean, add: Action) {
             icon = R.drawable.ic_widget_plus,
         )
     }
+}
+
+/** Micrófono «Avísame por voz»: abre el dictado con el bocadillo de ejemplo, sin abrir la app. */
+@Composable
+private fun VoiceButton(colors: WidgetColors, onClick: Action) {
+    // En el widget más estrecho (2 columnas) el micrófono se encoge un poco para que quepa junto al «+».
+    val narrow = LocalSize.current.width < 160.dp
+    RoundIconButton(
+        size = if (narrow) 38.dp else 44.dp,
+        iconSize = if (narrow) 19.dp else 22.dp,
+        icon = R.drawable.ic_widget_mic,
+        description = tr("Avísame por voz", "Voice reminder", "Rappel vocal", "Sprach-Erinnerung", "Promemoria vocale", "音声リマインダー"),
+        background = colors.accentSoft,
+        tint = colors.accentText,
+        onClick = onClick,
+    )
 }
 
 /** Tamaño 2 × 1: disco con icono y dos líneas de texto. */

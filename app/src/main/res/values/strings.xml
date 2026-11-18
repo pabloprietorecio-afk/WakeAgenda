@@ -7,6 +7,7 @@
 
     <!-- Widgets de la pantalla de inicio (nombre y descripción en el selector; textos de muestra de la vista previa). -->
     <string name="widget_next_alarm_name">Próxima alarma</string>
+    <string name="voice_reminder_label">Avísame por voz</string>
     <string name="widget_next_alarm_description">Tu próxima alarma de un vistazo y un botón para crear otra.</string>
     <string name="widget_day_name">Mi día</string>
     <string name="widget_day_description">La alarma, el tiempo y los eventos de hoy, con acceso directo a Noticias, Radio, TV y la previsión del tiempo.</string>

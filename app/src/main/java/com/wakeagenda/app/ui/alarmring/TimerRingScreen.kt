@@ -103,7 +103,7 @@ class TimerRingWeatherViewModel @Inject constructor(
  * esta pantalla (la de la alarma de preguntas se mantiene limpia).
  */
 @Composable
-fun TimerRingScreen(onStop: () -> Unit) {
+fun TimerRingScreen(onStop: () -> Unit, label: String = "") {
     val time by rememberClockText()
     val viewModel: TimerRingWeatherViewModel = hiltViewModel()
     val data by viewModel.data.collectAsStateWithLifecycle()
@@ -215,6 +215,16 @@ fun TimerRingScreen(onStop: () -> Unit) {
                     textAlign = TextAlign.Center,
                     color = ink,
                 )
+                // Aviso creado por voz: lo que el usuario dictó («Sacar la ropa»), bien grande.
+                if (label.isNotBlank()) {
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        label,
+                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
+                        textAlign = TextAlign.Center,
+                        color = Orange,
+                    )
+                }
             }
             BigButton(
                 text = tr("STOP", "STOP", "STOP", "STOPP", "STOP", "ストップ"),

@@ -131,7 +131,7 @@ class AlarmService : Service() {
         RingingState.set(alarmId)
         // El widget «Próxima alarma» pasa a «Sonando» (con el botón para ir a las preguntas, nunca para apagarla).
         com.wakeagenda.app.widget.WakeWidgets.refreshAll(this)
-        currentLabel = if (AlarmConstants.isTimerAlarm(alarmId)) TimerManager.title() else ""
+        currentLabel = if (AlarmConstants.isTimerAlarm(alarmId)) TimerManager.titleOf(this, alarmId) else ""
         // Primero el aviso del reloj y después el principal: si los dos salen flotando, el último que llega (el naranja
         // de WakeAgenda) es el que se queda arriba, en vez del del reloj.
         postWatchNotification(alarmId, label = currentLabel)
@@ -158,7 +158,7 @@ class AlarmService : Service() {
             val isEvent = AlarmConstants.isEventAlarm(alarmId)
             val isTimer = AlarmConstants.isTimerAlarm(alarmId)
             val alarm = if (isEvent || isTimer) null else withContext(Dispatchers.IO) { repository.getAlarm(alarmId) }
-            val label = if (isTimer) TimerManager.title() else if (isEvent) {
+            val label = if (isTimer) TimerManager.titleOf(this@AlarmService, alarmId) else if (isEvent) {
                 withContext(Dispatchers.IO) { eventRepository.getEvent(AlarmConstants.eventIdOf(alarmId))?.title.orEmpty() }
             } else alarm?.label.orEmpty()
             // Si mientras se cargaba la alarma ya se suspendió o paró, no se vuelve a publicar el aviso ni a sonar.

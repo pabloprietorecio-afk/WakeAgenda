@@ -87,10 +87,17 @@ class AlarmActivity : ComponentActivity() {
                 val ringingId by RingingState.alarmId.collectAsStateWithLifecycle()
                 if (AlarmConstants.isTimerAlarm(ringingId ?: lastAlarmId) && !state.briefing) {
                     // Temporizador: sin preguntas, un solo toque en STOP lo apaga.
-                    com.wakeagenda.app.ui.alarmring.TimerRingScreen(onStop = {
-                        sendToService(AlarmConstants.ACTION_STOP)
-                        finish()
-                    })
+                    val timerId = ringingId ?: lastAlarmId
+                    val timerLabel = remember(timerId) {
+                        TimerManager.titleOf(this@AlarmActivity, timerId).takeIf { it != TimerManager.title() }.orEmpty()
+                    }
+                    com.wakeagenda.app.ui.alarmring.TimerRingScreen(
+                        onStop = {
+                            sendToService(AlarmConstants.ACTION_STOP)
+                            finish()
+                        },
+                        label = timerLabel,
+                    )
                 } else if (state.briefing) {
                     val brief by briefViewModel.state.collectAsStateWithLifecycle()
                     LaunchedEffect(Unit) {

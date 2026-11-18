@@ -87,6 +87,29 @@
             android:taskAffinity=""
             android:theme="@style/Theme.WakeAgenda.Popup" />
 
+        <!-- «Avísame por voz»: dictado + bocadillo de ejemplo, sobre lo que haya en pantalla. Se abre desde la app,
+             el widget «Próxima alarma» y el botón de los ajustes rápidos. -->
+        <activity
+            android:name=".voice.VoiceCommandActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:taskAffinity=""
+            android:theme="@style/Theme.WakeAgenda.Popup" />
+
+        <!-- Botón del panel de ajustes rápidos: «Avísame por voz». -->
+        <service
+            android:name=".voice.VoiceTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_widget_mic"
+            android:label="@string/voice_reminder_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <activity
             android:name=".agenda.EventPopupActivity"
             android:screenOrientation="portrait"

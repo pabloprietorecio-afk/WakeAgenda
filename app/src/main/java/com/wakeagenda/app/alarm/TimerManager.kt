@@ -19,7 +19,7 @@ import javax.inject.Singleton
  * Un temporizador en curso: su [id] y, o bien el instante [endAt] en que sonará (en marcha) o bien los
  * [remainingMs] restantes (pausado).
  */
-data class RunningTimer(val id: Long, val endAt: Long? = null, val remainingMs: Long? = null) {
+data class RunningTimer(val id: Long, val endAt: Long? = null, val remainingMs: Long? = null, val label: String = "") {
     /** `true` cuando la cuenta atrás está pausada (sin instante de fin, solo ms restantes guardados). */
     val paused: Boolean get() = endAt == null
 }
@@ -43,17 +43,29 @@ class TimerManager @Inject constructor(
     val timers: StateFlow<List<RunningTimer>> = _timers.asStateFlow()
 
     /** Arranca un temporizador de [minutes] minutos y devuelve su id. */
-    fun start(minutes: Int): Long {
-        val now = System.currentTimeMillis()
+    fun start(minutes: Int, label: String = ""): Long = startAt(System.currentTimeMillis() + minutes * 60_000L, label)
+
+    /**
+     * Arranca un temporizador que suena en el instante [endAt] (milisegundos) con el texto [label] (vacío = «Temporizador»).
+     * Lo usan los avisos por voz: «avísame a las 18:30 llamar a mamá».
+     */
+    fun startAt(endAt: Long, label: String = ""): Long {
         val id = prefs.getLong(KEY_NEXT_ID, 1L)
-        prefs.edit().putLong(KEY_NEXT_ID, id + 1).apply()
-        val end = now + minutes * 60_000L
-        val list = _timers.value + RunningTimer(id, endAt = end)
+        // El texto se guarda aparte: al sonar, la cuenta atrás ya se ha borrado de la lista ([onFired]).
+        prefs.edit()
+            .putLong(KEY_NEXT_ID, id + 1)
+            .putString(labelKey(id), label.trim())
+            .remove(labelKey(id - LABELS_KEPT))
+            .apply()
+        val list = _timers.value + RunningTimer(id, endAt = endAt, label = label.trim())
         save(list)
         _timers.value = list
-        schedule(id, end)
+        schedule(id, endAt)
         return id
     }
+
+    /** Texto con el que suena el temporizador de la alarma [alarmId]: el dictado o «Temporizador». */
+    fun titleOf(alarmId: Long): String = titleOf(context, alarmId)
 
     /** Pausa un temporizador en marcha: cancela su aviso y guarda los milisegundos restantes. */
     fun pause(id: Long) {
@@ -123,6 +135,7 @@ class TimerManager @Inject constructor(
                         id = o.getLong("id"),
                         endAt = if (o.isNull("endAt")) null else o.getLong("endAt"),
                         remainingMs = if (o.isNull("remainingMs")) null else o.getLong("remainingMs"),
+                        label = o.optString("label", ""),
                     )
                 }
             } catch (e: Exception) {
@@ -149,6 +162,7 @@ class TimerManager @Inject constructor(
             o.put("id", t.id)
             o.put("endAt", t.endAt ?: JSONObject.NULL)
             o.put("remainingMs", t.remainingMs ?: JSONObject.NULL)
+            o.put("label", t.label)
             arr.put(o)
         }
         prefs.edit().putString(KEY_LIST, arr.toString()).apply()
@@ -194,7 +208,15 @@ class TimerManager @Inject constructor(
         private const val KEY_LIST = "timers"
         private const val KEY_NEXT_ID = "next_id"
         private const val KEY_END_LEGACY = "end_at"
+        private const val LABELS_KEPT = 50L
+        private fun labelKey(id: Long) = "label_$id"
         /** Nombre con el que aparece al sonar. */
         fun title(): String = com.wakeagenda.app.i18n.tr("Temporizador", "Timer", "Minuteur", "Timer", "Timer", "タイマー")
+
+        /** Texto del temporizador de la alarma [alarmId] (lo dictado por voz) o, si no tiene, «Temporizador». */
+        fun titleOf(context: Context, alarmId: Long): String =
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString(labelKey(AlarmConstants.timerIdOf(alarmId)), null)
+                ?.takeIf { it.isNotBlank() } ?: title()
     }
 }

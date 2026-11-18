@@ -56,6 +56,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material3.Surface
 import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -664,6 +665,14 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.spacedBy(7.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        // «Avísame por voz»: el mismo dictado con bocadillo que el widget y los ajustes rápidos.
+                        HeaderRoundButton(
+                            icon = Icons.Rounded.Mic,
+                            description = tr("Avísame por voz", "Voice reminder", "Rappel vocal", "Sprach-Erinnerung", "Promemoria vocale", "音声リマインダー"),
+                            colors = listOf(Color(0xFFFF7A59), Color(0xFFE5484D)),
+                            size = PanelButtonSize,
+                            onClick = { context.startActivity(com.wakeagenda.app.voice.VoiceCommandActivity.intent(context)) },
+                        )
                         HeaderRoundButton(
                             icon = com.wakeagenda.app.ui.icons.NewsIcon,
                             description = tr("Noticias", "News", "Actualités", "Nachrichten", "Notizie", "ニュース"),
