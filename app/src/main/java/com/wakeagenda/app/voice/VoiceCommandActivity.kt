@@ -45,6 +45,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Alarm
 import kotlinx.coroutines.launch
 import androidx.lifecycle.lifecycleScope
 import androidx.compose.material.icons.rounded.Place
@@ -759,9 +761,14 @@ class VoiceCommandActivity : ComponentActivity() {
         return "$day · ${r.start.format(f)} – ${r.end.format(f)}"
     }
 
-    /** Todo lo que se puede pedir, por grupos, con un botón para volver a hablar. */
+    /**
+     * «¿Qué puedo pedir?»: dos desplegables, «En la alarma» (avisos rápidos) y «En la agenda» (eventos). Solo uno abierto a
+     * la vez para que quepa en pantalla; empieza abierto el que toca según desde dónde se abrió el micrófono.
+     */
     @Composable
     private fun HelpBubble() {
+        val language = LanguageManager.currentOrDefault()
+        var open by remember { mutableStateOf(if (preferEvent) HelpSection.AGENDA else HelpSection.ALARM) }
         Bubble {
             Text(
                 tr("Esto es lo que puedes pedir", "Here’s what you can say", "Voici ce que tu peux dire", "Das kannst du sagen", "Ecco cosa puoi dire", "こんなふうに言えます"),
@@ -773,43 +780,131 @@ class VoiceCommandActivity : ComponentActivity() {
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 380.dp)
+                    .heightIn(max = 460.dp)
                     .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                VoicePhrases.helpGroups(LanguageManager.currentOrDefault()).forEach { (title, phrases) ->
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(
-                            title,
-                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                            color = Orange,
-                        )
-                        phrases.forEach { p ->
-                            Text(
-                                "«$p»",
-                                style = MaterialTheme.typography.bodyLarge.copy(fontStyle = FontStyle.Italic),
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
-                    }
+                HelpDropdown(
+                    title = tr("En la alarma", "Alarms & reminders", "Alarmes et rappels", "Wecker & Erinnerungen", "Sveglie e promemoria", "アラーム・リマインダー"),
+                    icon = Icons.Rounded.Alarm,
+                    color = Orange,
+                    expanded = open == HelpSection.ALARM,
+                    onToggle = { open = if (open == HelpSection.ALARM) HelpSection.NONE else HelpSection.ALARM },
+                ) {
+                    VoicePhrases.reminderGroups(language).forEach { (title, phrases) -> PhraseGroup(title, phrases, Orange) }
+                    Text(
+                        tr(
+                            "Lo que digas después de la hora («sacar la ropa») será el texto del aviso.",
+                            "Whatever you say after the time («take the laundry out») becomes the reminder text.",
+                            "Ce que tu dis après l’heure («sortir le linge») devient le texte du rappel.",
+                            "Was du nach der Zeit sagst («Wäsche aufhängen»), wird der Text der Erinnerung.",
+                            "Quello che dici dopo l’ora («stendere i panni») diventa il testo del promemoria.",
+                            "時間のあとに言ったこと（「洗濯物」）が通知の文になります。",
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
-                Text(
-                    tr(
-                        "Lo que digas después de la hora («sacar la ropa») será el texto del aviso.",
-                        "Whatever you say after the time («take the laundry out») becomes the reminder text.",
-                        "Ce que tu dis après l’heure («sortir le linge») devient le texte du rappel.",
-                        "Was du nach der Zeit sagst («Wäsche aufhängen»), wird der Text der Erinnerung.",
-                        "Quello che dici dopo l’ora («stendere i panni») diventa il testo del promemoria.",
-                        "時間のあとに言ったこと（「洗濯物」）が通知の文になります。",
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                HelpDropdown(
+                    title = tr("En la agenda", "In the calendar", "Dans l’agenda", "Im Kalender", "In agenda", "予定"),
+                    icon = Icons.Rounded.Event,
+                    color = com.wakeagenda.app.ui.theme.Blue,
+                    expanded = open == HelpSection.AGENDA,
+                    onToggle = { open = if (open == HelpSection.AGENDA) HelpSection.NONE else HelpSection.AGENDA },
+                ) {
+                    PhraseGroup(null, VoicePhrases.eventExamples(language), com.wakeagenda.app.ui.theme.Blue)
+                    Text(
+                        tr(
+                            "Empieza por «apunta» o habla de una cita, una reunión o un día («el viernes», «el 3 de diciembre»). Antes de guardar verás la ficha para revisarla.",
+                            "Start with «add» or mention an appointment, a meeting or a day («on Friday», «December 3rd»). You’ll see the event before it’s saved.",
+                            "Commence par «note» ou parle d’un rendez-vous, d’une réunion ou d’un jour («vendredi», «le 3 décembre»). Tu verras la fiche avant d’enregistrer.",
+                            "Beginne mit «trag ein» oder nenne einen Termin, eine Besprechung oder einen Tag («am Freitag», «am 3. Dezember»). Vor dem Speichern siehst du den Termin.",
+                            "Inizia con «segna» o parla di un appuntamento, una riunione o un giorno («venerdì», «il 3 dicembre»). Prima di salvare vedrai la scheda.",
+                            "「予定」「会議」や日付（「金曜日」「12月3日」）を言ってね。保存の前に内容を確認できます。",
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                 BubbleButton(tr("Cerrar", "Close", "Fermer", "Schließen", "Chiudi", "閉じる"), filled = false, modifier = Modifier.weight(1f)) { finish() }
                 BubbleButton(tr("Hablar", "Speak", "Parler", "Sprechen", "Parla", "話す"), filled = true, modifier = Modifier.weight(1f)) { listen() }
+            }
+        }
+    }
+
+    private enum class HelpSection { NONE, ALARM, AGENDA }
+
+    /** Cabecera grande y tocable con icono, título y flecha que gira; debajo, su contenido al abrirse. */
+    @Composable
+    private fun HelpDropdown(
+        title: String,
+        icon: androidx.compose.ui.graphics.vector.ImageVector,
+        color: Color,
+        expanded: Boolean,
+        onToggle: () -> Unit,
+        content: @Composable () -> Unit,
+    ) {
+        val arrow by androidx.compose.animation.core.animateFloatAsState(if (expanded) 180f else 0f, label = "helpArrow")
+        Surface(
+            shape = RoundedCornerShape(18.dp),
+            color = color.copy(alpha = if (expanded) 0.12f else 0.08f),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = onToggle)
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.size(40.dp).clip(CircleShape).background(color), contentAlignment = Alignment.Center) {
+                        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Icon(
+                        Icons.Rounded.ExpandMore,
+                        contentDescription = if (expanded) tr("Cerrar", "Collapse", "Réduire", "Zuklappen", "Chiudi", "閉じる")
+                        else tr("Ver ejemplos", "Show examples", "Voir les exemples", "Beispiele zeigen", "Vedi esempi", "例を見る"),
+                        tint = color,
+                        modifier = Modifier.size(28.dp).graphicsLayer { rotationZ = arrow },
+                    )
+                }
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = expanded,
+                    enter = androidx.compose.animation.expandVertically() + fadeIn(),
+                    exit = androidx.compose.animation.shrinkVertically() + fadeOut(),
+                ) {
+                    Column(
+                        Modifier.padding(start = 16.dp, end = 14.dp, bottom = 14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) { content() }
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun PhraseGroup(title: String?, phrases: List<String>, color: Color) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (title != null) {
+                Text(title, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = color)
+            }
+            phrases.forEach { p ->
+                Text(
+                    "«$p»",
+                    style = MaterialTheme.typography.bodyLarge.copy(fontStyle = FontStyle.Italic),
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
             }
         }
     }
