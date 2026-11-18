@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -517,16 +518,47 @@ fun AgendaScreen(
             )
         }
 
-        BigButton(
-            text = tr("Nuevo evento", "New event", "Nouvel événement", "Neuer Termin", "Nuovo evento", "新しい予定"),
-            onClick = { onNew(state.selected) },
-            icon = Icons.Rounded.Add,
-            style = ButtonStyle.Blue,
-            compact = true,
+        // «Nuevo evento» y, al lado, el micrófono para dictarlo («apunta el viernes a las 10 reunión con Luis»).
+        val context = androidx.compose.ui.platform.LocalContext.current
+        androidx.compose.foundation.layout.Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 8.dp),
-        )
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        ) {
+            BigButton(
+                text = tr("Nuevo evento", "New event", "Nouvel événement", "Neuer Termin", "Nuovo evento", "新しい予定"),
+                onClick = { onNew(state.selected) },
+                icon = Icons.Rounded.Add,
+                style = ButtonStyle.Blue,
+                compact = true,
+                modifier = Modifier.weight(1f),
+            )
+            androidx.compose.material3.Surface(
+                onClick = { context.startActivity(com.wakeagenda.app.voice.VoiceCommandActivity.intent(context, event = true)) },
+                shape = androidx.compose.foundation.shape.CircleShape,
+                color = androidx.compose.ui.graphics.Color.Transparent,
+                shadowElevation = 4.dp,
+                modifier = Modifier.size(54.dp),
+            ) {
+                androidx.compose.foundation.layout.Box(
+                    Modifier.background(
+                        androidx.compose.ui.graphics.Brush.linearGradient(
+                            listOf(androidx.compose.ui.graphics.Color(0xFFFF7A59), androidx.compose.ui.graphics.Color(0xFFE5484D)),
+                        ),
+                    ),
+                    contentAlignment = androidx.compose.ui.Alignment.Center,
+                ) {
+                    androidx.compose.material3.Icon(
+                        Icons.Rounded.Mic,
+                        contentDescription = tr("Dictar un evento", "Dictate an event", "Dicter un événement", "Termin diktieren", "Detta un evento", "予定を音声で入力"),
+                        tint = androidx.compose.ui.graphics.Color.White,
+                        modifier = Modifier.size(30.dp),
+                    )
+                }
+            }
+        }
     }
 }
 

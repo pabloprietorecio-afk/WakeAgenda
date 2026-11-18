@@ -96,8 +96,12 @@ class VoiceReminderParserTest {
 
     @Test fun `todas las frases de ejemplo y de la lista se entienden`() {
         AppLanguage.entries.forEach { lang ->
-            val phrases = VoicePhrases.examples(lang) + VoicePhrases.helpGroups(lang).flatMap { it.second }
-            phrases.forEach { p -> assertNotNull("No entiende ($lang): $p", VoiceReminderParser.parse(p, now, lang)) }
+            val phrases = VoicePhrases.examples(lang) + VoicePhrases.reminderGroups(lang).flatMap { it.second }
+            phrases.forEach { p ->
+                assertNotNull("No entiende ($lang): $p", VoiceReminderParser.parse(p, now, lang))
+                // Los ejemplos de avisos no deben tomarse por eventos de la agenda.
+                assertFalse("Lo toma por evento ($lang): $p", VoiceEventParser.wantsEvent(p, now, lang))
+            }
         }
     }
 

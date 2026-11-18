@@ -45,6 +45,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import kotlinx.coroutines.launch
+import androidx.lifecycle.lifecycleScope
+import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.QuestionMark
 import androidx.compose.material3.Icon
@@ -107,6 +111,13 @@ class VoiceCommandActivity : ComponentActivity() {
 
     @Inject lateinit var timers: TimerManager
     @Inject lateinit var userPrefs: com.wakeagenda.app.data.prefs.UserPrefs
+    @Inject lateinit var saveEvent: com.wakeagenda.app.domain.usecase.SaveEventUseCase
+    @Inject lateinit var deleteEvent: com.wakeagenda.app.domain.usecase.DeleteEventUseCase
+    @Inject lateinit var calendarSource: com.wakeagenda.app.calendar.DeviceCalendarSource
+    @Inject lateinit var calendarWriter: com.wakeagenda.app.calendar.DeviceCalendarWriter
+
+    /** Abierto desde la Agenda: lo que se diga se toma como evento (salvo un aviso claro, «avísame en 5 minutos»). */
+    private val preferEvent: Boolean get() = intent?.getBooleanExtra(EXTRA_EVENT, false) == true
 
     private sealed interface Stage {
         data object Listening : Stage
@@ -117,11 +128,18 @@ class VoiceCommandActivity : ComponentActivity() {
         data object NotHeard : Stage
         /** Lista de todo lo que se puede decir («¿qué puedo pedir?»). */
         data object Help : Stage
+        /** Evento entendido, pendiente de «Guardar» o «Editar». */
+        data class EventDraft(val event: VoiceEvent) : Stage
+        /** Evento ya guardado en la agenda. */
+        data class EventSaved(val id: Long, val event: VoiceEvent) : Stage
     }
 
     private var stage by mutableStateOf<Stage>(Stage.Listening)
     /** Ejemplo principal del bocadillo («avísame en 5 minutos») y otro que cambia en cada apertura. */
-    private val example by lazy { VoicePhrases.examples(LanguageManager.currentOrDefault()).first() }
+    private val example by lazy {
+        if (preferEvent) VoicePhrases.eventExamples(LanguageManager.currentOrDefault()).first()
+        else VoicePhrases.examples(LanguageManager.currentOrDefault()).first()
+    }
     private val otherExample by lazy { VoicePhrases.examples(LanguageManager.currentOrDefault()).drop(1).random() }
 
     /** Nivel de voz (0..1) para animar el micrófono, y lo que se va entendiendo mientras se habla. */
@@ -295,14 +313,105 @@ class VoiceCommandActivity : ComponentActivity() {
             return
         }
         val now = ZonedDateTime.now()
-        val reminder = VoiceReminderParser.parse(spoken, now, LanguageManager.currentOrDefault())
+        val language = LanguageManager.currentOrDefault()
+        // Desde la Agenda todo es evento, salvo una cuenta atrás («avísame en 15 minutos»).
+        val asEvent = VoiceEventParser.wantsEvent(spoken, now, language) ||
+            (preferEvent && !VoiceReminderParser.isCountdown(spoken, language))
+        if (asEvent) {
+            VoiceEventParser.parse(spoken, now, language)?.let {
+                stage = Stage.EventDraft(it)
+                return
+            }
+        }
+        val reminder = VoiceReminderParser.parse(spoken, now, language)
         if (reminder == null) {
+            // Sin aviso posible, quizá sea un evento sin palabras de agenda («el sábado todo el día excursión»).
+            VoiceEventParser.parse(spoken, now, language)?.let {
+                stage = Stage.EventDraft(it)
+                return
+            }
             stage = Stage.NotUnderstood(spoken)
             return
         }
         val id = timers.startAt(reminder.at.toInstant().toEpochMilli(), reminder.label)
         WakeWidgets.refreshAll(this)
         stage = Stage.Done(id, reminder)
+    }
+
+    // ---------- Eventos ----------
+
+    private var saving = false
+
+    /** Los calendarios del móvil donde se copia un evento nuevo: los de la última vez o, la primera, todos. */
+    private suspend fun calendarIdsForNewEvent(): Set<Long>? {
+        if (!calendarWriter.hasWritePermission()) return null
+        val list = try {
+            calendarSource.calendars().filter { it.writable }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return null
+        }
+        val ids = list.map { it.id }.toSet()
+        val last = userPrefs.lastEventCalendarIds
+        val remembered = last?.intersect(ids).orEmpty()
+        return if (last == null || (remembered.isEmpty() && last.isNotEmpty())) ids else remembered
+    }
+
+    private fun titleOf(event: VoiceEvent): String =
+        event.title.ifBlank { tr("Evento", "Event", "Événement", "Termin", "Evento", "予定") }
+
+    private fun saveDraft(event: VoiceEvent) {
+        if (saving) return
+        saving = true
+        lifecycleScope.launch {
+            val zone = ZoneId.systemDefault()
+            val title = titleOf(event)
+            val id = saveEvent(
+                com.wakeagenda.app.domain.model.Event(
+                    title = title,
+                    startMillis = com.wakeagenda.app.domain.model.EventStorage.startMillis(event.range, zone),
+                    endMillis = com.wakeagenda.app.domain.model.EventStorage.endMillis(event.range, zone),
+                    allDay = event.range.allDay,
+                    location = event.location,
+                    category = com.wakeagenda.app.calendar.CalendarImport.categoryFor(title),
+                ),
+                calendarIdsForNewEvent(),
+            )
+            saving = false
+            WakeWidgets.refreshAll(this@VoiceCommandActivity)
+            stage = Stage.EventSaved(id, event)
+        }
+    }
+
+    private fun undoEvent(id: Long) {
+        lifecycleScope.launch {
+            runCatching { deleteEvent(id) }
+            WakeWidgets.refreshAll(this@VoiceCommandActivity)
+            finish()
+        }
+    }
+
+    /** «Editar»: el formulario de evento de siempre, ya relleno con lo dictado. Nada se guarda hasta «Guardar evento». */
+    private fun editDraft(event: VoiceEvent) {
+        val zone = ZoneId.systemDefault()
+        val range = event.range
+        val begin = if (range.allDay) range.startDate.atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+        else range.start.atZone(zone).toInstant().toEpochMilli()
+        val end = if (range.allDay) range.endDate.plusDays(1).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+        else range.end.atZone(zone).toInstant().toEpochMilli()
+        startActivity(
+            Intent(this, com.wakeagenda.app.agenda.ExternalEventActivity::class.java)
+                .setAction(Intent.ACTION_INSERT)
+                .setType("vnd.android.cursor.dir/event")
+                .putExtra(android.provider.CalendarContract.Events.TITLE, event.title)
+                .putExtra(android.provider.CalendarContract.Events.EVENT_LOCATION, event.location)
+                .putExtra(android.provider.CalendarContract.EXTRA_EVENT_BEGIN_TIME, begin)
+                .putExtra(android.provider.CalendarContract.EXTRA_EVENT_END_TIME, end)
+                .putExtra(android.provider.CalendarContract.EXTRA_EVENT_ALL_DAY, range.allDay)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+        finish()
     }
 
     private fun undo(timerId: Long) {
@@ -348,6 +457,8 @@ class VoiceCommandActivity : ComponentActivity() {
                         is Stage.NotUnderstood -> NotUnderstoodBubble(s.heard)
                         Stage.NotHeard -> NotUnderstoodBubble("")
                         Stage.Help -> HelpBubble()
+                        is Stage.EventDraft -> EventDraftBubble(s.event)
+                        is Stage.EventSaved -> EventSavedBubble(s)
                         Stage.NoRecognizer -> InfoBubble(
                             tr(
                                 "Este móvil no tiene reconocimiento de voz.",
@@ -553,6 +664,101 @@ class VoiceCommandActivity : ComponentActivity() {
         }
     }
 
+    /** Ficha del evento entendido: título, cuándo y dónde, con «Editar» y «Guardar». */
+    @Composable
+    private fun EventDraftBubble(event: VoiceEvent) {
+        Bubble {
+            RoundBadge(Icons.Rounded.Event, com.wakeagenda.app.ui.theme.Blue)
+            Spacer(Modifier.height(10.dp))
+            Text(
+                tr("¿Lo apunto en la agenda?", "Add it to your calendar?", "Je l’ajoute à l’agenda ?", "In den Kalender eintragen?", "Lo segno in agenda?", "予定に追加しますか？"),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(6.dp))
+            EventSummary(event)
+            Spacer(Modifier.height(16.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                BubbleButton(tr("Editar", "Edit", "Modifier", "Bearbeiten", "Modifica", "編集"), filled = false, modifier = Modifier.weight(1f)) { editDraft(event) }
+                BubbleButton(tr("Guardar", "Save", "Enregistrer", "Speichern", "Salva", "保存"), filled = true, modifier = Modifier.weight(1f)) { saveDraft(event) }
+            }
+        }
+    }
+
+    @Composable
+    private fun EventSavedBubble(s: Stage.EventSaved) {
+        LaunchedEffect(s.id) {
+            delay(AUTO_CLOSE_MS)
+            finish()
+        }
+        Bubble {
+            RoundBadge(Icons.Rounded.Check, com.wakeagenda.app.ui.theme.SuccessGreen)
+            Spacer(Modifier.height(10.dp))
+            Text(
+                tr("Apuntado en la agenda", "Added to your calendar", "Ajouté à l’agenda", "Im Kalender eingetragen", "Segnato in agenda", "予定に追加しました"),
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(6.dp))
+            EventSummary(s.event)
+            Spacer(Modifier.height(16.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                BubbleButton(tr("Deshacer", "Undo", "Annuler", "Rückgängig", "Annulla", "取り消す"), filled = false, modifier = Modifier.weight(1f)) { undoEvent(s.id) }
+                BubbleButton(tr("Ver", "View", "Voir", "Ansehen", "Vedi", "見る"), filled = true, modifier = Modifier.weight(1f)) {
+                    val zone = ZoneId.systemDefault()
+                    startActivity(
+                        com.wakeagenda.app.agenda.openEventIntent(
+                            this@VoiceCommandActivity, s.id,
+                            com.wakeagenda.app.domain.model.EventStorage.startMillis(s.event.range, zone),
+                        ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                    finish()
+                }
+            }
+        }
+    }
+
+    /** Título, día y hora («Viernes 20 nov · 10:00 – 11:00») y lugar. */
+    @Composable
+    private fun EventSummary(event: VoiceEvent) {
+        Text(
+            titleOf(event),
+            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            whenOf(event),
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+            color = com.wakeagenda.app.ui.theme.Blue,
+            textAlign = TextAlign.Center,
+        )
+        if (event.location.isNotBlank()) {
+            Spacer(Modifier.height(4.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Place, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(4.dp))
+                Text(event.location, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+
+    private fun whenOf(event: VoiceEvent): String {
+        val r = event.range
+        val today = LocalDate.now()
+        val day = when (r.startDate) {
+            today -> tr("Hoy", "Today", "Aujourd’hui", "Heute", "Oggi", "今日")
+            today.plusDays(1) -> tr("Mañana", "Tomorrow", "Demain", "Morgen", "Domani", "明日")
+            else -> r.startDate.format(DateTimeFormatter.ofPattern("EEEE d MMM", appLocale()))
+                .replaceFirstChar { it.uppercase() }
+        }
+        if (r.allDay) return day + " · " + tr("todo el día", "all day", "toute la journée", "ganztägig", "tutto il giorno", "終日")
+        val f = DateTimeFormatter.ofPattern("HH:mm")
+        return "$day · ${r.start.format(f)} – ${r.end.format(f)}"
+    }
+
     /** Todo lo que se puede pedir, por grupos, con un botón para volver a hablar. */
     @Composable
     private fun HelpBubble() {
@@ -661,10 +867,16 @@ class VoiceCommandActivity : ComponentActivity() {
         private const val AUTO_CLOSE_MS = 4_500L
         private const val BLUR_RADIUS = 48
 
-        /** Abre «Avísame por voz» (desde la app, el widget o los ajustes rápidos). */
-        fun intent(context: Context): Intent =
+        private const val EXTRA_EVENT = "voice_event"
+
+        /**
+         * Abre «Avísame por voz» (desde la app, el widget o los ajustes rápidos). Con [event] (micrófono de la Agenda)
+         * lo dictado se toma como evento de la agenda.
+         */
+        fun intent(context: Context, event: Boolean = false): Intent =
             Intent(context, VoiceCommandActivity::class.java)
-                .setData(Uri.parse("wakeagenda://voice"))
+                .setData(Uri.parse(if (event) "wakeagenda://voice/event" else "wakeagenda://voice"))
+                .putExtra(EXTRA_EVENT, event)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
 
     }

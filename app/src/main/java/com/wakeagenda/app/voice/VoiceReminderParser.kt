@@ -23,10 +23,15 @@ object VoiceReminderParser {
     fun parse(spoken: String, now: ZonedDateTime, language: AppLanguage): VoiceReminder? {
         if (spoken.isBlank()) return null
         // Números en palabras → cifras («veinte minutos» → «20 minutos»); «a la una» → «a las 1».
-        val text = SpokenNumbers.toDigits(spoken, language)
-            .replace(Regex("""(?i)\ba\s+la\s+una\b"""), "a las 1")
-        return parseText(text, now, language)
+        return parseText(prepare(spoken, language), now, language)
     }
+
+    /** Números en palabras → cifras («veinte minutos» → «20 minutos»); «a la una» → «a las 1». */
+    internal fun prepare(spoken: String, language: AppLanguage): String =
+        SpokenNumbers.toDigits(spoken, language)
+            .replace(Regex("""(?i)\ba\s+la\s+una\b"""), "a las 1")
+            .replace(Regex("""(?i)\bde\s+la\s+una\b"""), "de las 1")
+            .replace(Regex("""(?i)\b(a|hasta)\s+la\s+una\b"""), "$1 las 1")
 
     private fun parseText(spoken: String, now: ZonedDateTime, language: AppLanguage): VoiceReminder? {
         // Minúsculas y sin tildes, letra a letra: así las posiciones coinciden con el texto original (para la etiqueta).
@@ -39,6 +44,10 @@ object VoiceReminderParser {
         if (minutes !in 1..MAX_MINUTES) return null
         return VoiceReminder(minutes, label(spoken, norm, removed), at)
     }
+
+    /** «En 15 minutos», «dentro de media hora»…: una cuenta atrás (aviso rápido), no una hora de reloj. */
+    fun isCountdown(spoken: String, language: AppLanguage): Boolean =
+        relative(normalize(prepare(spoken, language)), ArrayList()) != null
 
     /** «¿Qué puedo pedir?», «ayuda», «what can I say»…: el usuario quiere ver la lista de frases. */
     fun isHelpRequest(spoken: String): Boolean = helpWords.containsMatchIn(normalize(spoken))
@@ -144,16 +153,27 @@ object VoiceReminderParser {
     private val timeIntro = Regex("""(?:a\s+las?|sobre\s+las?|hacia\s+las?|at|vers|um|gegen|alle|all'|verso\s+le)\s+$""")
     private val japanesePrefix = Regex("""(午前|午後)\s*$""")
 
-    private fun absolute(norm: String, now: ZonedDateTime, removed: MutableList<IntRange>, language: AppLanguage): ZonedDateTime? {
-        // Hace falta una hora «de reloj»: con introducción («a las 7», «at 7»), con minutos («18:30»), con
-        // «uhr/heures/時», o con «de la tarde/pm». Un número suelto («llamar a 3 amigos») no es una hora.
-        val match = atTime.findAll(norm).firstOrNull { m ->
+    /** Una hora de reloj encontrada en el texto: hora y minuto (ya con mañana/tarde aplicados) y dónde estaba. */
+    internal data class Clock(val hour: Int, val minute: Int, val am: Boolean, val pm: Boolean, val start: Int, val end: Int)
+
+    /** «hasta las 11», «to 11», «bis 11»…: lo que une las dos horas de un intervalo («de 10 a 11»). */
+    internal val rangeJoin = Regex("""^\s*(?:a\s+las?|a|hasta\s+las?|hasta|to|till|until|-|–|bis|alle|al|a|à|から|〜|~)\s*(?=\d)""")
+
+    /**
+     * Primera hora de reloj desde [from]. Hace falta que lo sea de verdad: con introducción («a las 7», «at 7»), con
+     * minutos («18:30»), con «uhr/heures/時», con «de la tarde/pm» o como inicio de un intervalo («de 10 a 11»). Un
+     * número suelto («llamar a 3 amigos») no es una hora.
+     */
+    internal fun findClock(norm: String, from: Int = 0, bare: Boolean = false): Clock? {
+        val match = atTime.findAll(norm, from).firstOrNull { m ->
             if (!m.isWord(norm)) return@firstOrNull false
+            if (bare && m.range.first == from) return@firstOrNull true
             val hasIntro = m.value.trimStart().let { v -> !v.first().isDigit() }
             val hasMinutes = m.groups[2] != null
             val hasUnit = Regex("""\d\s*(h(?![\p{L}])|horas?(?![\p{L}])|heures?|uhr|時)""").containsMatchIn(m.value)
             val hasPeriod = !m.groups[4]?.value.isNullOrBlank() || japanesePrefix.containsMatchIn(norm.substring(0, m.range.first))
-            hasIntro || hasMinutes || hasUnit || hasPeriod
+            val opensRange = rangeIntro.containsMatchIn(norm.substring(0, m.range.first)) && rangeJoin.containsMatchIn(norm.substring(m.range.last + 1))
+            hasIntro || hasMinutes || hasUnit || hasPeriod || opensRange
         } ?: return null
 
         var hour = match.groupValues[1].toInt()
@@ -176,9 +196,28 @@ object VoiceReminderParser {
 
         var start = match.range.first
         var end = match.range.last + 1
+        // El «分» o el espacio final no cuentan; sí el «a las», «de», «午後» de delante.
+        while (end > start && norm[end - 1].isWhitespace()) end--
         japanesePrefix.find(norm.substring(0, start))?.let { start = it.range.first }
-        // La hora sin «a las» delante: si lo hay justo antes (caso «a la una» ya incluido), se borra también.
         timeIntro.find(norm.substring(0, start))?.let { start = it.range.first }
+        if (start == match.range.first) rangeIntro.find(norm.substring(0, start))?.let { start = it.range.first }
+        // Francés «à 10h» (sin tilde queda «a 10h»): la «a» solo se borra cuando la hora lleva «h/heures».
+        if (start == match.range.first && Regex("""\d\s*(h(?![\p{L}])|heures?)""").containsMatchIn(match.value)) {
+            Regex("""(?:^|\s)a\s+$""").find(norm.substring(0, start))?.let { start = it.range.first }
+        }
+        return Clock(hour, minute, am || noon, pm || noon, start, end)
+    }
+
+    private val rangeIntro = Regex("""(?:^|\s)(?:(?:de|desde)(?:\s+las?)?|from|between|von|dalle(?:\s+ore)?|da|de)\s+$""")
+
+    private fun absolute(norm: String, now: ZonedDateTime, removed: MutableList<IntRange>, language: AppLanguage): ZonedDateTime? {
+        val clock = findClock(norm) ?: return null
+        val hour = clock.hour
+        val minute = clock.minute
+        val am = clock.am
+        val pm = clock.pm
+        val start = clock.start
+        val end = clock.end
 
         val dayMatch = tomorrow.find(norm)
         val days = when {
@@ -224,13 +263,14 @@ object VoiceReminderParser {
             """(?:お知らせ|教えて|リマインド|して|ください)""",
     )
     private val leadingFillers = Regex(
-        """^(?:\s|[,.;:])*(?:(?:para|que|de|a|por|sobre|to|that|for|about|of|pour|de|que|an|dass|zu|fur|di|che|per|su)(?:\s+|$)|[,.;:]\s*|[にはを]\s*)*""",
+        """^(?:\s|[,.;:])*(?:(?:para|que|de|a|por|sobre|to|that|for|about|of|pour|de|que|an|dass|zu|fur|di|che|per|su)(?:\s+|$)|[,.;:]\s*|[にはをの]\s*|まで\s*|から\s*)*""",
     )
 
-    private fun label(original: String, norm: String, removed: List<IntRange>): String {
+    internal fun label(original: String, norm: String, removed: List<IntRange>, extraCommands: Regex? = null): String {
         val keep = BooleanArray(original.length) { true }
         removed.forEach { r -> for (i in r) if (i in keep.indices) keep[i] = false }
         commandWords.findAll(norm).forEach { m -> for (i in m.range) keep[i] = false }
+        extraCommands?.findAll(norm)?.forEach { m -> for (i in m.range) keep[i] = false }
         val text = buildString { original.forEachIndexed { i, c -> append(if (keep[i]) c else ' ') } }
             .replace(Regex("""\s+"""), " ").trim()
         val normText = normalize(text)
