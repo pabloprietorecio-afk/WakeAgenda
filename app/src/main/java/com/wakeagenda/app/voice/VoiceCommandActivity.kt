@@ -268,8 +268,10 @@ class VoiceCommandActivity : ComponentActivity() {
             override fun onEvent(eventType: Int, params: Bundle?) {}
 
             override fun onPartialResults(partialResults: Bundle?) {
+                // Lo que se va oyendo, con los números en cifras («cuarenta y cinco» → «45»).
                 partialResults?.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION)
-                    ?.firstOrNull()?.takeIf { it.isNotBlank() }?.let { partial = it }
+                    ?.firstOrNull()?.takeIf { it.isNotBlank() }
+                    ?.let { partial = com.wakeagenda.app.ui.components.SpokenNumbers.toDigits(it) }
             }
 
             override fun onResults(results: Bundle?) {
@@ -365,8 +367,8 @@ class VoiceCommandActivity : ComponentActivity() {
                 return
             }
             // Una pregunta que la app no sabe contestar va directa a Google; lo demás, «No te he entendido».
-            if (looksLikeQuestion(spoken)) searchGoogle(spoken.trim().trim('¿', '¡', '?', '!', ' '))
-            else stage = Stage.NotUnderstood(spoken)
+            if (looksLikeQuestion(spoken)) searchGoogle(com.wakeagenda.app.ui.components.SpokenNumbers.toDigits(spoken.trim().trim('¿', '¡', '?', '!', ' ')))
+            else stage = Stage.NotUnderstood(com.wakeagenda.app.ui.components.SpokenNumbers.toDigits(spoken))
             return
         }
         val id = timers.startAt(reminder.at.toInstant().toEpochMilli(), reminder.label)

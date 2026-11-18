@@ -84,6 +84,16 @@ class VoiceCommandsTest {
         assertNull(es("ir al médico a las 5"))
     }
 
+    @Test fun `numeros dictados en cifras`() {
+        assertEquals(VoiceCommand.Navigate("la calle Alcalá 45"), es("ir a la calle Alcalá cuarenta y cinco"))
+        assertEquals(VoiceCommand.Navigate("calle Mayor 12"), es("¿cómo llego a calle Mayor doce?"))
+        assertEquals(VoiceCommand.SearchPlaces("farmacia 24 horas"), es("busca una farmacia veinticuatro horas"))
+        assertEquals(VoiceCommand.SetAlarm(7, 0, null, AlarmRepeat.ONCE, 0, "Tomar 2 pastillas"), es("despiértame a las siete para tomar dos pastillas"))
+        // La tele y la radio siguen entendiendo los nombres con número dicho en palabras.
+        assertEquals(VoiceCommand.WatchTv("Antena 3"), es("pon antena tres"))
+        assertEquals(VoiceCommand.PlayRadio("LOS40"), es("pon los cuarenta"))
+    }
+
     @Test fun `programacion de la tele a Google`() {
         assertEquals(VoiceCommand.WebSearch("qué pelis echan hoy en la tele"), es("¿qué pelis echan hoy en la tele?"))
         assertEquals(VoiceCommand.WebSearch("cuándo echan el programa Horizonte"), es("¿cuándo echan el programa Horizonte?"))

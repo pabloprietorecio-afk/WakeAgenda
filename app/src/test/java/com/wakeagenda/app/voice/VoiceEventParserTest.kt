@@ -113,4 +113,10 @@ class VoiceEventParserTest {
             }
         }
     }
+
+    @Test fun `numeros del titulo y del lugar en cifras`() {
+        val e = es("apunta el viernes a las diez reunión con tres clientes en calle Alcalá cuarenta y cinco")!!
+        assertEquals("Reunión con 3 clientes", e.title)
+        assertEquals("Calle Alcalá 45", e.location)
+    }
 }

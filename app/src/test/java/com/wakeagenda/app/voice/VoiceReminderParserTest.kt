@@ -110,4 +110,8 @@ class VoiceReminderParserTest {
             .forEach { assertTrue(it, VoiceReminderParser.isHelpRequest(it)) }
         assertFalse(VoiceReminderParser.isHelpRequest("avísame en 5 minutos"))
     }
+
+    @Test fun `numeros del texto en cifras`() {
+        assertEquals("Comprar 2 barras de pan", es("recuérdame en cinco minutos comprar dos barras de pan")!!.label)
+    }
 }

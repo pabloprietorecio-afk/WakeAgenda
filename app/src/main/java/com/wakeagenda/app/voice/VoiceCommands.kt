@@ -1,6 +1,7 @@
 package com.wakeagenda.app.voice
 
 import com.wakeagenda.app.i18n.AppLanguage
+import com.wakeagenda.app.ui.components.SpokenNumbers
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZonedDateTime
@@ -65,7 +66,14 @@ object VoiceCommands {
         if (spoken.isBlank()) return null
         // «¿Cómo llego…?», «¡Pon la radio!»: los signos de apertura se cambian por espacios (mismas posiciones).
         val original = spoken.replace('¿', ' ').replace('¡', ' ')
-        return parseClean(original, now, language, stationNames)
+        // Lo que se enseña o se manda a otra app va con cifras, como las direcciones dictadas en la agenda
+        // («calle Alcalá cuarenta y cinco» → «calle Alcalá 45»).
+        return when (val c = parseClean(original, now, language, stationNames)) {
+            is VoiceCommand.Navigate -> c.copy(destination = SpokenNumbers.toDigits(c.destination, language))
+            is VoiceCommand.SearchPlaces -> c.copy(query = SpokenNumbers.toDigits(c.query, language))
+            is VoiceCommand.WebSearch -> c.copy(query = SpokenNumbers.toDigits(c.query, language))
+            else -> c
+        }
     }
 
     private fun parseClean(spoken: String, now: ZonedDateTime, language: AppLanguage, stationNames: List<String>): VoiceCommand? {
