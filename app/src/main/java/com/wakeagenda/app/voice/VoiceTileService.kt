@@ -18,6 +18,7 @@ class VoiceTileService : TileService() {
 
     override fun onStartListening() {
         super.onStartListening()
+        com.wakeagenda.app.i18n.LanguageManager.current(this) // el rótulo, en el idioma elegido en la app
         qsTile?.apply {
             state = Tile.STATE_INACTIVE
             label = tr("Avísame por voz", "Voice reminder", "Rappel vocal", "Sprach-Erinnerung", "Promemoria vocale", "音声リマインダー")

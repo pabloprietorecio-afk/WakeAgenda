@@ -112,8 +112,8 @@ class VoiceCommandActivity : ComponentActivity() {
 
     private var stage by mutableStateOf<Stage>(Stage.Listening)
     /** Ejemplo principal del bocadillo («avísame en 5 minutos») y otro que cambia en cada apertura. */
-    private val example = examples().first()
-    private val otherExample = examples().drop(1).random()
+    private val example by lazy { examples().first() }
+    private val otherExample by lazy { examples().drop(1).random() }
 
     private val recognizer = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val spoken = if (result.resultCode == Activity.RESULT_OK) {
