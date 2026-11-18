@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Atajos al mantener pulsado el icono de la app.
+     «Háblame» abre exactamente lo mismo que el micrófono de los widgets (VoiceCommandActivity.intent(context)):
+     la misma pantalla y la misma dirección wakeagenda://voice; sin «voice_event», que por defecto ya es false.
+     «Nuevo evento» abre lo mismo que el botón de nuevo evento del widget «Mi día» (WidgetLinks.open(context, NEW_EVENT)). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="voice"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_voice"
+        android:shortcutShortLabel="@string/shortcut_voice_short"
+        android:shortcutLongLabel="@string/shortcut_voice_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="wakeagenda://voice"
+            android:targetPackage="com.wakeagenda.app"
+            android:targetClass="com.wakeagenda.app.voice.VoiceCommandActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="new_event"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_event"
+        android:shortcutShortLabel="@string/shortcut_event_short"
+        android:shortcutLongLabel="@string/shortcut_event_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="wakeagenda://widget/new_event"
+            android:targetPackage="com.wakeagenda.app"
+            android:targetClass="com.wakeagenda.app.MainActivity">
+            <extra
+                android:name="widget_target"
+                android:value="new_event" />
+        </intent>
+    </shortcut>
+</shortcuts>

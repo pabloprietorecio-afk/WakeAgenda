@@ -21,4 +21,8 @@
     <string name="widget_preview_venus">金星</string>
     <string name="widget_preview_mars">火星</string>
     <string name="widget_more">もっと</string>
+    <string name="shortcut_voice_short">話しかけて</string>
+    <string name="shortcut_voice_long">音声で話しかける</string>
+    <string name="shortcut_event_short">新しい予定</string>
+    <string name="shortcut_event_long">新しい予定を作成</string>
 </resources>

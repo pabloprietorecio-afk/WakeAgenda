@@ -65,6 +65,10 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Atajos al mantener pulsado el icono: «Háblame» (el micrófono de los widgets) y «Nuevo evento». -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
 
         <!-- Pantalla de error de las versiones de prueba (ver CrashReporter); en su propio proceso. -->

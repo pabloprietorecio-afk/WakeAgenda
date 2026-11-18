@@ -21,4 +21,8 @@
     <string name="widget_preview_venus">Venere</string>
     <string name="widget_preview_mars">Marte</string>
     <string name="widget_more">Altro</string>
+    <string name="shortcut_voice_short">Parlami</string>
+    <string name="shortcut_voice_long">Parlami (voce)</string>
+    <string name="shortcut_event_short">Nuovo evento</string>
+    <string name="shortcut_event_long">Nuovo evento</string>
 </resources>
