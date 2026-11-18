@@ -119,4 +119,25 @@ class VoiceEventParserTest {
         assertEquals("Reunión con 3 clientes", e.title)
         assertEquals("Calle Alcalá 45", e.location)
     }
+
+    @Test fun `dia del mes con o sin dia de la semana`() {
+        // Hoy es miércoles 18/11/2026: «el jueves día 26» es el 26, no mañana.
+        val a = es("apunta cita con el veterinario el jueves día veintiséis a las cinco de la tarde")!!
+        assertEquals("Cita con el veterinario", a.title)
+        assertEquals(dt(11, 26, 17, 0), a.range.start)
+        val b = es("apunta cita con el veterinario el día 26 a las 17")!!
+        assertEquals("Cita con el veterinario", b.title)
+        assertEquals(dt(11, 26, 17, 0), b.range.start)
+        assertEquals(dt(11, 26, 17, 0), es("cita con el veterinario el 26 a las 17")!!.range.start)
+        assertEquals(dt(11, 26, 17, 0), es("cita con el veterinario el jueves 26 a las 17")!!.range.start)
+        // Día ya pasado este mes: el del mes que viene.
+        assertEquals(LocalDateTime.of(2026, 12, 3, 10, 0), es("apunta dentista el día 3 a las 10")!!.range.start)
+        // Si no cuadra el día de la semana, manda el número.
+        assertEquals(dt(11, 26, 10, 0), es("apunta dentista el lunes 26 a las 10")!!.range.start)
+        // El día de la semana elige el mes si cuadra en los próximos: sábado 26 → diciembre.
+        assertEquals(LocalDateTime.of(2026, 12, 26, 10, 0), es("apunta comida el sábado 26 a las 10")!!.range.start)
+        // Fechas completas y cantidades siguen igual.
+        assertEquals(LocalDateTime.of(2026, 12, 3, 10, 0), es("apunta dentista el 3 de diciembre a las 10")!!.range.start)
+        assertEquals("Reunión con 3 clientes", es("apunta el viernes a las 10 reunión con 3 clientes")!!.title)
+    }
 }

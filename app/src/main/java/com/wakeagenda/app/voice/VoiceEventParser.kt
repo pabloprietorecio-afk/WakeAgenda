@@ -189,6 +189,14 @@ object VoiceEventParser {
     )
     /** «el 3/12», «3-12-2027» (día/mes, como se usa en Europa). */
     private val numericDate = Regex("""(?<![\d/])(?:(?:el|le|il|am|on)\s+)?(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2,4}))?(?![\d/])""")
+    /**
+     * El día del mes suelto: «el día 26», «día 26», «el 26», «the 26th», «le 26», «il 26», «am 26.». Si va pegado a un día
+     * de la semana («el jueves día 26»), se toman juntos.
+     */
+    private val dayOfMonth = Regex(
+        """(?<![\p{L}\d])(?:(el|le|il|am|on\s+the|the)\s+)?(?:(dia|day|jour|giorno|tag)\s+)?(\d{1,2})(st|nd|rd|th|er|\.|º|°)?""" +
+            """(?![\d/:]|\.\d|\s*(?:h\b|horas?|hrs?|minutos?|mins?\b|am\b|pm\b|uhr|heures?|ore\b|hours?|minutes?|%|€|euros?|personas?|people|personnes|persone))(?![\p{L}])""",
+    )
     private val japaneseDate = Regex("""(?:(\d{4})年)?(\d{1,2})月(\d{1,2})日""")
 
     internal fun findDate(norm: String, today: LocalDate, language: AppLanguage): FoundDate? {
@@ -251,6 +259,46 @@ object VoiceEventParser {
         }
         japaneseDate.findAll(norm).forEach { m ->
             dated(m.groupValues[3].toInt(), m.groupValues[2].toInt(), m.groupValues[1].toIntOrNull(), m.range.first, m.range.last + 1)
+        }
+
+        // Día del mes suelto, siempre que no forme parte de una fecha ya leída («el 3 de diciembre», «3/12»).
+        val dates = found.toList()
+        dayOfMonth.findAll(norm).forEach { m ->
+            val (article, dayWord, num, suffix) = m.destructured
+            val n = num.toInt()
+            if (n !in 1..31) return@forEach
+            if (dates.any { it.start < m.range.last + 1 && m.range.first < it.end }) return@forEach
+            val weekday = found.lastOrNull { f ->
+                f.kind == DateKind.EXPLICIT && f.end <= m.range.first &&
+                    norm.substring(f.end, m.range.first).trim().let { it.isEmpty() || it == "," } &&
+                    weekdayRegex.matches(norm.substring(f.start, f.end))
+            }
+            // Hace falta algo que diga que es un día: «día», un artículo, un ordinal («26th») o ir tras el día de la
+            // semana («jueves 26»). «3 clientes» no lo es.
+            val marked = dayWord.isNotEmpty() || article.isNotEmpty() || (suffix.isNotEmpty() && suffix != ".")
+            if (!marked && weekday == null) return@forEach
+            var month = today.withDayOfMonth(1)
+            var exact: LocalDate? = null
+            var plain: LocalDate? = null
+            var seen = 0
+            repeat(14) {
+                val candidate = runCatching { month.withDayOfMonth(n) }.getOrNull()
+                if (candidate != null && !candidate.isBefore(today)) {
+                    if (plain == null) plain = candidate
+                    // «el sábado 26» dicho en noviembre: el de diciembre. Más allá de unos meses ya no se busca.
+                    if (exact == null && seen < 3 && weekday != null && candidate.dayOfWeek == weekday.date.dayOfWeek) exact = candidate
+                    seen++
+                }
+                month = month.plusMonths(1)
+            }
+            // Si el día de la semana no cuadra con el número, manda el número: es lo más concreto.
+            val date = exact ?: plain ?: return@forEach
+            if (weekday != null) {
+                found.remove(weekday)
+                found += FoundDate(date, weekday.start, m.range.last + 1, DateKind.EXPLICIT)
+            } else {
+                found += FoundDate(date, m.range.first, m.range.last + 1, DateKind.EXPLICIT)
+            }
         }
 
         // Si hay varias, gana la más concreta (una fecha o un día de la semana antes que «mañana»), y entre iguales la primera.
