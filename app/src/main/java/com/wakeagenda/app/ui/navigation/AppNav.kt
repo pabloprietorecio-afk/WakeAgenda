@@ -52,7 +52,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.wakeagenda.app.ads.AdsViewModel
-import com.wakeagenda.app.ads.BANNER_SLOT_DP
 import com.wakeagenda.app.ads.BannerAd
 import com.wakeagenda.app.ui.premium.PremiumScreen
 import androidx.compose.runtime.mutableStateOf
@@ -139,7 +138,7 @@ fun AppNav() {
         }
     }
     val bannerVisible = adsEnabled && bannerCreated && bannerLoaded && onBannerRoute && showBar
-    val bannerSlot = if (bannerVisible) BANNER_SLOT_DP.dp else 0.dp
+    val bannerSlot = if (bannerVisible) com.wakeagenda.app.ads.bannerSlotDp(androidx.compose.ui.platform.LocalContext.current).dp else 0.dp
 
     fun goTab(target: String) {
         nav.navigate(target) {

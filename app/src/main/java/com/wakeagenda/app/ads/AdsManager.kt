@@ -54,6 +54,12 @@ class AdsManager @Inject constructor(
 
     private var interstitial: InterstitialAd? = null
     private var loadingInterstitial = false
+    private val retryHandler = Handler(Looper.getMainLooper())
+    private var interstitialFailures = 0
+    private var appOpenFailures = 0
+
+    /** Espera antes de reintentar tras [failures] fallos seguidos: 30 s, 1 min, 2 min… hasta 10 min. */
+    private fun backoff(failures: Int): Long = (30_000L shl (failures - 1).coerceIn(0, 5)).coerceAtMost(10 * 60_000L)
     private var lastFullScreenAt = 0L
 
     init {
@@ -140,6 +146,7 @@ class AdsManager @Inject constructor(
             object : AppOpenAd.AppOpenAdLoadCallback() {
                 override fun onAdLoaded(ad: AppOpenAd) {
                     loadingAppOpen = false
+                    appOpenFailures = 0
                     appOpenAd = ad
                     appOpenLoadedAt = System.currentTimeMillis()
                     tryShowAppOpen()
@@ -148,6 +155,9 @@ class AdsManager @Inject constructor(
                 override fun onAdFailedToLoad(error: LoadAdError) {
                     loadingAppOpen = false
                     appOpenAd = null
+                    // Sin anuncio (sin conexión, sin demanda…): se vuelve a intentar más tarde para la próxima apertura.
+                    appOpenFailures++
+                    retryHandler.postDelayed({ preloadAppOpen() }, backoff(appOpenFailures))
                 }
             },
         )
@@ -223,12 +233,16 @@ class AdsManager @Inject constructor(
             object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(ad: InterstitialAd) {
                     loadingInterstitial = false
+                    interstitialFailures = 0
                     interstitial = ad
                 }
 
                 override fun onAdFailedToLoad(error: LoadAdError) {
                     loadingInterstitial = false
                     interstitial = null
+                    // Se reintenta solo, para tenerlo listo en el próximo guardado o pausa del Trivial.
+                    interstitialFailures++
+                    retryHandler.postDelayed({ preloadInterstitial() }, backoff(interstitialFailures))
                 }
             },
         )

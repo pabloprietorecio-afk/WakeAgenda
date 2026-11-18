@@ -41,8 +41,21 @@ import com.google.android.gms.ads.nativead.MediaView
 import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdView
 
+/** Margen alrededor del banner (enlace «Quitar anuncios» incluido). */
+private const val BANNER_MARGIN_DP = 34
+
+/**
+ * Banner adaptativo anclado: ocupa todo el ancho de la pantalla con el alto que Google elige para ese móvil (suele
+ * rendir más que el 320×50 fijo). Mismo tamaño en toda la app.
+ */
+fun bannerAdSize(context: Context): AdSize {
+    val metrics = context.resources.displayMetrics
+    val widthDp = (metrics.widthPixels / metrics.density).toInt()
+    return AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, widthDp)
+}
+
 /** Alto que ocupa el banner con sus márgenes. Se reserva solo cuando el anuncio ya se ha cargado. */
-const val BANNER_SLOT_DP = 84
+fun bannerSlotDp(context: Context): Int = bannerAdSize(context).height + BANNER_MARGIN_DP
 
 /**
  * Banner fijo de 320x50. Se crea una sola vez y se mantiene; [visible] solo lo muestra u oculta
@@ -57,27 +70,50 @@ fun BannerAd(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val adView = remember {
-        AdView(context).apply {
-            setAdSize(AdSize.BANNER)
-            adUnitId = AdIds.banner
-            adListener = object : AdListener() {
-                override fun onAdLoaded() = onLoadedChange(true)
-                override fun onAdFailedToLoad(error: LoadAdError) = onLoadedChange(false)
-            }
-            loadAd(AdRequest.Builder().build())
-        }
-    }
-    DisposableEffect(adView) { onDispose { adView.destroy() } }
-    DisposableEffect(adView, visible) {
-        if (visible) adView.resume() else adView.pause()
-        onDispose { }
-    }
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        AndroidView(
-            factory = { adView },
-            update = { it.visibility = if (visible) View.VISIBLE else View.GONE },
-        )
+        // El banner adaptativo se pide con el ancho real del hueco: si fuera más ancho que su sitio no se vería entero
+        // (y AdMob lo cuenta como anuncio mal colocado).
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            val widthDp = maxWidth.value.toInt()
+            val retry = remember { android.os.Handler(android.os.Looper.getMainLooper()) }
+            val adView = remember(widthDp) {
+                AdView(context).apply {
+                    setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, widthDp))
+                    adUnitId = AdIds.banner
+                    var failures = 0
+                    adListener = object : AdListener() {
+                        override fun onAdLoaded() {
+                            failures = 0
+                            onLoadedChange(true)
+                        }
+
+                        override fun onAdFailedToLoad(error: LoadAdError) {
+                            onLoadedChange(false)
+                            // Un banner que falla no vuelve a pedir anuncio por sí solo: se reintenta con esperas
+                            // crecientes (30 s, 1 min, 2 min… hasta 5 min) para no dejar el hueco vacío toda la sesión.
+                            val wait = (30_000L shl failures.coerceAtMost(4)).coerceAtMost(5 * 60_000L)
+                            failures++
+                            retry.postDelayed({ loadAd(AdRequest.Builder().build()) }, wait)
+                        }
+                    }
+                    loadAd(AdRequest.Builder().build())
+                }
+            }
+            DisposableEffect(adView) {
+                onDispose {
+                    retry.removeCallbacksAndMessages(null)
+                    adView.destroy()
+                }
+            }
+            DisposableEffect(adView, visible) {
+                if (visible) adView.resume() else adView.pause()
+                onDispose { }
+            }
+            AndroidView(
+                factory = { adView },
+                update = { it.visibility = if (visible) View.VISIBLE else View.GONE },
+            )
+        }
         if (visible && showRemoveLink) RemoveAdsLink(onRemoveAds)
     }
 }
