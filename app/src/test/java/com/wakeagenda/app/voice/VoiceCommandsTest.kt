@@ -77,6 +77,16 @@ class VoiceCommandsTest {
         assertEquals(VoiceCommand.OpenMapsApp(MapsApp.WAZE), es("abre la aplicación Waze"))
         assertEquals(VoiceCommand.OpenMapsApp(MapsApp.GOOGLE_MAPS), es("abre la aplicación Google Maps"))
         assertEquals(VoiceCommand.OpenMapsApp(MapsApp.GOOGLE_MAPS), es("abre Google Maps"))
+        assertEquals(VoiceCommand.Navigate("la Plaza Mayor"), es("ir a la Plaza Mayor"))
+        assertEquals(VoiceCommand.Navigate("la calle Alcalá 45"), es("navegar a la calle Alcalá 45"))
+        assertEquals(VoiceCommand.Navigate("Toledo"), es("vamos a Toledo"))
+        // Con hora es un aviso, no una ruta.
+        assertNull(es("ir al médico a las 5"))
+    }
+
+    @Test fun `programacion de la tele a Google`() {
+        assertEquals(VoiceCommand.WebSearch("qué pelis echan hoy en la tele"), es("¿qué pelis echan hoy en la tele?"))
+        assertEquals(VoiceCommand.WebSearch("cuándo echan el programa Horizonte"), es("¿cuándo echan el programa Horizonte?"))
     }
 
     @Test fun `avisos y eventos no son ordenes`() {
@@ -101,7 +111,7 @@ class VoiceCommandsTest {
                             VoiceEventParser.parse(p, now, lang) != null
                         VoiceCategory.MEDIA -> cmd is VoiceCommand.PlayRadio || cmd == VoiceCommand.StopRadio ||
                             cmd is VoiceCommand.WatchTv || cmd == VoiceCommand.News || cmd == VoiceCommand.Weather ||
-                            cmd == VoiceCommand.Trivia
+                            cmd == VoiceCommand.Trivia || cmd is VoiceCommand.WebSearch
                         VoiceCategory.MAPS -> cmd is VoiceCommand.SearchPlaces || cmd is VoiceCommand.Navigate ||
                             cmd == VoiceCommand.NavigateNextEvent || cmd is VoiceCommand.OpenMapsApp
                     }

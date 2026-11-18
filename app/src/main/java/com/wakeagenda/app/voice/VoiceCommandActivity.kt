@@ -45,6 +45,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.ui.text.withStyle
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material.icons.rounded.Lightbulb
@@ -363,7 +364,9 @@ class VoiceCommandActivity : ComponentActivity() {
                 stage = Stage.EventDraft(it)
                 return
             }
-            stage = Stage.NotUnderstood(spoken)
+            // Una pregunta que la app no sabe contestar va directa a Google; lo demás, «No te he entendido».
+            if (looksLikeQuestion(spoken)) searchGoogle(spoken.trim().trim('¿', '¡', '?', '!', ' '))
+            else stage = Stage.NotUnderstood(spoken)
             return
         }
         val id = timers.startAt(reminder.at.toInstant().toEpochMilli(), reminder.label)
@@ -400,6 +403,7 @@ class VoiceCommandActivity : ComponentActivity() {
             is VoiceCommand.SearchPlaces -> searchPlaces(command.query)
             is VoiceCommand.Navigate -> navigateTo(com.wakeagenda.app.ui.components.NavDestination(command.destination, null, null))
             VoiceCommand.NavigateNextEvent -> navigateToNextEvent()
+            is VoiceCommand.WebSearch -> searchGoogle(command.query)
             is VoiceCommand.OpenMapsApp -> {
                 val pkg = if (command.app == MapsApp.WAZE) com.wakeagenda.app.ui.components.NavigationApps.WAZE
                 else com.wakeagenda.app.ui.components.NavigationApps.GOOGLE_MAPS
@@ -559,6 +563,36 @@ class VoiceCommandActivity : ComponentActivity() {
             }
         }
         finish()
+    }
+
+    /** Lo que la app no sabe responder, a Google: su app si está; si no, el navegador. */
+    private fun searchGoogle(query: String) {
+        val attempts = listOf(
+            Intent(Intent.ACTION_WEB_SEARCH).putExtra(android.app.SearchManager.QUERY, query),
+            Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=" + Uri.encode(query))),
+        )
+        for (intent in attempts) {
+            try {
+                startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                finish()
+                return
+            } catch (e: ActivityNotFoundException) {
+                // Siguiente opción.
+            }
+        }
+        finish()
+    }
+
+    /** «¿Cuándo…?», «¿qué…?», «who…», «wie…»: una pregunta que la app no entiende se busca directamente en Google. */
+    private fun looksLikeQuestion(text: String): Boolean {
+        val t = VoiceReminderParser.normalize(text.trim())
+        return t.startsWith("¿") || t.endsWith("?") || Regex(
+            """^(?:que|cual|cuales|quien|quienes|cuando|donde|como|cuanto|cuanta|cuantos|cuantas|por\s+que|""" +
+                """what|when|where|who|how|why|which|is|are|does|do|can|""" +
+                """qu'est|quand|ou|qui|comment|combien|pourquoi|quel|quelle|""" +
+                """was|wann|wo|wer|wie|warum|welche|""" +
+                """cosa|quando|dove|chi|come|quanto|perche|quale)(?![\p{L}])""",
+        ).containsMatchIn(t) || Regex("""(?:か|の)？?$""").containsMatchIn(t)
     }
 
     private fun navigateTo(destination: com.wakeagenda.app.ui.components.NavDestination) {
@@ -938,6 +972,26 @@ class VoiceCommandActivity : ComponentActivity() {
                 BubbleButton(tr("Ver frases", "See phrases", "Voir les phrases", "Sätze ansehen", "Vedi frasi", "例を見る"), filled = false, modifier = Modifier.weight(1f)) { stage = Stage.Help }
                 BubbleButton(tr("Repetir", "Try again", "Réessayer", "Nochmal", "Riprova", "もう一度"), filled = true, modifier = Modifier.weight(1f)) { listen() }
             }
+            // Lo dicho, buscado en Google (por si era una pregunta o algo que la app no hace).
+            if (heard.isNotBlank()) {
+                Spacer(Modifier.height(10.dp))
+                Surface(
+                    onClick = { searchGoogle(heard) },
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    modifier = Modifier.fillMaxWidth().height(50.dp),
+                ) {
+                    Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Search, contentDescription = null, tint = com.wakeagenda.app.ui.theme.Blue, modifier = Modifier.size(22.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            tr("Buscar en Google", "Search on Google", "Rechercher sur Google", "Bei Google suchen", "Cerca su Google", "Google で検索"),
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
+            }
         }
     }
 
@@ -1100,7 +1154,27 @@ class VoiceCommandActivity : ComponentActivity() {
                     }
                 }
             }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(10.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    rich(
+                        tr(
+                            "Lo que yo no sepa hacer, **lo busco en Google**",
+                            "Anything I can’t do, **I’ll search on Google**",
+                            "Ce que je ne sais pas faire, **je le cherche sur Google**",
+                            "Was ich nicht kann, **suche ich bei Google**",
+                            "Quello che non so fare, **lo cerco su Google**",
+                            "わからないことは**Google で検索**します",
+                        ),
+                        MaterialTheme.colorScheme.onSurface,
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                 BubbleButton(tr("Cerrar", "Close", "Fermer", "Schließen", "Chiudi", "閉じる"), filled = false, modifier = Modifier.weight(1f)) { finish() }
                 BubbleButton(tr("Hablar", "Speak", "Parler", "Sprechen", "Parla", "話す"), filled = true, modifier = Modifier.weight(1f)) { listen() }

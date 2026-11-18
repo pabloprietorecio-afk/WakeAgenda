@@ -47,6 +47,9 @@ sealed interface VoiceCommand {
     /** Ruta hasta el lugar de la próxima cita con dirección. */
     data object NavigateNextEvent : VoiceCommand
     data class OpenMapsApp(val app: MapsApp) : VoiceCommand
+
+    /** Lo que la app no puede responder por sí misma («¿qué pelis echan hoy en la tele?»): se busca en Google. */
+    data class WebSearch(val query: String) : VoiceCommand
 }
 
 /**
@@ -73,6 +76,8 @@ object VoiceCommands {
         placeSearch(spoken, raw, language)?.let { return it }
         alarmChange(spoken, now, language)?.let { return it }
         setAlarm(spoken, now, language)?.let { return it }
+        // Programación de la tele («¿qué pelis echan hoy?», «¿cuándo echan Horizonte?»): la app no tiene la guía, Google sí.
+        if (tvGuide.containsMatchIn(raw)) return VoiceCommand.WebSearch(cleanQuestion(spoken))
         if (news.containsMatchIn(raw)) return VoiceCommand.News
         if (weather.containsMatchIn(raw)) return VoiceCommand.Weather
         if (trivia.containsMatchIn(raw)) return VoiceCommand.Trivia
@@ -106,9 +111,25 @@ object VoiceCommands {
             """come\s+(?:arrivo|si\s+arriva|vado)|portami|naviga|indicazioni)""" +
             """(?:\s+(?:hasta|a|al|a\s+la|para\s+ir\s+a|to|towards|a|au|a\s+la|vers|jusqu'a|zu|zum|zur|nach|in|a|al|alla|allo|fino\s+a|verso|per))?\s+""",
     )
+    /** «Ir a la Plaza Mayor», «go to…», «aller à…»: solo al principio de la frase y sin hora (si no, es un aviso). */
+    private val goTo = Regex(
+        """^\s*(?:(?:quiero|vamos|vamonos|me\s+quiero)\s+)?(?:ir|vamos|ve|vete)\s+(?:hasta\s+|para\s+)?(?:a|al)\s+|""" +
+            """^\s*(?:let's\s+|i\s+want\s+to\s+)?(?:go|drive|head)\s+to\s+|""" +
+            """^\s*(?:aller|allons|va|je\s+veux\s+aller)\s+(?:a|au|aux|jusqu'a)\s+|""" +
+            """^\s*(?:fahre?|geh(?:e)?|ich\s+will)\s+(?:nach|zu|zum|zur|in)\s+|""" +
+            """^\s*(?:vai|andare|andiamo|voglio\s+andare)\s+(?:a|al|alla|allo|in)\s+""",
+    )
     private val japaneseRoute = Regex("""(.+?)(?:への行き方|まで(?:の)?(?:道|ルート|案内|ナビ))""")
 
     private fun navigation(original: String, raw: String): VoiceCommand? {
+        goTo.find(raw)?.let { m ->
+            if (nextEvent.containsMatchIn(raw)) return VoiceCommand.NavigateNextEvent
+            // «Ir al médico a las 5» es un aviso, no una ruta.
+            if (VoiceReminderParser.findClock(raw) == null) {
+                val dest = cleanTail(original.substring(m.range.last + 1))
+                if (dest.isNotBlank()) return VoiceCommand.Navigate(dest)
+            }
+        }
         val intro = navigateIntro.find(raw)
         if (intro != null) {
             if (nextEvent.containsMatchIn(raw)) return VoiceCommand.NavigateNextEvent
@@ -290,6 +311,21 @@ object VoiceCommands {
         """(?:^|\s)(?:para|parar|apaga|apagar|quita|deten|detener|calla|stop|turn\s+off|switch\s+off|pause|arrete|arreter|coupe|eteins|stopp(?:e)?|halt|mach|schalte|ferma|spegni|basta)\s+(?:la\s+|el\s+|the\s+|le\s+|la\s+|die\s+|das\s+|il\s+|la\s+)?(?:radio|musica|emisora|music|musique|musik|radiosender)(?:\s+(?:aus|ab))?(?![\p{L}])|""" +
             """ラジオ(?:を)?(?:止めて|消して|オフ)""",
     )
+
+    /** Preguntas sobre la programación de la tele, que la app no tiene. */
+    private val tvGuide = Regex(
+        """(?:que|cuales|cual)\s+(?:pelis|peliculas|programas|series|partidos?|documentales|cosas)\s+(?:echan|ponen|dan|hay|emiten|televisan)|""" +
+            """(?:cuando|a\s+que\s+hora|en\s+que\s+(?:canal|cadena))\s+(?:echan|ponen|dan|emiten|es|empieza|sale|televisan|retransmiten)|""" +
+            """que\s+(?:echan|ponen|dan|hay)\s+(?:hoy\s+|esta\s+noche\s+|ahora\s+)?(?:en\s+(?:la\s+)?(?:tele|television|tv))|programacion\s+(?:de\s+(?:la\s+)?)?(?:tele|television|tv|hoy)|cartelera|""" +
+            """what(?:'s|\s+is)\s+on\s+(?:tv|television|tonight)|what\s+(?:movies|films|shows|programs)\s+are\s+on|when\s+is\s+.+\s+on(?:\s+tv)?\b|tv\s+(?:guide|listings|schedule)|""" +
+            """qu'est-ce\s+qu'il\s+y\s+a\s+(?:a\s+la\s+)?tele|programme\s+(?:tele|tv)|quand\s+passe|quels\s+films|""" +
+            """was\s+lauft\s+(?:heute\s+)?(?:im\s+)?(?:fernsehen|tv)|wann\s+lauft|fernsehprogramm|""" +
+            """cosa\s+(?:c'e|danno|fanno)\s+(?:stasera\s+)?(?:in\s+)?(?:tv|televisione)|quando\s+(?:danno|va\s+in\s+onda)|programmazione\s+tv|guida\s+tv|""" +
+            """テレビ番組|番組表|何時から""",
+    )
+
+    /** La pregunta tal cual, sin los signos de apertura ni el punto final. */
+    private fun cleanQuestion(text: String): String = text.trim().trim('¿', '¡', '?', '!', '.', ' ')
 
     private val news = Regex(
         """(?<![\p{L}])(?:noticias|titulares|news|headlines|actualites|infos|informations|nachrichten|schlagzeilen|notizie|notiziario|telegiornale)(?![\p{L}])|ニュース""",
