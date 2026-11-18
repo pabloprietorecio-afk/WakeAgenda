@@ -148,6 +148,7 @@ class WidgetPopupActivity : ComponentActivity() {
                 home.stopReading()
             },
             onDismiss = { finish() },
+            initialChannel = intent?.getStringExtra(WidgetLinks.EXTRA_TV_CHANNEL),
         )
     }
 

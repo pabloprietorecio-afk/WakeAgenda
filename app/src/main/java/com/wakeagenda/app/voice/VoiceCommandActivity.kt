@@ -45,6 +45,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.ui.text.withStyle
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.WorkspacePremium
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.Radio
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Alarm
 import kotlinx.coroutines.launch
@@ -88,6 +96,7 @@ import com.wakeagenda.app.ui.theme.isDark
 import com.wakeagenda.app.widget.WakeWidgets
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -117,6 +126,13 @@ class VoiceCommandActivity : ComponentActivity() {
     @Inject lateinit var deleteEvent: com.wakeagenda.app.domain.usecase.DeleteEventUseCase
     @Inject lateinit var calendarSource: com.wakeagenda.app.calendar.DeviceCalendarSource
     @Inject lateinit var calendarWriter: com.wakeagenda.app.calendar.DeviceCalendarWriter
+    @Inject lateinit var alarmRepository: com.wakeagenda.app.domain.repository.AlarmRepository
+    @Inject lateinit var saveAlarm: com.wakeagenda.app.domain.usecase.SaveAlarmUseCase
+    @Inject lateinit var deleteAlarm: com.wakeagenda.app.domain.usecase.DeleteAlarmUseCase
+    @Inject lateinit var setAlarmEnabled: com.wakeagenda.app.domain.usecase.SetAlarmEnabledUseCase
+    @Inject lateinit var eventRepository: com.wakeagenda.app.domain.repository.EventRepository
+    @Inject lateinit var radioPlayer: com.wakeagenda.app.morning.RadioPlayer
+    @Inject lateinit var premium: com.wakeagenda.app.ads.PremiumManager
 
     /** Abierto desde la Agenda: lo que se diga se toma como evento (salvo un aviso claro, «avísame en 5 minutos»). */
     private val preferEvent: Boolean get() = intent?.getBooleanExtra(EXTRA_EVENT, false) == true
@@ -134,7 +150,17 @@ class VoiceCommandActivity : ComponentActivity() {
         data class EventDraft(val event: VoiceEvent) : Stage
         /** Evento ya guardado en la agenda. */
         data class EventSaved(val id: Long, val event: VoiceEvent) : Stage
+        /** Alarma de verdad guardada («despiértame mañana a las 7»). */
+        data class AlarmSaved(val alarm: com.wakeagenda.app.domain.model.Alarm) : Stage
+        /** Alarmas borradas, desactivadas o activadas; [before] es como estaban (para «Deshacer»). */
+        data class AlarmsChanged(val op: AlarmOp, val before: List<com.wakeagenda.app.domain.model.Alarm>) : Stage
+        /** Suena la emisora [station]. */
+        data class RadioOn(val station: String) : Stage
+        /** Aviso sencillo: hecho, información o función Premium. */
+        data class Message(val kind: MessageKind, val title: String, val text: String = "") : Stage
     }
+
+    private enum class MessageKind { DONE, INFO, PREMIUM }
 
     private var stage by mutableStateOf<Stage>(Stage.Listening)
     /** Ejemplo principal del bocadillo («avísame en 5 minutos») y otro que cambia en cada apertura. */
@@ -316,6 +342,11 @@ class VoiceCommandActivity : ComponentActivity() {
         }
         val now = ZonedDateTime.now()
         val language = LanguageManager.currentOrDefault()
+        // Alarmas, radio, TV, noticias, tiempo, Trivial y mapas.
+        VoiceCommands.parse(spoken, now, language, radioCatalog().map { it.name })?.let {
+            execute(it)
+            return
+        }
         // Desde la Agenda todo es evento, salvo una cuenta atrás («avísame en 15 minutos»).
         val asEvent = VoiceEventParser.wantsEvent(spoken, now, language) ||
             (preferEvent && !VoiceReminderParser.isCountdown(spoken, language))
@@ -338,6 +369,220 @@ class VoiceCommandActivity : ComponentActivity() {
         val id = timers.startAt(reminder.at.toInstant().toEpochMilli(), reminder.label)
         WakeWidgets.refreshAll(this)
         stage = Stage.Done(id, reminder)
+    }
+
+    // ---------- Órdenes: alarmas, radio, TV, noticias, tiempo y mapas ----------
+
+    /** Emisoras que se pueden pedir por su nombre: favoritas, las del país de casa y el resto del catálogo. */
+    private fun radioCatalog(): List<com.wakeagenda.app.morning.RadioStation> =
+        (radioPlayer.favoriteStations() +
+            com.wakeagenda.app.morning.RadioStations.forCountry(userPrefs.homePlace.value?.countryCode).orEmpty() +
+            com.wakeagenda.app.morning.RadioStations.everywhere()).distinctBy { it.name }
+
+    private fun execute(command: VoiceCommand) {
+        when (command) {
+            is VoiceCommand.SetAlarm -> createAlarm(command)
+            is VoiceCommand.ChangeAlarm -> changeAlarms(command)
+            is VoiceCommand.PlayRadio -> playRadio(command.station)
+            VoiceCommand.StopRadio -> {
+                radioPlayer.stop()
+                stage = Stage.Message(MessageKind.DONE, tr("Radio apagada", "Radio off", "Radio arrêtée", "Radio aus", "Radio spenta", "ラジオを止めました"))
+            }
+            is VoiceCommand.WatchTv -> openPopup(com.wakeagenda.app.widget.WidgetLinks.TV) {
+                command.channel?.let { ch -> putExtra(com.wakeagenda.app.widget.WidgetLinks.EXTRA_TV_CHANNEL, ch) }
+            }
+            VoiceCommand.News -> openPopup(com.wakeagenda.app.widget.WidgetLinks.NEWS)
+            VoiceCommand.Weather -> openPopup(com.wakeagenda.app.widget.WidgetLinks.WEATHER)
+            VoiceCommand.Trivia -> {
+                startActivity(com.wakeagenda.app.widget.WidgetLinks.open(this, com.wakeagenda.app.widget.WidgetLinks.TRIVIA))
+                finish()
+            }
+            is VoiceCommand.SearchPlaces -> searchPlaces(command.query)
+            is VoiceCommand.Navigate -> navigateTo(com.wakeagenda.app.ui.components.NavDestination(command.destination, null, null))
+            VoiceCommand.NavigateNextEvent -> navigateToNextEvent()
+            is VoiceCommand.OpenMapsApp -> {
+                val pkg = if (command.app == MapsApp.WAZE) com.wakeagenda.app.ui.components.NavigationApps.WAZE
+                else com.wakeagenda.app.ui.components.NavigationApps.GOOGLE_MAPS
+                val installed = pkg in com.wakeagenda.app.ui.components.NavigationApps.installedPackages(this)
+                if (!installed && command.app == MapsApp.WAZE) {
+                    stage = Stage.Message(
+                        MessageKind.INFO,
+                        tr("Waze no está instalado", "Waze isn’t installed", "Waze n’est pas installé", "Waze ist nicht installiert", "Waze non è installato", "Waze がインストールされていません"),
+                        tr("Puedes instalarlo desde Google Play.", "You can install it from Google Play.", "Tu peux l’installer depuis Google Play.", "Du kannst es bei Google Play installieren.", "Puoi installarlo da Google Play.", "Google Play からインストールできます。"),
+                    )
+                } else {
+                    com.wakeagenda.app.ui.components.NavigationApps.openApp(this, pkg.takeIf { installed })
+                    finish()
+                }
+            }
+        }
+    }
+
+    /** Ventana de noticias, radio, TV o tiempo sobre lo que haya en pantalla (la misma que la de los widgets). */
+    private fun openPopup(target: String, extra: Intent.() -> Unit = {}) {
+        startActivity(com.wakeagenda.app.widget.WidgetLinks.popup(this, target).apply(extra))
+        finish()
+    }
+
+    private fun createAlarm(c: VoiceCommand.SetAlarm) {
+        val mode = when (c.repeat) {
+            AlarmRepeat.ONCE -> com.wakeagenda.app.domain.model.RepeatMode.ONCE
+            AlarmRepeat.DAILY -> com.wakeagenda.app.domain.model.RepeatMode.DAILY
+            AlarmRepeat.WEEKDAYS -> com.wakeagenda.app.domain.model.RepeatMode.WEEKDAYS
+            AlarmRepeat.WEEKENDS -> com.wakeagenda.app.domain.model.RepeatMode.WEEKENDS
+            AlarmRepeat.CUSTOM -> com.wakeagenda.app.domain.model.RepeatMode.CUSTOM
+        }
+        val alarm = com.wakeagenda.app.domain.model.Alarm(
+            hour = c.hour,
+            minute = c.minute,
+            label = c.label,
+            repeatMode = mode,
+            customDaysMask = c.daysMask,
+            dateEpochDay = c.date?.toEpochDay(),
+        )
+        lifecycleScope.launch {
+            val id = saveAlarm(alarm)
+            WakeWidgets.refreshAll(this@VoiceCommandActivity)
+            stage = Stage.AlarmSaved(alarm.copy(id = id))
+        }
+    }
+
+    private fun undoAlarm(alarm: com.wakeagenda.app.domain.model.Alarm) {
+        lifecycleScope.launch {
+            deleteAlarm(alarm.id)
+            WakeWidgets.refreshAll(this@VoiceCommandActivity)
+            finish()
+        }
+    }
+
+    /** «Borra la alarma de las 7», «desactiva todas las alarmas». «A las 7» vale para las 7:00 y las 19:00. */
+    private fun changeAlarms(c: VoiceCommand.ChangeAlarm) {
+        lifecycleScope.launch {
+            val alarms = alarmRepository.observeAlarms().first()
+            if (!c.all && c.hour == null) {
+                stage = Stage.Message(
+                    MessageKind.INFO,
+                    tr("¿Qué alarma?", "Which alarm?", "Quelle alarme ?", "Welcher Wecker?", "Quale sveglia?", "どのアラーム？"),
+                    tr("Di también la hora, por ejemplo «borra la alarma de las 7».", "Say the time too, e.g. “delete the alarm at 7”.", "Dis aussi l’heure, par ex. «supprime l’alarme de 7h».", "Sag auch die Uhrzeit, z. B. „lösche den Wecker um 7 Uhr“.", "Di anche l’ora, ad es. «cancella la sveglia delle 7».", "時間も言ってね（例：「7時のアラームを消して」）。"),
+                )
+                return@launch
+            }
+            val targets = when {
+                c.all -> when (c.op) {
+                    AlarmOp.DISABLE -> alarms.filter { it.enabled }
+                    AlarmOp.ENABLE -> alarms.filter { !it.enabled }
+                    AlarmOp.DELETE -> alarms
+                }
+                else -> {
+                    val sameMinute = alarms.filter { it.minute == c.minute }
+                    sameMinute.filter { it.hour == c.hour }.ifEmpty {
+                        sameMinute.filter { it.hour == (c.hour!! + 12) % 24 }
+                    }
+                }
+            }
+            if (targets.isEmpty()) {
+                val time = if (c.hour != null) String.format(java.util.Locale.ROOT, "%02d:%02d", c.hour, c.minute ?: 0) else ""
+                stage = Stage.Message(
+                    MessageKind.INFO,
+                    if (c.all) tr("No hay alarmas que cambiar", "No alarms to change", "Aucune alarme à modifier", "Keine Wecker zu ändern", "Nessuna sveglia da cambiare", "変更するアラームはありません")
+                    else tr("No hay ninguna alarma a las $time", "There’s no alarm at $time", "Aucune alarme à $time", "Kein Wecker um $time", "Nessuna sveglia alle $time", "${time}のアラームはありません"),
+                )
+                return@launch
+            }
+            targets.forEach { a ->
+                when (c.op) {
+                    AlarmOp.DELETE -> deleteAlarm(a.id)
+                    AlarmOp.DISABLE -> setAlarmEnabled(a, false)
+                    AlarmOp.ENABLE -> setAlarmEnabled(a, true)
+                }
+            }
+            WakeWidgets.refreshAll(this@VoiceCommandActivity)
+            stage = Stage.AlarmsChanged(c.op, targets)
+        }
+    }
+
+    private fun undoAlarmChange(s: Stage.AlarmsChanged) {
+        lifecycleScope.launch {
+            s.before.forEach { a ->
+                if (s.op == AlarmOp.DELETE) saveAlarm(a) else setAlarmEnabled(a, a.enabled)
+            }
+            WakeWidgets.refreshAll(this@VoiceCommandActivity)
+            finish()
+        }
+    }
+
+    /** «Pon la Cadena SER» o, sin emisora, la última que sonó (o la primera favorita). */
+    private fun playRadio(name: String?) {
+        val catalog = radioCatalog()
+        val station = name?.let { n -> catalog.firstOrNull { it.name == n } }
+            ?: radioPlayer.lastStation()
+            ?: radioPlayer.favoriteStations().firstOrNull()
+        if (station == null) {
+            openPopup(com.wakeagenda.app.widget.WidgetLinks.RADIO)
+            return
+        }
+        if (!com.wakeagenda.app.morning.RadioLibrary.isAllowed(station, premium.isPremium.value)) {
+            stage = Stage.Message(
+                MessageKind.PREMIUM,
+                station.name,
+                tr(
+                    "Las emisoras internacionales son una función Premium.",
+                    "International stations are a Premium feature.",
+                    "Les stations internationales sont une fonction Premium.",
+                    "Internationale Sender sind eine Premium-Funktion.",
+                    "Le stazioni internazionali sono una funzione Premium.",
+                    "海外のラジオ局は Premium の機能です。",
+                ),
+            )
+            return
+        }
+        radioPlayer.play(station)
+        stage = Stage.RadioOn(station.name)
+    }
+
+    /** Busca sitios cerca en Google Maps (o en la app de mapas que haya; sin ninguna, en la web). */
+    private fun searchPlaces(query: String) {
+        val nav = com.wakeagenda.app.ui.components.NavigationApps
+        val geo = Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(query))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val attempts = listOf(
+            Intent(geo).setPackage(nav.GOOGLE_MAPS),
+            geo,
+            Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps/search/?api=1&query=" + Uri.encode(query))),
+        )
+        for (intent in attempts) {
+            try {
+                startActivity(intent)
+                finish()
+                return
+            } catch (e: ActivityNotFoundException) {
+                // Siguiente opción.
+            }
+        }
+        finish()
+    }
+
+    private fun navigateTo(destination: com.wakeagenda.app.ui.components.NavDestination) {
+        val nav = com.wakeagenda.app.ui.components.NavigationApps
+        nav.open(this, nav.installedPackages(this).firstOrNull(), destination)
+        finish()
+    }
+
+    /** «¿Cómo llego a mi próxima cita?»: la próxima cita que tenga dirección. */
+    private fun navigateToNextEvent() {
+        lifecycleScope.launch {
+            val next = eventRepository.getUpcoming(System.currentTimeMillis())
+                .filter { it.location.isNotBlank() }
+                .minByOrNull { it.startMillis }
+            if (next == null) {
+                stage = Stage.Message(
+                    MessageKind.INFO,
+                    tr("No hay próximas citas con dirección", "No upcoming appointments with an address", "Aucun rendez-vous à venir avec une adresse", "Keine anstehenden Termine mit Adresse", "Nessun appuntamento in arrivo con indirizzo", "住所のある予定はありません"),
+                    tr("Añade la dirección al evento en la Agenda.", "Add the address to the event in the Calendar.", "Ajoute l’adresse à l’événement dans l’agenda.", "Füge dem Termin im Kalender eine Adresse hinzu.", "Aggiungi l’indirizzo all’evento in agenda.", "予定に住所を追加してください。"),
+                )
+                return@launch
+            }
+            navigateTo(com.wakeagenda.app.ui.components.NavDestination(next.location, next.latitude, next.longitude))
+        }
     }
 
     // ---------- Eventos ----------
@@ -461,6 +706,10 @@ class VoiceCommandActivity : ComponentActivity() {
                         Stage.Help -> HelpBubble()
                         is Stage.EventDraft -> EventDraftBubble(s.event)
                         is Stage.EventSaved -> EventSavedBubble(s)
+                        is Stage.AlarmSaved -> AlarmSavedBubble(s.alarm)
+                        is Stage.AlarmsChanged -> AlarmsChangedBubble(s)
+                        is Stage.RadioOn -> RadioOnBubble(s.station)
+                        is Stage.Message -> MessageBubble(s)
                         Stage.NoRecognizer -> InfoBubble(
                             tr(
                                 "Este móvil no tiene reconocimiento de voz.",
@@ -580,13 +829,39 @@ class VoiceCommandActivity : ComponentActivity() {
                             color = accent,
                             textAlign = TextAlign.Center,
                         )
-                        Spacer(Modifier.height(10.dp))
-                        Text(
-                            tr("¿Dudas? Di «¿qué puedo pedir?»", "Not sure? Say «what can I say?»", "Un doute ? Dis «que puis-je dire ?»", "Unsicher? Sag «was kann ich sagen?»", "Dubbi? Di «cosa posso dire?»", "迷ったら「何が言える？」と言ってね"),
-                            style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                        )
+                        Spacer(Modifier.height(14.dp))
+                        // «¿Qué puedo pedir?» bien a la vista; tocarlo abre la lista sin tener que decirlo.
+                        Surface(
+                            onClick = {
+                                stopSpeech()
+                                stage = Stage.Help
+                            },
+                            shape = RoundedCornerShape(50),
+                            color = accent.copy(alpha = 0.12f),
+                        ) {
+                            Row(
+                                Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(Icons.Rounded.Lightbulb, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    rich(
+                                        tr(
+                                            "¿Dudas? Di **«¿qué puedo pedir?»**",
+                                            "Not sure? Say **“what can I say?”**",
+                                            "Un doute ? Dis **«\u00A0que puis-je dire\u00A0?\u00A0»**",
+                                            "Unsicher? Sag **„Was kann ich sagen?“**",
+                                            "Dubbi? Di **«cosa posso dire?»**",
+                                            "迷ったら**「何が言える？」**と言ってね",
+                                        ),
+                                        accent,
+                                    ),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -761,70 +1036,68 @@ class VoiceCommandActivity : ComponentActivity() {
         return "$day · ${r.start.format(f)} – ${r.end.format(f)}"
     }
 
+    /** Color e icono de cada categoría de la ayuda. */
+    private fun categoryStyle(c: VoiceCategory): Pair<Color, androidx.compose.ui.graphics.vector.ImageVector> = when (c) {
+        VoiceCategory.ALARMS -> Color(0xFFF2994A) to Icons.Rounded.Alarm
+        VoiceCategory.REMINDERS -> Color(0xFFE5484D) to Icons.Rounded.Timer
+        VoiceCategory.AGENDA -> Color(0xFF3D7BF7) to Icons.Rounded.Event
+        VoiceCategory.MEDIA -> Color(0xFF8E5CF7) to Icons.Rounded.Radio
+        VoiceCategory.MAPS -> Color(0xFF22A06B) to Icons.Rounded.Map
+    }
+
     /**
-     * «¿Qué puedo pedir?»: dos desplegables, «En la alarma» (avisos rápidos) y «En la agenda» (eventos). Solo uno abierto a
-     * la vez para que quepa en pantalla; empieza abierto el que toca según desde dónde se abrió el micrófono.
+     * «¿Qué puedo pedir?»: un desplegable por categoría (Alarmas, Avisos, Agenda, Radio y TV, Mapas). Solo uno abierto a
+     * la vez (al abrir otro, se cierra el anterior); empieza abierto el que toca según desde dónde se abrió el micrófono.
+     * Las palabras clave de cada frase van en negrita y con el color de su categoría.
      */
     @Composable
     private fun HelpBubble() {
         val language = LanguageManager.currentOrDefault()
-        var open by remember { mutableStateOf(if (preferEvent) HelpSection.AGENDA else HelpSection.ALARM) }
+        val groups = remember(language) { VoicePhrases.help(language) }
+        var open by remember { mutableStateOf<VoiceCategory?>(if (preferEvent) VoiceCategory.AGENDA else VoiceCategory.ALARMS) }
         Bubble {
             Text(
-                tr("Esto es lo que puedes pedir", "Here’s what you can say", "Voici ce que tu peux dire", "Das kannst du sagen", "Ecco cosa puoi dire", "こんなふうに言えます"),
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                rich(
+                    tr(
+                        "**¿Qué puedo pedir?**",
+                        "**What can I say?**",
+                        "**Que puis-je dire\u00A0?**",
+                        "**Was kann ich sagen?**",
+                        "**Cosa posso dire?**",
+                        "**何が言える？**",
+                    ),
+                    MaterialTheme.colorScheme.onSurface,
+                ),
+                style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.height(12.dp))
+            Text(
+                tr("Toca una categoría para ver ejemplos", "Tap a category to see examples", "Touche une catégorie pour voir des exemples", "Tippe auf eine Kategorie für Beispiele", "Tocca una categoria per vedere gli esempi", "カテゴリをタップすると例が見られます"),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(14.dp))
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 460.dp)
+                    .heightIn(max = 470.dp)
                     .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                HelpDropdown(
-                    title = tr("En la alarma", "Alarms & reminders", "Alarmes et rappels", "Wecker & Erinnerungen", "Sveglie e promemoria", "アラーム・リマインダー"),
-                    icon = Icons.Rounded.Alarm,
-                    color = Orange,
-                    expanded = open == HelpSection.ALARM,
-                    onToggle = { open = if (open == HelpSection.ALARM) HelpSection.NONE else HelpSection.ALARM },
-                ) {
-                    VoicePhrases.reminderGroups(language).forEach { (title, phrases) -> PhraseGroup(title, phrases, Orange) }
-                    Text(
-                        tr(
-                            "Lo que digas después de la hora («sacar la ropa») será el texto del aviso.",
-                            "Whatever you say after the time («take the laundry out») becomes the reminder text.",
-                            "Ce que tu dis après l’heure («sortir le linge») devient le texte du rappel.",
-                            "Was du nach der Zeit sagst («Wäsche aufhängen»), wird der Text der Erinnerung.",
-                            "Quello che dici dopo l’ora («stendere i panni») diventa il testo del promemoria.",
-                            "時間のあとに言ったこと（「洗濯物」）が通知の文になります。",
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                HelpDropdown(
-                    title = tr("En la agenda", "In the calendar", "Dans l’agenda", "Im Kalender", "In agenda", "予定"),
-                    icon = Icons.Rounded.Event,
-                    color = com.wakeagenda.app.ui.theme.Blue,
-                    expanded = open == HelpSection.AGENDA,
-                    onToggle = { open = if (open == HelpSection.AGENDA) HelpSection.NONE else HelpSection.AGENDA },
-                ) {
-                    PhraseGroup(null, VoicePhrases.eventExamples(language), com.wakeagenda.app.ui.theme.Blue)
-                    Text(
-                        tr(
-                            "Empieza por «apunta» o habla de una cita, una reunión o un día («el viernes», «el 3 de diciembre»). Antes de guardar verás la ficha para revisarla.",
-                            "Start with «add» or mention an appointment, a meeting or a day («on Friday», «December 3rd»). You’ll see the event before it’s saved.",
-                            "Commence par «note» ou parle d’un rendez-vous, d’une réunion ou d’un jour («vendredi», «le 3 décembre»). Tu verras la fiche avant d’enregistrer.",
-                            "Beginne mit «trag ein» oder nenne einen Termin, eine Besprechung oder einen Tag («am Freitag», «am 3. Dezember»). Vor dem Speichern siehst du den Termin.",
-                            "Inizia con «segna» o parla di un appuntamento, una riunione o un giorno («venerdì», «il 3 dicembre»). Prima di salvare vedrai la scheda.",
-                            "「予定」「会議」や日付（「金曜日」「12月3日」）を言ってね。保存の前に内容を確認できます。",
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                groups.forEach { group ->
+                    val (color, icon) = categoryStyle(group.category)
+                    HelpDropdown(
+                        title = group.title,
+                        subtitle = group.subtitle,
+                        icon = icon,
+                        color = color,
+                        expanded = open == group.category,
+                        onToggle = { open = if (open == group.category) null else group.category },
+                    ) {
+                        group.phrases.forEach { PhrasePill(it, color) }
+                    }
                 }
             }
             Spacer(Modifier.height(16.dp))
@@ -835,12 +1108,11 @@ class VoiceCommandActivity : ComponentActivity() {
         }
     }
 
-    private enum class HelpSection { NONE, ALARM, AGENDA }
-
-    /** Cabecera grande y tocable con icono, título y flecha que gira; debajo, su contenido al abrirse. */
+    /** Cabecera grande y tocable: disco de color con icono, título, una línea de explicación y flecha que gira. */
     @Composable
     private fun HelpDropdown(
         title: String,
+        subtitle: String,
         icon: androidx.compose.ui.graphics.vector.ImageVector,
         color: Color,
         expanded: Boolean,
@@ -848,9 +1120,12 @@ class VoiceCommandActivity : ComponentActivity() {
         content: @Composable () -> Unit,
     ) {
         val arrow by androidx.compose.animation.core.animateFloatAsState(if (expanded) 180f else 0f, label = "helpArrow")
+        val tint by androidx.compose.animation.animateColorAsState(
+            color.copy(alpha = if (expanded) 0.13f else 0.06f), label = "helpTint",
+        )
         Surface(
-            shape = RoundedCornerShape(18.dp),
-            color = color.copy(alpha = if (expanded) 0.12f else 0.08f),
+            shape = RoundedCornerShape(20.dp),
+            color = tint,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column {
@@ -858,19 +1133,33 @@ class VoiceCommandActivity : ComponentActivity() {
                     Modifier
                         .fillMaxWidth()
                         .clickable(onClick = onToggle)
-                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(Modifier.size(40.dp).clip(CircleShape).background(color), contentAlignment = Alignment.Center) {
+                    Box(
+                        Modifier
+                            .size(42.dp)
+                            .clip(CircleShape)
+                            .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(color.copy(alpha = 0.85f), color))),
+                        contentAlignment = Alignment.Center,
+                    ) {
                         Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
                     }
                     Spacer(Modifier.width(12.dp))
-                    Text(
-                        title,
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.weight(1f),
-                    )
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            title,
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        )
+                    }
                     Icon(
                         Icons.Rounded.ExpandMore,
                         contentDescription = if (expanded) tr("Cerrar", "Collapse", "Réduire", "Zuklappen", "Chiudi", "閉じる")
@@ -885,26 +1174,254 @@ class VoiceCommandActivity : ComponentActivity() {
                     exit = androidx.compose.animation.shrinkVertically() + fadeOut(),
                 ) {
                     Column(
-                        Modifier.padding(start = 16.dp, end = 14.dp, bottom = 14.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) { content() }
                 }
             }
         }
     }
 
+    /** Una frase de ejemplo en su pastilla, con las palabras clave en negrita y en el color de la categoría. */
     @Composable
-    private fun PhraseGroup(title: String?, phrases: List<String>, color: Color) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (title != null) {
-                Text(title, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = color)
-            }
-            phrases.forEach { p ->
+    private fun PhrasePill(phrase: String, color: Color) {
+        Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Row(Modifier.padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(6.dp).clip(CircleShape).background(color))
+                Spacer(Modifier.width(10.dp))
                 Text(
-                    "«$p»",
-                    style = MaterialTheme.typography.bodyLarge.copy(fontStyle = FontStyle.Italic),
+                    rich("«$phrase»", color),
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
+            }
+        }
+    }
+
+    /** Texto con `**negritas**`: lo marcado va en negrita y en [accent]. */
+    private fun rich(text: String, accent: Color): androidx.compose.ui.text.AnnotatedString =
+        androidx.compose.ui.text.buildAnnotatedString {
+            text.split("**").forEachIndexed { i, part ->
+                if (i % 2 == 1) {
+                    withStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold, color = accent)) { append(part) }
+                } else {
+                    append(part)
+                }
+            }
+        }
+
+    // ---------- Bocadillos de las órdenes ----------
+
+    @Composable
+    private fun AlarmSavedBubble(alarm: com.wakeagenda.app.domain.model.Alarm) {
+        LaunchedEffect(alarm.id) {
+            delay(AUTO_CLOSE_MS)
+            finish()
+        }
+        val (color, icon) = categoryStyle(VoiceCategory.ALARMS)
+        Bubble {
+            RoundBadge(icon, color)
+            Spacer(Modifier.height(10.dp))
+            Text(
+                tr("Alarma puesta", "Alarm set", "Alarme réglée", "Wecker gestellt", "Sveglia impostata", "アラームをセットしました"),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                String.format(java.util.Locale.ROOT, "%02d:%02d", alarm.hour, alarm.minute),
+                style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Surface(shape = RoundedCornerShape(50), color = color.copy(alpha = 0.14f)) {
+                Text(
+                    alarmWhen(alarm),
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = color,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                )
+            }
+            if (alarm.label.isNotBlank()) {
+                Spacer(Modifier.height(8.dp))
+                Text(alarm.label, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
+            }
+            Spacer(Modifier.height(16.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                BubbleButton(tr("Deshacer", "Undo", "Annuler", "Rückgängig", "Annulla", "取り消す"), filled = false, modifier = Modifier.weight(1f)) { undoAlarm(alarm) }
+                BubbleButton(tr("Ver", "View", "Voir", "Ansehen", "Vedi", "見る"), filled = true, modifier = Modifier.weight(1f)) {
+                    startActivity(com.wakeagenda.app.widget.WidgetLinks.open(this@VoiceCommandActivity, com.wakeagenda.app.widget.WidgetLinks.alarm(alarm.id)))
+                    finish()
+                }
+            }
+        }
+    }
+
+    /** «Mañana», «Viernes 20 nov», «Lun a vie», «Lun · Mié», «La próxima vez que lleguen las 7:00 (mañana)». */
+    private fun alarmWhen(alarm: com.wakeagenda.app.domain.model.Alarm): String {
+        val mode = alarm.repeatMode
+        return when (mode) {
+            com.wakeagenda.app.domain.model.RepeatMode.ONCE -> {
+                val today = LocalDate.now()
+                val date = alarm.dateEpochDay?.let(LocalDate::ofEpochDay)
+                    ?: if (java.time.LocalTime.now().isBefore(java.time.LocalTime.of(alarm.hour, alarm.minute))) today else today.plusDays(1)
+                when (date) {
+                    today -> tr("Hoy", "Today", "Aujourd’hui", "Heute", "Oggi", "今日")
+                    today.plusDays(1) -> tr("Mañana", "Tomorrow", "Demain", "Morgen", "Domani", "明日")
+                    else -> date.format(DateTimeFormatter.ofPattern("EEEE d MMM", appLocale())).replaceFirstChar { it.uppercase() }
+                }
+            }
+            com.wakeagenda.app.domain.model.RepeatMode.CUSTOM -> java.time.DayOfWeek.values().toList()
+                .filter { com.wakeagenda.app.domain.model.DaysMask.has(alarm.customDaysMask, it) }
+                .joinToString(" · ") { it.getDisplayName(TextStyle.SHORT, appLocale()).replaceFirstChar { c -> c.uppercase() } }
+            else -> mode.label
+        }
+    }
+
+    @Composable
+    private fun AlarmsChangedBubble(s: Stage.AlarmsChanged) {
+        LaunchedEffect(s) {
+            delay(AUTO_CLOSE_MS)
+            finish()
+        }
+        val (color, icon) = categoryStyle(VoiceCategory.ALARMS)
+        val n = s.before.size
+        Bubble {
+            RoundBadge(icon, if (s.op == AlarmOp.ENABLE) color else MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(10.dp))
+            Text(
+                when (s.op) {
+                    AlarmOp.DELETE -> if (n == 1) tr("Alarma borrada", "Alarm deleted", "Alarme supprimée", "Wecker gelöscht", "Sveglia eliminata", "アラームを削除しました")
+                    else tr("$n alarmas borradas", "$n alarms deleted", "$n alarmes supprimées", "$n Wecker gelöscht", "$n sveglie eliminate", "${n} 件のアラームを削除しました")
+                    AlarmOp.DISABLE -> if (n == 1) tr("Alarma desactivada", "Alarm turned off", "Alarme désactivée", "Wecker ausgeschaltet", "Sveglia disattivata", "アラームをオフにしました")
+                    else tr("$n alarmas desactivadas", "$n alarms turned off", "$n alarmes désactivées", "$n Wecker ausgeschaltet", "$n sveglie disattivate", "${n} 件のアラームをオフにしました")
+                    AlarmOp.ENABLE -> if (n == 1) tr("Alarma activada", "Alarm turned on", "Alarme activée", "Wecker eingeschaltet", "Sveglia attivata", "アラームをオンにしました")
+                    else tr("$n alarmas activadas", "$n alarms turned on", "$n alarmes activées", "$n Wecker eingeschaltet", "$n sveglie attivate", "${n} 件のアラームをオンにしました")
+                },
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                s.before.sortedBy { it.hour * 60 + it.minute }.take(6)
+                    .joinToString("  ·  ") { String.format(java.util.Locale.ROOT, "%02d:%02d", it.hour, it.minute) } +
+                    if (n > 6) "  …" else "",
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = color,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(16.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                BubbleButton(tr("Deshacer", "Undo", "Annuler", "Rückgängig", "Annulla", "取り消す"), filled = false, modifier = Modifier.weight(1f)) { undoAlarmChange(s) }
+                BubbleButton(tr("Vale", "OK", "OK", "OK", "OK", "OK"), filled = true, modifier = Modifier.weight(1f)) { finish() }
+            }
+        }
+    }
+
+    /** La emisora sonando: barras de ecualizador animadas, su nombre y «Parar». */
+    @Composable
+    private fun RadioOnBubble(station: String) {
+        LaunchedEffect(station) {
+            delay(AUTO_CLOSE_MS)
+            finish()
+        }
+        val (color, _) = categoryStyle(VoiceCategory.MEDIA)
+        val eq = rememberInfiniteTransition(label = "eq")
+        val bars = (0 until 5).map { i ->
+            eq.animateFloat(
+                0.25f, 1f,
+                infiniteRepeatable(tween(380 + i * 90), RepeatMode.Reverse),
+                label = "bar$i",
+            )
+        }
+        Bubble {
+            Box(
+                Modifier
+                    .size(64.dp)
+                    .clip(CircleShape)
+                    .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(color.copy(alpha = 0.85f), color))),
+                contentAlignment = Alignment.Center,
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.Bottom, modifier = Modifier.height(26.dp)) {
+                    bars.forEach { h ->
+                        Box(
+                            Modifier
+                                .width(4.dp)
+                                .fillMaxHeight(h.value)
+                                .clip(RoundedCornerShape(2.dp))
+                                .background(Color.White),
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(
+                tr("Sonando", "Now playing", "En écoute", "Läuft gerade", "In onda", "再生中"),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                station,
+                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(16.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                BubbleButton(tr("Parar", "Stop", "Arrêter", "Stopp", "Ferma", "停止"), filled = false, modifier = Modifier.weight(1f)) {
+                    radioPlayer.stop()
+                    finish()
+                }
+                BubbleButton(tr("Vale", "OK", "OK", "OK", "OK", "OK"), filled = true, modifier = Modifier.weight(1f)) { finish() }
+            }
+        }
+    }
+
+    /** Aviso sencillo: hecho (se cierra solo), información o función Premium (con «Hazte Premium»). */
+    @Composable
+    private fun MessageBubble(s: Stage.Message) {
+        if (s.kind == MessageKind.DONE) {
+            LaunchedEffect(s) {
+                delay(2_200L)
+                finish()
+            }
+        }
+        Bubble {
+            when (s.kind) {
+                MessageKind.DONE -> RoundBadge(Icons.Rounded.Check, com.wakeagenda.app.ui.theme.SuccessGreen)
+                MessageKind.INFO -> RoundBadge(Icons.Rounded.Info, com.wakeagenda.app.ui.theme.Blue)
+                MessageKind.PREMIUM -> RoundBadge(Icons.Rounded.WorkspacePremium, Color(0xFFD4A017))
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(
+                s.title,
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+            )
+            if (s.text.isNotBlank()) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    s.text,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            if (s.kind != MessageKind.DONE) {
+                Spacer(Modifier.height(16.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                    BubbleButton(tr("Cerrar", "Close", "Fermer", "Schließen", "Chiudi", "閉じる"), filled = s.kind == MessageKind.INFO, modifier = Modifier.weight(1f)) { finish() }
+                    if (s.kind == MessageKind.PREMIUM) {
+                        BubbleButton(tr("Hazte Premium", "Go Premium", "Passe à Premium", "Premium holen", "Passa a Premium", "Premium にする"), filled = true, modifier = Modifier.weight(1f)) {
+                            startActivity(com.wakeagenda.app.widget.WidgetLinks.open(this@VoiceCommandActivity, com.wakeagenda.app.widget.WidgetLinks.PREMIUM))
+                            finish()
+                        }
+                    }
+                }
             }
         }
     }

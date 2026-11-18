@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.asStateFlow
 /** A dónde lleva cada toque de un widget dentro de la app. */
 object WidgetLinks {
     const val EXTRA_TARGET = "widget_target"
+    /** Canal pedido por voz para la ventana de TV («La 1»). */
+    const val EXTRA_TV_CHANNEL = "tv_channel"
 
     const val NEW_ALARM = "new_alarm"
     const val NEW_EVENT = "new_event"

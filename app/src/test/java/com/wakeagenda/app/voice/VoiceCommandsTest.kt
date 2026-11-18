@@ -1,0 +1,113 @@
+package com.wakeagenda.app.voice
+
+import com.wakeagenda.app.i18n.AppLanguage
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZonedDateTime
+
+class VoiceCommandsTest {
+    private val zone = ZoneId.of("Europe/Madrid")
+    /** Miércoles 18/11/2026, 12:20. */
+    private val now = ZonedDateTime.of(2026, 11, 18, 12, 20, 10, 0, zone)
+    private val stations = listOf(
+        "Cadena SER", "COPE", "Onda Cero", "Radio Nacional (RNE)", "esRadio", "Radio Marca", "LOS40", "LOS40 Classic",
+        "Cadena 100", "Europa FM", "M80 Radio", "Radio 3 (RNE)", "France Inter", "franceinfo", "Deutschlandfunk",
+        "Deutschlandfunk Kultur", "Rai Radio 1", "Rai Radio 2", "RTL", "RTL 102.5",
+    )
+
+    private fun es(text: String) = VoiceCommands.parse(text, now, AppLanguage.ES, stations)
+
+    @Test fun `alarmas`() {
+        assertEquals(VoiceCommand.SetAlarm(7, 0, LocalDate.of(2026, 11, 19), AlarmRepeat.ONCE, 0, ""), es("despiértame mañana a las 7"))
+        assertEquals(VoiceCommand.SetAlarm(7, 30, null, AlarmRepeat.WEEKDAYS, 0, ""), es("pon una alarma de lunes a viernes a las 7:30"))
+        assertEquals(VoiceCommand.SetAlarm(9, 0, null, AlarmRepeat.CUSTOM, 0b0100000, ""), es("despiértame todos los sábados a las 9"))
+        assertEquals(
+            VoiceCommand.SetAlarm(6, 45, null, AlarmRepeat.CUSTOM, 0b0000101, "Ir al gimnasio"),
+            es("despiértame los lunes y miércoles a las 6:45 para ir al gimnasio"),
+        )
+        // Sin día: la próxima vez que lleguen las 7 (mañana), sin fecha fija.
+        assertEquals(VoiceCommand.SetAlarm(7, 0, null, AlarmRepeat.ONCE, 0, ""), es("despiértame a las 7"))
+        assertEquals(VoiceCommand.SetAlarm(20, 0, null, AlarmRepeat.ONCE, 0, ""), es("pon una alarma a las 8 de la tarde"))
+        assertEquals(VoiceCommand.SetAlarm(12, 40, LocalDate.of(2026, 11, 18), AlarmRepeat.ONCE, 0, ""), es("despiértame en 20 minutos"))
+        assertEquals(VoiceCommand.SetAlarm(8, 0, LocalDate.of(2026, 11, 20), AlarmRepeat.ONCE, 0, ""), es("despiértame el viernes a las 8"))
+        assertEquals(VoiceCommand.SetAlarm(7, 0, null, AlarmRepeat.DAILY, 0, ""), es("despiértame todos los días a las 7"))
+        assertEquals(VoiceCommand.SetAlarm(10, 0, null, AlarmRepeat.WEEKENDS, 0, ""), es("alarma los fines de semana a las 10"))
+    }
+
+    @Test fun `cambiar alarmas`() {
+        assertEquals(VoiceCommand.ChangeAlarm(AlarmOp.DELETE, 7, 0, false), es("borra la alarma de las 7"))
+        assertEquals(VoiceCommand.ChangeAlarm(AlarmOp.DISABLE, 8, 0, false), es("desactiva la alarma de las 8"))
+        assertEquals(VoiceCommand.ChangeAlarm(AlarmOp.DISABLE, null, null, true), es("desactiva todas las alarmas"))
+        assertEquals(VoiceCommand.ChangeAlarm(AlarmOp.ENABLE, 7, 30, false), es("activa la alarma de las 7:30"))
+    }
+
+    @Test fun `radio`() {
+        assertEquals(VoiceCommand.PlayRadio("Cadena SER"), es("pon la Cadena SER"))
+        assertEquals(VoiceCommand.PlayRadio("Cadena SER"), es("pon la SER"))
+        assertEquals(VoiceCommand.PlayRadio("LOS40"), es("pon Los 40"))
+        assertEquals(VoiceCommand.PlayRadio("LOS40 Classic"), es("pon Los 40 Classic"))
+        assertEquals(VoiceCommand.PlayRadio("Radio Nacional (RNE)"), es("pon Radio Nacional"))
+        assertEquals(VoiceCommand.PlayRadio("Radio Marca"), es("pon Radio Marca"))
+        assertEquals(VoiceCommand.PlayRadio("M80 Radio"), es("pon M80"))
+        assertEquals(VoiceCommand.PlayRadio(null), es("pon la radio"))
+        assertEquals(VoiceCommand.StopRadio, es("para la radio"))
+        assertEquals(VoiceCommand.StopRadio, es("apaga la radio"))
+    }
+
+    @Test fun `tv noticias tiempo y trivial`() {
+        assertEquals(VoiceCommand.WatchTv("La 1"), es("pon La 1"))
+        assertEquals(VoiceCommand.WatchTv("Antena 3"), es("pon Antena 3"))
+        assertEquals(VoiceCommand.WatchTv("Cuatro"), es("pon Cuatro"))
+        assertEquals(VoiceCommand.WatchTv(null), es("pon la tele"))
+        assertEquals(VoiceCommand.News, es("pon las noticias"))
+        assertEquals(VoiceCommand.Weather, es("¿qué tiempo hará mañana?"))
+        assertEquals(VoiceCommand.Weather, es("¿necesito paraguas?"))
+        assertEquals(VoiceCommand.Trivia, es("juega al Trivial"))
+    }
+
+    @Test fun `mapas`() {
+        assertEquals(VoiceCommand.SearchPlaces("restaurante italiano cerca"), es("busca un restaurante italiano cerca"))
+        assertEquals(VoiceCommand.Navigate("la Puerta del Sol"), es("¿cómo llego a la Puerta del Sol?"))
+        assertEquals(VoiceCommand.Navigate("Calle Alcalá 45"), es("llévame a Calle Alcalá 45"))
+        assertEquals(VoiceCommand.NavigateNextEvent, es("¿cómo llego a mi próxima cita?"))
+        assertEquals(VoiceCommand.OpenMapsApp(MapsApp.WAZE), es("abre la aplicación Waze"))
+        assertEquals(VoiceCommand.OpenMapsApp(MapsApp.GOOGLE_MAPS), es("abre la aplicación Google Maps"))
+        assertEquals(VoiceCommand.OpenMapsApp(MapsApp.GOOGLE_MAPS), es("abre Google Maps"))
+    }
+
+    @Test fun `avisos y eventos no son ordenes`() {
+        listOf(
+            "avísame en 5 minutos", "pon un temporizador de cuatro minutos", "recuérdame mañana a las 9 dentista",
+            "a las 18:30 llamar a mamá", "apunta el viernes a las 10 reunión con Luis en la oficina",
+            "cita con el dentista el 3 de diciembre de 17 a 18", "recuérdame en media hora sacar la ropa",
+            "¿qué puedo pedir?",
+        ).forEach { assertNull(it, es(it)) }
+    }
+
+    @Test fun `cada frase de la ayuda va a su categoria`() {
+        AppLanguage.entries.forEach { lang ->
+            VoicePhrases.help(lang).forEach { group ->
+                group.phrases.map(VoicePhrases::plain).forEach { p ->
+                    val cmd = VoiceCommands.parse(p, now, lang, stations)
+                    val ok = when (group.category) {
+                        VoiceCategory.ALARMS -> cmd is VoiceCommand.SetAlarm || cmd is VoiceCommand.ChangeAlarm
+                        VoiceCategory.REMINDERS -> cmd == null && !VoiceEventParser.wantsEvent(p, now, lang) &&
+                            VoiceReminderParser.parse(p, now, lang) != null
+                        VoiceCategory.AGENDA -> cmd == null && VoiceEventParser.wantsEvent(p, now, lang) &&
+                            VoiceEventParser.parse(p, now, lang) != null
+                        VoiceCategory.MEDIA -> cmd is VoiceCommand.PlayRadio || cmd == VoiceCommand.StopRadio ||
+                            cmd is VoiceCommand.WatchTv || cmd == VoiceCommand.News || cmd == VoiceCommand.Weather ||
+                            cmd == VoiceCommand.Trivia
+                        VoiceCategory.MAPS -> cmd is VoiceCommand.SearchPlaces || cmd is VoiceCommand.Navigate ||
+                            cmd == VoiceCommand.NavigateNextEvent || cmd is VoiceCommand.OpenMapsApp
+                    }
+                    assertTrue("$lang ${group.category}: «$p» → $cmd", ok)
+                }
+            }
+        }
+    }
+}

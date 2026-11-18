@@ -119,6 +119,7 @@ fun TvDialog(
     onGoPremium: () -> Unit,
     onWatching: () -> Unit,
     onDismiss: () -> Unit,
+    initialChannel: String? = null,
 ) {
     Dialog(onDismissRequest = onDismiss) {
         SoftCard {
@@ -131,7 +132,7 @@ fun TvDialog(
                     "Televisione",
                     "テレビ",
                 ), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
-                TvContent(result, isPremium, favorites, onToggleFavorite, onGoPremium, onWatching)
+                TvContent(result, isPremium, favorites, onToggleFavorite, onGoPremium, onWatching, initialChannel)
                 BigButton(tr(
                     "Cerrar",
                     "Close",
@@ -158,8 +159,11 @@ fun TvContent(
     onToggleFavorite: (String) -> Unit,
     onGoPremium: () -> Unit,
     onWatching: () -> Unit,
+    /** Canal pedido por voz («pon La 1»): se pone en cuanto llega la lista; si no está, se busca por su nombre. */
+    initialChannel: String? = null,
 ) {
     var playingName by rememberSaveable { mutableStateOf<String?>(null) }
+    var initialDone by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     val listScroll = rememberScrollState()
     var openChosen by rememberSaveable { mutableStateOf(false) }
@@ -237,6 +241,15 @@ fun TvContent(
                                 onWatching()
                                 // Sin emisión directa (Mediaset): se abre su web fuera de la app; el visor integrado no pinta el vídeo.
                                 if (channel.webOnly) openInBrowser(context, channel.web) else playingName = channel.name
+                            }
+                        }
+                        if (initialChannel != null && !initialDone) {
+                            androidx.compose.runtime.LaunchedEffect(initialChannel) {
+                                initialDone = true
+                                val wanted = channelKey(initialChannel)
+                                val target = allChannels.firstOrNull { channelKey(it.name) == wanted }
+                                    ?: allChannels.firstOrNull { channelKey(it.name).startsWith(wanted) }
+                                if (target != null) startWatching(target) else query = initialChannel
                             }
                         }
                         Column(
@@ -329,6 +342,13 @@ fun TvContent(
                     }
                 }
     }
+
+/** Nombre de canal comparable: sin mayúsculas, tildes, espacios ni signos («La 1» = «la1», «laSexta» = «lasexta»). */
+private fun channelKey(name: String): String =
+    java.text.Normalizer.normalize(name, java.text.Normalizer.Form.NFD)
+        .replace(Regex("\\p{M}"), "")
+        .lowercase(java.util.Locale.ROOT)
+        .filter { it.isLetterOrDigit() }
 
 /**
  * Mantiene vivo el reproductor mientras se gira el móvil: al girar, Android recrea la pantalla y, sin esto,

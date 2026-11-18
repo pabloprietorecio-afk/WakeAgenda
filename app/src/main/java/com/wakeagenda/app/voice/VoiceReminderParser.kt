@@ -145,12 +145,12 @@ object VoiceReminderParser {
 
     private val tomorrow = Regex("""(?<![\p{L}])(?:pasado\s+manana|manana|tomorrow|apres[- ]demain|demain|ubermorgen|morgen|dopodomani|domani|明後日|明日)(?![\p{L}])""")
     private val atTime = Regex(
-        """(?:(?:a\s+las?|sobre\s+las?|hacia\s+las?|at|vers|um|gegen|alle|all'|verso\s+le)\s+)?""" +
+        """(?:(?:a\s+las?|sobre\s+las?|hacia\s+las?|de\s+las|at|vers|um|gegen|alle|all'|delle|verso\s+le)\s+)?""" +
             """(\d{1,2})(?:\s*(?::|\.(?=\d)|h(?![\p{L}])|horas?(?![\p{L}])|heures?|uhr|時)\s*(\d{2})?)?\s*""" +
             """(y\s+media|y\s+cuarto|menos\s+cuarto|e\s+mezz[ao]|e\s+un\s+quarto|et\s+demie|et\s+quart|半)?\s*(?:分)?\s*""" +
             """(de\s+la\s+manana|de\s+la\s+madrugada|de\s+la\s+tarde|de\s+la\s+noche|del\s+mediodia|a\.?\s*m\.?(?![\p{L}])|p\.?\s*m\.?(?![\p{L}])|in\s+the\s+morning|in\s+the\s+evening|in\s+the\s+afternoon|du\s+matin|du\s+soir|de\s+l'apres-midi|morgens|abends|nachmittags|di\s+mattina|di\s+sera|del\s+pomeriggio|午前|午後)?""",
     )
-    private val timeIntro = Regex("""(?:a\s+las?|sobre\s+las?|hacia\s+las?|at|vers|um|gegen|alle|all'|verso\s+le)\s+$""")
+    private val timeIntro = Regex("""(?:a\s+las?|sobre\s+las?|hacia\s+las?|de\s+las|at|delle|vers|um|gegen|alle|all'|verso\s+le)\s+$""")
     private val japanesePrefix = Regex("""(午前|午後)\s*$""")
 
     /** Una hora de reloj encontrada en el texto: hora y minuto (ya con mañana/tarde aplicados) y dónde estaba. */
