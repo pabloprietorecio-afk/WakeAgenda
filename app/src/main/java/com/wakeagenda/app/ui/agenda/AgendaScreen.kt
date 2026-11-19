@@ -7,7 +7,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.rounded.Today
-import androidx.compose.material.icons.rounded.ViewList
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.runtime.mutableStateOf
@@ -16,6 +16,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.material3.Surface
 import com.wakeagenda.app.ui.theme.Orange
 import androidx.compose.foundation.background
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -399,35 +402,24 @@ fun AgendaScreen(
         Box(Modifier.fillMaxWidth()) {
             ScreenHeader(tr("Agenda", "Agenda", "Agenda", "Agenda", "Agenda", "アジェンダ"), state.headerSubtitle())
             Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically) {
-                Surface(
+                // Lupa: abre la lista de todos los eventos con el buscador. Sólida, como «Nuevo evento», para que se vea.
+                AgendaHeaderButton(
+                    icon = Icons.Rounded.Search,
+                    description = tr("Buscar eventos", "Search events", "Rechercher des événements", "Termine suchen", "Cerca eventi", "予定を検索"),
+                    primary = true,
                     onClick = { showList = true },
-                    shape = CircleShape,
-                    color = BlueSoft,
-                    contentColor = Blue,
-                    modifier = Modifier.size(48.dp),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.ViewList, contentDescription = tr(
-                            "Lista de eventos", "Event list", "Liste des événements", "Terminliste", "Elenco eventi", "予定リスト",
-                        ), modifier = Modifier.size(26.dp))
-                    }
-                }
-                Spacer(Modifier.width(8.dp))
-                // En «Mes detalle»: ventana completa del calendario (Premium).
+                )
+                Spacer(Modifier.width(10.dp))
+                // En «Mes detalle»: ventana completa del calendario (Premium). Secundaria: superficie con sombra.
                 if (state.mode == AgendaMode.MONTH && state.monthDetail) {
-                    Surface(
+                    AgendaHeaderButton(
+                        icon = Icons.Rounded.Fullscreen,
+                        description = tr(
+                            "Calendario a ventana completa", "Full-window calendar", "Calendrier en plein écran", "Kalender im Vollbild", "Calendario a schermo intero", "全画面カレンダー",
+                        ),
+                        primary = false,
                         onClick = { if (isPremium) fullMonth = true else fullHint = true },
-                        shape = CircleShape,
-                        color = BlueSoft,
-                        contentColor = Blue,
-                        modifier = Modifier.size(48.dp),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Rounded.Fullscreen, contentDescription = tr(
-                                "Calendario a ventana completa", "Full-window calendar", "Calendrier en plein écran", "Kalender im Vollbild", "Calendario a schermo intero", "全画面カレンダー",
-                            ), modifier = Modifier.size(28.dp))
-                        }
-                    }
+                    )
                     Spacer(Modifier.width(8.dp))
                 }
             if (state.selected != LocalDate.now()) {
@@ -670,6 +662,45 @@ private fun EmptyDay(modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
+        )
+    }
+}
+
+/**
+ * Botón redondo de la cabecera de la Agenda. Sobre el cielo ilustrado tiene que destacar: el principal va con el
+ * degradado de «Nuevo evento» y el icono en blanco; el secundario, en la superficie de la app con el icono azul. Los dos
+ * con sombra.
+ */
+@Composable
+private fun AgendaHeaderButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    description: String,
+    primary: Boolean,
+    onClick: () -> Unit,
+) {
+    val shape = CircleShape
+    val glow = if (primary) Color(0x662F7BF5) else Color(0x33202840)
+    Box(
+        Modifier
+            .size(52.dp)
+            .shadow(8.dp, shape, ambientColor = glow, spotColor = glow)
+            .clip(shape)
+            .then(
+                if (primary) Modifier.background(
+                    androidx.compose.ui.graphics.Brush.linearGradient(
+                        listOf(com.wakeagenda.app.ui.theme.BlueLight, com.wakeagenda.app.ui.theme.BlueViolet),
+                    ),
+                ) else Modifier.background(MaterialTheme.colorScheme.surface),
+            )
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = description, onClick = onClick)
+            .semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = if (primary) Color.White else com.wakeagenda.app.ui.theme.Blue,
+            modifier = Modifier.size(28.dp),
         )
     }
 }

@@ -464,9 +464,8 @@ fun EventListDialog(
     var pendingDelete by remember { mutableStateOf<Event?>(null) }
     var selected by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var confirmMany by remember { mutableStateOf(false) }
-    var searchOpen by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
-    val searchFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     val zone = ZoneId.systemDefault()
     val list = remember(events, category, includePast, query) {
         EventListing.build(events, System.currentTimeMillis(), zone, category, includePast, query)
@@ -561,27 +560,31 @@ fun EventListDialog(
                         }
                     }
                 } else {
-                    // Cabecera: título y lupa; debajo, los filtros en chips (ocupan menos y dejan más sitio a la lista).
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            tr("Todos los eventos", "All events", "Tous les événements", "Alle Termine", "Tutti gli eventi", "すべての予定"),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.weight(1f),
-                        )
-                        // Lupa: abre o cierra la caja de búsqueda (al cerrarla se borra el texto y vuelve la lista completa).
-                        IconActionButton(
-                            icon = if (searchOpen) Icons.Rounded.Close else Icons.Rounded.Search,
-                            contentDescription = if (searchOpen) tr("Cerrar búsqueda", "Close search", "Fermer la recherche", "Suche schließen", "Chiudi la ricerca", "検索を閉じる")
-                            else tr("Buscar eventos", "Search events", "Rechercher des événements", "Termine suchen", "Cerca eventi", "予定を検索"),
-                            onClick = {
-                                searchOpen = !searchOpen
-                                if (!searchOpen) query = ""
-                            },
-                            style = ButtonStyle.Soft,
-                            tint = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
+                    Text(
+                        tr("Todos los eventos", "All events", "Tous les événements", "Alle Termine", "Tutti gli eventi", "すべての予定"),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    // Buscador siempre a la vista, de una línea. No se enfoca solo: el teclado sale cuando el usuario lo pulsa.
+                    androidx.compose.material3.OutlinedTextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        placeholder = { Text(tr("Buscar por título, lugar o notas", "Search by title, place or notes", "Rechercher par titre, lieu ou notes", "Nach Titel, Ort oder Notizen suchen", "Cerca per titolo, luogo o note", "タイトル、場所、メモで検索"), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
+                        singleLine = true,
+                        shape = RoundedCornerShape(28.dp),
+                        textStyle = MaterialTheme.typography.titleMedium,
+                        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                        trailingIcon = {
+                            if (query.isNotEmpty()) {
+                                IconButton(onClick = { query = "" }) {
+                                    Icon(Icons.Rounded.Close, contentDescription = tr("Borrar texto", "Clear text", "Effacer le texte", "Text löschen", "Cancella testo", "テキストを消去"))
+                                }
+                            }
+                        },
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
+                        keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { focusManager.clearFocus() }),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box {
                             ListChip(
@@ -605,26 +608,6 @@ fun EventListDialog(
                             selected = includePast,
                             leading = Icons.Rounded.History,
                             onClick = { includePast = !includePast },
-                        )
-                    }
-                    if (searchOpen) {
-                        androidx.compose.runtime.LaunchedEffect(Unit) { searchFocus.requestFocus() }
-                        androidx.compose.material3.OutlinedTextField(
-                            value = query,
-                            onValueChange = { query = it },
-                            placeholder = { Text(tr("Buscar por título, lugar o notas", "Search by title, place or notes", "Rechercher par titre, lieu ou notes", "Nach Titel, Ort oder Notizen suchen", "Cerca per titolo, luogo o note", "タイトル、場所、メモで検索")) },
-                            singleLine = true,
-                            shape = MaterialTheme.shapes.medium,
-                            textStyle = MaterialTheme.typography.titleMedium,
-                            leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-                            trailingIcon = {
-                                if (query.isNotEmpty()) {
-                                    IconButton(onClick = { query = "" }) {
-                                        Icon(Icons.Rounded.Close, contentDescription = tr("Borrar texto", "Clear text", "Effacer le texte", "Text löschen", "Cancella testo", "テキストを消去"))
-                                    }
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth().focusRequester(searchFocus),
                         )
                     }
                 }
