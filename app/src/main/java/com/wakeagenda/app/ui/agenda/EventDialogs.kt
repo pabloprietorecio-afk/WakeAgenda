@@ -586,7 +586,8 @@ fun EventListDialog(
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box {
+                        // Si no cabe todo, se acorta la categoría, no «Pasados».
+                        Box(Modifier.weight(1f, fill = false)) {
                             ListChip(
                                 text = category?.label ?: tr("Todas las categorías", "All categories", "Toutes les catégories", "Alle Kategorien", "Tutte le categorie", "すべてのカテゴリ"),
                                 selected = category != null,
@@ -626,7 +627,9 @@ fun EventListDialog(
                     val maxHeight = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.62f).dp
                     androidx.compose.foundation.lazy.LazyColumn(
                         state = listState,
-                        modifier = Modifier.fillMaxWidth().heightIn(max = maxHeight).scrollIndicator(listState),
+                        // La lista cede el sitio que falte (con el buscador a la vista, en pantallas bajas) para que «Cerrar»
+                        // se vea siempre entero.
+                        modifier = Modifier.fillMaxWidth().weight(1f, fill = false).heightIn(max = maxHeight).scrollIndicator(listState),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         rows.forEach { row ->
@@ -689,7 +692,8 @@ private fun ListChip(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         if (leading != null) Icon(leading, contentDescription = null, tint = content, modifier = Modifier.size(20.dp))
-        Text(text, style = MaterialTheme.typography.titleSmall, color = content, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // El texto es lo que se acorta: los iconos se quedan siempre.
+        Text(text, style = MaterialTheme.typography.titleSmall, color = content, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
         if (trailing != null) Icon(trailing, contentDescription = null, tint = content, modifier = Modifier.size(24.dp))
     }
 }
