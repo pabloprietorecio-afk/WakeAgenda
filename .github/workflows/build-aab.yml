@@ -65,6 +65,7 @@ jobs:
       - name: Pruebas unitarias
         env:
           PLACES_API_KEY: ${{ secrets.PLACES_API_KEY }}
+          AI_ENDPOINT: ${{ vars.AI_ENDPOINT }}
           WEATHERAPI_KEY: ${{ secrets.WEATHERAPI_KEY }}
         run: |
           set -o pipefail
@@ -91,6 +92,7 @@ jobs:
       - name: Compilar AAB firmado
         env:
           PLACES_API_KEY: ${{ secrets.PLACES_API_KEY }}
+          AI_ENDPOINT: ${{ vars.AI_ENDPOINT }}
           WEATHERAPI_KEY: ${{ secrets.WEATHERAPI_KEY }}
           ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID || 'ca-app-pub-6179885431224418~5307815266' }}
           ADMOB_BANNER_ID: ${{ secrets.ADMOB_BANNER_ID || 'ca-app-pub-6179885431224418/8230713260' }}

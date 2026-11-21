@@ -29,6 +29,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Info
@@ -230,6 +231,12 @@ fun MoreScreen(
                     Icons.Rounded.WorkspacePremium, "WakeAgenda Premium",
                     value = if (isPremium) tr("Activo", "Active", "Actif", "Aktiv", "Attivo", "有効") else tr("Sin anuncios", "No ads", "Sans pub", "Ohne Werbung", "Senza annunci", "広告なし"),
                     onClick = onOpenPremium,
+                )
+                MoreRow(
+                    Icons.Rounded.AutoAwesome,
+                    tr("Asistente IA", "AI assistant", "Assistant IA", "KI-Assistent", "Assistente IA", "AI アシスタント"),
+                    value = tr("Pídeme lo que quieras", "Ask me anything", "Demande-moi ce que tu veux", "Frag mich alles", "Chiedimi quello che vuoi", "何でも聞いて"),
+                    onClick = { context.startActivity(com.wakeagenda.app.assistant.AssistantActivity.intent(context)) },
                 )
                 if (privacyOptionsRequired) {
                     MoreRow(Icons.Rounded.PrivacyTip, tr(

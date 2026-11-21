@@ -134,9 +134,13 @@ class VoiceCommandActivity : ComponentActivity() {
     @Inject lateinit var eventRepository: com.wakeagenda.app.domain.repository.EventRepository
     @Inject lateinit var radioPlayer: com.wakeagenda.app.morning.RadioPlayer
     @Inject lateinit var premium: com.wakeagenda.app.ads.PremiumManager
+    @Inject lateinit var assistantConfig: com.wakeagenda.app.assistant.AssistantConfig
 
     /** Abierto desde la Agenda: lo que se diga se toma como evento (salvo un aviso claro, «avísame en 5 minutos»). */
     private val preferEvent: Boolean get() = intent?.getBooleanExtra(EXTRA_EVENT, false) == true
+
+    /** Abierto por el asistente IA («Pídeme lo que quieras»): solo escucha y devuelve el texto, sin interpretarlo aquí. */
+    private val captureOnly: Boolean get() = intent?.getBooleanExtra(EXTRA_CAPTURE, false) == true
 
     private sealed interface Stage {
         data object Listening : Stage
@@ -339,6 +343,11 @@ class VoiceCommandActivity : ComponentActivity() {
     }
 
     private fun handle(spoken: String) {
+        if (captureOnly) {
+            setResult(Activity.RESULT_OK, Intent().putExtra(EXTRA_SPOKEN, spoken))
+            finish()
+            return
+        }
         if (VoiceReminderParser.isHelpRequest(spoken)) {
             stage = Stage.Help
             return
@@ -366,6 +375,8 @@ class VoiceCommandActivity : ComponentActivity() {
                 stage = Stage.EventDraft(it)
                 return
             }
+            // Lo que la app no sabe hacer por sí misma va al asistente IA si está disponible.
+            if (askAssistant(spoken)) return
             // Una pregunta que la app no sabe contestar va directa a Google; lo demás, «No te he entendido».
             if (looksLikeQuestion(spoken)) searchGoogle(com.wakeagenda.app.ui.components.SpokenNumbers.toDigits(spoken.trim().trim('¿', '¡', '?', '!', ' ')))
             else stage = Stage.NotUnderstood(com.wakeagenda.app.ui.components.SpokenNumbers.toDigits(spoken))
@@ -405,7 +416,7 @@ class VoiceCommandActivity : ComponentActivity() {
             is VoiceCommand.SearchPlaces -> searchPlaces(command.query)
             is VoiceCommand.Navigate -> navigateTo(com.wakeagenda.app.ui.components.NavDestination(command.destination, null, null))
             VoiceCommand.NavigateNextEvent -> navigateToNextEvent()
-            is VoiceCommand.WebSearch -> searchGoogle(command.query)
+            is VoiceCommand.WebSearch -> if (!askAssistant(command.query)) searchGoogle(command.query)
             is VoiceCommand.OpenMapsApp -> {
                 val pkg = if (command.app == MapsApp.WAZE) com.wakeagenda.app.ui.components.NavigationApps.WAZE
                 else com.wakeagenda.app.ui.components.NavigationApps.GOOGLE_MAPS
@@ -575,6 +586,14 @@ class VoiceCommandActivity : ComponentActivity() {
             }
         }
         finish()
+    }
+
+    /** Manda lo dicho al asistente IA (si hay servidor o clave de prueba) y cierra esta ventana. `false` si no está disponible. */
+    private fun askAssistant(text: String): Boolean {
+        if (!assistantConfig.isAvailable) return false
+        startActivity(com.wakeagenda.app.assistant.AssistantActivity.intent(this, text.trim()))
+        finish()
+        return true
     }
 
     /** Lo que la app no sabe responder, a Google: su app si está; si no, el navegador. */
@@ -1568,6 +1587,10 @@ class VoiceCommandActivity : ComponentActivity() {
         private const val BLUR_RADIUS = 48
 
         private const val EXTRA_EVENT = "voice_event"
+        private const val EXTRA_CAPTURE = "voice_capture"
+
+        /** Texto dicho, en el resultado de [captureIntent]. */
+        const val EXTRA_SPOKEN = "voice_spoken"
 
         /**
          * Abre «Avísame por voz» (desde la app, el widget o los ajustes rápidos). Con [event] (micrófono de la Agenda)
@@ -1579,5 +1602,13 @@ class VoiceCommandActivity : ComponentActivity() {
                 .putExtra(EXTRA_EVENT, event)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
 
+        /**
+         * Para el asistente IA: se abre con startActivityForResult, escucha y devuelve lo dicho en [EXTRA_SPOKEN] sin
+         * crear nada. Sin FLAG_ACTIVITY_NEW_TASK (si no, el resultado no vuelve a quien lo pidió).
+         */
+        fun captureIntent(context: Context): Intent =
+            Intent(context, VoiceCommandActivity::class.java)
+                .setData(Uri.parse("wakeagenda://voice/capture"))
+                .putExtra(EXTRA_CAPTURE, true)
     }
 }

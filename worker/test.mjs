@@ -1,0 +1,149 @@
+// node --test worker/test.mjs   (la API de Claude está simulada: no gasta nada)
+import test from "node:test";
+import assert from "node:assert/strict";
+import worker, { cleanAsk, cleanWatch, buildBody, sanitize } from "./src/index.js";
+
+const ask = { text: "¿Dónde puedo ver Top Gun: Maverick?", now: "2026-11-21T23:18:00+01:00", zone: "Europe/Madrid", language: "es", country: "ES" };
+const post = (path, b, ip = "1.1.1.1") => new Request(`https://x.dev${path}`, {
+  method: "POST", body: JSON.stringify(b), headers: { "content-type": "application/json", "cf-connecting-ip": ip },
+});
+const okEnv = (extra = {}) => ({ ANTHROPIC_API_KEY: "sk-ant-prueba", ...extra });
+const reply = (content, stop_reason = "end_turn", status = 200) =>
+  new Response(JSON.stringify({ content, stop_reason }), { status });
+
+function fakeFetch(...responses) {
+  const calls = [];
+  const fn = async (url, init) => {
+    calls.push({ url, init, body: JSON.parse(init.body) });
+    return responses[Math.min(calls.length - 1, responses.length - 1)]();
+  };
+  fn.calls = calls;
+  return fn;
+}
+const names = (b) => b.tools.map((t) => t.name);
+
+test("datos válidos y saneados", () => {
+  const c = cleanAsk({ ...ask, text: "  hola \n  mundo  ", language: "xx", country: "es" });
+  assert.equal(c.text, "hola mundo");
+  assert.equal(c.language, "es");
+  assert.equal(c.country, "ES");
+  assert.equal(cleanAsk({ ...ask, country: "España" }).country, "");
+  assert.ok(cleanWatch({ topic: "fecha de las elecciones", now: ask.now, zone: ask.zone, language: "fr" }));
+});
+
+test("rechaza fecha, zona o texto raros", () => {
+  assert.equal(cleanAsk({ ...ask, now: "mañana" }), null);
+  assert.equal(cleanAsk({ ...ask, now: "2026-13-45T99:99:00+01:00" }), null);
+  assert.equal(cleanAsk({ ...ask, zone: "../../etc/passwd" }), null);
+  assert.equal(cleanAsk({ ...ask, text: "   " }), null);
+  assert.equal(cleanAsk(null), null);
+  assert.equal(cleanWatch({ ...ask, topic: "" }), null);
+});
+
+test("el prompt sale del contrato y coincide con el de la app", () => {
+  const b = buildBody("ask", cleanAsk(ask), true);
+  assert.equal(b.model, "claude-sonnet-5-5");
+  assert.match(b.system, /2026-11-21/);
+  assert.match(b.system, /sábado/);
+  assert.match(b.system, /23:18/);
+  assert.match(b.system, /Europe\/Madrid/);
+  assert.match(b.system, /español/);
+  assert.doesNotMatch(b.system, /[{}]/);
+  assert.deepEqual(names(b), ["web_search", "create_alarm", "create_event", "create_reminder", "watch_date"]);
+  assert.deepEqual(b.tools[0].user_location, { type: "approximate", country: "ES", timezone: "Europe/Madrid" });
+  assert.deepEqual(b.messages, [{ role: "user", content: ask.text }]);
+  const sin = buildBody("ask", cleanAsk({ ...ask, language: "en", country: "" }), false);
+  assert.deepEqual(names(sin), ["create_alarm", "create_event", "create_reminder", "watch_date"]);
+  assert.match(sin.system, /English/);
+  assert.match(sin.system, /desconocido/);
+});
+
+test("la vigilancia lleva el tema y report_date", () => {
+  const b = buildBody("watch", cleanWatch({ topic: "fecha de las elecciones generales", now: ask.now, zone: ask.zone, language: "es", country: "ES" }), true);
+  assert.deepEqual(names(b), ["web_search", "report_date"]);
+  assert.match(b.system, /«fecha de las elecciones generales»/);
+});
+
+test("petición completa: clave solo en la cabecera y respuesta sin contenido cifrado", async () => {
+  const f = fakeFetch(() => reply([
+    { type: "text", text: "Voy a buscarlo." },
+    { type: "server_tool_use", id: "s", name: "web_search", input: { query: "maverick" } },
+    { type: "web_search_tool_result", tool_use_id: "s", content: [{ type: "web_search_result", title: "JustWatch", url: "https://www.justwatch.com/x", encrypted_content: "SECRETO" }] },
+    { type: "text", text: "Está en Movistar.", citations: [{ type: "web_search_result_location", url: "https://www.justwatch.com/x", title: "JustWatch", cited_text: "texto largo", encrypted_index: "zz" }] },
+    { type: "tool_use", id: "t", name: "create_alarm", input: { time: "07:00" } },
+    { type: "thinking", thinking: "interno" },
+  ]));
+  const r = await worker.fetch(post("/asistente", ask), okEnv(), undefined, f);
+  assert.equal(r.status, 200);
+  const raw = await r.text();
+  assert.doesNotMatch(raw, /SECRETO|encrypted|interno|sk-ant/);
+  const out = JSON.parse(raw);
+  assert.deepEqual(out.content.map((b) => b.type), ["text", "web_search_tool_result", "text", "tool_use"]);
+  assert.deepEqual(out.content[2].citations, [{ url: "https://www.justwatch.com/x", title: "JustWatch" }]);
+  assert.equal(f.calls.length, 1);
+  assert.equal(f.calls[0].url, "https://api.anthropic.com/v1/messages");
+  assert.equal(f.calls[0].init.headers["x-api-key"], "sk-ant-prueba");
+  assert.equal(f.calls[0].init.headers["anthropic-version"], "2023-06-01");
+  assert.doesNotMatch(f.calls[0].init.body, /sk-ant/);
+});
+
+test("si la API rechaza la búsqueda se repite sin ella", async () => {
+  const f = fakeFetch(() => new Response("{}", { status: 400 }), () => reply([{ type: "text", text: "Hecho." }]));
+  const r = await worker.fetch(post("/asistente", ask), okEnv(), undefined, f);
+  assert.equal(r.status, 200);
+  assert.equal(f.calls.length, 2);
+  assert.ok(names(f.calls[0].body).includes("web_search"));
+  assert.ok(!names(f.calls[1].body).includes("web_search"));
+});
+
+test("pause_turn continúa y junta el contenido, con tope", async () => {
+  const f = fakeFetch(
+    () => reply([{ type: "text", text: "Buscando." }], "pause_turn"),
+    () => reply([{ type: "text", text: " Listo." }]),
+  );
+  const out = await (await worker.fetch(post("/asistente", ask), okEnv(), undefined, f)).json();
+  assert.equal(f.calls.length, 2);
+  assert.equal(f.calls[1].body.messages.length, 2);
+  assert.equal(f.calls[1].body.messages[1].role, "assistant");
+  assert.equal(out.content.map((b) => b.text).join(""), "Buscando. Listo.");
+  const sin = fakeFetch(() => reply([{ type: "text", text: "." }], "pause_turn"));
+  await worker.fetch(post("/asistente", ask), okEnv(), undefined, sin);
+  assert.equal(sin.calls.length, 4);
+});
+
+test("errores: sin clave, API caída, API saturada, 401 de la API no se filtra como 401", async () => {
+  assert.equal((await worker.fetch(post("/asistente", ask), {}, undefined, fakeFetch(() => reply([])))).status, 500);
+  const caida = await worker.fetch(post("/asistente", ask), okEnv(), undefined, fakeFetch(() => new Response("{}", { status: 500 })));
+  assert.equal(caida.status, 502);
+  const sat = await worker.fetch(post("/asistente", ask), okEnv(), undefined, fakeFetch(() => new Response("{}", { status: 429 })));
+  assert.equal(sat.status, 503);
+  const clave = await worker.fetch(post("/asistente", ask), okEnv(), undefined, fakeFetch(() => new Response("{}", { status: 401 })));
+  assert.equal(clave.status, 502);
+  assert.deepEqual(await clave.json(), { error: "api 401" });
+});
+
+test("rutas, método, tamaño, JSON y límite por IP", async () => {
+  const f = fakeFetch(() => reply([{ type: "text", text: "x" }]));
+  assert.equal((await worker.fetch(post("/otra", ask), okEnv(), undefined, f)).status, 404);
+  assert.equal((await worker.fetch(new Request("https://x.dev/asistente"), okEnv(), undefined, f)).status, 405);
+  const grande = new Request("https://x.dev/asistente", { method: "POST", body: "{}", headers: { "content-length": "9000" } });
+  assert.equal((await worker.fetch(grande, okEnv(), undefined, f)).status, 413);
+  const malo = new Request("https://x.dev/asistente", { method: "POST", body: "no json" });
+  assert.equal((await worker.fetch(malo, okEnv(), undefined, f)).status, 400);
+  assert.equal((await worker.fetch(post("/asistente", { ...ask, text: "" }), okEnv(), undefined, f)).status, 400);
+  const lleno = okEnv({ ASSISTANT_IP: { limit: async () => ({ success: false }) } });
+  assert.equal((await worker.fetch(post("/asistente", ask), lleno, undefined, f)).status, 429);
+  assert.equal(f.calls.length, 0);
+});
+
+test("vigilante: mismo camino con report_date", async () => {
+  const f = fakeFetch(() => reply([{ type: "tool_use", id: "t", name: "report_date", input: { found: false, note: "Aún no hay fecha." } }]));
+  const body = { topic: "elecciones generales", now: ask.now, zone: ask.zone, language: "es", country: "ES" };
+  const out = await (await worker.fetch(post("/vigilante", body), okEnv(), undefined, f)).json();
+  assert.equal(out.content[0].name, "report_date");
+  assert.deepEqual(names(f.calls[0].body), ["web_search", "report_date"]);
+});
+
+test("sanitize ignora bloques desconocidos y resultados de búsqueda con error", () => {
+  assert.deepEqual(sanitize([{ type: "web_search_tool_result", content: { type: "web_search_tool_result_error", error_code: "unavailable" } }, { type: "otro" }]), []);
+});

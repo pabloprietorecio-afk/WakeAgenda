@@ -109,6 +109,14 @@
             android:taskAffinity=""
             android:theme="@style/Theme.WakeAgenda.Popup" />
 
+        <!-- Asistente IA «Pídeme lo que quieras» (docs/ASISTENTE_IA.md). -->
+        <activity
+            android:name=".assistant.AssistantActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.WakeAgenda" />
+
         <!-- Botón del panel de ajustes rápidos: «Avísame por voz». -->
         <service
             android:name=".voice.VoiceTileService"

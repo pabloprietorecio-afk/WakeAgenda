@@ -35,6 +35,7 @@ jobs:
       - name: Pruebas unitarias
         env:
           PLACES_API_KEY: ${{ secrets.PLACES_API_KEY }}
+          AI_ENDPOINT: ${{ vars.AI_ENDPOINT }}
           WEATHERAPI_KEY: ${{ secrets.WEATHERAPI_KEY }}
         run: |
           set -o pipefail
@@ -58,6 +59,7 @@ jobs:
       - name: Compilar APK
         env:
           PLACES_API_KEY: ${{ secrets.PLACES_API_KEY }}
+          AI_ENDPOINT: ${{ vars.AI_ENDPOINT }}
           WEATHERAPI_KEY: ${{ secrets.WEATHERAPI_KEY }}
         run: |
           set -o pipefail

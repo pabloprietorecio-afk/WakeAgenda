@@ -1,0 +1,82 @@
+# Despliega el servidor del asistente IA (worker/) en Cloudflare Workers.
+# Secretos del repositorio (Settings → Secrets and variables → Actions → Secrets):
+#   CLOUDFLARE_API_TOKEN  · token de Cloudflare con la plantilla «Edit Cloudflare Workers»
+#   CLOUDFLARE_ACCOUNT_ID · el «Account ID» de Cloudflare
+#   ANTHROPIC_API_KEY     · la clave de la API de Claude (Claude Console). Solo vive aquí y en Cloudflare.
+# Después, en la pestaña «Variables», crear AI_ENDPOINT con la dirección que imprime este trabajo
+# (https://wakeagenda-asistente.<tu-subdominio>.workers.dev) y volver a compilar la app.
+name: Servidor del asistente IA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, fase-ia]
+    paths: ["worker/**", "app/src/main/assets/assistant_spec.json", ".github/workflows/worker.yml"]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pruebas del servidor
+        run: |
+          cd worker
+          node --test test.mjs
+      - name: Comprobar los secretos
+        id: secrets
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          A: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          K: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$T" ] || [ -z "$A" ] || [ -z "$K" ]; then
+            echo "::warning::Faltan secretos (CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID o ANTHROPIC_API_KEY): no se despliega."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Subdominio workers.dev
+        id: sub
+        if: steps.secrets.outputs.ok == 'true'
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          A: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          api="https://api.cloudflare.com/client/v4/accounts/$A/workers/subdomain"
+          have=$(curl -s -H "Authorization: Bearer $T" "$api" | jq -r '.result.subdomain // empty')
+          if [ -z "$have" ]; then
+            for name in wakeagenda wakeagenda-app; do
+              r=$(curl -s -X PUT -H "Authorization: Bearer $T" -H "content-type: application/json" -d "{\"subdomain\":\"$name\"}" "$api")
+              if [ "$(echo "$r" | jq -r .success)" = "true" ]; then have="$name"; break; fi
+              echo "No se pudo con $name: $(echo "$r" | jq -c .errors)"
+            done
+          fi
+          [ -n "$have" ] || exit 1
+          echo "Subdominio: $have.workers.dev"
+          echo "url=https://wakeagenda-asistente.$have.workers.dev" >> "$GITHUB_OUTPUT"
+      - name: Desplegar en Cloudflare
+        if: steps.secrets.outputs.ok == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          secrets: |
+            ANTHROPIC_API_KEY
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: Probar el servidor desplegado
+        if: steps.secrets.outputs.ok == 'true'
+        run: |
+          url="${{ steps.sub.outputs.url }}"
+          echo "::notice title=AI_ENDPOINT::$url  (créala en Settings → Secrets and variables → Actions → Variables)"
+          bad=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$url/asistente" -H "content-type: application/json" -d '{"text":"","now":"mañana"}')
+          echo "Petición falsa: $bad (debe ser 400)"; [ "$bad" = "400" ]
+          now=$(date -u +%Y-%m-%dT%H:%M:00+00:00)
+          r=$(curl -s -m 60 -X POST "$url/asistente" -H "content-type: application/json" -d "{\"text\":\"Despiértame mañana a las 7\",\"now\":\"$now\",\"zone\":\"Europe/Madrid\",\"language\":\"es\",\"country\":\"ES\"}")
+          echo "Respuesta: $r" | cut -c1-1500
+          echo "$r" | jq -e '.content | length > 0' > /dev/null

@@ -27,6 +27,11 @@ android {
         val weatherApiKey = (System.getenv("WEATHERAPI_KEY") ?: (project.findProperty("WEATHERAPI_KEY") as String?) ?: "")
             .replace("\"", "").trim()
         buildConfigField("String", "WEATHERAPI_KEY", "\"$weatherApiKey\"")
+        // Asistente IA: URL del Worker de Cloudflare que habla con Claude (worker/, docs/ASISTENTE_IA.md).
+        // Sin ella el asistente solo funciona en debug pegando una clave de prueba. NUNCA va aquí una clave de la API.
+        val aiEndpoint = (System.getenv("AI_ENDPOINT") ?: (project.findProperty("AI_ENDPOINT") as String?) ?: "")
+            .replace("\"", "").trim().trimEnd('/')
+        buildConfigField("String", "AI_ENDPOINT", "\"$aiEndpoint\"")
         // Contacto que MET Norway exige en el User-Agent (correo o web de la app).
         val metContact = (System.getenv("MET_CONTACT") ?: (project.findProperty("MET_CONTACT") as String?) ?: "")
             .replace("\"", "").trim().ifEmpty { "github.com/pabloprietorecio-afk/wakeagenda" }
