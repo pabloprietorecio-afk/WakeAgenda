@@ -1,0 +1,2066 @@
+# ---- alarmas_gen
+A 07:00 d+1 ;; despiértame mañana a las siete
+A 07:00 d+2 ;; despiértame pasado mañana a las siete
+A 07:00 d+3 ;; despiértame el sábado a las siete
+A 07:00 d+4 ;; despiértame a las siete el domingo
+A 07:00 d+1 ;; despiértame mañana por la mañana a las siete
+A 07:00 d+2 ;; despiértame a las 7 el viernes
+A 07:00 d+3 ;; despiértame el sábado a las 7
+A 07:00 d+4 ;; despiértame el domingo a las 7
+A 07:00 d+6 ;; despiértame el martes a las 7
+A 07:30 d+1 ;; despiértame mañana a las siete y media
+A 07:30 d+3 ;; despiértame el sábado a las siete y media
+A 07:30 d+4 ;; despiértame a las 7 y media el domingo
+A 07:15 d+1 ;; despiértame a las siete y cuarto mañana
+A 07:15 d+6 ;; despiértame a las siete y cuarto el martes
+A 06:45 d+2 ;; despiértame pasado mañana a las siete menos cuarto
+A 06:45 d+5 ;; despiértame a las siete menos cuarto el lunes
+A 07:40 d+2 ;; despiértame a las ocho menos veinte el viernes
+A 06:10 d+5 ;; despiértame a las seis y diez el lunes
+A 06:45 d+2 ;; despiértame el viernes a las 6:45
+A 06:45 d+3 ;; despiértame el sábado a las 6:45
+A 06:45 d+4 ;; despiértame el domingo a las 6:45
+A 06:45 d+6 ;; despiértame a las 6:45 el martes
+A 07:30 d+1 ;; despiértame mañana a las 7:30
+A 06:15 d+3 ;; despiértame el sábado a las 06:15
+A 06:15 d+4 ;; despiértame el domingo a las 06:15
+A 06:15 d+1 ;; despiértame mañana por la mañana a las 06:15
+A 08:00 d+1 ;; despiértame a las ocho mañana
+A 08:00 d+4 ;; despiértame a las ocho el domingo
+A 08:00 d+1 ;; despiértame mañana por la mañana a las ocho
+A 09:20 d+2 ;; despiértame a las nueve y veinte el viernes
+A 08:00 d+1 ;; despiértame mañana a las ocho de la mañana
+A 05:30 d+1 ;; despiértame mañana a las cinco y media de la mañana
+A 05:45 d+5 ;; despiértame el lunes a las 5:45 de la mañana
+A 22:00 d+3 ;; despiértame el sábado a las 10 de la noche
+A 22:00 d+4 ;; despiértame el domingo a las 10 de la noche
+A 23:00 d+1 ;; despiértame a las once de la noche el jueves
+A 21:00 d+4 ;; despiértame el domingo a las 9 de la noche
+A 21:00 d+6 ;; despiértame a las 9 de la noche el martes
+A 19:00 d+1 ;; despiértame mañana a las siete de la tarde
+A 12:00 d+3 ;; despiértame el sábado a las doce del mediodía
+A 14:00 d+1 ;; despiértame mañana a las dos de la tarde
+A 14:00 d+5 ;; despiértame a las dos de la tarde el lunes
+A 19:45 ;; despiértame a las diecinueve cuarenta y cinco
+A 19:45 d+2 ;; despiértame a las diecinueve cuarenta y cinco pasado mañana
+A 19:45 d+5 ;; despiértame el lunes a las diecinueve cuarenta y cinco
+A 19:45 d+1 ;; despiértame a las diecinueve cuarenta y cinco el jueves
+A 18:15 d+6 ;; despiértame el martes a las 18 15
+A 21:00 d+1 ;; despiértame mañana a las 21:00
+A 21:00 d+6 ;; despiértame el martes a las 21:00
+A 06:45 d+1 ;; despiértame mañana a las seis y cuarenta y cinco
+A 06:45 d+6 ;; despiértame a las seis y cuarenta y cinco el martes
+A 07:00 d+1 ;; despiértame a las siete en punto el jueves
+A 07:00 d+1 ;; ponme una alarma a las siete mañana
+A 07:00 d+2 ;; ponme una alarma a las siete el viernes
+A 07:00 ;; ponme una alarma a las 7
+A 07:00 d+1 ;; ponme una alarma a las 7 mañana
+A 07:00 d+1 ;; ponme una alarma a las 7 mañana por la mañana
+A 07:30 ;; ponme una alarma a las siete y media
+A 07:30 d+3 ;; ponme una alarma a las siete y media el sábado
+A 07:30 d+5 ;; ponme una alarma el lunes a las siete y media
+A 07:30 ;; ponme una alarma a las 7 y media
+A 07:30 d+6 ;; ponme una alarma el martes a las 7 y media
+A 07:30 d+1 ;; ponme una alarma a las 7 y media el jueves
+A 07:15 d+1 ;; ponme una alarma mañana a las siete y cuarto
+A 07:15 d+1 ;; ponme una alarma el jueves a las siete y cuarto
+A 06:45 d+2 ;; ponme una alarma el viernes a las siete menos cuarto
+A 06:45 d+6 ;; ponme una alarma el martes a las siete menos cuarto
+A 07:40 d+2 ;; ponme una alarma a las ocho menos veinte pasado mañana
+A 07:40 d+3 ;; ponme una alarma a las ocho menos veinte el sábado
+A 06:10 d+1 ;; ponme una alarma a las seis y diez mañana
+A 06:10 d+4 ;; ponme una alarma el domingo a las seis y diez
+A 06:45 ;; ponme una alarma a las 6:45
+A 06:45 d+1 ;; ponme una alarma a las 6:45 mañana
+A 06:45 d+2 ;; ponme una alarma el viernes a las 6:45
+A 06:45 d+1 ;; ponme una alarma mañana por la mañana a las 6:45
+A 07:30 d+1 ;; ponme una alarma a las 7:30 mañana
+A 07:30 d+2 ;; ponme una alarma a las 7:30 pasado mañana
+A 07:30 d+2 ;; ponme una alarma a las 7:30 el viernes
+A 07:30 d+1 ;; ponme una alarma el jueves a las 7:30
+A 07:30 d+1 ;; ponme una alarma a las 7:30 mañana por la mañana
+A 06:15 d+1 ;; ponme una alarma a las 06:15 mañana
+A 06:15 d+6 ;; ponme una alarma el martes a las 06:15
+A 08:00 d+3 ;; ponme una alarma a las ocho el sábado
+A 08:00 d+4 ;; ponme una alarma a las ocho el domingo
+A 08:00 d+6 ;; ponme una alarma el martes a las ocho
+A 08:05 d+1 ;; ponme una alarma el jueves a las 8 y 5
+A 08:05 d+1 ;; ponme una alarma a las 8 y 5 mañana por la mañana
+A 09:20 d+1 ;; ponme una alarma a las nueve y veinte mañana
+A 09:20 d+6 ;; ponme una alarma a las nueve y veinte el martes
+A 06:30 d+2 ;; ponme una alarma a las seis y media de la mañana pasado mañana
+A 06:30 d+6 ;; ponme una alarma el martes a las seis y media de la mañana
+A 07:00 d+1 ;; ponme una alarma el jueves a las 7 de la mañana
+A 07:00 d+1 ;; ponme una alarma a las 7 de la mañana mañana por la mañana
+A 05:30 d+2 ;; ponme una alarma a las cinco y media de la mañana el viernes
+A 05:45 d+5 ;; ponme una alarma el lunes a las 5:45 de la mañana
+A 22:00 d+2 ;; ponme una alarma a las 10 de la noche el viernes
+A 22:00 d+1 ;; ponme una alarma a las 10 de la noche el jueves
+A 23:00 d+5 ;; ponme una alarma el lunes a las once de la noche
+A 21:00 d+2 ;; ponme una alarma el viernes a las 9 de la noche
+A 21:00 d+1 ;; ponme una alarma a las 9 de la noche el jueves
+A 19:00 d+2 ;; ponme una alarma a las siete de la tarde pasado mañana
+A 19:00 d+1 ;; ponme una alarma a las siete de la tarde el jueves
+A 17:00 d+5 ;; ponme una alarma a las cinco de la tarde el lunes
+A 16:30 d+6 ;; ponme una alarma a las 4 y media de la tarde el martes
+A 12:00 d+1 ;; ponme una alarma a las doce del mediodía mañana
+A 15:15 d+2 ;; ponme una alarma el viernes a las tres y cuarto de la tarde
+A 19:45 ;; ponme una alarma a las diecinueve cuarenta y cinco
+A 19:45 d+4 ;; ponme una alarma a las diecinueve cuarenta y cinco el domingo
+A 20:30 ;; ponme una alarma a las veinte treinta
+A 20:30 d+2 ;; ponme una alarma el viernes a las veinte treinta
+A 20:30 d+1 ;; ponme una alarma a las veinte treinta el jueves
+A 21:00 d+2 ;; ponme una alarma pasado mañana a las 21:00
+A 22:30 d+2 ;; ponme una alarma el viernes a las 22 30
+A 22:30 d+3 ;; ponme una alarma el sábado a las 22 30
+A 22:30 d+4 ;; ponme una alarma a las 22 30 el domingo
+A 07:00 d+2 ;; ponme una alarma pasado mañana a las siete en punto
+A 07:00 d+3 ;; ponme una alarma a las siete en punto el sábado
+A 07:00 d+4 ;; ponme una alarma el domingo a las siete en punto
+A 07:00 ;; pon una alarma a las siete
+A 07:00 d+2 ;; pon una alarma pasado mañana a las siete
+A 07:00 d+6 ;; pon una alarma a las siete el martes
+A 07:00 d+2 ;; pon una alarma a las 7 el viernes
+A 07:30 d+1 ;; pon una alarma mañana a las siete y media
+A 07:30 ;; pon una alarma a las 7 y media
+A 07:30 d+6 ;; pon una alarma el martes a las 7 y media
+A 07:15 d+4 ;; pon una alarma a las siete y cuarto el domingo
+A 07:15 d+1 ;; pon una alarma el jueves a las siete y cuarto
+A 06:45 ;; pon una alarma a las siete menos cuarto
+A 06:45 d+5 ;; pon una alarma el lunes a las siete menos cuarto
+A 06:45 d+1 ;; pon una alarma mañana por la mañana a las siete menos cuarto
+A 07:40 d+2 ;; pon una alarma pasado mañana a las ocho menos veinte
+A 07:40 d+1 ;; pon una alarma a las ocho menos veinte mañana por la mañana
+A 06:10 d+1 ;; pon una alarma a las seis y diez mañana
+A 06:10 d+6 ;; pon una alarma el martes a las seis y diez
+A 06:45 d+2 ;; pon una alarma el viernes a las 6:45
+A 06:45 d+5 ;; pon una alarma a las 6:45 el lunes
+A 07:30 d+2 ;; pon una alarma a las 7:30 pasado mañana
+A 07:30 d+6 ;; pon una alarma el martes a las 7:30
+A 06:15 ;; pon una alarma a las 06:15
+A 06:15 d+1 ;; pon una alarma mañana a las 06:15
+A 06:15 d+1 ;; pon una alarma mañana por la mañana a las 06:15
+A 08:00 d+1 ;; pon una alarma mañana a las ocho
+A 09:20 d+1 ;; pon una alarma a las nueve y veinte mañana
+A 09:20 d+1 ;; pon una alarma a las nueve y veinte mañana por la mañana
+A 06:30 d+1 ;; pon una alarma a las seis y media de la mañana mañana
+A 06:30 d+3 ;; pon una alarma el sábado a las seis y media de la mañana
+A 06:30 d+4 ;; pon una alarma a las seis y media de la mañana el domingo
+A 06:30 d+1 ;; pon una alarma a las seis y media de la mañana el jueves
+A 07:00 d+1 ;; pon una alarma mañana a las 7 de la mañana
+A 08:00 d+2 ;; pon una alarma a las ocho de la mañana el viernes
+A 05:45 d+5 ;; pon una alarma a las 5:45 de la mañana el lunes
+A 23:00 d+1 ;; pon una alarma mañana a las once de la noche
+A 23:00 d+3 ;; pon una alarma a las once de la noche el sábado
+A 21:00 d+6 ;; pon una alarma a las 9 de la noche el martes
+A 19:00 ;; pon una alarma a las siete de la tarde
+A 19:00 d+6 ;; pon una alarma a las siete de la tarde el martes
+A 17:00 ;; pon una alarma a las cinco de la tarde
+A 17:00 d+2 ;; pon una alarma el viernes a las cinco de la tarde
+A 17:00 d+1 ;; pon una alarma a las cinco de la tarde el jueves
+A 16:30 d+4 ;; pon una alarma el domingo a las 4 y media de la tarde
+A 12:00 d+1 ;; pon una alarma mañana a las doce del mediodía
+A 12:00 d+2 ;; pon una alarma pasado mañana a las doce del mediodía
+A 14:00 d+1 ;; pon una alarma a las dos de la tarde el jueves
+A 15:15 d+2 ;; pon una alarma a las tres y cuarto de la tarde el viernes
+A 19:45 d+4 ;; pon una alarma a las diecinueve cuarenta y cinco el domingo
+A 18:15 d+2 ;; pon una alarma pasado mañana a las 18 15
+A 21:00 d+1 ;; pon una alarma mañana a las 21:00
+A 21:00 d+2 ;; pon una alarma pasado mañana a las 21:00
+A 21:00 d+3 ;; pon una alarma el sábado a las 21:00
+A 21:00 d+4 ;; pon una alarma el domingo a las 21:00
+A 22:30 ;; pon una alarma a las 22 30
+A 06:45 d+1 ;; pon una alarma mañana a las seis y cuarenta y cinco
+A 06:45 d+4 ;; pon una alarma el domingo a las seis y cuarenta y cinco
+A 07:00 d+2 ;; pon una alarma a las siete en punto el viernes
+A 07:00 d+1 ;; ponme el despertador mañana a las siete
+A 07:00 d+6 ;; ponme el despertador a las siete el martes
+A 07:00 d+1 ;; ponme el despertador mañana por la mañana a las siete
+A 07:00 d+2 ;; ponme el despertador a las 7 pasado mañana
+A 07:30 d+5 ;; ponme el despertador el lunes a las siete y media
+A 07:30 ;; ponme el despertador a las 7 y media
+A 07:30 d+4 ;; ponme el despertador el domingo a las 7 y media
+A 07:15 d+3 ;; ponme el despertador el sábado a las siete y cuarto
+A 07:15 d+6 ;; ponme el despertador a las siete y cuarto el martes
+A 06:45 d+3 ;; ponme el despertador a las siete menos cuarto el sábado
+A 06:10 d+4 ;; ponme el despertador el domingo a las seis y diez
+A 06:45 d+1 ;; ponme el despertador mañana a las 6:45
+A 06:45 d+3 ;; ponme el despertador a las 6:45 el sábado
+A 06:45 d+1 ;; ponme el despertador a las 6:45 mañana por la mañana
+A 07:30 ;; ponme el despertador a las 7:30
+A 06:15 d+6 ;; ponme el despertador a las 06:15 el martes
+A 08:00 d+1 ;; ponme el despertador a las ocho mañana
+A 08:00 d+2 ;; ponme el despertador a las ocho el viernes
+A 08:00 d+1 ;; ponme el despertador a las ocho mañana por la mañana
+A 08:05 d+1 ;; ponme el despertador a las 8 y 5 mañana
+A 08:05 d+6 ;; ponme el despertador a las 8 y 5 el martes
+A 06:30 ;; ponme el despertador a las seis y media de la mañana
+A 06:30 d+3 ;; ponme el despertador el sábado a las seis y media de la mañana
+A 07:00 d+1 ;; ponme el despertador el jueves a las 7 de la mañana
+A 05:30 d+2 ;; ponme el despertador a las cinco y media de la mañana pasado mañana
+A 05:45 ;; ponme el despertador a las 5:45 de la mañana
+A 05:45 d+5 ;; ponme el despertador a las 5:45 de la mañana el lunes
+A 05:45 d+6 ;; ponme el despertador a las 5:45 de la mañana el martes
+A 05:45 d+1 ;; ponme el despertador a las 5:45 de la mañana mañana por la mañana
+A 22:00 d+1 ;; ponme el despertador a las 10 de la noche mañana
+A 22:00 d+2 ;; ponme el despertador el viernes a las 10 de la noche
+A 22:00 d+4 ;; ponme el despertador a las 10 de la noche el domingo
+A 22:00 d+6 ;; ponme el despertador el martes a las 10 de la noche
+A 23:00 d+1 ;; ponme el despertador a las once de la noche el jueves
+A 21:00 d+1 ;; ponme el despertador a las 9 de la noche el jueves
+A 16:30 ;; ponme el despertador a las 4 y media de la tarde
+A 16:30 d+2 ;; ponme el despertador a las 4 y media de la tarde pasado mañana
+A 16:30 d+4 ;; ponme el despertador a las 4 y media de la tarde el domingo
+A 15:15 d+2 ;; ponme el despertador a las tres y cuarto de la tarde el viernes
+A 15:15 d+4 ;; ponme el despertador a las tres y cuarto de la tarde el domingo
+A 15:15 d+5 ;; ponme el despertador el lunes a las tres y cuarto de la tarde
+A 20:30 d+2 ;; ponme el despertador el viernes a las veinte treinta
+A 20:30 d+5 ;; ponme el despertador el lunes a las veinte treinta
+A 18:15 d+1 ;; ponme el despertador el jueves a las 18 15
+A 21:00 d+3 ;; ponme el despertador a las 21:00 el sábado
+A 21:00 d+1 ;; ponme el despertador a las 21:00 el jueves
+A 22:30 ;; ponme el despertador a las 22 30
+A 22:30 d+2 ;; ponme el despertador pasado mañana a las 22 30
+A 22:30 d+3 ;; ponme el despertador el sábado a las 22 30
+A 22:30 d+1 ;; ponme el despertador a las 22 30 el jueves
+A 06:45 d+3 ;; ponme el despertador el sábado a las seis y cuarenta y cinco
+A 06:45 d+5 ;; ponme el despertador a las seis y cuarenta y cinco el lunes
+A 07:00 d+2 ;; ponme el despertador pasado mañana a las siete en punto
+A 07:00 d+1 ;; pon el despertador el jueves a las siete
+A 07:00 d+6 ;; pon el despertador a las 7 el martes
+A 07:30 ;; pon el despertador a las siete y media
+A 07:30 d+1 ;; pon el despertador a las 7 y media mañana
+A 07:30 d+2 ;; pon el despertador el viernes a las 7 y media
+A 07:30 d+4 ;; pon el despertador el domingo a las 7 y media
+A 07:15 d+2 ;; pon el despertador a las siete y cuarto pasado mañana
+A 06:45 d+5 ;; pon el despertador a las siete menos cuarto el lunes
+A 06:10 d+2 ;; pon el despertador el viernes a las seis y diez
+A 06:10 d+1 ;; pon el despertador a las seis y diez mañana por la mañana
+A 06:45 d+2 ;; pon el despertador el viernes a las 6:45
+A 07:30 d+1 ;; pon el despertador a las 7:30 mañana
+A 07:30 d+5 ;; pon el despertador el lunes a las 7:30
+A 07:30 d+1 ;; pon el despertador mañana por la mañana a las 7:30
+A 06:15 d+4 ;; pon el despertador a las 06:15 el domingo
+A 06:15 d+1 ;; pon el despertador a las 06:15 el jueves
+A 08:00 d+4 ;; pon el despertador el domingo a las ocho
+A 08:00 d+1 ;; pon el despertador a las ocho el jueves
+A 08:05 ;; pon el despertador a las 8 y 5
+A 08:05 d+2 ;; pon el despertador a las 8 y 5 pasado mañana
+A 08:05 d+2 ;; pon el despertador el viernes a las 8 y 5
+A 08:05 d+4 ;; pon el despertador el domingo a las 8 y 5
+A 09:20 ;; pon el despertador a las nueve y veinte
+A 06:30 d+2 ;; pon el despertador pasado mañana a las seis y media de la mañana
+A 06:30 d+2 ;; pon el despertador a las seis y media de la mañana el viernes
+A 06:30 d+4 ;; pon el despertador a las seis y media de la mañana el domingo
+A 06:30 d+1 ;; pon el despertador mañana por la mañana a las seis y media de la mañana
+A 07:00 d+4 ;; pon el despertador el domingo a las 7 de la mañana
+A 08:00 d+1 ;; pon el despertador a las ocho de la mañana mañana
+A 08:00 d+2 ;; pon el despertador a las ocho de la mañana el viernes
+A 08:00 d+1 ;; pon el despertador a las ocho de la mañana el jueves
+A 05:30 ;; pon el despertador a las cinco y media de la mañana
+A 05:30 d+5 ;; pon el despertador el lunes a las cinco y media de la mañana
+A 05:45 d+6 ;; pon el despertador el martes a las 5:45 de la mañana
+A 22:00 d+5 ;; pon el despertador a las 10 de la noche el lunes
+A 23:00 d+3 ;; pon el despertador el sábado a las once de la noche
+A 21:00 d+3 ;; pon el despertador a las 9 de la noche el sábado
+A 19:00 d+2 ;; pon el despertador a las siete de la tarde pasado mañana
+A 17:00 d+2 ;; pon el despertador a las cinco de la tarde el viernes
+A 17:00 d+4 ;; pon el despertador a las cinco de la tarde el domingo
+A 16:30 d+2 ;; pon el despertador el viernes a las 4 y media de la tarde
+A 12:00 d+2 ;; pon el despertador a las doce del mediodía el viernes
+A 12:00 d+5 ;; pon el despertador el lunes a las doce del mediodía
+A 14:00 d+3 ;; pon el despertador el sábado a las dos de la tarde
+A 14:00 d+4 ;; pon el despertador el domingo a las dos de la tarde
+A 15:15 ;; pon el despertador a las tres y cuarto de la tarde
+A 15:15 d+1 ;; pon el despertador a las tres y cuarto de la tarde el jueves
+A 19:45 d+2 ;; pon el despertador pasado mañana a las diecinueve cuarenta y cinco
+A 20:30 d+2 ;; pon el despertador el viernes a las veinte treinta
+A 18:15 d+1 ;; pon el despertador a las 18 15 mañana
+A 21:00 d+2 ;; pon el despertador a las 21:00 pasado mañana
+A 21:00 d+6 ;; pon el despertador el martes a las 21:00
+A 22:30 d+4 ;; pon el despertador a las 22 30 el domingo
+A 22:30 d+5 ;; pon el despertador el lunes a las 22 30
+A 07:00 d+5 ;; pon el despertador a las siete en punto el lunes
+A 07:00 d+1 ;; crea una alarma a las siete mañana
+A 07:00 d+1 ;; crea una alarma mañana por la mañana a las siete
+A 07:00 ;; crea una alarma a las 7
+A 07:30 d+3 ;; crea una alarma el sábado a las siete y media
+A 07:30 d+5 ;; crea una alarma el lunes a las 7 y media
+A 07:30 d+6 ;; crea una alarma el martes a las 7 y media
+A 07:40 ;; crea una alarma a las ocho menos veinte
+A 07:40 d+2 ;; crea una alarma a las ocho menos veinte pasado mañana
+A 06:10 ;; crea una alarma a las seis y diez
+A 06:45 d+2 ;; crea una alarma a las 6:45 pasado mañana
+A 06:45 d+3 ;; crea una alarma el sábado a las 6:45
+A 06:45 d+5 ;; crea una alarma a las 6:45 el lunes
+A 07:30 ;; crea una alarma a las 7:30
+A 06:15 d+3 ;; crea una alarma a las 06:15 el sábado
+A 08:00 ;; crea una alarma a las ocho
+A 08:00 d+4 ;; crea una alarma el domingo a las ocho
+A 08:00 d+1 ;; crea una alarma a las ocho mañana por la mañana
+A 08:05 ;; crea una alarma a las 8 y 5
+A 08:05 d+2 ;; crea una alarma a las 8 y 5 el viernes
+A 08:05 d+4 ;; crea una alarma el domingo a las 8 y 5
+A 09:20 d+5 ;; crea una alarma el lunes a las nueve y veinte
+A 09:20 d+1 ;; crea una alarma mañana por la mañana a las nueve y veinte
+A 06:30 d+4 ;; crea una alarma el domingo a las seis y media de la mañana
+A 06:30 d+1 ;; crea una alarma el jueves a las seis y media de la mañana
+A 07:00 d+2 ;; crea una alarma pasado mañana a las 7 de la mañana
+A 07:00 d+5 ;; crea una alarma a las 7 de la mañana el lunes
+A 08:00 d+2 ;; crea una alarma pasado mañana a las ocho de la mañana
+A 05:45 d+5 ;; crea una alarma a las 5:45 de la mañana el lunes
+A 22:00 d+1 ;; crea una alarma el jueves a las 10 de la noche
+A 23:00 ;; crea una alarma a las once de la noche
+A 23:00 d+2 ;; crea una alarma a las once de la noche el viernes
+A 19:00 d+4 ;; crea una alarma el domingo a las siete de la tarde
+A 19:00 d+6 ;; crea una alarma a las siete de la tarde el martes
+A 17:00 ;; crea una alarma a las cinco de la tarde
+A 17:00 d+2 ;; crea una alarma el viernes a las cinco de la tarde
+A 17:00 d+1 ;; crea una alarma a las cinco de la tarde el jueves
+A 16:30 d+2 ;; crea una alarma a las 4 y media de la tarde el viernes
+A 16:30 d+3 ;; crea una alarma a las 4 y media de la tarde el sábado
+A 12:00 d+1 ;; crea una alarma a las doce del mediodía mañana
+A 12:00 d+6 ;; crea una alarma a las doce del mediodía el martes
+A 14:00 d+2 ;; crea una alarma el viernes a las dos de la tarde
+A 14:00 d+4 ;; crea una alarma el domingo a las dos de la tarde
+A 19:45 d+2 ;; crea una alarma a las diecinueve cuarenta y cinco pasado mañana
+A 22:30 d+6 ;; crea una alarma a las 22 30 el martes
+A 22:30 d+1 ;; crea una alarma a las 22 30 el jueves
+A 06:45 d+1 ;; crea una alarma el jueves a las seis y cuarenta y cinco
+A 07:00 d+1 ;; crea una alarma a las siete en punto mañana por la mañana
+A 07:00 ;; programa una alarma a las siete
+A 07:00 d+2 ;; programa una alarma a las siete pasado mañana
+A 07:00 d+3 ;; programa una alarma a las siete el sábado
+A 07:00 d+5 ;; programa una alarma a las siete el lunes
+A 07:00 d+1 ;; programa una alarma a las 7 mañana
+A 07:00 d+3 ;; programa una alarma a las 7 el sábado
+A 07:00 d+6 ;; programa una alarma a las 7 el martes
+A 07:30 d+2 ;; programa una alarma a las siete y media el viernes
+A 07:30 d+1 ;; programa una alarma mañana por la mañana a las siete y media
+A 07:30 ;; programa una alarma a las 7 y media
+A 06:45 ;; programa una alarma a las siete menos cuarto
+A 06:45 d+4 ;; programa una alarma a las siete menos cuarto el domingo
+A 06:45 d+1 ;; programa una alarma el jueves a las siete menos cuarto
+A 07:40 d+2 ;; programa una alarma pasado mañana a las ocho menos veinte
+A 07:40 d+6 ;; programa una alarma a las ocho menos veinte el martes
+A 07:40 d+1 ;; programa una alarma el jueves a las ocho menos veinte
+A 06:45 d+2 ;; programa una alarma a las 6:45 el viernes
+A 06:45 d+1 ;; programa una alarma a las 6:45 el jueves
+A 07:30 d+2 ;; programa una alarma a las 7:30 pasado mañana
+A 06:15 d+2 ;; programa una alarma pasado mañana a las 06:15
+A 06:15 d+5 ;; programa una alarma a las 06:15 el lunes
+A 09:20 d+2 ;; programa una alarma el viernes a las nueve y veinte
+A 06:30 d+2 ;; programa una alarma a las seis y media de la mañana el viernes
+A 06:30 d+4 ;; programa una alarma el domingo a las seis y media de la mañana
+A 06:30 d+5 ;; programa una alarma el lunes a las seis y media de la mañana
+A 06:30 d+6 ;; programa una alarma el martes a las seis y media de la mañana
+A 06:30 d+1 ;; programa una alarma mañana por la mañana a las seis y media de la mañana
+A 08:00 d+2 ;; programa una alarma a las ocho de la mañana el viernes
+A 05:30 d+2 ;; programa una alarma el viernes a las cinco y media de la mañana
+A 05:30 d+1 ;; programa una alarma mañana por la mañana a las cinco y media de la mañana
+A 05:45 d+1 ;; programa una alarma a las 5:45 de la mañana mañana
+A 05:45 d+6 ;; programa una alarma a las 5:45 de la mañana el martes
+A 22:00 d+2 ;; programa una alarma a las 10 de la noche pasado mañana
+A 22:00 d+5 ;; programa una alarma el lunes a las 10 de la noche
+A 22:00 d+6 ;; programa una alarma a las 10 de la noche el martes
+A 23:00 d+1 ;; programa una alarma el jueves a las once de la noche
+A 19:00 d+3 ;; programa una alarma a las siete de la tarde el sábado
+A 17:00 d+2 ;; programa una alarma pasado mañana a las cinco de la tarde
+A 12:00 d+1 ;; programa una alarma a las doce del mediodía mañana
+A 14:00 d+1 ;; programa una alarma a las dos de la tarde el jueves
+A 15:15 d+2 ;; programa una alarma el viernes a las tres y cuarto de la tarde
+A 15:15 d+4 ;; programa una alarma el domingo a las tres y cuarto de la tarde
+A 20:30 d+1 ;; programa una alarma mañana a las veinte treinta
+A 18:15 d+1 ;; programa una alarma a las 18 15 mañana
+A 18:15 d+2 ;; programa una alarma a las 18 15 el viernes
+A 21:00 d+4 ;; programa una alarma a las 21:00 el domingo
+A 21:00 d+6 ;; programa una alarma a las 21:00 el martes
+A 22:30 d+2 ;; programa una alarma a las 22 30 el viernes
+A 22:30 d+5 ;; programa una alarma a las 22 30 el lunes
+A 22:30 d+6 ;; programa una alarma el martes a las 22 30
+A 22:30 d+1 ;; programa una alarma el jueves a las 22 30
+A 06:45 d+5 ;; programa una alarma a las seis y cuarenta y cinco el lunes
+A 07:00 d+1 ;; programa una alarma a las siete en punto mañana
+A 07:00 d+1 ;; configura una alarma a las siete mañana
+A 07:00 d+2 ;; configura una alarma pasado mañana a las siete
+A 07:00 d+6 ;; configura una alarma el martes a las siete
+A 07:00 d+2 ;; configura una alarma pasado mañana a las 7
+A 07:30 d+6 ;; configura una alarma el martes a las siete y media
+A 07:30 d+1 ;; configura una alarma a las siete y media el jueves
+A 07:30 d+6 ;; configura una alarma el martes a las 7 y media
+A 07:15 d+1 ;; configura una alarma a las siete y cuarto el jueves
+A 06:45 ;; configura una alarma a las siete menos cuarto
+A 06:10 ;; configura una alarma a las seis y diez
+A 06:10 d+1 ;; configura una alarma mañana a las seis y diez
+A 06:10 d+2 ;; configura una alarma a las seis y diez pasado mañana
+A 06:10 d+2 ;; configura una alarma a las seis y diez el viernes
+A 06:10 d+3 ;; configura una alarma el sábado a las seis y diez
+A 06:45 d+5 ;; configura una alarma el lunes a las 6:45
+A 07:30 ;; configura una alarma a las 7:30
+A 07:30 d+1 ;; configura una alarma a las 7:30 mañana
+A 07:30 d+2 ;; configura una alarma pasado mañana a las 7:30
+A 07:30 d+2 ;; configura una alarma a las 7:30 el viernes
+A 07:30 d+5 ;; configura una alarma el lunes a las 7:30
+A 07:30 d+1 ;; configura una alarma el jueves a las 7:30
+A 06:15 d+2 ;; configura una alarma pasado mañana a las 06:15
+A 06:15 d+5 ;; configura una alarma el lunes a las 06:15
+A 06:15 d+6 ;; configura una alarma a las 06:15 el martes
+A 06:15 d+1 ;; configura una alarma el jueves a las 06:15
+A 08:00 ;; configura una alarma a las ocho
+A 08:00 d+2 ;; configura una alarma a las ocho el viernes
+A 08:05 d+6 ;; configura una alarma el martes a las 8 y 5
+A 09:20 d+5 ;; configura una alarma el lunes a las nueve y veinte
+A 09:20 d+1 ;; configura una alarma a las nueve y veinte el jueves
+A 07:00 d+3 ;; configura una alarma a las 7 de la mañana el sábado
+A 08:00 d+1 ;; configura una alarma a las ocho de la mañana mañana por la mañana
+A 05:45 d+1 ;; configura una alarma a las 5:45 de la mañana mañana
+A 22:00 d+5 ;; configura una alarma a las 10 de la noche el lunes
+A 23:00 ;; configura una alarma a las once de la noche
+A 23:00 d+6 ;; configura una alarma el martes a las once de la noche
+A 23:00 d+1 ;; configura una alarma a las once de la noche el jueves
+A 21:00 d+5 ;; configura una alarma a las 9 de la noche el lunes
+A 19:00 d+2 ;; configura una alarma a las siete de la tarde el viernes
+A 19:00 d+4 ;; configura una alarma a las siete de la tarde el domingo
+A 17:00 d+2 ;; configura una alarma pasado mañana a las cinco de la tarde
+A 17:00 d+5 ;; configura una alarma el lunes a las cinco de la tarde
+A 17:00 d+1 ;; configura una alarma a las cinco de la tarde el jueves
+A 16:30 d+3 ;; configura una alarma a las 4 y media de la tarde el sábado
+A 12:00 ;; configura una alarma a las doce del mediodía
+A 12:00 d+6 ;; configura una alarma a las doce del mediodía el martes
+A 14:00 d+1 ;; configura una alarma mañana a las dos de la tarde
+A 14:00 d+3 ;; configura una alarma a las dos de la tarde el sábado
+A 14:00 d+4 ;; configura una alarma el domingo a las dos de la tarde
+A 14:00 d+6 ;; configura una alarma el martes a las dos de la tarde
+A 15:15 ;; configura una alarma a las tres y cuarto de la tarde
+A 15:15 d+2 ;; configura una alarma a las tres y cuarto de la tarde pasado mañana
+A 15:15 d+4 ;; configura una alarma a las tres y cuarto de la tarde el domingo
+A 19:45 d+1 ;; configura una alarma a las diecinueve cuarenta y cinco mañana
+A 19:45 d+6 ;; configura una alarma a las diecinueve cuarenta y cinco el martes
+A 20:30 d+2 ;; configura una alarma el viernes a las veinte treinta
+A 18:15 d+3 ;; configura una alarma a las 18 15 el sábado
+A 18:15 d+4 ;; configura una alarma el domingo a las 18 15
+A 22:30 d+2 ;; configura una alarma pasado mañana a las 22 30
+A 22:30 d+4 ;; configura una alarma el domingo a las 22 30
+A 06:45 d+2 ;; configura una alarma pasado mañana a las seis y cuarenta y cinco
+A 06:45 d+5 ;; configura una alarma el lunes a las seis y cuarenta y cinco
+A 07:00 d+2 ;; configura una alarma pasado mañana a las siete en punto
+A 07:00 d+3 ;; configura una alarma el sábado a las siete en punto
+A 07:00 d+1 ;; quiero una alarma a las siete mañana
+A 07:00 d+3 ;; quiero una alarma el sábado a las siete
+A 07:00 d+5 ;; quiero una alarma a las siete el lunes
+A 07:00 d+6 ;; quiero una alarma a las siete el martes
+A 07:00 ;; quiero una alarma a las 7
+A 07:00 d+1 ;; quiero una alarma mañana a las 7
+A 07:00 d+3 ;; quiero una alarma a las 7 el sábado
+A 07:00 d+4 ;; quiero una alarma el domingo a las 7
+A 07:30 d+3 ;; quiero una alarma a las siete y media el sábado
+A 07:30 d+6 ;; quiero una alarma el martes a las 7 y media
+A 07:15 d+1 ;; quiero una alarma a las siete y cuarto mañana
+A 07:15 d+5 ;; quiero una alarma a las siete y cuarto el lunes
+A 06:45 d+1 ;; quiero una alarma mañana a las siete menos cuarto
+A 06:45 d+3 ;; quiero una alarma el sábado a las siete menos cuarto
+A 06:45 d+1 ;; quiero una alarma mañana por la mañana a las siete menos cuarto
+A 07:40 d+2 ;; quiero una alarma pasado mañana a las ocho menos veinte
+A 07:40 d+5 ;; quiero una alarma el lunes a las ocho menos veinte
+A 07:40 d+6 ;; quiero una alarma el martes a las ocho menos veinte
+A 07:40 d+1 ;; quiero una alarma a las ocho menos veinte el jueves
+A 06:10 d+3 ;; quiero una alarma a las seis y diez el sábado
+A 06:10 d+1 ;; quiero una alarma mañana por la mañana a las seis y diez
+A 06:45 d+2 ;; quiero una alarma el viernes a las 6:45
+A 07:30 d+1 ;; quiero una alarma a las 7:30 mañana
+A 07:30 d+4 ;; quiero una alarma el domingo a las 7:30
+A 07:30 d+5 ;; quiero una alarma el lunes a las 7:30
+A 06:15 d+1 ;; quiero una alarma mañana a las 06:15
+A 06:15 d+2 ;; quiero una alarma a las 06:15 pasado mañana
+A 06:15 d+3 ;; quiero una alarma el sábado a las 06:15
+A 08:00 ;; quiero una alarma a las ocho
+A 08:00 d+2 ;; quiero una alarma pasado mañana a las ocho
+A 08:00 d+2 ;; quiero una alarma el viernes a las ocho
+A 08:00 d+3 ;; quiero una alarma a las ocho el sábado
+A 08:05 ;; quiero una alarma a las 8 y 5
+A 09:20 d+2 ;; quiero una alarma a las nueve y veinte pasado mañana
+A 06:30 d+1 ;; quiero una alarma a las seis y media de la mañana mañana
+A 07:00 d+2 ;; quiero una alarma a las 7 de la mañana el viernes
+A 08:00 d+2 ;; quiero una alarma a las ocho de la mañana el viernes
+A 08:00 d+1 ;; quiero una alarma a las ocho de la mañana mañana por la mañana
+A 05:45 d+1 ;; quiero una alarma mañana a las 5:45 de la mañana
+A 05:45 d+2 ;; quiero una alarma a las 5:45 de la mañana pasado mañana
+A 05:45 d+5 ;; quiero una alarma a las 5:45 de la mañana el lunes
+A 22:00 d+1 ;; quiero una alarma el jueves a las 10 de la noche
+A 21:00 d+2 ;; quiero una alarma pasado mañana a las 9 de la noche
+A 21:00 d+2 ;; quiero una alarma el viernes a las 9 de la noche
+A 21:00 d+1 ;; quiero una alarma a las 9 de la noche el jueves
+A 17:00 d+2 ;; quiero una alarma a las cinco de la tarde pasado mañana
+A 17:00 d+4 ;; quiero una alarma el domingo a las cinco de la tarde
+A 16:30 d+2 ;; quiero una alarma a las 4 y media de la tarde pasado mañana
+A 16:30 d+3 ;; quiero una alarma a las 4 y media de la tarde el sábado
+A 16:30 d+4 ;; quiero una alarma el domingo a las 4 y media de la tarde
+A 12:00 d+2 ;; quiero una alarma a las doce del mediodía el viernes
+A 14:00 d+6 ;; quiero una alarma el martes a las dos de la tarde
+A 15:15 d+2 ;; quiero una alarma a las tres y cuarto de la tarde pasado mañana
+A 19:45 d+1 ;; quiero una alarma a las diecinueve cuarenta y cinco el jueves
+A 20:30 d+1 ;; quiero una alarma a las veinte treinta mañana
+A 20:30 d+2 ;; quiero una alarma a las veinte treinta pasado mañana
+A 18:15 d+5 ;; quiero una alarma a las 18 15 el lunes
+A 21:00 d+1 ;; quiero una alarma mañana a las 21:00
+A 21:00 d+5 ;; quiero una alarma a las 21:00 el lunes
+A 22:30 d+1 ;; quiero una alarma a las 22 30 mañana
+A 06:45 d+4 ;; quiero una alarma a las seis y cuarenta y cinco el domingo
+A 06:45 d+1 ;; quiero una alarma el jueves a las seis y cuarenta y cinco
+A 07:00 d+1 ;; quiero una alarma el jueves a las siete en punto
+A 07:00 d+5 ;; necesito una alarma a las siete el lunes
+A 07:00 d+1 ;; necesito una alarma a las siete mañana por la mañana
+A 07:00 d+5 ;; necesito una alarma el lunes a las 7
+A 07:00 d+1 ;; necesito una alarma a las 7 el jueves
+A 07:30 d+6 ;; necesito una alarma a las siete y media el martes
+A 07:30 d+1 ;; necesito una alarma el jueves a las siete y media
+A 07:15 d+6 ;; necesito una alarma el martes a las siete y cuarto
+A 06:45 d+1 ;; necesito una alarma a las siete menos cuarto el jueves
+A 07:40 d+5 ;; necesito una alarma el lunes a las ocho menos veinte
+A 06:45 d+3 ;; necesito una alarma el sábado a las 6:45
+A 07:30 d+4 ;; necesito una alarma el domingo a las 7:30
+A 07:30 d+1 ;; necesito una alarma a las 7:30 el jueves
+A 06:15 d+4 ;; necesito una alarma a las 06:15 el domingo
+A 06:15 d+1 ;; necesito una alarma mañana por la mañana a las 06:15
+A 08:05 d+4 ;; necesito una alarma el domingo a las 8 y 5
+A 08:05 d+1 ;; necesito una alarma mañana por la mañana a las 8 y 5
+A 09:20 d+1 ;; necesito una alarma mañana a las nueve y veinte
+A 09:20 d+1 ;; necesito una alarma el jueves a las nueve y veinte
+A 06:30 d+1 ;; necesito una alarma mañana a las seis y media de la mañana
+A 08:00 ;; necesito una alarma a las ocho de la mañana
+A 08:00 d+2 ;; necesito una alarma pasado mañana a las ocho de la mañana
+A 08:00 d+4 ;; necesito una alarma el domingo a las ocho de la mañana
+A 08:00 d+1 ;; necesito una alarma el jueves a las ocho de la mañana
+A 05:30 d+1 ;; necesito una alarma a las cinco y media de la mañana mañana
+A 05:30 d+2 ;; necesito una alarma pasado mañana a las cinco y media de la mañana
+A 05:30 d+5 ;; necesito una alarma a las cinco y media de la mañana el lunes
+A 05:30 d+1 ;; necesito una alarma el jueves a las cinco y media de la mañana
+A 05:45 d+2 ;; necesito una alarma el viernes a las 5:45 de la mañana
+A 05:45 d+6 ;; necesito una alarma a las 5:45 de la mañana el martes
+A 05:45 d+1 ;; necesito una alarma mañana por la mañana a las 5:45 de la mañana
+A 22:00 d+5 ;; necesito una alarma el lunes a las 10 de la noche
+A 21:00 d+2 ;; necesito una alarma a las 9 de la noche pasado mañana
+A 21:00 d+3 ;; necesito una alarma el sábado a las 9 de la noche
+A 21:00 d+6 ;; necesito una alarma a las 9 de la noche el martes
+A 19:00 d+4 ;; necesito una alarma el domingo a las siete de la tarde
+A 19:00 d+5 ;; necesito una alarma el lunes a las siete de la tarde
+A 17:00 d+1 ;; necesito una alarma el jueves a las cinco de la tarde
+A 12:00 ;; necesito una alarma a las doce del mediodía
+A 14:00 ;; necesito una alarma a las dos de la tarde
+A 14:00 d+4 ;; necesito una alarma el domingo a las dos de la tarde
+A 19:45 d+4 ;; necesito una alarma el domingo a las diecinueve cuarenta y cinco
+A 20:30 d+1 ;; necesito una alarma mañana a las veinte treinta
+A 18:15 ;; necesito una alarma a las 18 15
+A 18:15 d+4 ;; necesito una alarma el domingo a las 18 15
+A 21:00 ;; necesito una alarma a las 21:00
+A 21:00 d+1 ;; necesito una alarma mañana a las 21:00
+A 21:00 d+2 ;; necesito una alarma pasado mañana a las 21:00
+A 06:45 d+2 ;; necesito una alarma pasado mañana a las seis y cuarenta y cinco
+A 06:45 d+5 ;; necesito una alarma el lunes a las seis y cuarenta y cinco
+A 06:45 d+6 ;; necesito una alarma el martes a las seis y cuarenta y cinco
+A 06:45 d+1 ;; necesito una alarma a las seis y cuarenta y cinco el jueves
+A 07:00 d+1 ;; necesito una alarma mañana a las siete en punto
+A 07:00 d+2 ;; necesito una alarma a las siete en punto el viernes
+A 07:00 d+6 ;; necesito una alarma el martes a las siete en punto
+A 07:00 d+3 ;; oye despiértame el sábado a las 7
+A 07:30 d+1 ;; oye despiértame mañana a las siete y media
+A 07:30 d+4 ;; oye despiértame a las siete y media el domingo
+A 07:30 d+6 ;; oye despiértame a las siete y media el martes
+A 07:30 d+1 ;; oye despiértame el jueves a las siete y media
+A 07:30 d+2 ;; oye despiértame el viernes a las 7 y media
+A 07:30 d+3 ;; oye despiértame a las 7 y media el sábado
+A 07:30 d+1 ;; oye despiértame el jueves a las 7 y media
+A 07:15 d+4 ;; oye despiértame a las siete y cuarto el domingo
+A 06:45 d+1 ;; oye despiértame a las siete menos cuarto mañana
+A 06:45 d+4 ;; oye despiértame a las siete menos cuarto el domingo
+A 06:45 d+6 ;; oye despiértame a las siete menos cuarto el martes
+A 07:40 ;; oye despiértame a las ocho menos veinte
+A 07:40 d+2 ;; oye despiértame el viernes a las ocho menos veinte
+A 07:40 d+5 ;; oye despiértame el lunes a las ocho menos veinte
+A 07:40 d+1 ;; oye despiértame a las ocho menos veinte mañana por la mañana
+A 06:10 ;; oye despiértame a las seis y diez
+A 06:10 d+1 ;; oye despiértame mañana por la mañana a las seis y diez
+A 06:45 d+6 ;; oye despiértame el martes a las 6:45
+A 06:45 d+1 ;; oye despiértame a las 6:45 mañana por la mañana
+A 06:15 d+1 ;; oye despiértame a las 06:15 el jueves
+A 08:00 d+2 ;; oye despiértame a las ocho pasado mañana
+A 08:05 d+2 ;; oye despiértame a las 8 y 5 el viernes
+A 08:05 d+4 ;; oye despiértame el domingo a las 8 y 5
+A 08:05 d+6 ;; oye despiértame a las 8 y 5 el martes
+A 09:20 d+2 ;; oye despiértame a las nueve y veinte pasado mañana
+A 09:20 d+4 ;; oye despiértame a las nueve y veinte el domingo
+A 09:20 d+6 ;; oye despiértame el martes a las nueve y veinte
+A 09:20 d+1 ;; oye despiértame mañana por la mañana a las nueve y veinte
+A 06:30 d+6 ;; oye despiértame el martes a las seis y media de la mañana
+A 08:00 d+5 ;; oye despiértame a las ocho de la mañana el lunes
+A 05:30 d+1 ;; oye despiértame mañana por la mañana a las cinco y media de la mañana
+A 05:45 d+2 ;; oye despiértame pasado mañana a las 5:45 de la mañana
+A 22:00 d+1 ;; oye despiértame mañana a las 10 de la noche
+A 23:00 d+6 ;; oye despiértame a las once de la noche el martes
+A 19:00 d+2 ;; oye despiértame a las siete de la tarde el viernes
+A 19:00 d+5 ;; oye despiértame el lunes a las siete de la tarde
+A 19:00 d+1 ;; oye despiértame el jueves a las siete de la tarde
+A 17:00 d+3 ;; oye despiértame el sábado a las cinco de la tarde
+A 17:00 d+4 ;; oye despiértame el domingo a las cinco de la tarde
+A 17:00 d+6 ;; oye despiértame a las cinco de la tarde el martes
+A 17:00 d+1 ;; oye despiértame a las cinco de la tarde el jueves
+A 16:30 d+2 ;; oye despiértame el viernes a las 4 y media de la tarde
+A 16:30 d+5 ;; oye despiértame el lunes a las 4 y media de la tarde
+A 12:00 d+5 ;; oye despiértame el lunes a las doce del mediodía
+A 14:00 ;; oye despiértame a las dos de la tarde
+A 14:00 d+2 ;; oye despiértame el viernes a las dos de la tarde
+A 15:15 d+2 ;; oye despiértame pasado mañana a las tres y cuarto de la tarde
+A 19:45 d+1 ;; oye despiértame mañana a las diecinueve cuarenta y cinco
+A 20:30 d+2 ;; oye despiértame el viernes a las veinte treinta
+A 21:00 d+1 ;; oye despiértame a las 21:00 mañana
+A 21:00 d+2 ;; oye despiértame a las 21:00 pasado mañana
+A 21:00 d+5 ;; oye despiértame el lunes a las 21:00
+A 06:45 d+1 ;; oye despiértame a las seis y cuarenta y cinco mañana
+A 06:45 d+2 ;; oye despiértame a las seis y cuarenta y cinco pasado mañana
+A 06:45 d+2 ;; oye despiértame el viernes a las seis y cuarenta y cinco
+A 06:45 d+3 ;; oye despiértame el sábado a las seis y cuarenta y cinco
+A 06:45 d+5 ;; oye despiértame a las seis y cuarenta y cinco el lunes
+A 06:45 d+1 ;; oye despiértame a las seis y cuarenta y cinco el jueves
+A 07:00 d+2 ;; oye despiértame pasado mañana a las siete en punto
+A 07:00 d+6 ;; por favor despiértame a las siete el martes
+A 07:00 d+4 ;; por favor despiértame el domingo a las 7
+A 07:30 d+1 ;; por favor despiértame a las siete y media mañana
+A 07:30 d+1 ;; por favor despiértame mañana a las 7 y media
+A 07:30 d+3 ;; por favor despiértame a las 7 y media el sábado
+A 07:15 d+5 ;; por favor despiértame el lunes a las siete y cuarto
+A 07:15 d+6 ;; por favor despiértame a las siete y cuarto el martes
+A 06:45 d+3 ;; por favor despiértame el sábado a las siete menos cuarto
+A 07:40 d+1 ;; por favor despiértame a las ocho menos veinte mañana
+A 07:40 d+2 ;; por favor despiértame el viernes a las ocho menos veinte
+A 07:40 d+5 ;; por favor despiértame el lunes a las ocho menos veinte
+A 06:10 d+6 ;; por favor despiértame el martes a las seis y diez
+A 06:10 d+1 ;; por favor despiértame mañana por la mañana a las seis y diez
+A 06:45 d+1 ;; por favor despiértame mañana a las 6:45
+A 06:45 d+2 ;; por favor despiértame a las 6:45 el viernes
+A 06:15 ;; por favor despiértame a las 06:15
+A 06:15 d+1 ;; por favor despiértame mañana por la mañana a las 06:15
+A 08:00 d+2 ;; por favor despiértame pasado mañana a las ocho
+A 08:00 d+3 ;; por favor despiértame a las ocho el sábado
+A 09:20 d+5 ;; por favor despiértame a las nueve y veinte el lunes
+A 06:30 d+1 ;; por favor despiértame el jueves a las seis y media de la mañana
+A 07:00 d+2 ;; por favor despiértame a las 7 de la mañana pasado mañana
+A 08:00 d+1 ;; por favor despiértame mañana a las ocho de la mañana
+A 05:30 d+3 ;; por favor despiértame a las cinco y media de la mañana el sábado
+A 05:45 ;; por favor despiértame a las 5:45 de la mañana
+A 05:45 d+2 ;; por favor despiértame pasado mañana a las 5:45 de la mañana
+A 23:00 ;; por favor despiértame a las once de la noche
+A 23:00 d+1 ;; por favor despiértame a las once de la noche mañana
+A 21:00 d+1 ;; por favor despiértame mañana a las 9 de la noche
+A 21:00 d+4 ;; por favor despiértame el domingo a las 9 de la noche
+A 19:00 d+1 ;; por favor despiértame mañana a las siete de la tarde
+A 19:00 d+2 ;; por favor despiértame a las siete de la tarde pasado mañana
+A 17:00 d+2 ;; por favor despiértame a las cinco de la tarde el viernes
+A 16:30 ;; por favor despiértame a las 4 y media de la tarde
+A 16:30 d+2 ;; por favor despiértame el viernes a las 4 y media de la tarde
+A 12:00 d+3 ;; por favor despiértame a las doce del mediodía el sábado
+A 15:15 d+1 ;; por favor despiértame mañana a las tres y cuarto de la tarde
+A 15:15 d+2 ;; por favor despiértame pasado mañana a las tres y cuarto de la tarde
+A 15:15 d+4 ;; por favor despiértame el domingo a las tres y cuarto de la tarde
+A 19:45 d+5 ;; por favor despiértame el lunes a las diecinueve cuarenta y cinco
+A 20:30 ;; por favor despiértame a las veinte treinta
+A 20:30 d+1 ;; por favor despiértame a las veinte treinta mañana
+A 20:30 d+3 ;; por favor despiértame el sábado a las veinte treinta
+A 20:30 d+4 ;; por favor despiértame el domingo a las veinte treinta
+A 21:00 ;; por favor despiértame a las 21:00
+A 22:30 d+1 ;; por favor despiértame a las 22 30 mañana
+A 22:30 d+3 ;; por favor despiértame el sábado a las 22 30
+A 22:30 d+6 ;; por favor despiértame el martes a las 22 30
+A 07:00 d+2 ;; ponme una alarma por favor a las siete pasado mañana
+A 07:00 d+6 ;; ponme una alarma por favor a las siete el martes
+A 07:00 d+2 ;; ponme una alarma por favor a las 7 el viernes
+A 07:30 ;; ponme una alarma por favor a las siete y media
+A 07:30 d+1 ;; ponme una alarma por favor a las siete y media mañana
+A 07:30 d+6 ;; ponme una alarma por favor a las siete y media el martes
+A 07:30 d+1 ;; ponme una alarma por favor a las siete y media mañana por la mañana
+A 07:30 d+2 ;; ponme una alarma por favor a las 7 y media pasado mañana
+A 07:15 d+6 ;; ponme una alarma por favor el martes a las siete y cuarto
+A 07:40 ;; ponme una alarma por favor a las ocho menos veinte
+A 07:40 d+2 ;; ponme una alarma por favor a las ocho menos veinte el viernes
+A 07:40 d+5 ;; ponme una alarma por favor a las ocho menos veinte el lunes
+A 06:10 ;; ponme una alarma por favor a las seis y diez
+A 06:45 ;; ponme una alarma por favor a las 6:45
+A 06:45 d+1 ;; ponme una alarma por favor a las 6:45 mañana por la mañana
+A 06:15 d+2 ;; ponme una alarma por favor a las 06:15 el viernes
+A 06:15 d+6 ;; ponme una alarma por favor a las 06:15 el martes
+A 08:00 d+4 ;; ponme una alarma por favor a las ocho el domingo
+A 08:05 ;; ponme una alarma por favor a las 8 y 5
+A 06:30 d+2 ;; ponme una alarma por favor pasado mañana a las seis y media de la mañana
+A 06:30 d+4 ;; ponme una alarma por favor a las seis y media de la mañana el domingo
+A 07:00 ;; ponme una alarma por favor a las 7 de la mañana
+A 07:00 d+2 ;; ponme una alarma por favor a las 7 de la mañana pasado mañana
+A 07:00 d+4 ;; ponme una alarma por favor a las 7 de la mañana el domingo
+A 08:00 d+4 ;; ponme una alarma por favor a las ocho de la mañana el domingo
+A 08:00 d+1 ;; ponme una alarma por favor a las ocho de la mañana mañana por la mañana
+A 05:30 ;; ponme una alarma por favor a las cinco y media de la mañana
+A 05:30 d+3 ;; ponme una alarma por favor el sábado a las cinco y media de la mañana
+A 05:45 d+4 ;; ponme una alarma por favor el domingo a las 5:45 de la mañana
+A 05:45 d+5 ;; ponme una alarma por favor el lunes a las 5:45 de la mañana
+A 22:00 d+4 ;; ponme una alarma por favor el domingo a las 10 de la noche
+A 22:00 d+6 ;; ponme una alarma por favor el martes a las 10 de la noche
+A 23:00 d+1 ;; ponme una alarma por favor a las once de la noche mañana
+A 23:00 d+4 ;; ponme una alarma por favor el domingo a las once de la noche
+A 21:00 d+1 ;; ponme una alarma por favor mañana a las 9 de la noche
+A 21:00 d+4 ;; ponme una alarma por favor a las 9 de la noche el domingo
+A 21:00 d+5 ;; ponme una alarma por favor a las 9 de la noche el lunes
+A 21:00 d+1 ;; ponme una alarma por favor a las 9 de la noche el jueves
+A 19:00 d+1 ;; ponme una alarma por favor a las siete de la tarde mañana
+A 17:00 d+1 ;; ponme una alarma por favor mañana a las cinco de la tarde
+A 17:00 d+2 ;; ponme una alarma por favor pasado mañana a las cinco de la tarde
+A 17:00 d+1 ;; ponme una alarma por favor a las cinco de la tarde el jueves
+A 16:30 d+2 ;; ponme una alarma por favor a las 4 y media de la tarde el viernes
+A 12:00 d+2 ;; ponme una alarma por favor pasado mañana a las doce del mediodía
+A 12:00 d+2 ;; ponme una alarma por favor el viernes a las doce del mediodía
+A 12:00 d+5 ;; ponme una alarma por favor a las doce del mediodía el lunes
+A 12:00 d+1 ;; ponme una alarma por favor a las doce del mediodía el jueves
+A 14:00 d+1 ;; ponme una alarma por favor a las dos de la tarde mañana
+A 14:00 d+2 ;; ponme una alarma por favor pasado mañana a las dos de la tarde
+A 14:00 d+3 ;; ponme una alarma por favor el sábado a las dos de la tarde
+A 14:00 d+1 ;; ponme una alarma por favor el jueves a las dos de la tarde
+A 15:15 d+1 ;; ponme una alarma por favor a las tres y cuarto de la tarde mañana
+A 19:45 ;; ponme una alarma por favor a las diecinueve cuarenta y cinco
+A 19:45 d+2 ;; ponme una alarma por favor a las diecinueve cuarenta y cinco el viernes
+A 19:45 d+4 ;; ponme una alarma por favor a las diecinueve cuarenta y cinco el domingo
+A 19:45 d+5 ;; ponme una alarma por favor el lunes a las diecinueve cuarenta y cinco
+A 19:45 d+6 ;; ponme una alarma por favor el martes a las diecinueve cuarenta y cinco
+A 18:15 d+3 ;; ponme una alarma por favor a las 18 15 el sábado
+A 07:00 d+4 ;; ponme una alarma por favor a las siete en punto el domingo
+A 07:00 d+1 ;; avísame con una alarma el jueves a las siete
+A 07:30 ;; avísame con una alarma a las siete y media
+A 07:30 d+1 ;; avísame con una alarma mañana a las siete y media
+A 07:30 d+1 ;; avísame con una alarma a las siete y media mañana por la mañana
+A 07:30 d+3 ;; avísame con una alarma a las 7 y media el sábado
+A 07:30 d+1 ;; avísame con una alarma a las 7 y media el jueves
+A 07:15 d+2 ;; avísame con una alarma el viernes a las siete y cuarto
+A 06:45 d+2 ;; avísame con una alarma a las siete menos cuarto pasado mañana
+A 06:45 d+4 ;; avísame con una alarma a las siete menos cuarto el domingo
+A 06:45 d+5 ;; avísame con una alarma el lunes a las siete menos cuarto
+A 07:40 ;; avísame con una alarma a las ocho menos veinte
+A 07:40 d+1 ;; avísame con una alarma a las ocho menos veinte mañana
+A 07:40 d+6 ;; avísame con una alarma a las ocho menos veinte el martes
+A 06:10 d+2 ;; avísame con una alarma a las seis y diez pasado mañana
+A 06:10 d+1 ;; avísame con una alarma mañana por la mañana a las seis y diez
+A 06:45 d+1 ;; avísame con una alarma el jueves a las 6:45
+A 07:30 ;; avísame con una alarma a las 7:30
+A 06:15 d+1 ;; avísame con una alarma a las 06:15 el jueves
+A 08:00 d+2 ;; avísame con una alarma el viernes a las ocho
+A 09:20 ;; avísame con una alarma a las nueve y veinte
+A 09:20 d+3 ;; avísame con una alarma a las nueve y veinte el sábado
+A 09:20 d+6 ;; avísame con una alarma el martes a las nueve y veinte
+A 06:30 d+1 ;; avísame con una alarma mañana a las seis y media de la mañana
+A 06:30 d+1 ;; avísame con una alarma a las seis y media de la mañana el jueves
+A 08:00 d+4 ;; avísame con una alarma el domingo a las ocho de la mañana
+A 08:00 d+1 ;; avísame con una alarma mañana por la mañana a las ocho de la mañana
+A 05:30 d+2 ;; avísame con una alarma el viernes a las cinco y media de la mañana
+A 05:45 d+2 ;; avísame con una alarma a las 5:45 de la mañana pasado mañana
+A 05:45 d+4 ;; avísame con una alarma el domingo a las 5:45 de la mañana
+A 05:45 d+5 ;; avísame con una alarma a las 5:45 de la mañana el lunes
+A 22:00 ;; avísame con una alarma a las 10 de la noche
+A 23:00 d+3 ;; avísame con una alarma a las once de la noche el sábado
+A 21:00 d+2 ;; avísame con una alarma a las 9 de la noche el viernes
+A 19:00 d+1 ;; avísame con una alarma a las siete de la tarde mañana
+A 19:00 d+2 ;; avísame con una alarma a las siete de la tarde el viernes
+A 19:00 d+1 ;; avísame con una alarma el jueves a las siete de la tarde
+A 17:00 d+5 ;; avísame con una alarma a las cinco de la tarde el lunes
+A 17:00 d+1 ;; avísame con una alarma a las cinco de la tarde el jueves
+A 16:30 d+2 ;; avísame con una alarma a las 4 y media de la tarde el viernes
+A 14:00 ;; avísame con una alarma a las dos de la tarde
+A 14:00 d+6 ;; avísame con una alarma el martes a las dos de la tarde
+A 15:15 d+2 ;; avísame con una alarma el viernes a las tres y cuarto de la tarde
+A 15:15 d+6 ;; avísame con una alarma a las tres y cuarto de la tarde el martes
+A 19:45 d+6 ;; avísame con una alarma el martes a las diecinueve cuarenta y cinco
+A 20:30 d+2 ;; avísame con una alarma pasado mañana a las veinte treinta
+A 18:15 d+6 ;; avísame con una alarma el martes a las 18 15
+A 21:00 ;; avísame con una alarma a las 21:00
+A 21:00 d+2 ;; avísame con una alarma a las 21:00 pasado mañana
+A 21:00 d+6 ;; avísame con una alarma a las 21:00 el martes
+A 22:30 d+6 ;; avísame con una alarma el martes a las 22 30
+A 06:45 d+2 ;; avísame con una alarma a las seis y cuarenta y cinco el viernes
+A 06:45 d+5 ;; avísame con una alarma a las seis y cuarenta y cinco el lunes
+A 07:00 d+1 ;; avísame con una alarma a las siete en punto mañana
+A 07:00 d+4 ;; avísame con una alarma a las siete en punto el domingo
+A 07:00 d+1 ;; avísame con una alarma a las siete en punto el jueves
+A 06:45 ;; despiértame diariamente a las seis y cuarenta y cinco
+A 06:30 ;; despiértame cada día a las seis y media de la mañana
+A 21:00 ;; despiértame a las 9 de la noche los lunes
+A 07:15 ;; despiértame a las siete y cuarto de lunes a viernes
+A 21:00 ;; despiértame diariamente a las 21:00
+A 07:00 ;; despiértame todos los días a las 7
+A 22:30 ;; despiértame los días laborables a las 22 30
+A 22:30 ;; ponme una alarma cada dos días a las 22 30
+A 14:00 ;; ponme una alarma a las dos de la tarde los lunes miércoles y viernes
+A 06:10 ;; ponme una alarma a las seis y diez cada martes
+A 07:00 ;; ponme una alarma a las siete en punto los lunes miércoles y viernes
+A 08:00 ;; ponme una alarma los lunes y los miércoles a las ocho de la mañana
+A 06:30 ;; ponme una alarma los lunes miércoles y viernes a las seis y media de la mañana
+A 07:30 ;; ponme una alarma cada 3 días a las 7:30
+A 06:10 ;; pon una alarma entre semana a las seis y diez
+A 07:30 ;; pon una alarma los lunes miércoles y viernes a las siete y media
+A 19:45 ;; pon una alarma a las diecinueve cuarenta y cinco los martes y jueves
+A 08:00 ;; pon una alarma a las ocho de la mañana cada 3 días
+A 15:15 ;; pon una alarma a las tres y cuarto de la tarde cada martes
+A 20:30 ;; pon una alarma a las veinte treinta cada fin de semana
+A 07:40 ;; pon una alarma a las ocho menos veinte de lunes a viernes
+A 14:00 ;; ponme el despertador los lunes a las dos de la tarde
+A 06:45 ;; ponme el despertador a las siete menos cuarto diariamente
+A 07:30 ;; ponme el despertador de lunes a viernes a las siete y media
+A 19:45 ;; ponme el despertador a las diecinueve cuarenta y cinco los lunes
+A 21:00 ;; ponme el despertador los lunes miércoles y viernes a las 9 de la noche
+A 20:30 ;; ponme el despertador entre semana a las veinte treinta
+A 12:00 ;; ponme el despertador a las doce del mediodía diariamente
+A 07:00 ;; pon el despertador a las 7 diariamente
+A 07:30 ;; pon el despertador a las 7:30 cada 3 días
+A 22:30 ;; pon el despertador entre semana a las 22 30
+A 06:30 ;; pon el despertador cada martes a las seis y media de la mañana
+A 23:00 ;; pon el despertador a las once de la noche cada fin de semana
+A 07:30 ;; pon el despertador a las siete y media los lunes y los miércoles
+A 14:00 ;; pon el despertador a las dos de la tarde cada dos semanas
+A 07:00 ;; crea una alarma a las siete en punto cada martes
+A 14:00 ;; crea una alarma a las dos de la tarde cada dos semanas
+A 22:00 ;; crea una alarma cada dos semanas a las 10 de la noche
+A 07:30 ;; crea una alarma cada dos días a las 7 y media
+A 15:15 ;; crea una alarma los días laborables a las tres y cuarto de la tarde
+A 21:00 ;; crea una alarma todos los días a las 21:00
+A 20:30 ;; crea una alarma todos los domingos a las veinte treinta
+A 22:00 ;; programa una alarma cada dos días a las 10 de la noche
+A 05:30 ;; programa una alarma los sábados y domingos a las cinco y media de la mañana
+A 22:30 ;; programa una alarma de lunes a viernes a las 22 30
+A 06:45 ;; programa una alarma cada 3 días a las siete menos cuarto
+A 07:30 ;; programa una alarma los lunes a las 7 y media
+A 12:00 ;; programa una alarma los sábados y domingos a las doce del mediodía
+A 08:00 ;; programa una alarma cada 3 días a las ocho de la mañana
+A 07:00 ;; configura una alarma a las 7 de la mañana los fines de semana
+A 20:30 ;; configura una alarma a las veinte treinta entre semana
+A 08:00 ;; configura una alarma diariamente a las ocho de la mañana
+A 18:15 ;; configura una alarma los días laborables a las 18 15
+A 14:00 ;; configura una alarma a las dos de la tarde cada fin de semana
+A 06:45 ;; configura una alarma los lunes miércoles y viernes a las seis y cuarenta y cinco
+# ---- alarmas_rep
+A 07:30 d* daily ;; despiértame a las siete y media todos los días
+A 07:30 d* daily ;; despiértame a las siete y media cada día
+A 07:30 d* daily ;; despiértame a las siete y media diariamente
+A 07:30 d* wd ;; despiértame a las siete y media de lunes a viernes
+A 07:30 d* wd ;; despiértame a las siete y media entre semana
+A 07:30 d* wd ;; despiértame a las siete y media los días laborables
+A 07:30 d* we ;; despiértame a las siete y media los fines de semana
+A 07:30 d* we ;; despiértame a las siete y media los sábados y domingos
+A 07:30 d* we ;; despiértame a las siete y media cada fin de semana
+A 07:30 d* custom:1 ;; despiértame a las siete y media los lunes
+A 07:30 d* custom:13 ;; despiértame a las siete y media los lunes y los miércoles
+A 07:30 d* custom:24 ;; despiértame a las siete y media los martes y jueves
+A 07:30 d* custom:135 ;; despiértame a las siete y media los lunes miércoles y viernes
+A 07:30 d* custom:2 ;; despiértame a las siete y media cada martes
+A 07:30 d* custom:7 ;; despiértame a las siete y media todos los domingos
+A 07:30 d* every:2 ;; despiértame a las siete y media cada dos días
+A 07:30 d* every:3 ;; despiértame a las siete y media cada 3 días
+A 07:30 d* every:14 ;; despiértame a las siete y media cada dos semanas
+A 07:30 d* daily ;; ponme una alarma a las siete y media todos los días
+A 07:30 d* daily ;; ponme una alarma a las siete y media cada día
+A 07:30 d* daily ;; ponme una alarma a las siete y media diariamente
+A 07:30 d* wd ;; ponme una alarma a las siete y media de lunes a viernes
+A 07:30 d* wd ;; ponme una alarma a las siete y media entre semana
+A 07:30 d* wd ;; ponme una alarma a las siete y media los días laborables
+A 07:30 d* we ;; ponme una alarma a las siete y media los fines de semana
+A 07:30 d* we ;; ponme una alarma a las siete y media los sábados y domingos
+A 07:30 d* we ;; ponme una alarma a las siete y media cada fin de semana
+A 07:30 d* custom:1 ;; ponme una alarma a las siete y media los lunes
+A 07:30 d* custom:13 ;; ponme una alarma a las siete y media los lunes y los miércoles
+A 07:30 d* custom:24 ;; ponme una alarma a las siete y media los martes y jueves
+A 07:30 d* custom:135 ;; ponme una alarma a las siete y media los lunes miércoles y viernes
+A 07:30 d* custom:2 ;; ponme una alarma a las siete y media cada martes
+A 07:30 d* custom:7 ;; ponme una alarma a las siete y media todos los domingos
+A 07:30 d* every:2 ;; ponme una alarma a las siete y media cada dos días
+A 07:30 d* every:3 ;; ponme una alarma a las siete y media cada 3 días
+A 07:30 d* every:14 ;; ponme una alarma a las siete y media cada dos semanas
+A 07:30 d* daily ;; pon una alarma a las siete y media todos los días
+A 07:30 d* daily ;; pon una alarma a las siete y media cada día
+A 07:30 d* daily ;; pon una alarma a las siete y media diariamente
+A 07:30 d* wd ;; pon una alarma a las siete y media de lunes a viernes
+A 07:30 d* wd ;; pon una alarma a las siete y media entre semana
+A 07:30 d* wd ;; pon una alarma a las siete y media los días laborables
+A 07:30 d* we ;; pon una alarma a las siete y media los fines de semana
+A 07:30 d* we ;; pon una alarma a las siete y media los sábados y domingos
+A 07:30 d* we ;; pon una alarma a las siete y media cada fin de semana
+A 07:30 d* custom:1 ;; pon una alarma a las siete y media los lunes
+A 07:30 d* custom:13 ;; pon una alarma a las siete y media los lunes y los miércoles
+A 07:30 d* custom:24 ;; pon una alarma a las siete y media los martes y jueves
+A 07:30 d* custom:135 ;; pon una alarma a las siete y media los lunes miércoles y viernes
+A 07:30 d* custom:2 ;; pon una alarma a las siete y media cada martes
+A 07:30 d* custom:7 ;; pon una alarma a las siete y media todos los domingos
+A 07:30 d* every:2 ;; pon una alarma a las siete y media cada dos días
+A 07:30 d* every:3 ;; pon una alarma a las siete y media cada 3 días
+A 07:30 d* every:14 ;; pon una alarma a las siete y media cada dos semanas
+# ---- avisos_gen
+R +40 ;; ponme un recordatorio hacer la colada en 40 minutos
+R +135 ;; recuérdame que ir a la reunión en dos horas y cuarto
+R +30 ;; oye avísame dentro de media hora apagar el horno
+R +30 ;; ponme un aviso en 30 minutos coger la ropa del tendedero
+R +10 ;; recuérdame llamar a mi madre dentro de diez minutos
+R +5 ;; avísame de que en cinco minutos hacer la colada
+R +75 ;; avísame de que en una hora y cuarto recoger a los niños
+R +40 ;; recuérdame en 40 minutos
+R +90 ;; recuérdame llamar al médico en una hora y media
+R +5 ;; oye avísame en cinco minutos apagar el horno
+R +20 ;; ponme un aviso en 20 minutos
+R +5 ;; recuérdame sacar la pizza del horno en cinco minutos
+R +10 ;; avísame de que dentro de diez minutos
+R +15 ;; ponme un aviso apagar el horno en 15 minutos
+R +180 ;; oye avísame en tres horas apagar el horno
+R +5 ;; por favor recuérdame en 5 minutos enviar el informe
+R +90 ;; recuérdame que en hora y media tomar la medicina
+R +45 ;; ponme un recordatorio en tres cuartos de hora
+R +30 ;; avísame de que en media hora
+R +60 ;; ponme un aviso dentro de una hora sacar la pizza del horno
+R +5 ;; oye avísame regar las plantas en cinco minutos
+R +20 ;; ponme un aviso llamar a mi madre en 20 minutos
+R +30 ;; avísame de que en 30 minutos sacar la basura
+R +120 ;; por favor recuérdame en dos horas comprar el pan
+R +15 ;; recuérdame regar las plantas dentro de un cuarto de hora
+R +1 ;; avísame en un minuto
+R +70 ;; recuérdame que en una hora y diez minutos
+R +120 ;; recuérdame que recoger a los niños dentro de 2 horas
+R +60 ;; recuérdame que en una hora
+R +10 ;; ponme un aviso dentro de diez minutos tomar la medicina
+R +135 ;; avísame sacar la basura en dos horas y cuarto
+R +90 ;; ponme un aviso en una hora y media
+R +75 ;; oye avísame en una hora y cuarto coger la ropa del tendedero
+R +60 ;; recuérdame que en 1 hora ir a la reunión
+R +5 ;; avísame de que en cinco minutos apagar el horno
+R +10 ;; avísame de que llamar a mi madre dentro de diez minutos
+R +15 ;; recuérdame que apagar la plancha dentro de un cuarto de hora
+R +75 ;; por favor recuérdame en una hora y cuarto mover el coche
+R +70 ;; avísame en una hora y diez minutos apagar la plancha
+R +5 ;; avísame en cinco minutos
+R +120 ;; recuérdame llamar al médico dentro de 2 horas
+R +15 ;; recuérdame en un cuarto de hora hacer la colada
+R +30 ;; avísame en media hora llamar al médico
+R +70 ;; recuérdame en una hora y diez minutos
+R +80 ;; avísame en 1 hora y 20 minutos
+R +5 ;; ponme un aviso en 5 minutos apagar el horno
+R +20 ;; recuérdame en veinte minutos
+R +2 ;; por favor recuérdame en 2 minutos
+R +15 ;; ponme un recordatorio dentro de un cuarto de hora sacar la pizza del horno
+R +70 ;; recuérdame sacar la pizza del horno en una hora y diez minutos
+R +80 ;; recuérdame en 1 hora y 20 minutos ir a la reunión
+R +1 ;; avísame mirar el correo en un minuto
+R +75 ;; avísame de que en una hora y cuarto coger la ropa del tendedero
+R +80 ;; ponme un recordatorio en 1 hora y 20 minutos recoger a los niños
+R +90 ;; ponme un aviso en una hora y media
+R +60 ;; avísame de que comprar el pan dentro de una hora
+R +60 ;; por favor recuérdame mover el coche dentro de una hora
+R +240 ;; ponme un recordatorio dentro de cuatro horas llamar a mi madre
+R +45 ;; oye avísame en 45 minutos
+R +90 ;; ponme un recordatorio en 90 minutos
+R +75 ;; ponme un aviso en una hora y cuarto ir a la reunión
+R +150 ;; ponme un recordatorio en dos horas y media apagar el horno
+R +10 ;; oye avísame en 10 minutos sacar la basura
+R +5 ;; oye avísame en cinco minutos
+R +60 ;; ponme un recordatorio en una hora sacar la pizza del horno
+R +30 ;; avísame de que dentro de media hora llamar a mi madre
+R +15 ;; por favor recuérdame regar las plantas en un cuarto de hora
+R +90 ;; ponme un recordatorio en una hora y media coger la ropa del tendedero
+R +10 ;; ponme un recordatorio coger la ropa del tendedero en 10 minutos
+R +240 ;; oye avísame dentro de cuatro horas
+R +15 ;; avísame de que dentro de un cuarto de hora
+R +60 ;; ponme un recordatorio en una hora
+R +40 ;; por favor recuérdame llamar al médico en 40 minutos
+R +20 ;; recuérdame regar las plantas en veinte minutos
+R +15 ;; ponme un aviso dentro de un cuarto de hora mirar el correo
+R +5 ;; oye avísame en cinco minutos apagar la plancha
+R +30 ;; avísame en 30 minutos
+R +80 ;; oye avísame sacar la pizza del horno en 1 hora y 20 minutos
+R +25 ;; recuérdame llamar a mi madre en 25 minutos
+R +30 ;; por favor recuérdame ir a la reunión en media hora
+R +80 ;; ponme un recordatorio apagar el horno en 1 hora y 20 minutos
+R +75 ;; ponme un recordatorio mirar el correo en una hora y cuarto
+R +120 ;; oye avísame comprar el pan dentro de 2 horas
+R +30 ;; oye avísame dentro de media hora
+R +15 ;; avísame de que en 15 minutos tomar la medicina
+R +10 ;; avísame en 10 minutos comprar el pan
+R +15 ;; ponme un recordatorio dentro de un cuarto de hora coger la ropa del tendedero
+R +15 ;; ponme un recordatorio en 15 minutos comprar el pan
+R +70 ;; avísame de que ir a la reunión en una hora y diez minutos
+R +75 ;; ponme un recordatorio en una hora y cuarto llamar al médico
+R +15 ;; avísame de que en 15 minutos sacar la pizza del horno
+R +10 ;; avísame regar las plantas en 10 minutos
+R +5 ;; avísame de que en 5 minutos mirar el correo
+R +80 ;; avísame de que en 1 hora y 20 minutos
+R +135 ;; recuérdame sacar la basura en dos horas y cuarto
+R +5 ;; ponme un aviso en cinco minutos
+R +60 ;; recuérdame que regar las plantas dentro de una hora
+R +60 ;; recuérdame que apagar la plancha en 1 hora
+R +60 ;; por favor recuérdame regar las plantas en una hora
+R +30 ;; recuérdame recoger a los niños en media hora
+R +90 ;; recuérdame en una hora y media comprar el pan
+R +15 ;; ponme un aviso mover el coche en 15 minutos
+R +5 ;; ponme un aviso tomar la medicina en cinco minutos
+R +1 ;; por favor recuérdame en un minuto tomar la medicina
+R +15 ;; avísame de que en un cuarto de hora ir a la reunión
+R +30 ;; ponme un recordatorio regar las plantas dentro de media hora
+R +60 ;; recuérdame coger la ropa del tendedero dentro de una hora
+R +20 ;; oye avísame llamar a mi madre en 20 minutos
+R +15 ;; ponme un recordatorio en un cuarto de hora tomar la medicina
+R +40 ;; ponme un aviso en 40 minutos enviar el informe
+R +60 ;; ponme un aviso dentro de una hora apagar la plancha
+R +60 ;; avísame en una hora
+R +1 ;; ponme un recordatorio en un minuto
+R +45 ;; avísame de que en 45 minutos tomar la medicina
+R +3 ;; recuérdame en 3 minutos regar las plantas
+R +90 ;; oye avísame tomar la medicina en 90 minutos
+R +30 ;; ponme un aviso en media hora llamar al médico
+R +45 ;; ponme un aviso comprar el pan en tres cuartos de hora
+R +15 ;; recuérdame que en un cuarto de hora llamar al médico
+R +240 ;; avísame llamar a mi madre dentro de cuatro horas
+R +120 ;; oye avísame llamar al médico dentro de 2 horas
+R +45 ;; ponme un aviso en tres cuartos de hora
+R +60 ;; ponme un recordatorio dentro de una hora
+R +20 ;; avísame tomar la medicina en veinte minutos
+R +30 ;; oye avísame en 30 minutos comprar el pan
+R +2 ;; avísame de que en 2 minutos sacar la pizza del horno
+R +180 ;; oye avísame en tres horas enviar el informe
+R +15 ;; ponme un recordatorio en un cuarto de hora
+R +2 ;; recuérdame que ir a la reunión en 2 minutos
+R +25 ;; avísame en 25 minutos
+R +75 ;; oye avísame en una hora y cuarto comprar el pan
+R +75 ;; por favor recuérdame en una hora y cuarto
+R +120 ;; oye avísame en dos horas mirar el correo
+R +90 ;; avísame llamar a mi madre en hora y media
+R +2 ;; ponme un aviso en 2 minutos llamar a mi madre
+R +10 ;; ponme un aviso dentro de diez minutos llamar al médico
+R +25 ;; avísame de que en 25 minutos ir a la reunión
+R +10 ;; avísame de que en 10 minutos
+R +20 ;; avísame de que en veinte minutos
+R +10 ;; avísame de que apagar la plancha dentro de diez minutos
+R +30 ;; ponme un recordatorio en media hora
+R +15 ;; oye avísame apagar la plancha en 15 minutos
+R +30 ;; oye avísame en media hora
+R +135 ;; recuérdame en dos horas y cuarto mirar el correo
+R +90 ;; oye avísame en 90 minutos regar las plantas
+R +60 ;; avísame de que recoger a los niños en una hora
+R +10 ;; avísame dentro de diez minutos sacar la pizza del horno
+R +25 ;; oye avísame en 25 minutos sacar la pizza del horno
+R +60 ;; recuérdame en 1 hora sacar la basura
+R +45 ;; recuérdame en 45 minutos recoger a los niños
+R +70 ;; ponme un recordatorio apagar la plancha en una hora y diez minutos
+R +180 ;; por favor recuérdame ir a la reunión en tres horas
+R +20 ;; recuérdame hacer la colada en veinte minutos
+R +25 ;; ponme un recordatorio en 25 minutos
+R +1 ;; recuérdame que en un minuto mover el coche
+R +25 ;; recuérdame que en 25 minutos apagar la plancha
+R +15 ;; por favor recuérdame dentro de un cuarto de hora
+R +40 ;; ponme un recordatorio en 40 minutos mirar el correo
+R +120 ;; recuérdame dentro de 2 horas regar las plantas
+R +80 ;; oye avísame en 1 hora y 20 minutos llamar al médico
+R +60 ;; recuérdame que en 1 hora apagar la plancha
+R +150 ;; recuérdame en dos horas y media hacer la colada
+R +75 ;; ponme un recordatorio en una hora y cuarto
+R +60 ;; por favor recuérdame comprar el pan en 1 hora
+R +1 ;; recuérdame en un minuto apagar la plancha
+R +3 ;; por favor recuérdame comprar el pan en 3 minutos
+R +2 ;; por favor recuérdame mover el coche en 2 minutos
+R +15 ;; recuérdame que dentro de un cuarto de hora hacer la colada
+R +75 ;; avísame de que llamar a mi madre en una hora y cuarto
+R +25 ;; avísame en 25 minutos apagar el horno
+R +180 ;; recuérdame en tres horas apagar el horno
+R +150 ;; recuérdame en dos horas y media apagar el horno
+R +20 ;; recuérdame que enviar el informe en 20 minutos
+R +75 ;; ponme un recordatorio en una hora y cuarto
+R +240 ;; ponme un aviso dentro de cuatro horas llamar al médico
+R +80 ;; recuérdame que en 1 hora y 20 minutos ir a la reunión
+R +15 ;; avísame en 15 minutos apagar la plancha
+R +15 ;; ponme un aviso dentro de un cuarto de hora hacer la colada
+R +5 ;; por favor recuérdame en 5 minutos
+R +30 ;; ponme un aviso recoger a los niños dentro de media hora
+R +45 ;; ponme un aviso llamar al médico en 45 minutos
+R +25 ;; ponme un aviso en 25 minutos mirar el correo
+R +70 ;; avísame en una hora y diez minutos mirar el correo
+R +30 ;; oye avísame dentro de media hora coger la ropa del tendedero
+R +5 ;; ponme un recordatorio en cinco minutos ir a la reunión
+R +20 ;; por favor recuérdame regar las plantas en 20 minutos
+R +60 ;; por favor recuérdame dentro de una hora
+R +30 ;; avísame de que en 30 minutos coger la ropa del tendedero
+R +70 ;; oye avísame en una hora y diez minutos
+R +180 ;; ponme un aviso en tres horas
+R +3 ;; avísame de que llamar a mi madre en 3 minutos
+R +75 ;; ponme un aviso en una hora y cuarto sacar la basura
+R +5 ;; avísame de que en 5 minutos ir a la reunión
+R +15 ;; avísame de que en 15 minutos
+R +30 ;; por favor recuérdame sacar la basura dentro de media hora
+R +75 ;; oye avísame llamar a mi madre en una hora y cuarto
+R +5 ;; recuérdame que regar las plantas en 5 minutos
+R +240 ;; recuérdame dentro de cuatro horas sacar la basura
+R +40 ;; ponme un recordatorio en 40 minutos apagar el horno
+R +60 ;; avísame enviar el informe en una hora
+R +30 ;; recuérdame en 30 minutos regar las plantas
+R +75 ;; ponme un aviso ir a la reunión en una hora y cuarto
+R +150 ;; oye avísame en dos horas y media
+R +120 ;; recuérdame dentro de 2 horas hacer la colada
+R +15 ;; por favor recuérdame en un cuarto de hora mover el coche
+R +40 ;; ponme un aviso en 40 minutos
+R +2 ;; avísame ir a la reunión en 2 minutos
+R +20 ;; oye avísame en veinte minutos hacer la colada
+R +30 ;; avísame de que dentro de media hora
+R +180 ;; oye avísame en tres horas comprar el pan
+R +60 ;; oye avísame en una hora
+R +180 ;; recuérdame en tres horas mirar el correo
+R +180 ;; ponme un recordatorio en tres horas
+R +20 ;; recuérdame en 20 minutos mover el coche
+R +45 ;; recuérdame que coger la ropa del tendedero en tres cuartos de hora
+R +15 ;; ponme un recordatorio tomar la medicina dentro de un cuarto de hora
+R +45 ;; avísame en 45 minutos
+R +15 ;; ponme un aviso en un cuarto de hora
+R +60 ;; recuérdame que dentro de una hora
+R +5 ;; ponme un aviso en 5 minutos comprar el pan
+R +75 ;; avísame de que en una hora y cuarto sacar la pizza del horno
+R +120 ;; por favor recuérdame dentro de 2 horas hacer la colada
+R +60 ;; ponme un aviso dentro de una hora llamar al médico
+R +45 ;; recuérdame en 45 minutos sacar la basura
+R +240 ;; avísame de que mover el coche dentro de cuatro horas
+R +5 ;; avísame de que en cinco minutos regar las plantas
+R +15 ;; ponme un recordatorio en 15 minutos llamar al médico
+R +1 ;; recuérdame en un minuto
+R +30 ;; recuérdame mover el coche en 30 minutos
+R +90 ;; recuérdame en una hora y media coger la ropa del tendedero
+R +20 ;; recuérdame que en veinte minutos sacar la pizza del horno
+R +90 ;; por favor recuérdame apagar la plancha en hora y media
+R +15 ;; recuérdame que en un cuarto de hora hacer la colada
+R +120 ;; recuérdame que dentro de 2 horas comprar el pan
+R +40 ;; ponme un aviso llamar a mi madre en 40 minutos
+R +20 ;; ponme un aviso comprar el pan en veinte minutos
+R +75 ;; por favor recuérdame en una hora y cuarto mover el coche
+R +180 ;; avísame de que en tres horas llamar a mi madre
+R +3 ;; recuérdame que en 3 minutos ir a la reunión
+R +15 ;; ponme un aviso en 15 minutos
+R +15 ;; ponme un recordatorio en 15 minutos enviar el informe
+R +75 ;; recuérdame en una hora y cuarto
+R +5 ;; ponme un aviso en cinco minutos llamar al médico
+R +25 ;; oye avísame en 25 minutos comprar el pan
+R +15 ;; oye avísame en un cuarto de hora recoger a los niños
+R +90 ;; ponme un recordatorio en hora y media comprar el pan
+R +20 ;; ponme un recordatorio en 20 minutos recoger a los niños
+R +90 ;; ponme un aviso en hora y media apagar el horno
+R +45 ;; ponme un aviso en 45 minutos
+R +15 ;; recuérdame tomar la medicina en un cuarto de hora
+R +40 ;; recuérdame en 40 minutos sacar la pizza del horno
+R +120 ;; avísame de que dentro de 2 horas sacar la pizza del horno
+R +30 ;; ponme un recordatorio comprar el pan en 30 minutos
+R +60 ;; por favor recuérdame en 1 hora llamar a mi madre
+R +40 ;; avísame en 40 minutos llamar al médico
+R +80 ;; por favor recuérdame en 1 hora y 20 minutos
+R +60 ;; avísame de que en una hora mirar el correo
+R +70 ;; por favor recuérdame sacar la pizza del horno en una hora y diez minutos
+R +90 ;; avísame de que en hora y media regar las plantas
+R +150 ;; oye avísame en dos horas y media
+R +535 ;; recuérdame hacer la colada a las siete de la tarde
+R +595 ;; avísame recoger a los niños a las 20:00
+R +25 ;; avísame a las 10:30 sacar la basura
+R +355 ;; recuérdame mirar el correo a las cuatro de la tarde
+R +355 ;; recuérdame que a las cuatro de la tarde tomar la medicina
+R +595 ;; recuérdame que recoger a los niños a las 20:00
+R +85 ;; recuérdame a las 11 y media hacer la colada
+R +355 ;; por favor recuérdame a las cuatro de la tarde apagar el horno
+R +415 ;; avísame sacar la basura a las 5 de la tarde
+R +595 ;; avísame a las 20:00 mirar el correo
+R +595 ;; recuérdame a las 20:00 sacar la basura
+R +325 ;; recuérdame llamar a mi madre a las tres y media de la tarde
+R +505 ;; por favor recuérdame a las 18:30 ir a la reunión
+R +85 ;; recuérdame apagar la plancha a las 11 y media
+R +55 ;; por favor recuérdame a las 11 mirar el correo
+R +295 ;; recuérdame a las 3 de la tarde enviar el informe
+R +595 ;; por favor recuérdame a las ocho de la noche sacar la basura
+R +375 ;; recuérdame que recoger a los niños a las 16:20
+R +55 ;; recuérdame que a las 11 regar las plantas
+R +595 ;; por favor recuérdame a las 20:00 llamar al médico
+R +375 ;; avísame enviar el informe a las 16:20
+R +505 ;; recuérdame que a las 18:30 apagar el horno
+R +595 ;; recuérdame a las ocho de la noche recoger a los niños
+R +415 ;; avísame a las 5 de la tarde enviar el informe
+R +355 ;; recuérdame que sacar la basura a las cuatro de la tarde
+R +355 ;; avísame coger la ropa del tendedero a las cuatro de la tarde
+R +115 ;; recuérdame que coger la ropa del tendedero a las doce
+R +55 ;; por favor recuérdame llamar al médico a las 11
+R +655 ;; por favor recuérdame a las 9 de la noche regar las plantas
+R +375 ;; recuérdame a las 16:20 mover el coche
+R +355 ;; por favor recuérdame a las cuatro de la tarde llamar a mi madre
+R +220 ;; recuérdame a las 13:45 mover el coche
+R +595 ;; por favor recuérdame mirar el correo a las ocho de la noche
+R +85 ;; por favor recuérdame a las 11 y media llamar a mi madre
+R +130 ;; recuérdame que a las 12 y cuarto tomar la medicina
+R +235 ;; por favor recuérdame a las 14:00 apagar el horno
+R +415 ;; recuérdame que a las 5 de la tarde llamar al médico
+R +595 ;; avísame a las 20:00 comprar el pan
+R +595 ;; recuérdame que hacer la colada a las 20:00
+R +730 ;; recuérdame a las 22:15 comprar el pan
+R +220 ;; recuérdame a las 13:45 apagar la plancha
+R +595 ;; recuérdame coger la ropa del tendedero a las ocho de la noche
+R +730 ;; recuérdame regar las plantas a las 22:15
+R +375 ;; recuérdame que hacer la colada a las 16:20
+R +375 ;; recuérdame regar las plantas a las 16:20
+R +85 ;; por favor recuérdame llamar a mi madre a las 11 y media
+R +130 ;; recuérdame que a las 12 y cuarto sacar la pizza del horno
+R +355 ;; recuérdame que a las cuatro de la tarde comprar el pan
+R +295 ;; recuérdame que a las 3 de la tarde apagar la plancha
+R +655 ;; recuérdame a las 9 de la noche mover el coche
+R +505 ;; avísame llamar al médico a las 18:30
+R +85 ;; por favor recuérdame comprar el pan a las 11 y media
+R +355 ;; recuérdame que llamar a mi madre a las cuatro de la tarde
+R +115 ;; por favor recuérdame a las doce ir a la reunión
+R +325 ;; recuérdame a las tres y media de la tarde mover el coche
+R +415 ;; recuérdame enviar el informe a las 5 de la tarde
+R +595 ;; por favor recuérdame mover el coche a las ocho de la noche
+R +235 ;; recuérdame que a las 14:00 comprar el pan
+R +130 ;; recuérdame hacer la colada a las 12 y cuarto
+R +730 ;; recuérdame a las 22:15 apagar la plancha
+R +415 ;; avísame apagar la plancha a las 5 de la tarde
+R +325 ;; recuérdame a las tres y media de la tarde llamar a mi madre
+R +505 ;; por favor recuérdame a las 18:30 mirar el correo
+R +595 ;; recuérdame a las ocho de la noche apagar la plancha
+R +115 ;; recuérdame que a las doce sacar la basura
+R +295 ;; por favor recuérdame comprar el pan a las 3 de la tarde
+R +375 ;; avísame comprar el pan a las 16:20
+R +375 ;; recuérdame que a las 16:20 sacar la basura
+R +730 ;; recuérdame regar las plantas a las 22:15
+R +655 ;; recuérdame a las 9 de la noche recoger a los niños
+R +220 ;; recuérdame que mover el coche a las 13:45
+R +595 ;; recuérdame que a las ocho de la noche mirar el correo
+R +295 ;; por favor recuérdame a las 3 de la tarde apagar la plancha
+R +130 ;; por favor recuérdame llamar a mi madre a las 12 y cuarto
+R +415 ;; por favor recuérdame ir a la reunión a las 5 de la tarde
+R +85 ;; recuérdame que a las 11 y media sacar la pizza del horno
+R +535 ;; recuérdame que apagar la plancha a las siete de la tarde
+R +595 ;; recuérdame que ir a la reunión a las 20:00
+R +655 ;; recuérdame que a las 9 de la noche sacar la pizza del horno
+R +55 ;; avísame enviar el informe a las 11
+R +130 ;; avísame apagar el horno a las 12 y cuarto
+R +730 ;; por favor recuérdame a las 22:15 comprar el pan
+R +355 ;; recuérdame sacar la basura a las cuatro de la tarde
+R +655 ;; por favor recuérdame a las 9 de la noche ir a la reunión
+R +25 ;; recuérdame a las 10:30 sacar la basura
+R +115 ;; recuérdame que a las doce recoger a los niños
+R +505 ;; por favor recuérdame recoger a los niños a las 18:30
+R +595 ;; avísame llamar al médico a las ocho de la noche
+R +295 ;; recuérdame que sacar la pizza del horno a las 3 de la tarde
+R +730 ;; recuérdame a las 22:15 coger la ropa del tendedero
+R +595 ;; recuérdame llamar al médico a las 20:00
+R +655 ;; recuérdame que enviar el informe a las 9 de la noche
+R +595 ;; recuérdame que a las ocho de la noche ir a la reunión
+R +655 ;; recuérdame a las 9 de la noche llamar al médico
+R +85 ;; recuérdame a las 11 y media apagar el horno
+R +295 ;; recuérdame que hacer la colada a las 3 de la tarde
+R +595 ;; avísame enviar el informe a las 20:00
+R +655 ;; avísame sacar la basura a las 9 de la noche
+R +130 ;; por favor recuérdame sacar la basura a las 12 y cuarto
+R +595 ;; recuérdame que a las 20:00 llamar al médico
+R +220 ;; recuérdame mover el coche a las 13:45
+R +325 ;; recuérdame regar las plantas a las tres y media de la tarde
+R +115 ;; recuérdame que a las doce coger la ropa del tendedero
+R +325 ;; por favor recuérdame sacar la basura a las tres y media de la tarde
+R +130 ;; por favor recuérdame comprar el pan a las 12 y cuarto
+R +55 ;; recuérdame a las 11 coger la ropa del tendedero
+R +25 ;; avísame mirar el correo a las 10:30
+R +730 ;; avísame a las 22:15 llamar al médico
+R +595 ;; por favor recuérdame a las 20:00 apagar la plancha
+R +235 ;; recuérdame que a las 14:00 mirar el correo
+R +220 ;; por favor recuérdame mover el coche a las 13:45
+R +595 ;; recuérdame a las ocho de la noche mirar el correo
+R +595 ;; por favor recuérdame tomar la medicina a las 20:00
+R +220 ;; por favor recuérdame a las 13:45 tomar la medicina
+R +505 ;; recuérdame que a las 18:30 sacar la basura
+R +730 ;; recuérdame que sacar la basura a las 22:15
+R +85 ;; recuérdame a las 11 y media ir a la reunión
+R +595 ;; recuérdame que a las ocho de la noche sacar la basura
+R +85 ;; recuérdame sacar la pizza del horno a las 11 y media
+R +505 ;; avísame coger la ropa del tendedero a las 18:30
+# ---- eventos_gen
+E d+2 15:00 ;; añade a la agenda el 20 de noviembre a las tres de la tarde viaje a Sevilla
+E d+6 16:30 ;; viaje a Sevilla el martes a las 4 y media de la tarde
+E d+4 08:00 ;; apunta partido de fútbol el domingo a las 8 de la mañana
+E d+2 21:00 ;; agenda entrega del proyecto a las nueve de la noche pasado mañana
+E d+13 16:30 ;; añade a la agenda reunión con Marta el 1 de diciembre a las 4 y media de la tarde
+E d+4 10:00 ;; apunta en la agenda comida con mis padres a las 10 el domingo
+E d+15 17:00 ;; ir al cine el 3 de diciembre a las cinco de la tarde
+E d+43 19:00 ;; apunta en la agenda el 31 de diciembre a las 7 de la tarde examen de conducir
+E d+1 10:00 ;; agenda el jueves a las diez de la mañana boda de Ana
+E d+58 10:00 ;; agenda reunión de equipo a las diez de la mañana el 15 de enero
+E d+3 17:00 ;; el sábado a las cinco de la tarde cita con el dentista
+E d+5 11:45 ;; apunta peluquería a las 11:45 el lunes
+E d+1 10:00 ;; apunta en la agenda ir al cine a las diez de la mañana el jueves
+E d+5 18:00 ;; apunta visita al médico a las 18:00 el lunes
+E d+2 16:30 ;; añade a la agenda el viernes a las 4 y media de la tarde clase de inglés
+E d+2 09:15 ;; añade a la agenda el viernes a las 9:15 partido de fútbol
+E d+1 19:00 ;; añade a la agenda peluquería a las 7 de la tarde mañana
+E d+3 17:30 ;; crea un evento reunión con Marta el sábado a las 17:30
+E d+15 21:00 ;; el 3 de diciembre a las nueve de la noche visita al médico
+E d+2 12:30 ;; crea un evento el 20 de noviembre a las 12:30 fisioterapeuta
+E d+6 10:00 ;; agenda el martes a las diez de la mañana clase de inglés
+E d+1 09:15 ;; agenda clase de inglés a las 9:15 mañana
+E d+5 10:00 ;; pon en mi agenda el lunes a las diez de la mañana reunión de equipo
+E d+15 10:00 ;; apunta fisioterapeuta a las 10 el 3 de diciembre
+E d+6 15:00 ;; crea un evento el martes a las tres de la tarde ir al cine
+E d+1 16:30 ;; añade a la agenda examen de conducir mañana a las 4 y media de la tarde
+E d+4 21:00 ;; pon en mi agenda examen de conducir el domingo a las nueve de la noche
+E d+2 17:00 ;; apunta en la agenda pasado mañana a las cinco de la tarde reunión con Marta
+E d+107 19:00 ;; añade a la agenda visita al médico el 5 de marzo a las 7 de la tarde
+E d+43 10:00 ;; agenda revisión del coche el 31 de diciembre a las 10
+E d+13 15:00 ;; agenda clase de inglés el 1 de diciembre a las tres de la tarde
+E d+4 10:00 ;; apunta cumpleaños de Laura el domingo a las 10
+E d+5 12:30 ;; pon en mi agenda reunión con Marta el lunes a las 12:30
+E d+2 12:30 ;; el 20 de noviembre a las 12:30 boda de Ana
+E d+2 20:30 ;; pasado mañana a las 20:30 quedada con los amigos
+E d+37 20:30 ;; quedada con los amigos a las 20:30 el 25 de diciembre
+E d+76 09:15 ;; agenda comida con mis padres el 2 de febrero a las 9:15
+E d+2 15:00 ;; el 20 de noviembre a las tres de la tarde visita al médico
+E d+6 17:30 ;; crea un evento cumpleaños de Laura a las 17:30 el martes
+E d+3 16:30 ;; crea un evento ir al cine a las 4 y media de la tarde el sábado
+E d+107 11:45 ;; pon en mi agenda el 5 de marzo a las 11:45 visita al médico
+E d+76 15:00 ;; reunión de equipo a las tres de la tarde el 2 de febrero
+E d+3 09:15 ;; pon en mi agenda tutoría del colegio el sábado a las 9:15
+E d+1 09:15 ;; pon en mi agenda mañana a las 9:15 clase de inglés
+E d+76 08:00 ;; apunta en la agenda cumpleaños de Laura el 2 de febrero a las 8 de la mañana
+E d+5 15:00 ;; el lunes a las tres de la tarde cita con el dentista
+E d+4 19:00 ;; añade a la agenda el domingo a las 7 de la tarde fisioterapeuta
+E d+1 10:00 ;; apunta en la agenda el jueves a las 10 fisioterapeuta
+E d+2 21:00 ;; pon en mi agenda examen de conducir pasado mañana a las nueve de la noche
+E d+58 15:00 ;; entrega del proyecto el 15 de enero a las tres de la tarde
+E d+88 18:00 ;; añade a la agenda ir al cine a las 18:00 el 14 de febrero
+E d+1 17:00 ;; apunta el jueves a las cinco de la tarde fisioterapeuta
+E d+4 08:00 ;; apunta en la agenda visita al médico a las 8 de la mañana el domingo
+E d+1 19:00 ;; pon en mi agenda mañana a las 7 de la tarde cita con el dentista
+E d+58 19:00 ;; apunta el 15 de enero a las 7 de la tarde revisión del coche
+E d+1 16:30 ;; apunta en la agenda tutoría del colegio a las 4 y media de la tarde el jueves
+E d+15 20:30 ;; crea un evento el 3 de diciembre a las 20:30 cumpleaños de Laura
+E d+5 10:00 ;; apunta en la agenda cita con el dentista el lunes a las diez de la mañana
+E d+2 12:30 ;; crea un evento revisión del coche a las 12:30 el viernes
+E d+1 18:00 ;; crea un evento visita al médico mañana a las 18:00
+E d+107 13:00 ;; crea un evento reunión de equipo el 5 de marzo a las 13:00
+E d+88 20:30 ;; reunión con Marta a las 20:30 el 14 de febrero
+E d+2 12:30 ;; apunta el 20 de noviembre a las 12:30 partido de fútbol
+E d+1 17:30 ;; apunta revisión del coche el jueves a las 17:30
+E d+43 20:30 ;; pon en mi agenda tutoría del colegio el 31 de diciembre a las 20:30
+E d+5 15:00 ;; crea un evento el lunes a las tres de la tarde fisioterapeuta
+E d+1 20:30 ;; cita con el dentista el jueves a las 20:30
+E d+1 21:00 ;; apunta entrega del proyecto el jueves a las nueve de la noche
+E d+4 08:00 ;; pon en mi agenda el domingo a las 8 de la mañana revisión del coche
+E d+2 17:30 ;; añade a la agenda quedada con los amigos pasado mañana a las 17:30
+E d+2 09:15 ;; añade a la agenda ir al cine pasado mañana a las 9:15
+E d+2 19:00 ;; añade a la agenda examen de conducir a las 7 de la tarde el viernes
+E d+2 09:15 ;; crea un evento cumpleaños de Laura el 20 de noviembre a las 9:15
+E d+1 19:00 ;; añade a la agenda reunión de equipo mañana a las 7 de la tarde
+E d+107 11:45 ;; apunta en la agenda viaje a Sevilla el 5 de marzo a las 11:45
+E d+3 08:00 ;; crea un evento reunión de equipo a las 8 de la mañana el sábado
+E d+76 10:00 ;; pon en mi agenda el 2 de febrero a las diez de la mañana cumpleaños de Laura
+E d+107 09:15 ;; pon en mi agenda partido de fútbol a las 9:15 el 5 de marzo
+E d+4 08:00 ;; examen de conducir a las 8 de la mañana el domingo
+E d+6 20:30 ;; añade a la agenda el martes a las 20:30 tutoría del colegio
+E d+5 12:30 ;; apunta en la agenda reunión de equipo el lunes a las 12:30
+E d+37 09:15 ;; apunta en la agenda reunión con Marta a las 9:15 el 25 de diciembre
+E d+3 11:45 ;; apunta reunión de equipo el sábado a las 11:45
+R +3355 ;; peluquería a las 18:00 pasado mañana
+E d+76 19:00 ;; crea un evento examen de conducir a las 7 de la tarde el 2 de febrero
+E d+5 18:00 ;; el lunes a las 18:00 cumpleaños de Laura
+E d+1 17:00 ;; agenda peluquería mañana a las cinco de la tarde
+E d+5 17:30 ;; viaje a Sevilla el lunes a las 17:30
+E d+6 11:45 ;; apunta en la agenda el martes a las 11:45 partido de fútbol
+E d+1 10:00 ;; el jueves a las 10 reunión de equipo
+E d+1 17:00 ;; agenda quedada con los amigos mañana a las cinco de la tarde
+E d+4 17:30 ;; agenda el domingo a las 17:30 revisión del coche
+E d+2 10:00 ;; crea un evento el viernes a las diez de la mañana reunión con Marta
+E d+2 21:00 ;; apunta cita con el dentista a las nueve de la noche el 20 de noviembre
+E d+88 17:00 ;; agenda cita con el dentista a las cinco de la tarde el 14 de febrero
+E d+43 11:45 ;; añade a la agenda comida con mis padres el 31 de diciembre a las 11:45
+E d+6 20:30 ;; agenda reunión de equipo el martes a las 20:30
+E d+15 15:00 ;; apunta en la agenda ir al cine el 3 de diciembre a las tres de la tarde
+E d+15 13:00 ;; pon en mi agenda peluquería el 3 de diciembre a las 13:00
+E d+1 10:00 ;; apunta en la agenda reunión de equipo el jueves a las diez de la mañana
+E d+2 15:00 ;; crea un evento cumpleaños de Laura el viernes a las tres de la tarde
+E d+6 17:30 ;; agenda el martes a las 17:30 revisión del coche
+E d+2 12:30 ;; añade a la agenda pasado mañana a las 12:30 reunión de equipo
+E d+15 16:30 ;; apunta reunión de equipo a las 4 y media de la tarde el 3 de diciembre
+E d+3 17:30 ;; agenda el sábado a las 17:30 clase de inglés
+E d+6 12:30 ;; pon en mi agenda clase de inglés a las 12:30 el martes
+E d+13 12:30 ;; apunta en la agenda ir al cine a las 12:30 el 1 de diciembre
+E d+2 18:00 ;; apunta en la agenda reunión de equipo a las 18:00 pasado mañana
+E d+37 08:00 ;; apunta en la agenda tutoría del colegio el 25 de diciembre a las 8 de la mañana
+E d+3 19:00 ;; crea un evento tutoría del colegio a las 7 de la tarde el sábado
+E d+6 10:00 ;; apunta comida con mis padres a las diez de la mañana el martes
+E d+3 09:15 ;; crea un evento ir al cine a las 9:15 el sábado
+E d+2 17:30 ;; pon en mi agenda cumpleaños de Laura a las 17:30 el viernes
+E d+2 17:00 ;; apunta pasado mañana a las cinco de la tarde peluquería
+E d+76 20:30 ;; crea un evento el 2 de febrero a las 20:30 revisión del coche
+E d+2 18:00 ;; añade a la agenda cumpleaños de Laura a las 18:00 el 20 de noviembre
+E d+3 21:00 ;; peluquería el sábado a las nueve de la noche
+E d+1 20:30 ;; pon en mi agenda peluquería a las 20:30 el jueves
+E d+58 10:00 ;; apunta entrega del proyecto el 15 de enero a las 10
+E d+4 11:45 ;; el domingo a las 11:45 peluquería
+E d+4 12:30 ;; apunta en la agenda entrega del proyecto el domingo a las 12:30
+E d+4 16:30 ;; tutoría del colegio el domingo a las 4 y media de la tarde
+E d+107 15:00 ;; añade a la agenda reunión de equipo el 5 de marzo a las tres de la tarde
+E d+13 16:30 ;; apunta comida con mis padres a las 4 y media de la tarde el 1 de diciembre
+E d+5 11:45 ;; apunta en la agenda tutoría del colegio a las 11:45 el lunes
+E d+5 17:00 ;; crea un evento quedada con los amigos a las cinco de la tarde el lunes
+E d+5 10:00 ;; pon en mi agenda partido de fútbol el lunes a las diez de la mañana
+E d+1 08:00 ;; apunta comida con mis padres el jueves a las 8 de la mañana
+E d+2 17:00 ;; apunta el 20 de noviembre a las cinco de la tarde cumpleaños de Laura
+E d+1 09:15 ;; agenda peluquería el jueves a las 9:15
+E d+1 19:00 ;; apunta fisioterapeuta a las 7 de la tarde el jueves
+E d+5 21:00 ;; el lunes a las nueve de la noche clase de inglés
+E d+2 12:30 ;; pon en mi agenda partido de fútbol el viernes a las 12:30
+E d+1 09:15 ;; pon en mi agenda el jueves a las 9:15 comida con mis padres
+E d+4 09:15 ;; apunta en la agenda tutoría del colegio a las 9:15 el domingo
+E d+1 21:00 ;; agenda mañana a las nueve de la noche revisión del coche
+E d+2 10:00 ;; añade a la agenda visita al médico el viernes a las diez de la mañana
+E d+4 17:30 ;; el domingo a las 17:30 cumpleaños de Laura
+E d+107 15:00 ;; añade a la agenda reunión con Marta a las tres de la tarde el 5 de marzo
+E d+3 19:00 ;; comida con mis padres el sábado a las 7 de la tarde
+E d+5 19:00 ;; apunta en la agenda fisioterapeuta el lunes a las 7 de la tarde
+E d+5 16:30 ;; apunta en la agenda quedada con los amigos a las 4 y media de la tarde el lunes
+E d+2 11:45 ;; apunta visita al médico pasado mañana a las 11:45
+E d+3 08:00 ;; añade a la agenda el sábado a las 8 de la mañana fisioterapeuta
+E d+76 09:15 ;; añade a la agenda viaje a Sevilla el 2 de febrero a las 9:15
+E d+4 21:00 ;; apunta tutoría del colegio el domingo a las nueve de la noche
+E d+4 16:30 ;; apunta en la agenda el domingo a las 4 y media de la tarde clase de inglés
+E d+3 16:30 ;; pon en mi agenda partido de fútbol el sábado a las 4 y media de la tarde
+E d+2 12:30 ;; pon en mi agenda comida con mis padres el 20 de noviembre a las 12:30
+E d+2 17:00 ;; crea un evento reunión con Marta a las cinco de la tarde el viernes
+E d+88 09:15 ;; el 14 de febrero a las 9:15 peluquería
+E d+2 19:00 ;; apunta en la agenda el 20 de noviembre a las 7 de la tarde quedada con los amigos
+E d+15 12:30 ;; apunta boda de Ana el 3 de diciembre a las 12:30
+E d+1 19:00 ;; crea un evento reunión con Marta el jueves a las 7 de la tarde
+R +3355 ;; pasado mañana a las 18:00 revisión del coche
+E d+13 20:30 ;; añade a la agenda visita al médico a las 20:30 el 1 de diciembre
+E d+2 13:00 ;; visita al médico a las 13:00 el viernes
+E d+43 17:00 ;; agenda el 31 de diciembre a las cinco de la tarde quedada con los amigos
+E d+1 09:15 ;; apunta en la agenda cumpleaños de Laura a las 9:15 el jueves
+E d+4 17:00 ;; pon en mi agenda peluquería el domingo a las cinco de la tarde
+E d+2 20:30 ;; apunta en la agenda cumpleaños de Laura a las 20:30 pasado mañana
+E d+3 17:30 ;; tutoría del colegio el sábado a las 17:30
+E d+107 09:15 ;; agenda entrega del proyecto el 5 de marzo a las 9:15
+E d+4 12:30 ;; pon en mi agenda visita al médico a las 12:30 el domingo
+E d+2 12:30 ;; apunta en la agenda ir al cine pasado mañana a las 12:30
+E d+37 12:30 ;; añade a la agenda partido de fútbol a las 12:30 el 25 de diciembre
+E d+2 17:30 ;; apunta reunión de equipo el viernes a las 17:30
+E d+37 17:30 ;; pon en mi agenda reunión de equipo el 25 de diciembre a las 17:30
+E d+15 12:30 ;; agenda fisioterapeuta el 3 de diciembre a las 12:30
+E d+4 17:30 ;; apunta en la agenda el domingo a las 17:30 clase de inglés
+E d+5 13:00 ;; agenda el lunes a las 13:00 tutoría del colegio
+E d+13 17:00 ;; apunta tutoría del colegio el 1 de diciembre a las cinco de la tarde
+E d+2 08:00 ;; crea un evento pasado mañana a las 8 de la mañana fisioterapeuta
+E d+2 12:30 ;; añade a la agenda viaje a Sevilla a las 12:30 el viernes
+E d+76 18:00 ;; apunta en la agenda boda de Ana a las 18:00 el 2 de febrero
+E d+76 08:00 ;; añade a la agenda reunión de equipo a las 8 de la mañana el 2 de febrero
+E d+5 12:30 ;; pon en mi agenda cumpleaños de Laura a las 12:30 el lunes
+E d+107 11:45 ;; crea un evento el 5 de marzo a las 11:45 cumpleaños de Laura
+E d+4 12:30 ;; pon en mi agenda cita con el dentista a las 12:30 el domingo
+R +2980 ;; pasado mañana a las 11:45 ir al cine
+E d+1 08:00 ;; pon en mi agenda reunión con Marta a las 8 de la mañana mañana
+R +1915 ;; ir al cine a las 18:00 mañana
+E d+3 10:00 ;; agenda reunión de equipo a las diez de la mañana el sábado
+R +1435 ;; mañana a las 10 examen de conducir
+E d+5 10:00 ;; añade a la agenda viaje a Sevilla el lunes a las diez de la mañana
+E d+58 11:45 ;; pon en mi agenda partido de fútbol el 15 de enero a las 11:45
+E d+58 20:30 ;; agenda el 15 de enero a las 20:30 quedada con los amigos
+E d+58 13:00 ;; clase de inglés el 15 de enero a las 13:00
+E d+5 12:30 ;; agenda reunión con Marta a las 12:30 el lunes
+E d+13 10:00 ;; pon en mi agenda el 1 de diciembre a las 10 reunión de equipo
+E d+4 09:15 ;; agenda entrega del proyecto a las 9:15 el domingo
+E d+2 13:00 ;; pon en mi agenda tutoría del colegio a las 13:00 el viernes
+E d+88 20:30 ;; crea un evento reunión con Marta el 14 de febrero a las 20:30
+E d+2 18:00 ;; crea un evento pasado mañana a las 18:00 tutoría del colegio
+E d+2 12:30 ;; peluquería el viernes a las 12:30
+E d+1 13:00 ;; pon en mi agenda quedada con los amigos el jueves a las 13:00
+E d+4 13:00 ;; crea un evento examen de conducir el domingo a las 13:00
+E d+1 17:00 ;; pon en mi agenda el jueves a las cinco de la tarde cita con el dentista
+E d+4 12:30 ;; reunión con Marta el domingo a las 12:30
+R +2875 ;; visita al médico pasado mañana a las 10
+E d+37 12:30 ;; agenda cumpleaños de Laura a las 12:30 el 25 de diciembre
+E d+5 18:00 ;; añade a la agenda el lunes a las 18:00 examen de conducir
+E d+1 17:00 ;; crea un evento mañana a las cinco de la tarde visita al médico
+E d+107 19:00 ;; agenda examen de conducir el 5 de marzo a las 7 de la tarde
+E d+15 10:00 ;; añade a la agenda el 3 de diciembre a las 10 fisioterapeuta
+E d+4 21:00 ;; crea un evento fisioterapeuta a las nueve de la noche el domingo
+E d+3 09:15 ;; fisioterapeuta el sábado a las 9:15
+E d+4 20:30 ;; añade a la agenda revisión del coche a las 20:30 el domingo
+E d+37 13:00 ;; apunta en la agenda visita al médico el 25 de diciembre a las 13:00
+E d+1 12:30 ;; ir al cine el jueves a las 12:30
+R +1315 ;; mañana a las 8 de la mañana tutoría del colegio
+E d+6 12:30 ;; agenda ir al cine a las 12:30 el martes
+E d+2 11:45 ;; crea un evento quedada con los amigos a las 11:45 el 20 de noviembre
+E d+2 18:00 ;; fisioterapeuta el viernes a las 18:00
+E d+1 13:00 ;; crea un evento el jueves a las 13:00 viaje a Sevilla
+E d+3 15:00 ;; apunta ir al cine a las tres de la tarde el sábado
+E d+15 17:00 ;; apunta el 3 de diciembre a las cinco de la tarde viaje a Sevilla
+E d+107 21:00 ;; añade a la agenda el 5 de marzo a las nueve de la noche cita con el dentista
+E d+58 17:30 ;; agenda reunión de equipo el 15 de enero a las 17:30
+E d+6 18:00 ;; crea un evento el martes a las 18:00 tutoría del colegio
+E d+1 19:00 ;; apunta en la agenda mañana a las 7 de la tarde fisioterapeuta
+E d+107 12:30 ;; crea un evento comida con mis padres a las 12:30 el 5 de marzo
+E d+88 10:00 ;; pon en mi agenda reunión de equipo a las diez de la mañana el 14 de febrero
+E d+3 13:00 ;; pon en mi agenda comida con mis padres a las 13:00 el sábado
+E d+4 18:00 ;; crea un evento ir al cine a las 18:00 el domingo
+E d+5 21:00 ;; apunta comida con mis padres a las nueve de la noche el lunes
+E d+76 20:30 ;; el 2 de febrero a las 20:30 reunión de equipo
+E d+3 15:00 ;; el sábado a las tres de la tarde tutoría del colegio
+E d+88 17:30 ;; añade a la agenda el 14 de febrero a las 17:30 entrega del proyecto
+E d+6 10:00 ;; agenda reunión con Marta a las 10 el martes
+E d+2 08:00 ;; pon en mi agenda pasado mañana a las 8 de la mañana visita al médico
+E d+1 09:15 ;; crea un evento boda de Ana a las 9:15 mañana
+E d+37 08:00 ;; agenda visita al médico a las 8 de la mañana el 25 de diciembre
+E d+76 09:15 ;; apunta visita al médico a las 9:15 el 2 de febrero
+E d+6 11:45 ;; pon en mi agenda viaje a Sevilla el martes a las 11:45
+E d+2 16:30 ;; apunta cumpleaños de Laura a las 4 y media de la tarde pasado mañana
+E d+4 17:00 ;; apunta el domingo a las cinco de la tarde ir al cine
+E d+2 13:00 ;; el viernes a las 13:00 reunión con Marta
+E d+13 17:00 ;; crea un evento partido de fútbol a las cinco de la tarde el 1 de diciembre
+E d+5 19:00 ;; apunta boda de Ana a las 7 de la tarde el lunes
+E d+2 18:00 ;; añade a la agenda reunión de equipo el 20 de noviembre a las 18:00
+E d+37 13:00 ;; cita con el dentista el 25 de diciembre a las 13:00
+R +1540 ;; mañana a las 11:45 tutoría del colegio
+E d+5 13:00 ;; añade a la agenda el lunes a las 13:00 visita al médico
+E d+2 15:00 ;; agenda el 20 de noviembre a las tres de la tarde visita al médico
+E d+4 21:00 ;; visita al médico a las nueve de la noche el domingo
+E d+5 09:15 ;; añade a la agenda peluquería a las 9:15 el lunes
+E d+6 09:15 ;; agenda visita al médico el martes a las 9:15
+E d+5 18:00 ;; crea un evento el lunes a las 18:00 clase de inglés
+E d+3 12:30 ;; crea un evento quedada con los amigos a las 12:30 el sábado
+E d+1 20:30 ;; agenda reunión con Marta a las 20:30 el jueves
+E d+5 17:30 ;; apunta boda de Ana a las 17:30 el lunes
+E d+107 15:00 ;; agenda el 5 de marzo a las tres de la tarde peluquería
+E d+1 10:00 ;; agenda comida con mis padres a las diez de la mañana mañana
+E d+2 13:00 ;; apunta clase de inglés a las 13:00 el viernes
+E d+4 18:00 ;; visita al médico a las 18:00 el domingo
+E d+1 18:00 ;; apunta en la agenda mañana a las 18:00 cita con el dentista
+E d+5 08:00 ;; apunta en la agenda el lunes a las 8 de la mañana entrega del proyecto
+E d+2 15:00 ;; apunta en la agenda clase de inglés el viernes a las tres de la tarde
+E d+4 16:30 ;; pon en mi agenda viaje a Sevilla a las 4 y media de la tarde el domingo
+E d+2 19:00 ;; pon en mi agenda el 20 de noviembre a las 7 de la tarde ir al cine
+E d+2 16:30 ;; apunta peluquería a las 4 y media de la tarde pasado mañana
+E d+2 08:00 ;; agenda boda de Ana el 20 de noviembre a las 8 de la mañana
+E d+1 21:00 ;; apunta en la agenda mañana a las nueve de la noche entrega del proyecto
+E d+2 13:00 ;; apunta pasado mañana a las 13:00 entrega del proyecto
+E d+3 10:00 ;; ir al cine a las diez de la mañana el sábado
+E d+5 16:30 ;; el lunes a las 4 y media de la tarde partido de fútbol
+E d+4 16:30 ;; apunta el domingo a las 4 y media de la tarde examen de conducir
+E d+37 15:00 ;; apunta comida con mis padres el 25 de diciembre a las tres de la tarde
+E d+1 12:30 ;; pon en mi agenda reunión de equipo a las 12:30 el jueves
+E d+37 21:00 ;; apunta fisioterapeuta a las nueve de la noche el 25 de diciembre
+E d+3 11:45 ;; el sábado a las 11:45 clase de inglés
+E d+5 21:00 ;; crea un evento partido de fútbol a las nueve de la noche el lunes
+E d+3 21:00 ;; cita con el dentista el sábado a las nueve de la noche
+E d+2 10:00 ;; agenda quedada con los amigos a las diez de la mañana el viernes
+E d+13 08:00 ;; examen de conducir el 1 de diciembre a las 8 de la mañana
+E d+5 17:30 ;; agenda quedada con los amigos a las 17:30 el lunes
+E d+1 13:00 ;; agenda revisión del coche mañana a las 13:00
+E d+76 20:30 ;; pon en mi agenda el 2 de febrero a las 20:30 viaje a Sevilla
+E d+1 10:00 ;; apunta en la agenda clase de inglés a las diez de la mañana mañana
+E d+6 10:00 ;; agenda reunión con Marta a las diez de la mañana el martes
+E d+13 19:00 ;; crea un evento el 1 de diciembre a las 7 de la tarde tutoría del colegio
+E d+4 10:00 ;; añade a la agenda reunión con Marta el domingo a las diez de la mañana
+E d+3 19:00 ;; el sábado a las 7 de la tarde comida con mis padres
+E d+6 10:00 ;; pon en mi agenda cumpleaños de Laura a las diez de la mañana el martes
+E d+6 12:30 ;; crea un evento visita al médico a las 12:30 el martes
+E d+1 10:00 ;; reunión de equipo mañana a las 10
+E d+5 19:00 ;; apunta peluquería el lunes a las 7 de la tarde
+E d+2 11:45 ;; añade a la agenda clase de inglés a las 11:45 pasado mañana
+E d+1 10:00 ;; crea un evento quedada con los amigos a las 10 mañana
+E d+2 18:00 ;; añade a la agenda pasado mañana a las 18:00 reunión con Marta
+E d+5 13:00 ;; pon en mi agenda reunión de equipo el lunes a las 13:00
+E d+4 09:15 ;; agenda peluquería a las 9:15 el domingo
+E d+6 09:15 ;; reunión con Marta el martes a las 9:15
+E d+37 21:00 ;; añade a la agenda reunión con Marta el 25 de diciembre a las nueve de la noche
+E d+2 10:00 ;; apunta en la agenda pasado mañana a las 10 quedada con los amigos
+E d+2 10:00 ;; partido de fútbol el viernes a las 10
+E d+2 19:00 ;; agenda boda de Ana a las 7 de la tarde el viernes
+R +2755 ;; examen de conducir pasado mañana a las 8 de la mañana
+E d+37 19:00 ;; añade a la agenda cita con el dentista a las 7 de la tarde el 25 de diciembre
+E d+2 09:15 ;; apunta en la agenda el viernes a las 9:15 reunión de equipo
+E d+1 08:00 ;; pon en mi agenda mañana a las 8 de la mañana peluquería
+E d+1 13:00 ;; apunta en la agenda entrega del proyecto a las 13:00 el jueves
+E d+5 20:30 ;; pon en mi agenda el lunes a las 20:30 clase de inglés
+E d+88 15:00 ;; apunta cumpleaños de Laura a las tres de la tarde el 14 de febrero
+E d+4 18:00 ;; apunta el domingo a las 18:00 peluquería
+E d+6 12:30 ;; apunta tutoría del colegio a las 12:30 el martes
+E d+37 19:00 ;; añade a la agenda comida con mis padres a las 7 de la tarde el 25 de diciembre
+E d+6 18:00 ;; añade a la agenda el martes a las 18:00 tutoría del colegio
+E d+37 08:00 ;; pon en mi agenda ir al cine el 25 de diciembre a las 8 de la mañana
+E d+3 16:30 ;; apunta el sábado a las 4 y media de la tarde peluquería
+E d+5 13:00 ;; crea un evento partido de fútbol el lunes a las 13:00
+E d+5 11:45 ;; el lunes a las 11:45 cumpleaños de Laura
+E d+1 19:00 ;; apunta viaje a Sevilla a las 7 de la tarde el jueves
+E d+2 15:00 ;; agenda pasado mañana a las tres de la tarde quedada con los amigos
+E d+6 18:00 ;; apunta en la agenda el martes a las 18:00 fisioterapeuta
+E d+2 10:00 ;; apunta ir al cine a las diez de la mañana el viernes
+E d+2 11:45 ;; añade a la agenda partido de fútbol el viernes a las 11:45
+E d+107 13:00 ;; crea un evento fisioterapeuta el 5 de marzo a las 13:00
+E d+1 10:00 ;; pon en mi agenda peluquería el jueves a las diez de la mañana
+E d+4 11:45 ;; crea un evento el domingo a las 11:45 revisión del coche
+E d+76 10:00 ;; crea un evento boda de Ana el 2 de febrero a las 10
+E d+1 21:00 ;; crea un evento cita con el dentista mañana a las nueve de la noche
+E d+2 10:00 ;; añade a la agenda comida con mis padres a las 10 el viernes
+E d+5 10:00 ;; el lunes a las diez de la mañana peluquería
+E d+1 11:45 ;; pon en mi agenda boda de Ana a las 11:45 mañana
+E d+4 11:45 ;; apunta en la agenda el domingo a las 11:45 visita al médico
+E d+2 15:00 ;; añade a la agenda pasado mañana a las tres de la tarde ir al cine
+E d+13 16:30 ;; apunta el 1 de diciembre a las 4 y media de la tarde viaje a Sevilla
+E d+5 11:45 ;; apunta reunión con Marta el lunes a las 11:45
+E d+1 allday ;; festivo el jueves todo el día
+E d+6 allday ;; jornada de puertas abiertas el martes todo el día
+E d+2 allday ;; puente pasado mañana todo el día
+E d+5 allday ;; el lunes todo el día boda
+E d+1 allday ;; apunta mañana todo el día vacaciones
+E d+1 allday ;; apunta el jueves todo el día puente
+E d+2 allday ;; pasado mañana todo el día cumpleaños de Pablo
+E d+1 allday ;; apunta el jueves todo el día puente
+E d+2 allday ;; día de la madre el viernes todo el día
+E d+4 allday ;; festivo el domingo todo el día
+E d+3 allday ;; apunta el sábado todo el día puente
+E d+1 allday ;; mañana todo el día excursión
+E d+2 allday ;; el viernes todo el día boda
+E d+2 allday ;; el viernes todo el día cumpleaños de Pablo
+E d+2 allday ;; el viernes todo el día vacaciones
+E d+2 allday ;; pasado mañana todo el día viaje
+E d+4 allday ;; el domingo todo el día excursión
+E d+2 allday ;; viaje el viernes todo el día
+E d+1 allday ;; apunta el jueves todo el día vacaciones
+E d+5 allday ;; excursión el lunes todo el día
+E d+3 allday ;; el sábado todo el día puente
+E d+2 allday ;; cumpleaños de Pablo pasado mañana todo el día
+E d+4 allday ;; festivo el domingo todo el día
+E d+1 allday ;; día de la madre el jueves todo el día
+E d+2 allday ;; apunta pasado mañana todo el día cumpleaños de Pablo
+E d+5 allday ;; el lunes todo el día cumpleaños de Pablo
+E d+1 allday ;; apunta mañana todo el día puente
+E d+2 allday ;; apunta el viernes todo el día día de la madre
+E d+4 allday ;; el domingo todo el día jornada de puertas abiertas
+E d+5 allday ;; el lunes todo el día cumpleaños de Pablo
+E d+3 allday ;; festivo el sábado todo el día
+E d+3 allday ;; puente el sábado todo el día
+E d+1 allday ;; apunta el jueves todo el día vacaciones
+E d+3 allday ;; el sábado todo el día vacaciones
+E d+6 allday ;; día de la madre el martes todo el día
+E d+5 allday ;; el lunes todo el día boda
+E d+1 allday ;; el jueves todo el día viaje
+E d+3 allday ;; el sábado todo el día día de la madre
+E d+6 allday ;; vacaciones el martes todo el día
+E d+5 allday ;; día de la madre el lunes todo el día
+E d+1 allday ;; apunta el jueves todo el día viaje
+E d+5 allday ;; festivo el lunes todo el día
+E d+4 allday ;; apunta el domingo todo el día viaje
+E d+4 allday ;; cumpleaños de Pablo el domingo todo el día
+E d+4 allday ;; excursión el domingo todo el día
+E d+1 allday ;; el jueves todo el día viaje
+E d+6 allday ;; apunta el martes todo el día festivo
+E d+2 allday ;; apunta el viernes todo el día vacaciones
+E d+1 allday ;; apunta el jueves todo el día jornada de puertas abiertas
+E d+2 allday ;; pasado mañana todo el día festivo
+E d+1 allday ;; vacaciones el jueves todo el día
+E d+3 allday ;; boda el sábado todo el día
+E d+4 allday ;; puente el domingo todo el día
+E d+1 allday ;; mañana todo el día boda
+E d+2 allday ;; pasado mañana todo el día viaje
+E d+1 allday ;; excursión el jueves todo el día
+E d+1 allday ;; apunta el jueves todo el día vacaciones
+E d+1 allday ;; mañana todo el día jornada de puertas abiertas
+E d+2 allday ;; apunta pasado mañana todo el día boda
+E d+5 allday ;; boda el lunes todo el día
+E d+1 17:00-19:00 ;; mañana de las 17 a las 19 peluquería
+E d+2 16:00-19:00 ;; cumpleaños de Laura el viernes de 16 a 19
+E d+5 09:00-10:00 ;; boda de Ana el lunes de 9 a 10
+E d+1 10:00-12:00 ;; el jueves de las 10 a las 12 clase de inglés
+E d+5 15:00-17:00 ;; el lunes de las 15 a las 17 comida con mis padres
+E d+1 18:00-19:00 ;; visita al médico mañana de 18 a 19
+E d+2 17:00-20:00 ;; ir al cine el viernes de 17 a 20
+E d+2 08:00-09:00 ;; entrega del proyecto el viernes de 8 a 9
+E d+2 10:00-12:00 ;; pasado mañana de las 10 a las 12 clase de inglés
+E d+5 09:00-11:00 ;; fisioterapeuta el lunes de 9 a 11
+E d+2 17:00-18:00 ;; partido de fútbol pasado mañana de 17 a 18
+E d+5 15:00-18:00 ;; el lunes de las 15 a las 18 clase de inglés
+E d+5 11:00-13:00 ;; ir al cine el lunes de 11 a 13
+E d+4 08:00-11:00 ;; ir al cine el domingo de 8 a 11
+E d+2 11:00-14:00 ;; el viernes de las 11 a las 14 boda de Ana
+E d+1 11:00-14:00 ;; reunión de equipo mañana de 11 a 14
+E d+2 18:00-19:00 ;; viaje a Sevilla pasado mañana de 18 a 19
+E d+1 16:00-17:00 ;; fisioterapeuta el jueves de 16 a 17
+E d+1 08:00-10:00 ;; el jueves de las 8 a las 10 revisión del coche
+E d+1 11:00-13:00 ;; el jueves de las 11 a las 13 boda de Ana
+E d+6 18:00-19:00 ;; el martes de las 18 a las 19 ir al cine
+E d+2 16:00-19:00 ;; revisión del coche pasado mañana de 16 a 19
+E d+1 17:00-20:00 ;; peluquería mañana de 17 a 20
+E d+1 17:00-20:00 ;; el jueves de las 17 a las 20 quedada con los amigos
+E d+1 09:00-11:00 ;; mañana de las 9 a las 11 quedada con los amigos
+E d+1 15:00-16:00 ;; el jueves de las 15 a las 16 reunión con Marta
+E d+5 10:00-11:00 ;; el lunes de las 10 a las 11 cumpleaños de Laura
+E d+1 18:00-19:00 ;; clase de inglés mañana de 18 a 19
+E d+3 11:00-13:00 ;; el sábado de las 11 a las 13 visita al médico
+E d+1 15:00-16:00 ;; el jueves de las 15 a las 16 ir al cine
+E d+5 09:00-11:00 ;; el lunes de las 9 a las 11 cumpleaños de Laura
+E d+1 15:00-18:00 ;; visita al médico el jueves de 15 a 18
+E d+2 16:00-17:00 ;; quedada con los amigos el viernes de 16 a 17
+E d+2 15:00-17:00 ;; pasado mañana de las 15 a las 17 comida con mis padres
+E d+3 09:00-11:00 ;; examen de conducir el sábado de 9 a 11
+E d+1 15:00-17:00 ;; mañana de las 15 a las 17 entrega del proyecto
+E d+6 09:00-12:00 ;; fisioterapeuta el martes de 9 a 12
+E d+6 11:00-13:00 ;; el martes de las 11 a las 13 visita al médico
+E d+3 18:00-19:00 ;; el sábado de las 18 a las 19 reunión con Marta
+E d+6 15:00-18:00 ;; el martes de las 15 a las 18 entrega del proyecto
+E d+4 16:00-17:00 ;; ir al cine el domingo de 16 a 17
+E d+5 18:00-20:00 ;; el lunes de las 18 a las 20 comida con mis padres
+E d+1 08:00-10:00 ;; entrega del proyecto mañana de 8 a 10
+E d+1 11:00-12:00 ;; viaje a Sevilla el jueves de 11 a 12
+E d+1 16:00-17:00 ;; ir al cine mañana de 16 a 17
+E d+1 17:00-18:00 ;; mañana de las 17 a las 18 reunión de equipo
+E d+1 16:00-18:00 ;; el jueves de las 16 a las 18 tutoría del colegio
+E d+2 15:00-17:00 ;; boda de Ana el viernes de 15 a 17
+E d+1 18:00-19:00 ;; reunión de equipo mañana de 18 a 19
+E d+2 15:00-16:00 ;; viaje a Sevilla el viernes de 15 a 16
+E d+4 17:00-18:00 ;; visita al médico el domingo de 17 a 18
+E d+6 15:00-16:00 ;; el martes de las 15 a las 16 fisioterapeuta
+E d+1 09:00-10:00 ;; mañana de las 9 a las 10 ir al cine
+E d+3 16:00-17:00 ;; el sábado de las 16 a las 17 cumpleaños de Laura
+E d+2 09:00-11:00 ;; pasado mañana de las 9 a las 11 revisión del coche
+E d+1 10:00-12:00 ;; el jueves de las 10 a las 12 reunión de equipo
+E d+2 17:00-18:00 ;; entrega del proyecto pasado mañana de 17 a 18
+E d+3 11:00-12:00 ;; el sábado de las 11 a las 12 ir al cine
+E d+5 15:00-17:00 ;; cita con el dentista el lunes de 15 a 17
+E d+1 11:00-14:00 ;; reunión con Marta el jueves de 11 a 14
+# ---- ordenes
+# ---- radio
+RADIO:Cadena SER ;; pon la Cadena SER
+RADIO:Cadena SER ;; ponme la cadena ser
+RADIO:COPE ;; pon la COPE
+RADIO:COPE ;; ponme la cope
+RADIO:Onda Cero ;; pon Onda Cero
+RADIO:Onda Cero ;; quiero escuchar onda cero
+RADIO:Los 40 ;; pon los 40
+RADIO:Los 40 ;; pon los cuarenta principales
+RADIO:Kiss FM ;; pon Kiss FM
+RADIO:Europa FM ;; quiero escuchar Europa FM
+RADIO:Rock FM ;; pon rock fm
+RADIO:Melodía FM ;; pon melodía fm
+RADIO ;; pon la radio
+RADIO ;; enciende la radio
+RADIO ;; ponme la radio
+RADIO ;; quiero escuchar la radio
+RADIO ;; pon música
+RADIO ;; activa la radio
+STOPRADIO ;; para la radio
+STOPRADIO ;; apaga la radio
+STOPRADIO ;; quita la radio
+STOPRADIO ;; detén la radio
+STOPRADIO ;; para la música
+# ---- tele
+TV:La 1 ;; pon La 1
+TV:La 1 ;; pon la uno
+TV:La 2 ;; pon la 2
+TV:La 2 ;; pon la dos
+TV:Antena 3 ;; pon antena 3
+TV:Telecinco ;; pon telecinco
+TV:laSexta ;; pon la sexta
+TV ;; pon la tele
+TV ;; enciende la tele
+TV ;; abre la televisión
+TV ;; quiero ver la tele
+TV:Telecinco ;; quiero ver Telecinco
+# ---- noticias / tiempo / trivial
+NEWS ;; pon las noticias
+NEWS ;; dame las noticias
+NEWS ;; qué noticias hay
+NEWS ;; cuáles son las últimas noticias
+NEWS ;; quiero escuchar las noticias
+NEWS ;; ponme las noticias de hoy
+WEATHER ;; qué tiempo hará mañana
+WEATHER ;; qué tiempo hace
+WEATHER ;; qué tiempo va a hacer hoy
+WEATHER ;; cuál es la previsión del tiempo
+WEATHER ;; va a llover mañana
+WEATHER ;; va a llover hoy
+WEATHER ;; hará frío mañana
+WEATHER ;; hace calor fuera
+WEATHER ;; necesito paraguas hoy
+WEATHER ;; dime el tiempo
+WEATHER ;; tiempo para el fin de semana
+WEATHER ;; qué temperatura hace
+TRIVIA ;; juega al trivial
+TRIVIA ;; quiero jugar al trivial
+TRIVIA ;; ponme una pregunta del trivial
+TRIVIA ;; vamos a jugar al trivial
+TRIVIA ;; abre el trivial
+# ---- mapas
+MAPS:WAZE ;; abre waze
+MAPS:WAZE ;; abre la aplicación de waze
+MAPS:GOOGLE_MAPS ;; abre google maps
+MAPS:GOOGLE_MAPS ;; abre maps
+MAPS:GOOGLE_MAPS ;; abre mapas
+NAV ;; cómo llego a la Puerta del Sol
+NAV ;; cómo llego al aeropuerto
+NAV ;; llévame a casa de mi madre
+NAV ;; llévame al hospital
+NAV ;; ruta al aeropuerto de Barajas
+NAV ;; navega hasta el Santiago Bernabéu
+NAV ;; cómo se llega a la estación de Atocha
+NAV ;; indicaciones para llegar a la calle Alcalá cuarenta y cinco
+NAV ;; cómo puedo ir al centro comercial
+NAVNEXT ;; cómo llego a mi próxima cita
+NAVNEXT ;; llévame a la siguiente reunión
+PLACES ;; busca un restaurante italiano cerca
+PLACES ;; busca una farmacia cerca de aquí
+PLACES ;; dónde hay una gasolinera cerca
+PLACES ;; farmacia más cercana
+PLACES ;; busca un cajero automático
+PLACES ;; restaurantes cerca de aquí
+PLACES ;; busca una cafetería
+PLACES ;; dónde puedo comer cerca
+# ---- cambiar alarmas
+CHANGE:DELETE 08:00 ;; borra la alarma de las 8
+CHANGE:DELETE 08:00 ;; elimina la alarma de las ocho
+CHANGE:DELETE 07:15 ;; cancela la alarma de las 7:15
+CHANGE:DELETE 08:30 ;; quita la alarma de las ocho y media
+CHANGE:DELETE all ;; borra todas las alarmas
+CHANGE:DELETE all ;; elimina todas las alarmas
+CHANGE:DISABLE 07:00 ;; desactiva la alarma de las 7
+CHANGE:DISABLE 07:00 ;; apaga la alarma de las siete
+CHANGE:DISABLE all ;; desactiva todas las alarmas
+CHANGE:DISABLE all ;; apaga todas las alarmas
+CHANGE:ENABLE 06:30 ;; activa la alarma de las 6 y media
+CHANGE:ENABLE 06:30 ;; enciende la alarma de las seis y media
+CHANGE:ENABLE all ;; activa todas las alarmas
+CHANGE:DELETE 07:00 ;; borra la alarma de las siete de la mañana
+CHANGE:DELETE 22:00 ;; borra la alarma de las diez de la noche
+# ---- ayuda
+HELP ;; ayuda
+HELP ;; qué puedo decir
+HELP ;; qué sabes hacer
+HELP ;; cómo funciona esto
+# ---- lo que no entiende la app: va a la IA o a Google (NONE)
+NONE ;; cuándo son las elecciones generales
+NONE ;; dónde puedo ver la película de Maverick
+NONE ;; avísame una semana antes de las elecciones
+NONE ;; cuántos días faltan para navidad
+NONE ;; cuál es la capital de Australia
+NONE ;; qué hora es en Tokio
+AI ;; cuándo es el próximo eclipse
+NONE ;; avísame cuando salga la nueva temporada de Stranger Things
+AI ;; cuándo es el black friday
+NONE ;; qué día cae el domingo de Pascua este año
+NONE ;; quién ganó el partido de ayer
+NONE ;; cuándo juega el Real Madrid
+AI ;; a qué hora sale el sol mañana
+NONE ;; recuérdame cuando abran las rebajas
+NONE ;; cuánto es 15 por 23
+NONE ;; cuándo se acaba el plazo de la declaración de la renta
+NONE ;; en qué cines echan la nueva de Marvel
+NONE ;; ponme algo para cenar
+NONE ;; cuál es el teléfono del ayuntamiento
+NONE ;; me aburro
+# ---- dificiles
+# ---- alarmas coloquiales
+A 07:00 ;; despiértame mañana a las 7 por favor
+A 07:30 ;; oye ponme una alarma mañana a las siete y media
+A 07:00 ;; necesito que me despiertes a las siete
+A 07:00 ;; despiértame a eso de las siete
+A 06:30 ;; ponme el despertador a las 6:30
+A 06:30 ;; ponme el despertador a las seis y treinta
+A 08:00 ;; despiértame mañana a las ocho en punto
+A 00:00 ;; ponme una alarma a medianoche
+A 12:00 ;; ponme una alarma a mediodía
+A 12:00 ;; despiértame al mediodía
+A 07:00 d+3 ;; despiértame el sábado a las siete de la mañana
+A 09:00 d+4 ;; ponme una alarma el domingo a las nueve
+A 07:15 ;; despiértame a las siete y quince
+A 07:45 ;; despiértame a las siete y cuarenta y cinco
+A 07:50 ;; despiértame a las ocho menos diez
+A 06:55 ;; despiértame a las siete menos cinco
+A 05:00 ;; despiértame a las 5 de la mañana
+A 23:30 ;; ponme una alarma a las once y media de la noche
+A 21:15 ;; ponme una alarma a las nueve y cuarto de la noche
+A 07:00 ;; alarma a las 7
+A 07:30 ;; alarma a las siete y media todos los días
+A 07:00 ;; despertador a las 7
+A 07:30 ;; despiértame de lunes a viernes a las siete y media
+A 07:30 ;; despiértame a las siete y media de lunes a viernes
+A 08:30 ;; ponme una alarma los sábados y domingos a las ocho y media
+A 07:00 ;; despiértame cada día a las siete
+A 14:30 ;; ponme una alarma esta tarde a las dos y media
+A 22:00 ;; ponme una alarma esta noche a las diez
+A 07:00 d+1 ;; despiértame mañana temprano a las siete
+A 08:00 d+1 ;; despiértame mañana a las 8 para ir al gimnasio
+A 07:00 ;; despiértame a las siete y que suene fuerte
+A 06:00 ;; pon una alarma a las seis de la mañana para ir a trabajar
+A 07:00 ;; quiero levantarme a las siete
+A 07:00 ;; necesito despertarme a las siete
+A 07:00 ;; tengo que levantarme a las 7
+A 06:45 ;; me tengo que levantar a las seis y cuarenta y cinco
+A 07:00 ;; levántame a las siete
+A 07:00 ;; ponme alarma a las siete
+A 07:00 ;; una alarma para las siete
+A 07:00 ;; alarma para las 7 de la mañana
+A 07:20 ;; alarma a las siete y veinte
+A 07:10 ;; despiértame a las 7 y 10
+A 01:30 ;; ponme una alarma a la una y media de la madrugada
+A 16:00 ;; ponme una alarma a las cuatro de la tarde
+A 07:00 ;; despiértame dentro de... a las siete
+# ---- avisos
+R +1 ;; avísame en un minuto
+R +120 ;; avísame dentro de un par de horas
+R +2 ;; avísame en un par de minutos
+R +10 ;; avísame en unos diez minutos
+R +15 ;; avísame dentro de quince minutos para sacar la comida
+R +60 ;; recuérdame dentro de una hora que tengo que llamar a Juan
+R +30 ;; en media hora recuérdame mover el coche
+R +45 ;; en 45 minutos avísame
+R +5 ;; temporizador de 5 minutos
+R +10 ;; pon un temporizador de diez minutos
+R +3 ;; ponme un temporizador de tres minutos
+R +25 ;; pon un temporizador de 25 minutos para la pasta
+R +20 ;; avísame de aquí a veinte minutos
+R +50 ;; avísame de aquí a 50 minutos
+R +90 ;; recuérdame dentro de una hora y media sacar al perro
+R +1435 ;; recuérdame mañana a las 10 llamar al banco
+R +55 ;; recuérdame a las 11 que tengo que salir
+R +295 ;; recuérdame a las tres de la tarde llamar al médico
+R +625 ;; recuérdame esta noche a las 8 y media tomar la pastilla
+R +505 ;; recuérdame a las 6 y media de la tarde sacar al perro
+R +535 ;; avísame a las 19:00 de ir al gimnasio
+R +60 ;; avísame a las once y cinco
+R +10 ;; avísame a las diez y quince
+R +2755 ;; recuérdame pasado mañana a las 8 de la mañana enviar el informe
+R +25 ;; avisame en 25 minutos
+R +70 ;; recuerdame en una hora y diez minutos regar
+R +180 ;; en tres horas avísame
+R +240 ;; avísame en 4 horas
+# ---- eventos
+R +1855 ;; mañana a las 5 de la tarde tengo dentista
+R +1855 ;; mañana tengo dentista a las cinco de la tarde
+E d+2 ;; el viernes tengo médico
+E d+3 ;; el sábado comida en casa de mis suegros
+E d+3 14:00 ;; el sábado a las 2 comida en casa de mis suegros
+E d+4 allday ;; el domingo todo el día de excursión
+E d+2 20:30 ;; el viernes cena con Pedro a las 8 y media
+E d+5 09:00 ;; el lunes a las 9 reunión de equipo
+E d+7 ;; el miércoles que viene reunión con el cliente
+E d+5 ;; el lunes que viene tengo reunión
+E d+5 ;; el lunes de la semana que viene tengo reunión
+E d+37 ;; el 25 de diciembre cena de Nochebuena
+E d+37 allday ;; el 25 de diciembre todo el día Navidad
+E d+3 ;; este sábado cumpleaños de Lucía
+E d+3 ;; este sábado boda de Marta
+E d+6 ;; el martes revisión del coche
+E d+1 10:00-11:00 ;; apunta mañana de 10 a 11 reunión
+E d+1 16:00 ;; apunta mañana a las 4 de la tarde peluquería
+E d+1 17:30 ;; apunta mañana cita con el médico a las cinco y media de la tarde
+E d+1 09:00 ;; añade a la agenda reunión mañana a las nueve
+E d+2 ;; apunta el viernes cumpleaños de mamá
+E d+2 ;; el viernes cumple Laura
+E d+3 ;; el sábado es el cumpleaños de mi hermano
+E d+22 ;; el 10 de diciembre cumpleaños de Carlos
+R +1915 ;; mañana yoga a las seis de la tarde
+E d+1 ;; mañana tengo reunión
+E d+4 11:00 ;; el domingo a las once misa
+E d+2 19:00 ;; el viernes a las siete de la tarde concierto
+E d+3 20:00 ;; el sábado a las 8 de la noche cena
+E d+2 ;; apunta el viernes tutoría en el colegio
+E d+1 ;; mañana examen de matemáticas
+E d+5 ;; el lunes entrevista de trabajo
+E d+6 12:00 ;; el martes a las 12 consulta con el pediatra
+E d+1 12:30 ;; mañana a las doce y media comida con mi hermana
+E d+2 ;; el viernes viaje a Barcelona
+E d+2 allday ;; el viernes todo el día en Barcelona
+E d+3 10:00-14:00 ;; el sábado de diez a dos mercadillo
+E d+1 08:00-09:30 ;; mañana de ocho a nueve y media clase de yoga
+# ---- agenda desde la pantalla de agenda (modo evento)
+@E d+1 17:00 ;; mañana a las cinco de la tarde dentista
+@E d+2 ;; el viernes mercadillo
+@E d+1 ;; mañana comprar regalo
+@R +30 ;; en media hora llamar a mi hermana
+# ---- cosas que no son ninguna de las anteriores (a IA o a Google, nunca una alarma o evento falso)
+NONE ;; hola
+NONE ;; gracias
+NONE ;; vale
+NONE ;; cuéntame un chiste
+NONE ;; qué tengo mañana en la agenda
+AI ;; cuándo es mi próxima cita
+NONE ;; qué día es hoy
+NONE ;; qué hora es
+NONE ;; cuántos años tiene Messi
+NONE ;; recomiéndame una película
+NONE ;; cuántos días faltan para mi cumpleaños
+NONE ;; qué significa la palabra efímero
+NONE ;; traduce hello al español
+NONE ;; avísame cuando llegue el paquete
+NONE ;; avísame cuando salga el sol
+NONE ;; recuérdame que me tome las vitaminas
+NONE ;; despiértame
+NONE ;; pon una alarma
+# ---- asr
+# ---- salida típica del reconocedor: mayúsculas, puntos, comas, a. m./p. m., cifras
+A 07:30 d+1 ;; Despiértame mañana a las 7:30.
+A 07:30 d+1 ;; Despiértame mañana, a las 7:30.
+A 07:30 ;; Ponme una alarma a las 7:30 a. m.
+A 19:30 ;; Ponme una alarma a las 7:30 p. m.
+A 19:30 ;; Ponme una alarma a las 7:30 pm
+A 07:30 ;; Ponme una alarma a las 7:30 am
+A 07:00 ;; Despiértame a las 07:00
+A 07:00 ;; Despiértame a las 7.00
+A 07:30 ;; Despiértame a las 7.30
+A 07:30 ;; Despiértame a las 7h30
+A 07:00 ;; Despiértame a las 7 horas
+A 18:00 ;; Despiértame a las 18 horas
+A 07:30 ;; DESPIÉRTAME A LAS 7:30
+A 07:30 ;; despiertame a las 7 30
+A 07:30 ;; despiértame a las 7 y 30
+A 07:30 ;; Despiértame a las siete treinta
+A 07:05 ;; Despiértame a las siete cero cinco
+A 07:00 ;; Despiértame a las siete cero cero
+A 07:30 d* daily ;; Pon una alarma a las 7:30 todos los días.
+A 07:30 d* wd ;; Pon una alarma de lunes a viernes a las 7:30
+A 07:30 d* wd ;; Pon una alarma a las 7:30 de lunes a viernes.
+A 07:30 d* we ;; Pon una alarma los fines de semana a las 7:30
+A 07:30 d* custom:135 ;; Pon una alarma lunes, miércoles y viernes a las 7:30
+A 07:30 d* custom:135 ;; Pon una alarma los lunes, miércoles y viernes a las 7:30
+A 07:30 d* custom:24 ;; Pon una alarma los martes y los jueves a las 7:30
+A 07:30 d* custom:6 ;; Pon una alarma los sábados a las 7:30
+A 07:30 d* custom:7 ;; Pon una alarma los domingos a las 7:30
+R +20 ;; Avísame en 20 minutos.
+R +20 ;; Avísame en 20 min
+R +20 ;; avísame en 20 mins
+R +90 ;; Avísame en 1 hora y 30 minutos
+R +90 ;; Avísame en 1 h 30 min
+R +120 ;; Avísame en 2 h
+R +60 ;; Avísame en 60 minutos
+R +180 ;; Avísame dentro de 3 horas
+R +30 ;; Avísame dentro de 1/2 hora
+R +10 ;; Recuérdame en 10 minutos de apagar la tele
+R +10 ;; Recuérdame en diez minutos apagar la tele
+R +10 ;; En 10 minutos recuérdame apagar la tele
+R +10 ;; en diez minutos
+R +10 ;; dentro de diez minutos
+E d+1 17:30 ;; Mañana a las 17:30 cita con el dentista.
+E d+1 17:30 ;; Cita con el dentista mañana a las 5:30 de la tarde.
+E d+1 17:30 ;; Cita con el dentista mañana a las 5 y media de la tarde
+E d+1 17:30 ;; Cita con el dentista mañana a las 17 30
+E d+1 17:30 ;; Cita con el dentista mañana a las 17h30
+E d+2 ;; Apunta el viernes: cumpleaños de Ana
+E d+2 ;; Apunta, el viernes, cumpleaños de Ana.
+E d+2 ;; Viernes, cumpleaños de Ana
+E d+2 ;; El viernes. Cumpleaños de Ana.
+E d+37 ;; 25 de diciembre cena de Navidad
+E d+37 ;; El 25/12 cena de Navidad
+E d+37 ;; el veinticinco de diciembre cena de navidad
+E d+22 ;; el 10 de diciembre
+E d+22 ;; el diez de diciembre cumpleaños de mi hermano
+E d+4 ;; el día 22 revisión
+E d+4 ;; el día veintidós revisión médica
+RADIO:Cadena SER ;; Pon la Cadena SER.
+RADIO:COPE ;; Pon la Cope
+RADIO ;; Pon la radio.
+WEATHER ;; ¿Qué tiempo hará mañana?
+WEATHER ;; ¿Va a llover mañana?
+NEWS ;; Pon las noticias.
+NAV ;; ¿Cómo llego al aeropuerto?
+PLACES ;; Busca un restaurante italiano cerca.
+CHANGE:DELETE 07:30 ;; Borra la alarma de las 7:30.
+CHANGE:DELETE 07:30 ;; Borra la alarma de las siete y media.
+CHANGE:DELETE all ;; Borra todas las alarmas.

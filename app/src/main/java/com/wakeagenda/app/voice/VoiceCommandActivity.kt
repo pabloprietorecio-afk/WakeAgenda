@@ -359,6 +359,12 @@ class VoiceCommandActivity : ComponentActivity() {
             execute(it)
             return
         }
+        // «¿Qué día cae Pascua?», «¿cuándo es el eclipse?»: una pregunta no se apunta como evento ni como aviso.
+        if (VoiceEventParser.isQuestion(spoken)) {
+            if (askAssistant(spoken)) return
+            searchGoogle(com.wakeagenda.app.ui.components.SpokenNumbers.toDigits(spoken.trim().trim('¿', '¡', '?', '!', ' ')))
+            return
+        }
         // Desde la Agenda todo es evento, salvo una cuenta atrás («avísame en 15 minutos»).
         val asEvent = VoiceEventParser.wantsEvent(spoken, now, language) ||
             (preferEvent && !VoiceReminderParser.isCountdown(spoken, language))

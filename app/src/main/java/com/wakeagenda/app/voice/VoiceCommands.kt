@@ -82,7 +82,7 @@ object VoiceCommands {
         val raw = VoiceReminderParser.normalize(spoken)
         openMaps(raw)?.let { return it }
         if (stopRadio.containsMatchIn(raw)) return VoiceCommand.StopRadio
-        navigation(spoken, raw)?.let { return it }
+        navigation(spoken, raw, language)?.let { return it }
         placeSearch(spoken, raw, language)?.let { return it }
         alarmChange(spoken, now, language)?.let { return it }
         setAlarm(spoken, now, language)?.let { return it }
@@ -90,6 +90,7 @@ object VoiceCommands {
         if (tvGuide.containsMatchIn(raw)) return VoiceCommand.WebSearch(cleanQuestion(spoken))
         if (news.containsMatchIn(raw)) return VoiceCommand.News
         if (weather.containsMatchIn(raw)) return VoiceCommand.Weather
+        if (weatherLoose.containsMatchIn(raw) && !reminderStart.containsMatchIn(raw)) return VoiceCommand.Weather
         if (trivia.containsMatchIn(raw)) return VoiceCommand.Trivia
         tv(raw)?.let { return it }
         radio(raw, stationNames)?.let { return it }
@@ -129,15 +130,22 @@ object VoiceCommands {
             """^\s*(?:fahre?|geh(?:e)?|ich\s+will)\s+(?:nach|zu|zum|zur|in)\s+|""" +
             """^\s*(?:vai|andare|andiamo|voglio\s+andare)\s+(?:a|al|alla|allo|in)\s+""",
     )
+    private val infinitive = Regex("""^[\p{L}]{3,}(?:ar|er|ir)(?![\p{L}])""")
+    /** Solo si la primera palabra va en minúscula: «Trafalgar», «Aguilar» son sitios, «jugar», «llover» no. */
+    private fun startsWithInfinitive(dest: String): Boolean =
+        dest.firstOrNull()?.isLowerCase() == true && infinitive.containsMatchIn(VoiceReminderParser.normalize(dest))
+
     private val japaneseRoute = Regex("""(.+?)(?:への行き方|まで(?:の)?(?:道|ルート|案内|ナビ))""")
 
-    private fun navigation(original: String, raw: String): VoiceCommand? {
+    private fun navigation(original: String, raw: String, language: AppLanguage): VoiceCommand? {
         goTo.find(raw)?.let { m ->
             if (nextEvent.containsMatchIn(raw)) return VoiceCommand.NavigateNextEvent
-            // «Ir al médico a las 5» es un aviso, no una ruta.
-            if (VoiceReminderParser.findClock(raw) == null) {
+            // «Ir al médico a las 5» es un aviso, no una ruta (la hora puede venir con letras: «a las cinco de la tarde»).
+            val spokenClock = VoiceReminderParser.findClock(VoiceReminderParser.normalize(VoiceReminderParser.prepare(original, language)))
+            if (spokenClock == null) {
                 val dest = cleanTail(original.substring(m.range.last + 1))
-                if (dest.isNotBlank()) return VoiceCommand.Navigate(dest)
+                // «Va a llover», «vamos a jugar al trivial», «voy a comer»: «ir a» + infinitivo es un plan, no un sitio.
+                if (dest.isNotBlank() && !(language == AppLanguage.ES && startsWithInfinitive(dest))) return VoiceCommand.Navigate(dest)
             }
         }
         val intro = navigateIntro.find(raw)
@@ -165,8 +173,29 @@ object VoiceCommands {
     private val italianSearch = Regex("""^(?:cercami|cerca|trova)\s+""")
     private val japaneseSearch = Regex("""(.+?)(?:を)?(?:探して|検索して|どこ)""")
 
+    private val nearSuffix = Regex(
+        """^\s*(?:donde\s+(?:esta|hay)\s+(?:la\s+|el\s+|un\s+|una\s+)?)?([\p{L}]+(?:\s+(?:de|del|para)?\s*[\p{L}]+){0,3}?)\s+(?:mas\s+cercan[oa]s?|cercan[oa]s?|cerca(?:\s+de\s+(?:aqui|mi|casa|donde\s+estoy))?)\s*$""",
+    )
+    private val whereToEat = Regex("""(?:donde|en\s+que\s+sitio)\s+(?:puedo|podemos|se\s+puede|podria)\s+(comer|cenar|desayunar|merendar|tomar\s+(?:algo|un\s+cafe)|tapear)(?:\s+cerca)?""")
+
     private fun placeSearch(original: String, raw: String, language: AppLanguage): VoiceCommand? {
+        if (language == AppLanguage.ES) {
+            whereToEat.find(raw)?.let { w ->
+                val query = when {
+                    w.groupValues[1].startsWith("desayunar") || w.groupValues[1].startsWith("tomar") || w.groupValues[1].startsWith("merendar") -> "cafeterías"
+                    w.groupValues[1] == "tapear" -> "bares de tapas"
+                    else -> "restaurantes"
+                }
+                return VoiceCommand.SearchPlaces(query)
+            }
+        }
         val m = searchIntro.find(raw) ?: if (language == AppLanguage.IT) italianSearch.find(raw) else null
+        if (m == null && language == AppLanguage.ES) {
+            nearSuffix.find(raw.trim())?.let { n ->
+                val noun = n.groupValues[1].trim()
+                if (noun.isNotBlank() && !playVerb.containsMatchIn(" $noun ")) return VoiceCommand.SearchPlaces(cleanTail(noun))
+            }
+        }
         if (m != null) {
             val query = cleanTail(original.substring(m.range.last + 1))
             if (query.isNotBlank()) return VoiceCommand.SearchPlaces(query)
@@ -190,12 +219,14 @@ object VoiceCommands {
 
     /** «Despiértame», «pon una alarma»… y sus traducciones: deciden que es una alarma y no forman parte del texto. */
     private val alarmVerbs = Regex(
-        """(?:^|\s)(?:(?:oye\s+)?wake\s*agenda[,.]?\s+)?(?:despiertame|levantame|(?:pon(?:me)?|programa(?:me)?|crea(?:me)?|anade|activa(?:me)?)\s+(?:una\s+|la\s+|el\s+)?(?:alarma|despertador)|""" +
+        """(?:^|\s)(?:(?:oye\s+)?wake\s*agenda[,.]?\s+)?(?:despiertame|levantame|(?:pon(?:me)?|programa(?:me)?|crea(?:me)?|anade|activa(?:me)?|configura(?:me)?|establece|fija(?:me)?|prepara(?:me)?|dame)\s+(?:una\s+|la\s+|el\s+)?(?:alarma|despertador)|""" +
+            """(?:quiero|necesito|me\s+hace\s+falta|hazme|avisame\s+con)\s+(?:una\s+|un\s+)(?:alarma|despertador)|""" +
+            """(?:que\s+me\s+(?:despiert[ae]s?|despierten|levant[ae]s?|levanten)|(?:despertar|levantar)(?:me)?|levantame|despierto|levanto)(?=\s|$|[,.])|""" +
             """wake\s+me(?:\s+up)?|(?:set|create|add|make)\s+(?:an?\s+|the\s+)?alarm|""" +
             """reveille-moi|(?:mets|programme|cree|ajoute)(?:-moi)?\s+(?:une\s+)?alarme|""" +
             """weck(?:e)?\s+mich|stell(?:e)?\s+(?:mir\s+)?(?:einen\s+)?wecker|""" +
             """svegliami|(?:metti|imposta|crea)(?:mi)?\s+(?:una\s+)?sveglia)(?=\s|$|[,.])|""" +
-            """(?:^|\s)(?:alarma|despertador|alarm|alarme|wecker|sveglia)(?=\s+(?:a\s+las?|para|de|el|los|todos|cada|manana|at|for|on|every|tomorrow|a|pour|le|les|tous|demain|um|fur|am|jeden|morgen|alle|per|il|ogni|domani)(?![\p{L}]))|""" +
+            """(?:^|\s)(?:alarma|despertador|alarm|alarme|wecker|sveglia)(?=\s+(?:a\s+las?|para|de|el|los|todos|cada|manana|pasado|hoy|esta|diariamente|entre|at|for|on|every|tomorrow|a|pour|le|les|tous|demain|um|fur|am|jeden|morgen|alle|per|il|ogni|domani)(?![\p{L}]))|""" +
             """起こして|アラーム(?:を)?(?:セット|かけて|設定)(?:して)?""",
     )
 
@@ -204,7 +235,7 @@ object VoiceCommands {
         """de\s+lunes\s+a\s+viernes|entre\s+semana|(?:los\s+)?(?:dias\s+)?laborables|weekdays|on\s+weekdays|monday\s+to\s+friday|""" +
             """du\s+lundi\s+au\s+vendredi|en\s+semaine|montag\s+bis\s+freitag|werktags|dal\s+lunedi\s+al\s+venerdi|(?:nei\s+)?giorni\s+feriali|平日""",
     )
-    private val weekendsRx = Regex("""(?:los\s+)?fines?\s+de\s+semana|sabados\s+y\s+domingos|(?:on\s+)?weekends?|(?:le\s+)?week-ends?|am\s+wochenende|wochenendes?|(?:nel\s+)?fine\s+settimana|週末""")
+    private val weekendsRx = Regex("""(?:los\s+)?fin(?:es)?\s+de\s+semana|sabados\s+y\s+domingos|(?:on\s+)?weekends?|(?:le\s+)?week-ends?|am\s+wochenende|wochenendes?|(?:nel\s+)?fine\s+settimana|週末""")
     private val recurringMarker = Regex(
         """todos\s+los|cada|los\s+(?:lunes|martes|miercoles|jueves|viernes|sabados|domingos)|every|(?:mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays)|""" +
             """tous\s+les|chaque|(?:montags|dienstags|mittwochs|donnerstags|freitags|samstags|sonntags)|jeden|ogni|tutti\s+i|毎週""",
@@ -277,7 +308,7 @@ object VoiceCommands {
             daily.containsMatchIn(norm) -> { repeat = AlarmRepeat.DAILY; daily.find(norm)?.let { removed += it.range } }
             weekdaysRx.containsMatchIn(norm) -> { repeat = AlarmRepeat.WEEKDAYS; weekdaysRx.find(norm)?.let { removed += it.range } }
             weekendsRx.containsMatchIn(norm) -> { repeat = AlarmRepeat.WEEKENDS; weekendsRx.find(norm)?.let { removed += it.range } }
-            recurringMarker.containsMatchIn(norm) -> {
+            recurringMarker.containsMatchIn(norm) || weekdayNames.count { (rx, _) -> rx.containsMatchIn(norm) } >= 2 -> {
                 weekdayNames.forEach { (rx, day) ->
                     rx.findAll(norm).forEach { m ->
                         mask = mask or (1 shl (day.value - 1))
@@ -292,6 +323,7 @@ object VoiceCommands {
                         else -> AlarmRepeat.CUSTOM
                     }
                     recurringMarker.findAll(norm).forEach { removed += it.range }
+                    Regex("""(?<![\p{L}])(?:el|los|las)(?![\p{L}])""").findAll(norm).forEach { removed += it.range }
                     Regex("""(?<![\p{L}])(?:y|and|et|und|e|,)(?![\p{L}])""").findAll(norm).forEach { removed += it.range }
                 }
             }
@@ -319,7 +351,7 @@ object VoiceCommands {
     }
 
     private val changeVerb = Regex(
-        """(?:^|\s)(?:(borra(?:me)?|elimina(?:me)?|quita(?:me)?|suprime|delete|remove|cancel|supprime|efface|annule|losche|loschen|entferne|cancella|elimina|rimuovi)|""" +
+        """(?:^|\s)(?:(borra(?:me)?|elimina(?:me)?|quita(?:me)?|suprime|cancela(?:me)?|cancelar|delete|remove|cancel|supprime|efface|annule|losche|loschen|entferne|cancella|elimina|rimuovi)|""" +
             """(desactiva(?:me)?|apaga(?:me)?|anula|disable|turn\s+off|switch\s+off|desactive|coupe|deaktiviere|schalte\s+aus|disattiva|spegni)|""" +
             """(activa(?:me)?|enciende|reactiva|enable|turn\s+on|switch\s+on|active|reactive|aktiviere|schalte\s+ein|attiva|riattiva))(?=\s)""",
     )
@@ -384,6 +416,14 @@ object VoiceCommands {
             """weather|forecast|(?:going\s+to|will\s+it)\s+rain|umbrella|meteo|quel\s+temps|il\s+va\s+pleuvoir|parapluie|""" +
             """wetter|regnet\s+es|regenschirm|wettervorhersage|che\s+tempo|previsioni|piovera|ombrello)(?![\p{L}])|天気|雨""",
     )
+    /** Más formas de preguntar por el tiempo; no valen si la frase empieza por «avísame / recuérdame» (ahí es un aviso). */
+    private val weatherLoose = Regex(
+        """(?<![\p{L}])(?:hara|hace|habra|tendremos|tengo\s+que\s+llevar)\s+(?:mucho\s+|bastante\s+)?(?:frio|calor|sol|viento|nieve|niebla|tormenta|buen\s+tiempo|mal\s+tiempo)|""" +
+            """(?<![\p{L}])(?:temperatura|nevara|helara|chubascos?|lluvias?|lloviendo|llueve|granizo|tormentas?)(?![\p{L}])|""" +
+            """(?<![\p{L}])tiempo\s+(?:para|de|en|del)\s+""",
+    )
+    private val reminderStart = Regex("""^\s*(?:por\s+favor\s+|oye\s+)?(?:avisame|recuerdame|apunta|anade|agenda|despiertame|pon(?:me)?\s+(?:un|una)\s)""")
+
     private val trivia = Regex(
         """(?<![\p{L}])(?:trivial|trivia|quiz|pregunta\s+del\s+dia|juego\s+de\s+preguntas|question\s+of\s+the\s+day|question\s+du\s+jour|frage\s+des\s+tages|domanda\s+del\s+giorno)(?![\p{L}])|クイズ|今日の問題""",
     )
@@ -443,12 +483,15 @@ object VoiceCommands {
     }
 
     private val radioWord = Regex("""(?<![\p{L}])(?:la\s+)?(?:radio|emisora|station|radiosender|sender)(?![\p{L}])|ラジオ""")
+    /** «Pon música»: sin emisora, suena la última (como «pon la radio»). */
+    private val musicWord = Regex("""^\s*(?:por\s+favor\s+)?(?:pon(?:me)?|quiero\s+(?:escuchar|oir)|ponga)\s+(?:algo\s+de\s+)?musica(?:\s+por\s+favor)?\s*$""")
 
     private fun radio(raw: String, stationNames: List<String>): VoiceCommand? {
         if (notMedia.containsMatchIn(raw)) return null
         val verb = playVerb.containsMatchIn(raw)
         val wantsRadio = radioWord.containsMatchIn(raw)
         if (!verb && !wantsRadio) return null
+        if (verb && musicWord.containsMatchIn(raw)) return VoiceCommand.PlayRadio(null)
         val station = matchStation(raw, stationNames)
         if (station != null) return VoiceCommand.PlayRadio(station)
         // «Pon la radio» sin emisora: la última que sonó.

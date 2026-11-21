@@ -61,9 +61,30 @@ object VoiceEventParser {
     fun wantsEvent(spoken: String, now: ZonedDateTime, language: AppLanguage): Boolean {
         val norm = VoiceReminderParser.normalize(VoiceReminderParser.prepare(spoken, language))
         if (eventVerbs.containsMatchIn(norm)) return true
+        // «Ponme un aviso dentro de cuatro horas llamar al médico»: una cuenta atrás es un aviso, aunque se nombre una cita.
+        if (VoiceReminderParser.isCountdown(spoken, language)) return false
         val explicitDate = findDate(norm, now.toLocalDate(), language)?.kind == DateKind.EXPLICIT
         if (reminderVerbs.containsMatchIn(norm)) return explicitDate
-        return explicitDate || eventNouns.containsMatchIn(norm) || allDay.containsMatchIn(norm)
+        return explicitDate || eventNouns.containsMatchIn(norm) || allDay.containsMatchIn(norm) || hasTimeRange(norm)
+    }
+
+    /** «de 17 a 19», «de las 10 a las 12»: un intervalo de horas solo tiene sentido en un evento. */
+    private fun hasTimeRange(norm: String): Boolean {
+        val first = VoiceReminderParser.findClock(norm) ?: return false
+        val join = VoiceReminderParser.rangeJoin.find(norm.substring(first.end)) ?: return false
+        val second = VoiceReminderParser.findClock(norm, first.end + join.value.length, bare = true)
+        return second != null && second.start <= first.end + join.value.length + 6
+    }
+
+    private val imperativeAgenda = Regex("""(?:^|\s)(?:apunta|anota|guarda|anade|crea|mete)(?:me|lo)?(?=\s|$)|^\s*agenda(?:me|lo)?(?=\s|$)""")
+    private val questionStart = Regex(
+        """^\s*(?:por\s+que|a\s+que|en\s+que|de\s+que|para\s+que|que|cual(?:es)?|cuando|como|donde|quien(?:es)?|cuant[oa]s?)(?![\p{L}])""",
+    )
+
+    /** «¿Qué día cae Pascua?», «¿cuándo es el eclipse?»: una pregunta, no algo que apuntar (salvo que diga «apunta», «avísame»…). */
+    fun isQuestion(spoken: String): Boolean {
+        val norm = VoiceReminderParser.normalize(spoken.replace('¿', ' ')).trim()
+        return questionStart.containsMatchIn(norm) && !imperativeAgenda.containsMatchIn(norm) && !reminderVerbs.containsMatchIn(norm)
     }
 
     // ---------- Lectura ----------
@@ -104,6 +125,8 @@ object VoiceEventParser {
             }
             // Con un día distinto de hoy, «a las 5» casi siempre es por la tarde (nadie apunta citas a las 5 de la mañana).
             if (!first.am && !first.pm && h in 1..6 && (date != null || second == null)) h += 12
+            // «cena con Pedro a las 8 y media»: una cena a las 8 es por la noche.
+            else if (!first.am && !first.pm && h in 7..11 && dinner.containsMatchIn(norm)) h += 12
             startTime = LocalTime.of(h % 24, first.minute)
             if (endTime != null && endTime!!.isBefore(startTime) && !second!!.am && !second.pm) endTime = endTime!!.plusHours(12)
         }
@@ -135,6 +158,8 @@ object VoiceEventParser {
 
     internal enum class DateKind { RELATIVE, EXPLICIT }
     internal data class FoundDate(val date: LocalDate, val start: Int, val end: Int, val kind: DateKind)
+
+    private val dinner = Regex("""(?<![\p{L}])(?:cena|cenar|cenamos|cenita)(?![\p{L}])""")
 
     private val allDay = Regex("""(?:(?:durante\s+)?todo\s+el\s+dia|all\s+day|toute\s+la\s+journee|(?:den\s+)?ganzen\s+tag|ganztagig|tutto\s+il\s+giorno|tutta\s+la\s+giornata|終日|一日中)""")
 

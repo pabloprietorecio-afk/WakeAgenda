@@ -28,10 +28,53 @@ object VoiceReminderParser {
 
     /** Números en palabras → cifras («veinte minutos» → «20 minutos»); «a la una» → «a las 1». */
     internal fun prepare(spoken: String, language: AppLanguage): String =
-        SpokenNumbers.toDigits(spoken, language)
-            .replace(Regex("""(?i)\ba\s+la\s+una\b"""), "a las 1")
-            .replace(Regex("""(?i)\bde\s+la\s+una\b"""), "de las 1")
-            .replace(Regex("""(?i)\b(a|hasta)\s+la\s+una\b"""), "$1 las 1")
+        spokenClocks(
+            SpokenNumbers.toDigits(spoken, language)
+                .replace(Regex("""(?i)(?<![\p{L}\d])1/2\s+hora"""), "media hora")
+                .replace(Regex("""(?i)(?<![\p{L}])(en|dentro\s+de)\s+(\d{1,2})\s*h(?:\s*(\d{1,2})\s*(?:min|mins|minutos?))?(?![\p{L}\d:])""")) { m ->
+                    m.groupValues[1] + " " + m.groupValues[2] + " horas" + (m.groupValues[3].takeIf { it.isNotEmpty() }?.let { " y $it minutos" } ?: "")
+                }
+                .replace(Regex("""(?i)(?<![\p{L}\d])(\d{1,2})\s*h\s*(\d{1,2})\s*(?:min|mins|minutos?)(?![\p{L}])"""), "$1 horas y $2 minutos")
+                .replace(Regex("""(?i)((?:a|de|desde|hasta|sobre|hacia|para)\s+las?\s+\d{1,2})\s+0\s+0(?![\d])"""), "$1:00")
+                .replace(Regex("""(?i)((?:a|de|desde|hasta|sobre|hacia|para)\s+las?\s+\d{1,2})\s+0\s+(\d)(?![\d])"""), "$1:0$2")
+                .replace(Regex("""(?i)\ba\s+la\s+una\b"""), "a las 1")
+                .replace(Regex("""(?i)\bde\s+la\s+una\b"""), "de las 1")
+                .replace(Regex("""(?i)\b(a|hasta)\s+la\s+una\b"""), "$1 las 1"),
+        ).replace(Regex("""(?i)(?<![\p{L}\d])(?:3|tres)\s+cuartos\s+de\s+hora"""), "45 minutos")
+            .replace(Regex("""(?i)(?<![\p{L}])(?:un\s+)?par\s+de\s+(horas?|minutos?)"""), "2 $1")
+            .replace(Regex("""(?i)(?<![\p{L}])unos\s+(\d{1,3}\s+(?:minutos?|horas?))"""), "$1")
+            .replace(Regex("""(?i)(?<![\p{L}])a\s+(?:la\s+)?(?:media\s*noche)(?![\p{L}])"""), "a las 0:00")
+            .replace(Regex("""(?i)(?<![\p{L}])(?:a|al)\s+(?:el\s+)?medio\s?d[ií]a(?![\p{L}])"""), "a las 12:00")
+            .replace(Regex("""(?i)(en|dentro\s+de|de)\s+hora\s+y\s+(media|cuarto)"""), "$1 1 hora y $2")
+
+    private const val CLOCK_INTRO = """(?<![\p{L}\d])((?:a|de|desde|hasta|sobre|hacia)\s+las?)\s+"""
+    private val clockYMinutes = Regex(CLOCK_INTRO + """(\d{1,2})\s+y\s+(\d{1,2})(?![\d:])""", RegexOption.IGNORE_CASE)
+    private val clockMinusMinutes = Regex(CLOCK_INTRO + """(\d{1,2})\s+menos\s+(\d{1,2})(?![\d:])""", RegexOption.IGNORE_CASE)
+    private val clockPlainPair = Regex(
+        CLOCK_INTRO + """(\d{1,2})\s+(\d{2})(?![\d:]|\s*(?:minutos?|mins?|horas?|h\b|segundos?|euros?|€|personas?|a[nñ]os?))""",
+        RegexOption.IGNORE_CASE,
+    )
+
+    /**
+     * Horas dichas con los minutos sueltos, tal como llegan del reconocedor de voz una vez los números son cifras:
+     * «a las 6 y 10» → «a las 6:10», «a las 8 menos 20» → «a las 7:40», «a las 22 30» → «a las 22:30».
+     */
+    internal fun spokenClocks(text: String): String {
+        var t = text
+        t = clockYMinutes.replace(t) { m ->
+            val h = m.groupValues[2].toInt(); val min = m.groupValues[3].toInt()
+            if (h in 0..23 && min in 1..59 && min % 5 == 0) "${m.groupValues[1]} $h:${"%02d".format(min)}" else m.value
+        }
+        t = clockMinusMinutes.replace(t) { m ->
+            val h = m.groupValues[2].toInt(); val min = m.groupValues[3].toInt()
+            if (h in 0..23 && min in 5..55 && min % 5 == 0) "${m.groupValues[1]} ${(h + 23) % 24}:${"%02d".format(60 - min)}" else m.value
+        }
+        t = clockPlainPair.replace(t) { m ->
+            val h = m.groupValues[2].toInt(); val min = m.groupValues[3].toInt()
+            if (h in 0..23 && min in 0..59) "${m.groupValues[1]} $h:${"%02d".format(min)}" else m.value
+        }
+        return t
+    }
 
     private fun parseText(spoken: String, now: ZonedDateTime, language: AppLanguage): VoiceReminder? {
         // Minúsculas y sin tildes, letra a letra: así las posiciones coinciden con el texto original (para la etiqueta).
@@ -53,7 +96,7 @@ object VoiceReminderParser {
     fun isHelpRequest(spoken: String): Boolean = helpWords.containsMatchIn(normalize(spoken))
 
     private val helpWords = Regex(
-        """(que\s+(puedo|se\s+puede)\s+(pedir|decir)|^\s*ayuda|what\s+can\s+i\s+(say|ask)|^\s*help|""" +
+        """(que\s+(puedo|se\s+puede)\s+(pedir|decir)|que\s+sabes\s+hacer|que\s+puedes\s+hacer|como\s+funcion[ao]\s+(esto|la\s+app|wakeagenda)|para\s+que\s+sirves|^\s*ayuda|what\s+can\s+i\s+(say|ask)|^\s*help|""" +
             """que\s+(puis|peux)[- ]je\s+(dire|demander)|^\s*aide|was\s+kann\s+ich\s+(sagen|fragen)|^\s*hilfe|""" +
             """cosa\s+posso\s+(dire|chiedere)|^\s*aiuto|何(が|を)(言|い)え|ヘルプ)""",
     )
@@ -82,7 +125,7 @@ object VoiceReminderParser {
     private val hoursPart = Regex("""$NUM\s*$HOUR$HALF_AFTER$QUARTER_AFTER""")
     private val minutesPart = Regex("""$NUM\s*(?:$MIN)""")
     private val prepBefore = Regex("""(?:en|dentro\s+de|de\s+aqui\s+a|in|within|after|dans|d'ici|innerhalb\s+von|tra|fra|entro)\s+$""")
-    private val clockBefore = Regex("""(?:(?:a\s+las?|sobre\s+las?|hacia\s+las?|at|um|alle|vers|gegen)\s+|[:時]\s*)$""")
+    private val clockBefore = Regex("""(?:(?:a\s+las?|sobre\s+las?|hacia\s+las?|para\s+las?|at|um|alle|vers|gegen)\s+|[:時]\s*)$""")
     private val joiner = Regex("""^\s*(?:y|and|et|und|e|,)?\s*""")
     private val japaneseAfter = Regex("""^\s*(?:後|あと|で)""")
 
@@ -145,12 +188,12 @@ object VoiceReminderParser {
 
     private val tomorrow = Regex("""(?<![\p{L}])(?:pasado\s+manana|manana|tomorrow|apres[- ]demain|demain|ubermorgen|morgen|dopodomani|domani|明後日|明日)(?![\p{L}])""")
     private val atTime = Regex(
-        """(?:(?:a\s+las?|sobre\s+las?|hacia\s+las?|de\s+las|at|vers|um|gegen|alle|all'|delle|verso\s+le)\s+)?""" +
+        """(?:(?:a\s+las?|sobre\s+las?|hacia\s+las?|para\s+las?|de\s+las|at|vers|um|gegen|alle|all'|delle|verso\s+le)\s+)?""" +
             """(\d{1,2})(?:\s*(?::|\.(?=\d)|h(?![\p{L}])|horas?(?![\p{L}])|heures?|uhr|時)\s*(\d{2})?)?\s*""" +
             """(y\s+media|y\s+cuarto|menos\s+cuarto|e\s+mezz[ao]|e\s+un\s+quarto|et\s+demie|et\s+quart|半)?\s*(?:分)?\s*""" +
             """(de\s+la\s+manana|de\s+la\s+madrugada|de\s+la\s+tarde|de\s+la\s+noche|del\s+mediodia|a\.?\s*m\.?(?![\p{L}])|p\.?\s*m\.?(?![\p{L}])|in\s+the\s+morning|in\s+the\s+evening|in\s+the\s+afternoon|du\s+matin|du\s+soir|de\s+l'apres-midi|morgens|abends|nachmittags|di\s+mattina|di\s+sera|del\s+pomeriggio|午前|午後)?""",
     )
-    private val timeIntro = Regex("""(?:a\s+las?|sobre\s+las?|hacia\s+las?|de\s+las|at|delle|vers|um|gegen|alle|all'|verso\s+le)\s+$""")
+    private val timeIntro = Regex("""(?:a\s+las?|sobre\s+las?|hacia\s+las?|para\s+las?|de\s+las|at|delle|vers|um|gegen|alle|all'|verso\s+le)\s+$""")
     private val japanesePrefix = Regex("""(午前|午後)\s*$""")
 
     /** Una hora de reloj encontrada en el texto: hora y minuto (ya con mañana/tarde aplicados) y dónde estaba. */
@@ -193,6 +236,15 @@ object VoiceReminderParser {
         if (pm && hour < 12) hour += 12
         if (am && hour == 12) hour = 0
         if (noon && hour < 12 && hour != 0) hour = if (hour <= 4) hour + 12 else hour
+        // «esta tarde a las 2 y media», «por la noche a las 10»: la franja dicha fuera de la hora también vale.
+        var dayPartPm = false
+        if (!pm && !am && !noon) {
+            when {
+                afternoonHint.containsMatchIn(norm) && hour in 1..11 -> { hour += 12; dayPartPm = true }
+                nightHint.containsMatchIn(norm) && hour in 6..11 -> { hour += 12; dayPartPm = true }
+                nightHint.containsMatchIn(norm) && hour == 12 -> { hour = 0; dayPartPm = true }
+            }
+        }
 
         var start = match.range.first
         var end = match.range.last + 1
@@ -205,8 +257,11 @@ object VoiceReminderParser {
         if (start == match.range.first && Regex("""\d\s*(h(?![\p{L}])|heures?)""").containsMatchIn(match.value)) {
             Regex("""(?:^|\s)a\s+$""").find(norm.substring(0, start))?.let { start = it.range.first }
         }
-        return Clock(hour, minute, am || noon, pm || noon, start, end)
+        return Clock(hour, minute, am || noon, pm || noon || dayPartPm, start, end)
     }
+
+    private val afternoonHint = Regex("""(?:esta|por\s+la|de\s+la)\s+tarde|(?:ce|this)\s+apres-midi|this\s+afternoon""")
+    private val nightHint = Regex("""(?:esta|por\s+la|de\s+la)\s+noche|ce\s+soir|tonight|this\s+evening""")
 
     private val rangeIntro = Regex("""(?:^|\s)(?:(?:de|desde)(?:\s+las?)?|from|between|von|dalle(?:\s+ore)?|da|de)\s+$""")
 
