@@ -40,6 +40,10 @@ sealed interface VoiceCommand {
     /** Abrir la TV y, si se dijo, poner el canal [channel] («La 1»). */
     data class WatchTv(val channel: String?) : VoiceCommand
     data object News : VoiceCommand
+
+    /** Abrir los pódcasts y, si se dijo, buscar [query] («pon un pódcast de historia» → «historia»). */
+    data class Podcast(val query: String?) : VoiceCommand
+    data object StopPodcast : VoiceCommand
     data object Weather : VoiceCommand
     data object Trivia : VoiceCommand
 
@@ -82,6 +86,9 @@ object VoiceCommands {
         val raw = VoiceReminderParser.normalize(spoken)
         openMaps(raw)?.let { return it }
         if (stopRadio.containsMatchIn(raw)) return VoiceCommand.StopRadio
+        // Pódcasts antes que mapas, radio y noticias: «busca el pódcast de la SER» no es ni un sitio ni una emisora.
+        if (stopPodcast.containsMatchIn(raw)) return VoiceCommand.StopPodcast
+        podcast(spoken, raw)?.let { return it }
         navigation(spoken, raw, language)?.let { return it }
         placeSearch(spoken, raw, language)?.let { return it }
         alarmChange(spoken, now, language)?.let { return it }
@@ -384,6 +391,32 @@ object VoiceCommands {
         val all = clock == null && allWord.containsMatchIn(norm)
         if (clock == null && !all) return VoiceCommand.ChangeAlarm(op, null, null, all = false)
         return VoiceCommand.ChangeAlarm(op, clock?.hour, clock?.minute, all)
+    }
+
+    // ---------- Pódcasts ----------
+
+    private val podcastWord = Regex("""(?<![\p{L}])(?:podcasts?|podcas|pod\s+cast(?:s)?|podcats)(?![\p{L}])|ポッドキャスト""")
+    private val stopPodcast = Regex(
+        """(?:^|\s)(?:para|parar|apaga|apagar|quita|pausa|pausar|deten|detener|stop|pause|arrete|arreter|coupe|stoppe?|halt|ferma|spegni)\s+""" +
+            """(?:el\s+|la\s+|the\s+|le\s+|den\s+|das\s+|il\s+)?(?:podcasts?|episodio|episode|folge)(?![\p{L}])|ポッドキャスト(?:を)?(?:止めて|消して)""",
+    )
+    /** Lo que va entre «pódcast» y el tema: «de», «sobre», «llamado», «about», «sur», «über», «di»… */
+    private val podcastConnector = Regex(
+        """^\s*(?:(?:de\s+la|de\s+los|de\s+las|del|de|sobre|acerca\s+de|llamado|que\s+se\s+llama|about|on|called|named|of|""" +
+            """du|des|sur|intitule|appele|uber|zum|zur|von|namens|ueber|di|del|della|dello|su|chiamato)\s+)+""",
+    )
+
+    private fun podcast(original: String, raw: String): VoiceCommand? {
+        val m = podcastWord.find(raw) ?: return null
+        if (m.value == "ポッドキャスト") {
+            // 「歴史のポッドキャストを探して」: el tema va delante.
+            val head = original.substring(0, m.range.first).trim().removeSuffix("の").trim()
+            return VoiceCommand.Podcast(head.takeIf { it.isNotBlank() })
+        }
+        var tail = original.substring(m.range.last + 1)
+        podcastConnector.find(VoiceReminderParser.normalize(tail))?.let { tail = tail.substring(it.range.last + 1) }
+        val query = cleanTail(tail.replace(Regex("""(?i)\s*(?:,\s*)?(?:por\s+favor|please|s'il\s+te\s+pla[iî]t|bitte|per\s+favore)\s*$"""), ""))
+        return VoiceCommand.Podcast(query.takeIf { it.length >= 2 })
     }
 
     // ---------- Radio, TV, noticias, tiempo y Trivial ----------

@@ -2064,3 +2064,30 @@ PLACES ;; Busca un restaurante italiano cerca.
 CHANGE:DELETE 07:30 ;; Borra la alarma de las 7:30.
 CHANGE:DELETE 07:30 ;; Borra la alarma de las siete y media.
 CHANGE:DELETE all ;; Borra todas las alarmas.
+# ---- notas: sin fecha va a notas; con fecha, a la agenda (gana la fecha)
+NOTE | Comprar pilas ;; apunta comprar pilas
+NOTE | Comprar pilas ;; Apunta comprar pilas.
+NOTE | Comprar pilas ;; apúntame comprar pilas
+NOTE | Llamar al fontanero ;; nota: llamar al fontanero
+NOTE | Llamar al fontanero ;; nota llamar al fontanero
+NOTE | Hay que renovar el pasaporte ;; apunta que hay que renovar el pasaporte
+NOTE | La talla de zapatos de Lucía ;; añade a mis notas la talla de zapatos de Lucía
+NOTE | Llamar a Luis ;; añade a la agenda llamar a Luis
+NOTE | Cumpleaños de Laura ;; apunta cumpleaños de Laura
+NOTE | Leche, huevos y pan ;; anota leche, huevos y pan
+NOTE | Mirar el tiempo del fin de semana ;; apunta mirar el tiempo del fin de semana
+NOTE | Comprar pan ;; comprar pan en notas
+@NOTE | Comprar regalo ;; comprar regalo
+OPENNOTES ;; abre mis notas
+OPENNOTES ;; mis notas
+OPENNOTES ;; ¿qué notas tengo?
+E d+2 * | Llevar el coche al taller ;; nota para el viernes, llevar el coche al taller
+E d+1 17:00 ;; apunta mañana a las 5 dentista
+# ---- pódcasts
+PODCAST ;; pon un pódcast
+PODCAST ;; Pon un podcast.
+PODCAST:historia ;; busca el pódcast de historia
+PODCAST:historia ;; quiero escuchar un podcast sobre historia
+PODCAST:La Ventana ;; pon el podcast La Ventana
+PODCAST:noticias ;; pon un podcast de noticias
+STOPPODCAST ;; para el pódcast

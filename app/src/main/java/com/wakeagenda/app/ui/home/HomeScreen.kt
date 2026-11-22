@@ -55,6 +55,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material3.Surface
+import androidx.compose.material.icons.rounded.StickyNote2
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.ui.Alignment
@@ -477,6 +478,7 @@ fun HomeScreen(
     onOpenAgenda: () -> Unit,
     onOpenPremium: () -> Unit = {},
     onOpenMore: () -> Unit,
+    onOpenNotes: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -841,7 +843,29 @@ fun HomeScreen(
                     "Heute",
                     "Oggi",
                     "今日",
-                ), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f))
+                ), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground, maxLines = 1)
+                Spacer(Modifier.width(10.dp))
+                // Pósits sin fecha: acceso directo con cuántas notas hay.
+                val notesVm: com.wakeagenda.app.ui.notes.NotesViewModel = hiltViewModel()
+                val noteCount = notesVm.notes.collectAsStateWithLifecycle().value?.size ?: 0
+                Surface(
+                    onClick = onOpenNotes,
+                    shape = RoundedCornerShape(18.dp),
+                    color = com.wakeagenda.app.ui.theme.AmberSoft,
+                    contentColor = com.wakeagenda.app.ui.theme.Amber,
+                ) {
+                    Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.StickyNote2, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text(
+                            tr("Notas", "Notes", "Notes", "Notizen", "Note", "メモ") + if (noteCount > 0) " · $noteCount" else "",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                        )
+                    }
+                }
+                Spacer(Modifier.weight(1f))
                 Row(
                     Modifier
                         .clip(MaterialTheme.shapes.medium)
@@ -850,13 +874,13 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(tr(
-                        "Ver agenda completa",
-                        "See full agenda",
-                        "Voir tout l’agenda",
-                        "Ganze Agenda ansehen",
-                        "Vedi tutta l’agenda",
-                        "アジェンダをすべて見る",
-                    ), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        "Ver agenda",
+                        "See agenda",
+                        "Voir l’agenda",
+                        "Agenda ansehen",
+                        "Vedi agenda",
+                        "アジェンダを見る",
+                    ), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }

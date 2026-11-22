@@ -27,6 +27,11 @@ object WidgetLinks {
     const val TV = "tv"
     const val WEATHER = "weather"
     const val PREMIUM = "premium"
+    /** Pantalla de notas (pósits sin fecha). */
+    const val NOTES = "notes"
+    /** Ventana de pódcasts; con [EXTRA_PODCAST_QUERY] se abre ya buscando. */
+    const val PODCAST = "podcast"
+    const val EXTRA_PODCAST_QUERY = "podcast_query"
     private const val ALARM_PREFIX = "alarm:"
 
     /** Abrir esa alarma para verla o cambiarla. */

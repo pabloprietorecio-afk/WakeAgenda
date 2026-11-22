@@ -12,6 +12,7 @@ import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material.icons.rounded.Podcasts
+import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.shape.CircleShape
@@ -64,6 +65,10 @@ fun NewsDialog(
 ) {
     var showRadio by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     var showTv by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    var showPodcast by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    if (showPodcast) {
+        com.wakeagenda.app.ui.podcast.PodcastDialog(onDismiss = { showPodcast = false })
+    }
     // Mientras se ve la TV no se dibuja Noticias: tras girar el móvil quedaría por encima del vídeo.
     if (showTv) {
         com.wakeagenda.app.ui.tv.TvDialog(
@@ -159,6 +164,14 @@ fun NewsDialog(
                         showTv = true
                     }, Modifier.weight(1f), ButtonStyle.Green, Icons.Rounded.Tv, compact = true)
                 }
+                BigButton(
+                    tr("Pódcasts", "Podcasts", "Podcasts", "Podcasts", "Podcast", "ポッドキャスト"),
+                    { showPodcast = true },
+                    Modifier.fillMaxWidth(),
+                    ButtonStyle.Soft,
+                    Icons.Rounded.Headphones,
+                    compact = true,
+                )
                 BigButton(tr(
                     "Cerrar",
                     "Close",

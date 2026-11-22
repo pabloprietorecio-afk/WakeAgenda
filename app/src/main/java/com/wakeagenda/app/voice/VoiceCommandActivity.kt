@@ -56,6 +56,7 @@ import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Alarm
+import androidx.compose.material.icons.rounded.StickyNote2
 import kotlinx.coroutines.launch
 import androidx.lifecycle.lifecycleScope
 import androidx.compose.material.icons.rounded.Place
@@ -135,9 +136,14 @@ class VoiceCommandActivity : ComponentActivity() {
     @Inject lateinit var radioPlayer: com.wakeagenda.app.morning.RadioPlayer
     @Inject lateinit var premium: com.wakeagenda.app.ads.PremiumManager
     @Inject lateinit var assistantConfig: com.wakeagenda.app.assistant.AssistantConfig
+    @Inject lateinit var notesRepository: com.wakeagenda.app.notes.NotesRepository
+    @Inject lateinit var podcastPlayer: com.wakeagenda.app.podcast.PodcastPlayer
 
     /** Abierto desde la Agenda: lo que se diga se toma como evento (salvo un aviso claro, «avísame en 5 minutos»). */
     private val preferEvent: Boolean get() = intent?.getBooleanExtra(EXTRA_EVENT, false) == true
+
+    /** Abierto desde la pantalla de Notas: todo es nota salvo que diga cuándo (entonces va a la agenda). */
+    private val preferNote: Boolean get() = intent?.getBooleanExtra(EXTRA_NOTE, false) == true
 
     /** Abierto por el asistente IA («Pídeme lo que quieras»): solo escucha y devuelve el texto, sin interpretarlo aquí. */
     private val captureOnly: Boolean get() = intent?.getBooleanExtra(EXTRA_CAPTURE, false) == true
@@ -161,6 +167,8 @@ class VoiceCommandActivity : ComponentActivity() {
         data class AlarmsChanged(val op: AlarmOp, val before: List<com.wakeagenda.app.domain.model.Alarm>) : Stage
         /** Suena la emisora [station]. */
         data class RadioOn(val station: String) : Stage
+        /** Nota sin fecha guardada («apunta comprar pilas»). */
+        data class NoteSaved(val note: com.wakeagenda.app.notes.Note) : Stage
         /** Aviso sencillo: hecho, información o función Premium. */
         data class Message(val kind: MessageKind, val title: String, val text: String = "") : Stage
     }
@@ -170,7 +178,8 @@ class VoiceCommandActivity : ComponentActivity() {
     private var stage by mutableStateOf<Stage>(Stage.Listening)
     /** Ejemplo principal del bocadillo («avísame en 5 minutos») y otro que cambia en cada apertura. */
     private val example by lazy {
-        if (preferEvent) VoicePhrases.eventExamples(LanguageManager.currentOrDefault()).first()
+        if (preferNote) VoicePhrases.noteExamples(LanguageManager.currentOrDefault()).first()
+        else if (preferEvent) VoicePhrases.eventExamples(LanguageManager.currentOrDefault()).first()
         else VoicePhrases.examples(LanguageManager.currentOrDefault()).first()
     }
     private val otherExample by lazy { VoicePhrases.examples(LanguageManager.currentOrDefault()).drop(1).random() }
@@ -342,18 +351,30 @@ class VoiceCommandActivity : ComponentActivity() {
         }
     }
 
-    private fun handle(spoken: String) {
+    private fun handle(heard: String) {
         if (captureOnly) {
-            setResult(Activity.RESULT_OK, Intent().putExtra(EXTRA_SPOKEN, spoken))
+            setResult(Activity.RESULT_OK, Intent().putExtra(EXTRA_SPOKEN, heard))
             finish()
             return
         }
-        if (VoiceReminderParser.isHelpRequest(spoken)) {
+        if (VoiceReminderParser.isHelpRequest(heard)) {
             stage = Stage.Help
             return
         }
         val now = ZonedDateTime.now()
         val language = LanguageManager.currentOrDefault()
+        // Notas: «nota…», «apunta…» sin fecha van a notas; con fecha siguen a la agenda (gana la fecha).
+        val spoken = when (val d = VoiceNoteParser.decide(heard, now, language, fromNotes = preferNote)) {
+            NoteDecision.OpenNotes -> {
+                openNotes()
+                return
+            }
+            is NoteDecision.Save -> {
+                saveNote(d.text)
+                return
+            }
+            is NoteDecision.Continue -> d.spoken
+        }
         // Alarmas, radio, TV, noticias, tiempo, Trivial y mapas.
         VoiceCommands.parse(spoken, now, language, radioCatalog().map { it.name })?.let {
             execute(it)
@@ -371,6 +392,11 @@ class VoiceCommandActivity : ComponentActivity() {
         if (asEvent) {
             VoiceEventParser.parse(spoken, now, language)?.let {
                 stage = Stage.EventDraft(it)
+                return
+            }
+            // Algo de la agenda sin decir cuándo («añade a la agenda llamar a Luis»): sin fecha no va a la agenda, va a notas.
+            if (!VoiceEventParser.mentionsWhen(spoken, now, language)) {
+                saveNote(VoiceNoteParser.noteText(spoken))
                 return
             }
         }
@@ -391,6 +417,32 @@ class VoiceCommandActivity : ComponentActivity() {
         val id = timers.startAt(reminder.at.toInstant().toEpochMilli(), reminder.label)
         WakeWidgets.refreshAll(this)
         stage = Stage.Done(id, reminder)
+    }
+
+    // ---------- Notas ----------
+
+    /** Guarda [text] como nota y lo dice («Apuntado en notas»). Sin texto («nueva nota»), abre la pantalla de notas. */
+    private fun saveNote(text: String) {
+        if (text.isBlank()) {
+            openNotes()
+            return
+        }
+        lifecycleScope.launch {
+            val note = notesRepository.add(text)
+            stage = Stage.NoteSaved(note)
+        }
+    }
+
+    private fun undoNote(note: com.wakeagenda.app.notes.Note) {
+        lifecycleScope.launch {
+            notesRepository.delete(note.id)
+            finish()
+        }
+    }
+
+    private fun openNotes() {
+        startActivity(com.wakeagenda.app.widget.WidgetLinks.open(this, com.wakeagenda.app.widget.WidgetLinks.NOTES))
+        finish()
     }
 
     // ---------- Órdenes: alarmas, radio, TV, noticias, tiempo y mapas ----------
@@ -414,6 +466,13 @@ class VoiceCommandActivity : ComponentActivity() {
                 command.channel?.let { ch -> putExtra(com.wakeagenda.app.widget.WidgetLinks.EXTRA_TV_CHANNEL, ch) }
             }
             VoiceCommand.News -> openPopup(com.wakeagenda.app.widget.WidgetLinks.NEWS)
+            is VoiceCommand.Podcast -> openPopup(com.wakeagenda.app.widget.WidgetLinks.PODCAST) {
+                command.query?.let { q -> putExtra(com.wakeagenda.app.widget.WidgetLinks.EXTRA_PODCAST_QUERY, q) }
+            }
+            VoiceCommand.StopPodcast -> {
+                podcastPlayer.stop()
+                stage = Stage.Message(MessageKind.DONE, tr("Pódcast parado", "Podcast stopped", "Podcast arrêté", "Podcast gestoppt", "Podcast fermato", "ポッドキャストを止めました"))
+            }
             VoiceCommand.Weather -> openPopup(com.wakeagenda.app.widget.WidgetLinks.WEATHER)
             VoiceCommand.Trivia -> {
                 startActivity(com.wakeagenda.app.widget.WidgetLinks.open(this, com.wakeagenda.app.widget.WidgetLinks.TRIVIA))
@@ -780,6 +839,7 @@ class VoiceCommandActivity : ComponentActivity() {
                         is Stage.AlarmSaved -> AlarmSavedBubble(s.alarm)
                         is Stage.AlarmsChanged -> AlarmsChangedBubble(s)
                         is Stage.RadioOn -> RadioOnBubble(s.station)
+                        is Stage.NoteSaved -> NoteSavedBubble(s.note)
                         is Stage.Message -> MessageBubble(s)
                         Stage.NoRecognizer -> InfoBubble(
                             tr(
@@ -1053,6 +1113,53 @@ class VoiceCommandActivity : ComponentActivity() {
         }
     }
 
+    /** «Apuntado en notas»: el pósit tal cual quedó, con «Deshacer» y «Ver notas». Se cierra solo. */
+    @Composable
+    private fun NoteSavedBubble(note: com.wakeagenda.app.notes.Note) {
+        LaunchedEffect(note.id) {
+            delay(AUTO_CLOSE_MS)
+            finish()
+        }
+        val (accent, icon) = categoryStyle(VoiceCategory.NOTES)
+        Bubble {
+            RoundBadge(icon, accent)
+            Spacer(Modifier.height(10.dp))
+            Text(
+                tr("Apuntado en notas", "Added to notes", "Ajouté aux notes", "In Notizen gespeichert", "Segnato nelle note", "メモに追加しました"),
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                tr("Sin fecha, así que no va a la agenda", "No date, so it’s not in the calendar", "Sans date, donc pas dans l’agenda", "Ohne Datum, daher nicht im Kalender", "Senza data, quindi non va in agenda", "日付がないので予定には入れません"),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(12.dp))
+            val c = com.wakeagenda.app.notes.NoteColors.safe(note.color)
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 6.dp, bottomEnd = 20.dp))
+                    .background(Color(com.wakeagenda.app.notes.NoteColors.backgrounds[c]))
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+            ) {
+                Text(
+                    note.text,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = Color(com.wakeagenda.app.notes.NoteColors.INK),
+                    maxLines = 6,
+                )
+            }
+            Spacer(Modifier.height(16.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                BubbleButton(tr("Deshacer", "Undo", "Annuler", "Rückgängig", "Annulla", "取り消す"), filled = false, modifier = Modifier.weight(1f)) { undoNote(note) }
+                BubbleButton(tr("Ver notas", "See notes", "Voir les notes", "Notizen ansehen", "Vedi note", "メモを見る"), filled = true, modifier = Modifier.weight(1f)) { openNotes() }
+            }
+        }
+    }
+
     @Composable
     private fun EventSavedBubble(s: Stage.EventSaved) {
         LaunchedEffect(s.id) {
@@ -1134,6 +1241,7 @@ class VoiceCommandActivity : ComponentActivity() {
         VoiceCategory.AGENDA -> Color(0xFF3D7BF7) to Icons.Rounded.Event
         VoiceCategory.MEDIA -> Color(0xFF8E5CF7) to Icons.Rounded.Radio
         VoiceCategory.MAPS -> Color(0xFF22A06B) to Icons.Rounded.Map
+        VoiceCategory.NOTES -> Color(0xFFE0A100) to Icons.Rounded.StickyNote2
     }
 
     /**
@@ -1145,7 +1253,13 @@ class VoiceCommandActivity : ComponentActivity() {
     private fun HelpBubble() {
         val language = LanguageManager.currentOrDefault()
         val groups = remember(language) { VoicePhrases.help(language) }
-        var open by remember { mutableStateOf<VoiceCategory?>(if (preferEvent) VoiceCategory.AGENDA else VoiceCategory.ALARMS) }
+        var open by remember { mutableStateOf<VoiceCategory?>(
+            when {
+                preferNote -> VoiceCategory.NOTES
+                preferEvent -> VoiceCategory.AGENDA
+                else -> VoiceCategory.ALARMS
+            },
+        ) }
         Bubble {
             Text(
                 rich(
@@ -1594,18 +1708,20 @@ class VoiceCommandActivity : ComponentActivity() {
 
         private const val EXTRA_EVENT = "voice_event"
         private const val EXTRA_CAPTURE = "voice_capture"
+        private const val EXTRA_NOTE = "voice_note"
 
         /** Texto dicho, en el resultado de [captureIntent]. */
         const val EXTRA_SPOKEN = "voice_spoken"
 
         /**
          * Abre «Avísame por voz» (desde la app, el widget o los ajustes rápidos). Con [event] (micrófono de la Agenda)
-         * lo dictado se toma como evento de la agenda.
+         * lo dictado se toma como evento de la agenda. Con [note] (micrófono de Notas) es una nota salvo que diga cuándo.
          */
-        fun intent(context: Context, event: Boolean = false): Intent =
+        fun intent(context: Context, event: Boolean = false, note: Boolean = false): Intent =
             Intent(context, VoiceCommandActivity::class.java)
-                .setData(Uri.parse(if (event) "wakeagenda://voice/event" else "wakeagenda://voice"))
+                .setData(Uri.parse(if (note) "wakeagenda://voice/note" else if (event) "wakeagenda://voice/event" else "wakeagenda://voice"))
                 .putExtra(EXTRA_EVENT, event)
+                .putExtra(EXTRA_NOTE, note)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
 
         /**

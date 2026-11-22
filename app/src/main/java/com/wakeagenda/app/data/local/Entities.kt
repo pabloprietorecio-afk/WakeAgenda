@@ -84,6 +84,17 @@ data class AnswerRecordEntity(
     val points: Int,
 )
 
+/** Nota sin fecha (pósit). [color] es el índice de su color en la paleta de pósits. */
+@Entity(tableName = "notes")
+data class NoteEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val text: String,
+    val color: Int,
+    val pinned: Boolean,
+    val createdAt: Long,
+    val updatedAt: Long,
+)
+
 fun AlarmEntity.toDomain() = Alarm(
     id = id, hour = hour, minute = minute, label = label, soundUri = soundUri,
     volume = volume, vibrate = vibrate,

@@ -55,6 +55,10 @@ class WidgetPopupActivity : ComponentActivity() {
                     WidgetLinks.RADIO -> RadioPopup()
                     WidgetLinks.TV -> TvPopup()
                     WidgetLinks.WEATHER -> WeatherPopup()
+                    WidgetLinks.PODCAST -> com.wakeagenda.app.ui.podcast.PodcastDialog(
+                        onDismiss = { finish() },
+                        initialQuery = intent?.getStringExtra(WidgetLinks.EXTRA_PODCAST_QUERY),
+                    )
                 }
             }
         }
@@ -73,7 +77,7 @@ class WidgetPopupActivity : ComponentActivity() {
             WidgetLinks.NEWS -> home.loadNews()
             WidgetLinks.TV -> home.loadTvChannels()
             WidgetLinks.WEATHER -> home.loadForecast()
-            WidgetLinks.RADIO -> Unit
+            WidgetLinks.RADIO, WidgetLinks.PODCAST -> Unit
             else -> { finish(); return }
         }
         kind = target

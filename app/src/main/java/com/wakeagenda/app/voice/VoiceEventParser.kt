@@ -68,6 +68,18 @@ object VoiceEventParser {
         return explicitDate || eventNouns.containsMatchIn(norm) || allDay.containsMatchIn(norm) || hasTimeRange(norm)
     }
 
+    /**
+     * Si la frase dice cuándo: un día («mañana», «el viernes», «el 3 de diciembre»), una hora («a las 5»), «todo el
+     * día» o una cuenta atrás («en 20 minutos»). Sin nada de eso no puede ir a la agenda: va a notas.
+     */
+    fun mentionsWhen(spoken: String, now: ZonedDateTime, language: AppLanguage): Boolean {
+        val norm = VoiceReminderParser.normalize(VoiceReminderParser.prepare(spoken, language))
+        return findDate(norm, now.toLocalDate(), language) != null ||
+            VoiceReminderParser.findClock(norm) != null ||
+            allDay.containsMatchIn(norm) ||
+            VoiceReminderParser.isCountdown(spoken, language)
+    }
+
     /** «de 17 a 19», «de las 10 a las 12»: un intervalo de horas solo tiene sentido en un evento. */
     private fun hasTimeRange(norm: String): Boolean {
         val first = VoiceReminderParser.findClock(norm) ?: return false

@@ -60,11 +60,32 @@ interface AnswerDao {
     fun observeAll(): Flow<List<AnswerRecordEntity>>
 }
 
-@Database(entities = [AlarmEntity::class, EventEntity::class, AnswerRecordEntity::class], version = 12, exportSchema = true)
+@Dao
+interface NoteDao {
+    // Primero las fijadas; dentro de cada grupo, la última tocada arriba.
+    @Query("SELECT * FROM notes ORDER BY pinned DESC, updatedAt DESC, id DESC")
+    fun observeAll(): Flow<List<NoteEntity>>
+
+    @Query("SELECT COUNT(*) FROM notes")
+    suspend fun count(): Int
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(entity: NoteEntity): Long
+
+    @Query("DELETE FROM notes WHERE id = :id")
+    suspend fun delete(id: Long)
+}
+
+@Database(
+    entities = [AlarmEntity::class, EventEntity::class, AnswerRecordEntity::class, NoteEntity::class],
+    version = 13,
+    exportSchema = true,
+)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun alarmDao(): AlarmDao
     abstract fun eventDao(): EventDao
     abstract fun answerDao(): AnswerDao
+    abstract fun noteDao(): NoteDao
 }
 
 /** v1 -> v2: fecha concreta opcional para alarmas de una sola vez. */
@@ -164,5 +185,15 @@ val MIGRATION_10_11 = object : androidx.room.migration.Migration(10, 11) {
 val MIGRATION_11_12 = object : androidx.room.migration.Migration(11, 12) {
     override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE events ADD COLUMN endTimeZone TEXT")
+    }
+}
+
+/** v12 -> v13: notas sin fecha (pósits de colores). */
+val MIGRATION_12_13 = object : androidx.room.migration.Migration(12, 13) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `notes` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `text` TEXT NOT NULL, " +
+                "`color` INTEGER NOT NULL, `pinned` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL)",
+        )
     }
 }

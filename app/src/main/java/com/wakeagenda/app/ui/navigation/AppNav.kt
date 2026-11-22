@@ -82,6 +82,7 @@ object Routes {
     const val STATS = "stats"
     const val TRIVIA = "trivia"
     const val PREMIUM = "premium"
+    const val NOTES = "notes"
     const val ALARM_EDIT = "alarm_edit/{id}"
     const val EVENT_EDIT = "event_edit/{id}?date={date}&occ={occ}"
     fun alarmEdit(id: Long) = "alarm_edit/$id"
@@ -168,6 +169,7 @@ fun AppNav() {
                 com.wakeagenda.app.widget.WidgetLinks.AGENDA -> goTab(Routes.AGENDA)
                 com.wakeagenda.app.widget.WidgetLinks.TRIVIA -> goTab(Routes.TRIVIA)
                 com.wakeagenda.app.widget.WidgetLinks.PREMIUM -> nav.navigate(Routes.PREMIUM)
+                com.wakeagenda.app.widget.WidgetLinks.NOTES -> nav.navigate(Routes.NOTES) { launchSingleTop = true }
                 else -> com.wakeagenda.app.widget.WidgetLinks.alarmIdOf(target)?.let { nav.navigate(Routes.alarmEdit(it)) }
             }
         }
@@ -245,6 +247,7 @@ fun AppNav() {
                         onOpenAgenda = { goTab(Routes.AGENDA) },
                         onOpenPremium = { nav.navigate(Routes.PREMIUM) },
                         onOpenMore = { goTab(Routes.MORE) },
+                        onOpenNotes = { nav.navigate(Routes.NOTES) { launchSingleTop = true } },
                     )
                 }
                 composable(Routes.ALARMS) {
@@ -255,8 +258,10 @@ fun AppNav() {
                         onEdit = { nav.navigate(Routes.eventEdit(it)) },
                         onNew = { day -> nav.navigate(Routes.eventEdit(-1L, day.toEpochDay())) },
                         onOpenPremium = { nav.navigate(Routes.PREMIUM) },
+                        onOpenNotes = { nav.navigate(Routes.NOTES) { launchSingleTop = true } },
                     )
                 }
+                composable(Routes.NOTES) { com.wakeagenda.app.ui.notes.NotesScreen(onBack = { nav.popBackStack() }) }
                 composable(Routes.IDEAS) { IdeasScreen(onOpenPremium = { nav.navigate(Routes.PREMIUM) }) }
                 composable(Routes.MORE) {
                     MoreScreen(

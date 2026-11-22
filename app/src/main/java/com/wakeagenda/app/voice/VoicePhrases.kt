@@ -3,7 +3,7 @@ package com.wakeagenda.app.voice
 import com.wakeagenda.app.i18n.AppLanguage
 
 /** Las categorías de «¿qué puedo pedir?», en el orden en que se enseñan. */
-enum class VoiceCategory { ALARMS, REMINDERS, AGENDA, MEDIA, MAPS }
+enum class VoiceCategory { ALARMS, REMINDERS, AGENDA, NOTES, MEDIA, MAPS }
 
 /**
  * Una categoría de la ayuda: título, una línea que la explica y frases de ejemplo. En las frases, lo que va entre `**`
@@ -23,6 +23,9 @@ object VoicePhrases {
 
     /** Frases que crean un evento en la agenda (las entiende [VoiceEventParser]). */
     fun eventExamples(language: AppLanguage): List<String> = phrases(language, VoiceCategory.AGENDA)
+
+    /** Frases que guardan una nota sin fecha (las entiende [VoiceNoteParser]). */
+    fun noteExamples(language: AppLanguage): List<String> = phrases(language, VoiceCategory.NOTES)
 
     /** Ejemplo principal del bocadillo mientras se escucha. */
     fun examples(language: AppLanguage): List<String> = when (language) {
@@ -57,7 +60,14 @@ object VoicePhrases {
                 "**apunta** revisión **dentro de 2 semanas** a las **10**",
                 "**apunta mañana todo el día** excursión",
             )),
-            VoiceHelp(VoiceCategory.MEDIA, "Radio, TV y más", "Emisoras, canales, noticias, tiempo y Trivial", listOf(
+            VoiceHelp(VoiceCategory.NOTES, "Notas", "Sin fecha van a notas; si dices cuándo, a la agenda", listOf(
+                "**apunta** comprar pilas",
+                "**nota:** llamar al fontanero",
+                "**añade a mis notas** la talla de zapatos de Lucía",
+                "**apunta que** hay que renovar el pasaporte",
+                "**abre mis notas**",
+            )),
+            VoiceHelp(VoiceCategory.MEDIA, "Radio, TV y más", "Emisoras, canales, pódcasts, noticias, tiempo y Trivial", listOf(
                 "**pon la Cadena SER**",
                 "**pon Los 40**",
                 "**para la radio**",
@@ -67,6 +77,8 @@ object VoicePhrases {
                 "**juega al Trivial**",
                 "**¿qué pelis echan hoy** en la tele?",
                 "**¿cuándo echan** el programa **Horizonte**?",
+                "**pon un pódcast**",
+                "**busca el pódcast** de historia",
             )),
             VoiceHelp(VoiceCategory.MAPS, "Lugares y mapas", "Buscar sitios y llegar a ellos", listOf(
                 "**busca** un **restaurante italiano** cerca",
@@ -99,7 +111,13 @@ object VoicePhrases {
                 "**add** dentist **in 2 weeks** at **10**",
                 "**add tomorrow all day** trip to the mountains",
             )),
-            VoiceHelp(VoiceCategory.MEDIA, "Radio, TV and more", "Stations, channels, news, weather and Trivia", listOf(
+            VoiceHelp(VoiceCategory.NOTES, "Notes", "No date goes to notes; say when and it goes to the calendar", listOf(
+                "**note** buy batteries",
+                "**take a note:** call the plumber",
+                "**add to my notes** Lucy’s shoe size",
+                "**open my notes**",
+            )),
+            VoiceHelp(VoiceCategory.MEDIA, "Radio, TV and more", "Stations, channels, podcasts, news, weather and Trivia", listOf(
                 "**put on the radio**",
                 "**stop the radio**",
                 "**watch TV**",
@@ -107,6 +125,8 @@ object VoicePhrases {
                 "**what's the weather** like tomorrow?",
                 "**play Trivia**",
                 "**what movies are on** TV tonight?",
+                "**play a podcast**",
+                "**find podcasts about** history",
             )),
             VoiceHelp(VoiceCategory.MAPS, "Places and maps", "Find places and get there", listOf(
                 "**find** an **Italian restaurant** nearby",
@@ -135,12 +155,20 @@ object VoicePhrases {
                 "**rendez-vous** chez le médecin **le 3 décembre à 17h**",
                 "**note** dentiste **dans 2 semaines** à **10h**",
             )),
-            VoiceHelp(VoiceCategory.MEDIA, "Radio, TV et plus", "Stations, chaînes, infos, météo et Trivial", listOf(
+            VoiceHelp(VoiceCategory.NOTES, "Notes", "Sans date, dans les notes ; avec une date, dans l’agenda", listOf(
+                "**prends une note :** acheter des piles",
+                "**nouvelle note** appeler le plombier",
+                "**ajoute à mes notes** la pointure de Lucie",
+                "**ouvre mes notes**",
+            )),
+            VoiceHelp(VoiceCategory.MEDIA, "Radio, TV et plus", "Stations, chaînes, podcasts, infos, météo et Trivial", listOf(
                 "**mets France Inter**",
                 "**arrête la radio**",
                 "**mets les infos**",
                 "**quel temps** fera-t-il demain ?",
                 "**qu'est-ce qu'il y a à la télé** ce soir ?",
+                "**mets un podcast**",
+                "**cherche des podcasts sur** l’histoire",
             )),
             VoiceHelp(VoiceCategory.MAPS, "Lieux et cartes", "Trouver des lieux et y aller", listOf(
                 "**cherche** un **restaurant italien** près d'ici",
@@ -166,12 +194,20 @@ object VoicePhrases {
                 "**Besprechung am 3. Dezember** um **17 Uhr**",
                 "**trag ein** Zahnarzt **in 2 Wochen** um **10 Uhr**",
             )),
-            VoiceHelp(VoiceCategory.MEDIA, "Radio, TV und mehr", "Sender, Kanäle, Nachrichten, Wetter und Quiz", listOf(
+            VoiceHelp(VoiceCategory.NOTES, "Notizen", "Ohne Datum in die Notizen, mit Datum in den Kalender", listOf(
+                "**notiere** Batterien kaufen",
+                "**neue Notiz:** Klempner anrufen",
+                "**schreib mir auf** Lucias Schuhgröße",
+                "**zeig meine Notizen**",
+            )),
+            VoiceHelp(VoiceCategory.MEDIA, "Radio, TV und mehr", "Sender, Kanäle, Podcasts, Nachrichten, Wetter und Quiz", listOf(
                 "**spiel Deutschlandfunk**",
                 "**stopp das Radio**",
                 "**zeig die Nachrichten**",
                 "**wie wird das Wetter** morgen?",
                 "**was läuft heute im Fernsehen**?",
+                "**spiel einen Podcast**",
+                "**such Podcasts über** Geschichte",
             )),
             VoiceHelp(VoiceCategory.MAPS, "Orte und Karten", "Orte finden und hinkommen", listOf(
                 "**suche** ein **italienisches Restaurant** in der Nähe",
@@ -197,12 +233,20 @@ object VoicePhrases {
                 "**appuntamento** dal dentista **il 3 dicembre alle 17**",
                 "**segna** dentista **tra 2 settimane** alle **10**",
             )),
-            VoiceHelp(VoiceCategory.MEDIA, "Radio, TV e altro", "Stazioni, canali, notizie, meteo e Trivia", listOf(
+            VoiceHelp(VoiceCategory.NOTES, "Note", "Senza data va nelle note; con una data, in agenda", listOf(
+                "**annota** comprare le pile",
+                "**nuova nota:** chiamare l’idraulico",
+                "**prendi nota:** comprare il latte",
+                "**apri le note**",
+            )),
+            VoiceHelp(VoiceCategory.MEDIA, "Radio, TV e altro", "Stazioni, canali, podcast, notizie, meteo e Trivia", listOf(
                 "**metti Rai Radio 1**",
                 "**ferma la radio**",
                 "**metti le notizie**",
                 "**che tempo** farà domani?",
                 "**cosa c'è stasera in TV**?",
+                "**metti un podcast**",
+                "**cerca podcast di** storia",
             )),
             VoiceHelp(VoiceCategory.MAPS, "Luoghi e mappe", "Trovare posti e arrivarci", listOf(
                 "**cerca** un **ristorante italiano** qui vicino",
@@ -226,12 +270,19 @@ object VoicePhrases {
                 "**金曜日の10時から11時まで会議**",
                 "**12月3日の17時に**歯医者の**予定**",
             )),
-            VoiceHelp(VoiceCategory.MEDIA, "ラジオ・テレビなど", "ラジオ、テレビ、ニュース、天気、クイズ", listOf(
+            VoiceHelp(VoiceCategory.NOTES, "メモ", "日付なしはメモへ、日付ありは予定へ", listOf(
+                "電池を買う**とメモして**",
+                "**メモ：**配管工に電話",
+                "**メモを開いて**",
+            )),
+            VoiceHelp(VoiceCategory.MEDIA, "ラジオ・テレビなど", "ラジオ、テレビ、ポッドキャスト、ニュース、天気、クイズ", listOf(
                 "**ラジオをつけて**",
                 "**ラジオを止めて**",
                 "**ニュースを見せて**",
                 "**明日の天気**は？",
                 "**今夜のテレビ番組**は？",
+                "**ポッドキャストを再生して**",
+                "歴史の**ポッドキャストを探して**",
             )),
             VoiceHelp(VoiceCategory.MAPS, "場所と地図", "場所を探して行く", listOf(
                 "**イタリアンレストランを探して**",

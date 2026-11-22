@@ -16,6 +16,7 @@ import java.time.temporal.ChronoUnit
  * Lo esperado es un prefijo de lo obtenido (con «*» como comodín):
  *   A 07:30 d+1 daily  alarma · R +20  aviso en 20 min · E d+2 17:00  evento · RADIO / TV / NEWS / WEATHER / NAV / PLACES…
  *   NONE  no lo entiende nadie en local (va al asistente IA o a Google) · AI  igual, o búsqueda web.
+ *   NOTE | texto  nota sin fecha · OPENNOTES  abrir las notas.
  * Una «@» delante significa «desde la pantalla de Agenda» (todo es evento salvo una cuenta atrás).
  */
 class VoiceCorpusTest {
@@ -33,8 +34,13 @@ class VoiceCorpusTest {
         return "E ${day(r.startDate)} $time$end | ${e.title}" + if (e.location.isNotBlank()) " @ ${e.location}" else ""
     }
 
-    private fun classify(spoken: String, fromAgenda: Boolean): String {
-        if (VoiceReminderParser.isHelpRequest(spoken)) return "HELP"
+    private fun classify(heard: String, fromAgenda: Boolean): String {
+        if (VoiceReminderParser.isHelpRequest(heard)) return "HELP"
+        val spoken = when (val d = VoiceNoteParser.decide(heard, now, language)) {
+            NoteDecision.OpenNotes -> return "OPENNOTES"
+            is NoteDecision.Save -> return "NOTE | ${d.text}"
+            is NoteDecision.Continue -> d.spoken
+        }
         VoiceCommands.parse(spoken, now, language, stations)?.let { c ->
             return when (c) {
                 is VoiceCommand.SetAlarm -> {
@@ -53,6 +59,8 @@ class VoiceCorpusTest {
                 VoiceCommand.StopRadio -> "STOPRADIO"
                 is VoiceCommand.WatchTv -> "TV" + (c.channel?.let { ":$it" } ?: "")
                 VoiceCommand.News -> "NEWS"
+                is VoiceCommand.Podcast -> "PODCAST" + (c.query?.let { ":$it" } ?: "")
+                VoiceCommand.StopPodcast -> "STOPPODCAST"
                 VoiceCommand.Weather -> "WEATHER"
                 VoiceCommand.Trivia -> "TRIVIA"
                 is VoiceCommand.SearchPlaces -> "PLACES:${c.query}"
@@ -65,7 +73,10 @@ class VoiceCorpusTest {
         if (VoiceEventParser.isQuestion(spoken)) return "NONE"
         val asEvent = VoiceEventParser.wantsEvent(spoken, now, language) ||
             (fromAgenda && !VoiceReminderParser.isCountdown(spoken, language))
-        if (asEvent) VoiceEventParser.parse(spoken, now, language)?.let { return event(it) }
+        if (asEvent) {
+            VoiceEventParser.parse(spoken, now, language)?.let { return event(it) }
+            if (!VoiceEventParser.mentionsWhen(spoken, now, language)) return "NOTE | " + VoiceNoteParser.noteText(spoken)
+        }
         val reminder = VoiceReminderParser.parse(spoken, now, language)
         if (reminder == null) {
             VoiceEventParser.parse(spoken, now, language)?.let { return event(it) }

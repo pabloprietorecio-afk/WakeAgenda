@@ -121,14 +121,33 @@ class VoiceCommandsTest {
                             VoiceEventParser.parse(p, now, lang) != null
                         VoiceCategory.MEDIA -> cmd is VoiceCommand.PlayRadio || cmd == VoiceCommand.StopRadio ||
                             cmd is VoiceCommand.WatchTv || cmd == VoiceCommand.News || cmd == VoiceCommand.Weather ||
-                            cmd == VoiceCommand.Trivia || cmd is VoiceCommand.WebSearch
+                            cmd == VoiceCommand.Trivia || cmd is VoiceCommand.WebSearch ||
+                            cmd is VoiceCommand.Podcast || cmd == VoiceCommand.StopPodcast
                         VoiceCategory.MAPS -> cmd is VoiceCommand.SearchPlaces || cmd is VoiceCommand.Navigate ||
                             cmd == VoiceCommand.NavigateNextEvent || cmd is VoiceCommand.OpenMapsApp
+                        // Las notas se deciden antes que las órdenes: sin fecha se guardan («apunta comprar pilas»).
+                        VoiceCategory.NOTES -> VoiceNoteParser.decide(p, now, lang).let { d ->
+                            (d is NoteDecision.Save && d.text.isNotBlank()) || d == NoteDecision.OpenNotes
+                        }
                     }
                     assertTrue("$lang ${group.category}: «$p» → $cmd", ok)
                 }
             }
         }
+    }
+
+    @Test fun `podcasts`() {
+        assertEquals(VoiceCommand.Podcast(null), es("pon un pódcast"))
+        assertEquals(VoiceCommand.Podcast(null), es("quiero escuchar un podcast"))
+        assertEquals(VoiceCommand.Podcast("historia"), es("busca el pódcast de historia"))
+        assertEquals(VoiceCommand.Podcast("historia"), es("pon un podcast sobre historia"))
+        assertEquals(VoiceCommand.Podcast("La Ventana"), es("pon el podcast La Ventana"))
+        // «de la SER» es el tema del pódcast, no la emisora.
+        assertEquals(VoiceCommand.Podcast("SER"), es("busca podcasts de la SER"))
+        assertEquals(VoiceCommand.Podcast("noticias"), es("pon un podcast de noticias"))
+        assertEquals(VoiceCommand.StopPodcast, es("para el pódcast"))
+        assertEquals(VoiceCommand.Podcast("history"), VoiceCommands.parse("find podcasts about history", now, AppLanguage.EN, stations))
+        assertEquals(VoiceCommand.Podcast("歴史"), VoiceCommands.parse("歴史のポッドキャストを探して", now, AppLanguage.JA, stations))
     }
 
     @Test fun `alarma cada N dias`() {

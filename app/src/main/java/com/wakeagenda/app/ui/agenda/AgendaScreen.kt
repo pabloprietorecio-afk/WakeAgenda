@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.StickyNote2
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -232,6 +233,8 @@ fun AgendaScreen(
     /** «Nuevo evento»: se abre con el día que está elegido en la agenda. */
     onNew: (LocalDate) -> Unit,
     onOpenPremium: () -> Unit = {},
+    /** Notas sin fecha (pósits): lo que se apunta sin día va allí. */
+    onOpenNotes: () -> Unit = {},
     viewModel: AgendaViewModel = hiltViewModel(),
     adsViewModel: com.wakeagenda.app.ads.AdsViewModel = hiltViewModel(),
 ) {
@@ -527,6 +530,23 @@ fun AgendaScreen(
                 compact = true,
                 modifier = Modifier.weight(1f),
             )
+            // Notas sin fecha: el tablero de pósits (lo que se apunta sin día va allí).
+            androidx.compose.material3.Surface(
+                onClick = onOpenNotes,
+                shape = androidx.compose.foundation.shape.CircleShape,
+                color = MaterialTheme.colorScheme.surface,
+                shadowElevation = 4.dp,
+                modifier = Modifier.size(54.dp),
+            ) {
+                androidx.compose.foundation.layout.Box(contentAlignment = androidx.compose.ui.Alignment.Center) {
+                    androidx.compose.material3.Icon(
+                        Icons.Rounded.StickyNote2,
+                        contentDescription = tr("Notas", "Notes", "Notes", "Notizen", "Note", "メモ"),
+                        tint = com.wakeagenda.app.ui.theme.Amber,
+                        modifier = Modifier.size(28.dp),
+                    )
+                }
+            }
             androidx.compose.material3.Surface(
                 onClick = { context.startActivity(com.wakeagenda.app.voice.VoiceCommandActivity.intent(context, event = true)) },
                 shape = androidx.compose.foundation.shape.CircleShape,

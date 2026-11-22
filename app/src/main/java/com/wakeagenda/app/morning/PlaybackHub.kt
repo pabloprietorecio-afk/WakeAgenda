@@ -8,18 +8,33 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Qué está sonando para el aviso multimedia del sistema: la tele si está puesta y, si no, la radio. El
+ * Qué está sonando para el aviso multimedia del sistema: la tele si está puesta; si no, el pódcast o la radio. El
  * [PlaybackService] muestra siempre el de [current] y se cierra solo cuando no hay ninguno.
  */
 object PlaybackHub {
     private var radio: Player? = null
     private var tv: Player? = null
+    private var podcast: Player? = null
     private val _current = MutableStateFlow<Player?>(null)
     val current: StateFlow<Player?> = _current.asStateFlow()
 
+    /** Lo pone el reproductor de pódcasts: al empezar la radio o la tele, el pódcast se para (no suenan dos a la vez). */
+    @Volatile var podcastStopper: (() -> Unit)? = null
+
+    private fun publish() {
+        _current.value = tv ?: podcast ?: radio
+    }
+
     fun setRadio(player: Player?) {
+        if (player != null && podcast != null) podcastStopper?.invoke()
         radio = player
-        _current.value = tv ?: radio
+        publish()
+    }
+
+    /** Episodio de pódcast sonando (o null al pararlo). */
+    fun setPodcast(player: Player?) {
+        podcast = player
+        publish()
     }
 
     /** true mientras hay un canal de TV puesto; [tvName] es su nombre (para el widget «Mi día»). */
@@ -29,10 +44,11 @@ object PlaybackHub {
         private set
 
     fun setTv(player: Player?, name: String? = null) {
+        if (player != null && podcast != null) podcastStopper?.invoke()
         tv = player
         tvOn = player != null
         tvName = if (player != null) name else null
-        _current.value = tv ?: radio
+        publish()
     }
 }
 

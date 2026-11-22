@@ -58,6 +58,7 @@ import androidx.compose.ui.window.Dialog
 import com.wakeagenda.app.tv.TvSelection
 import com.wakeagenda.app.ui.home.RadioContent
 import com.wakeagenda.app.ui.tv.TvContent
+import androidx.compose.material.icons.rounded.Headphones
 import com.wakeagenda.app.tv.TvResult
 import com.wakeagenda.app.tv.TvProgram
 import com.wakeagenda.app.tv.TvGuideService
@@ -1063,10 +1064,10 @@ fun IdeasScreen(onOpenPremium: () -> Unit = {}, viewModel: IdeasViewModel = hilt
                 modifier = modifier,
             )
         }
-        // Con cuatro botones la botonera mide unos 265 dp: al lado del título solo cabe en pantallas anchas (tableta,
+        // Con cinco botones la botonera mide unos 330 dp: al lado del título solo cabe en pantallas anchas (tableta,
         // plegable abierto). En un móvil va justo debajo, a todo el ancho y con botones más grandes, en el mismo orden.
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            if (maxWidth >= 480.dp) {
+            if (maxWidth >= 560.dp) {
                 ScreenHeader(title, subtitle, trailing = { bar(false, Modifier) })
             } else {
                 Column {
@@ -1087,6 +1088,8 @@ fun IdeasScreen(onOpenPremium: () -> Unit = {}, viewModel: IdeasViewModel = hilt
                 isPremium = isPremium,
                 onGoPremium = onOpenPremium,
             )
+        } else if (ocioView == "podcast") {
+            com.wakeagenda.app.ui.podcast.PodcastContent(Modifier.weight(1f))
         } else if (ocioView == "tv") {
             TvContent(
                 result = tvChannels,
@@ -1172,6 +1175,8 @@ private fun OcioBar(
         val cell = if (fill) Modifier.weight(1f) else Modifier
         OcioViewButton(Icons.Rounded.Podcasts, tr("Radio", "Radio", "Radio", "Radio", "Radio", "ラジオ"),
             listOf(Color(0xFF5B8DEF), Color(0xFF3A57D6)), ocioView == "radio", cell) { onSelect("radio") }
+        OcioViewButton(Icons.Rounded.Headphones, tr("Pódcast", "Podcast", "Podcast", "Podcast", "Podcast", "ポッドキャスト"),
+            listOf(Color(0xFFA77BFF), Color(0xFF6A3FD6)), ocioView == "podcast", cell) { onSelect("podcast") }
         OcioViewButton(Icons.Rounded.Tv, "TV", listOf(Color(0xFF4CC38A), Color(0xFF239B63)), ocioView == "tv", cell) {
             onSelect("tv")
         }
