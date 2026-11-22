@@ -317,6 +317,12 @@ class VoiceCommandActivity : ComponentActivity() {
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
             putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
+            if (preferNote) {
+                // Una nota se dicta con pausas («… punto y aparte …»): se espera algo más antes de dar por acabado.
+                putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 3_000L)
+                putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2_500L)
+                putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 4_000L)
+            }
         }
         recognizer.startListening(intent)
     }
@@ -396,7 +402,7 @@ class VoiceCommandActivity : ComponentActivity() {
             }
             // Algo de la agenda sin decir cuándo («añade a la agenda llamar a Luis»): sin fecha no va a la agenda, va a notas.
             if (!VoiceEventParser.mentionsWhen(spoken, now, language)) {
-                saveNote(VoiceNoteParser.noteText(spoken))
+                saveNote(VoiceNoteParser.noteText(spoken, language))
                 return
             }
         }

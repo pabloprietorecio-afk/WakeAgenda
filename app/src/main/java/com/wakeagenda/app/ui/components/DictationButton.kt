@@ -41,6 +41,8 @@ fun DictationButton(
     onCancel: () -> Unit = {},
     /** true: abre el dictado nada más aparecer (el micrófono del widget «Mi día» lleva a un evento nuevo ya dictando). */
     autoStart: Boolean = false,
+    /** true: textos largos con pausas (notas): se espera algo más de silencio antes de dar el dictado por acabado. */
+    longPauses: Boolean = false,
 ) {
     val context = LocalContext.current
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -56,6 +58,11 @@ fun DictationButton(
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, appLocale().toLanguageTag())
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+            if (longPauses) {
+                putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 3_000L)
+                putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2_500L)
+                putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 4_000L)
+            }
             putExtra(
                 RecognizerIntent.EXTRA_PROMPT,
                 tr("Habla ahora", "Speak now", "Parle maintenant", "Sprich jetzt", "Parla ora", "話してください"),

@@ -60,6 +60,13 @@ class VoiceNoteParserTest {
         assertEquals(NoteDecision.OpenNotes, VoiceNoteParser.decide("open my notes", now, AppLanguage.EN))
     }
 
+    @Test fun `puntuacion dictada en la nota`() {
+        assertEquals(NoteDecision.Save("Comprar pan.\nLlamar al fontanero, sin falta."), es("apunta comprar pan punto y aparte llamar al fontanero coma sin falta punto"))
+        assertEquals(NoteDecision.Save("Lista: leche, huevos, pan"), es("nota lista dos puntos leche coma huevos coma pan"))
+        assertEquals(NoteDecision.Save("Llamar al fontanero"), es("nota dos puntos llamar al fontanero"))
+        assertEquals(NoteDecision.Save("Poner el coche a punto"), es("apunta poner el coche a punto"))
+    }
+
     @Test fun `nueva nota sin texto`() {
         assertEquals(NoteDecision.Save(""), es("nueva nota"))
     }

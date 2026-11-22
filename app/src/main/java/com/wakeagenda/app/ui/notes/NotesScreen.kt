@@ -460,8 +460,21 @@ private fun NoteEditorDialog(
                 )
                 // Dictar el texto: se añade al final de lo escrito.
                 DictationButton(
-                    onResult = { spoken -> text = if (text.isBlank()) spoken.replaceFirstChar { it.uppercase() } else text.trimEnd() + " " + spoken },
+                    onResult = { spoken ->
+                        // «punto», «coma», «punto y aparte»… → signos; mayúscula solo si empieza frase.
+                        val language = com.wakeagenda.app.i18n.LanguageManager.currentOrDefault()
+                        val before = text.trimEnd()
+                        val newSentence = before.isEmpty() || before.last() in ".?!…\n。？！"
+                        val piece = com.wakeagenda.app.ui.components.SpokenPunctuation.apply(spoken, language, capitalizeStart = newSentence)
+                        text = when {
+                            before.isEmpty() -> piece
+                            text.endsWith("\n") -> text + piece
+                            piece.firstOrNull() in setOf('.', ',', ';', ':', '?', '!', '…') -> before + piece
+                            else -> "$before $piece"
+                        }
+                    },
                     size = 44.dp,
+                    longPauses = true,
                     modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp),
                 )
             }

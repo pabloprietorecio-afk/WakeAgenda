@@ -21,7 +21,8 @@ sealed interface NoteDecision {
  *   como siempre, aunque diga «nota» («nota para el viernes, llevar el coche» → evento del viernes);
  * - si no lleva fecha, va a notas: con «nota»/«notas» («nota: comprar pilas», «apunta en notas…»), con «apunta / anota»
  *   («apunta comprar pilas») y con cualquier cosa de la agenda que no diga cuándo («añade a la agenda llamar a Luis»).
- * Al guardarla, la app dice «Apuntado en notas».
+ * Al guardarla, la app dice «Apuntado en notas». La puntuación dictada («punto», «coma», «punto y aparte»…) se
+ * convierte en signos ([com.wakeagenda.app.ui.components.SpokenPunctuation]).
  *
  * Lógica pura y comprobable, como [VoiceCommands] y [VoiceEventParser].
  */
@@ -101,7 +102,7 @@ object VoiceNoteParser {
     fun decide(spoken: String, now: ZonedDateTime, language: AppLanguage, fromNotes: Boolean = false): NoteDecision {
         if (isOpenNotes(spoken)) return NoteDecision.OpenNotes
         if (!fromNotes && !hasNoteIntent(spoken)) return NoteDecision.Continue(spoken)
-        if (!mentionsWhen(spoken, now, language)) return NoteDecision.Save(noteText(spoken))
+        if (!mentionsWhen(spoken, now, language)) return NoteDecision.Save(noteText(spoken, language))
         return NoteDecision.Continue(asAgendaPhrase(spoken, language, fromNotes))
     }
 
@@ -141,7 +142,7 @@ object VoiceNoteParser {
      * Texto de la nota: lo dicho sin «nota / apunta / en notas / añade a la agenda…» ni conectores sueltos, con la
      * primera letra en mayúscula («apunta que hay que comprar pilas» → «Hay que comprar pilas»).
      */
-    fun noteText(spoken: String): String {
+    fun noteText(spoken: String, language: AppLanguage = AppLanguage.ES): String {
         var text = spoken.replace('¿', ' ').replace('¡', ' ')
         fun cut(rx: Regex, all: Boolean = false): Boolean {
             val n = VoiceReminderParser.normalize(text)
@@ -160,6 +161,7 @@ object VoiceNoteParser {
         text = text.replace(Regex("""\s+"""), " ").trim().trim(',', '.', ':', ';', '、', '：').trim()
         // Un «que» suelto delante («apunta que…» ya se quita arriba; aquí por si venía tras «en notas»).
         text = text.replace(Regex("""^(?:que|that|que|dass|che)\s+""", RegexOption.IGNORE_CASE), "")
-        return text.replaceFirstChar { it.uppercase() }
+        // «punto», «coma», «punto y aparte»… dictados → signos, y mayúscula al empezar cada frase.
+        return com.wakeagenda.app.ui.components.SpokenPunctuation.apply(text, language).replaceFirstChar { it.uppercase() }
     }
 }
