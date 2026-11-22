@@ -1143,21 +1143,7 @@ class VoiceCommandActivity : ComponentActivity() {
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(12.dp))
-            val c = com.wakeagenda.app.notes.NoteColors.safe(note.color)
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 6.dp, bottomEnd = 20.dp))
-                    .background(Color(com.wakeagenda.app.notes.NoteColors.backgrounds[c]))
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-            ) {
-                Text(
-                    note.text,
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = Color(com.wakeagenda.app.notes.NoteColors.INK),
-                    maxLines = 6,
-                )
-            }
+            com.wakeagenda.app.ui.notes.NoteCard(text = note.text, color = note.color, pinned = false, wide = true)
             Spacer(Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                 BubbleButton(tr("Deshacer", "Undo", "Annuler", "Rückgängig", "Annulla", "取り消す"), filled = false, modifier = Modifier.weight(1f)) { undoNote(note) }

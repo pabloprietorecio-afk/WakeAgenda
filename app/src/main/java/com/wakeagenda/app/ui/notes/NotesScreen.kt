@@ -84,6 +84,7 @@ import com.wakeagenda.app.ui.components.DictationButton
 import com.wakeagenda.app.ui.components.IconBadge
 import com.wakeagenda.app.ui.theme.Amber
 import com.wakeagenda.app.ui.theme.AmberSoft
+import com.wakeagenda.app.ui.agenda.style
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
@@ -120,7 +121,8 @@ class NotesViewModel @Inject constructor(private val repository: NotesRepository
 private fun Long.asColor() = Color(this)
 
 /**
- * Notas sin fecha, como pósits de colores: lo que hay que recordar «algún día» (la lista de la compra, una idea, un
+ * Notas sin fecha, como pósits ilustrados según su tema («avisar a mamá» → familia; si no se reconoce, el tablero de
+ * pósits) con una tira del color elegido: lo que hay que recordar «algún día» (la lista de la compra, una idea, un
  * número). Se escriben aquí o se dictan («apunta comprar pilas»: sin fecha va a notas; con fecha, a la agenda).
  * Tocar un pósit lo abre para cambiarlo, fijarlo arriba, cambiarle el color o borrarlo (con «Deshacer»).
  */
@@ -225,8 +227,10 @@ fun NotesScreen(onBack: () -> Unit, viewModel: NotesViewModel = hiltViewModel())
                     verticalItemSpacing = 12.dp,
                 ) {
                     items(shown, key = { it.id }) { note ->
-                        StickyNote(
-                            note = note,
+                        NoteCard(
+                            text = note.text,
+                            color = note.color,
+                            pinned = note.pinned,
                             wide = listView,
                             onClick = { editing = note },
                             onTogglePin = { viewModel.togglePin(note) },
@@ -310,77 +314,8 @@ private fun EmptyNotes(modifier: Modifier = Modifier) {
 }
 
 /**
- * Un pósit: papel de color plano, esquina inferior doblada y, si está fijada, la chincheta arriba. Se inclina un
- * pelín (a un lado o al otro según la nota) para que el tablero no parezca una tabla; en la vista de lista va recto.
- */
-@Composable
-private fun StickyNote(
-    note: Note,
-    wide: Boolean,
-    onClick: () -> Unit,
-    onTogglePin: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val paper = NoteColors.backgrounds[NoteColors.safe(note.color)].asColor()
-    val fold = NoteColors.accents[NoteColors.safe(note.color)].asColor()
-    val ink = NoteColors.INK.asColor()
-    val shape = RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 6.dp, bottomEnd = 22.dp)
-    val tilt = if (wide) 0f else if (note.id % 2 == 0L) -1.2f else 1.2f
-    Box(
-        modifier
-            .rotate(tilt)
-            .fillMaxWidth()
-            .heightIn(min = if (wide) 64.dp else 112.dp)
-            .clip(shape)
-            .background(paper)
-            .clickable(onClick = onClick)
-            .animateContentSize(),
-    ) {
-        // Esquina doblada (abajo a la derecha), del tono más intenso del mismo color.
-        Canvas(Modifier.align(Alignment.BottomEnd).size(22.dp)) {
-            val path = Path().apply {
-                moveTo(0f, size.height)
-                lineTo(0f, 0f)
-                lineTo(size.width, 0f)
-                close()
-            }
-            drawPath(path, fold)
-        }
-        Column(Modifier.padding(start = 14.dp, top = 12.dp, end = 10.dp, bottom = 16.dp)) {
-            Row(verticalAlignment = Alignment.Top) {
-                Text(
-                    note.text,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = ink,
-                    maxLines = if (wide) 6 else 10,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f).padding(end = 4.dp),
-                )
-                val pinLabel = if (note.pinned) tr("Soltar", "Unpin", "Détacher", "Lösen", "Sblocca", "固定を解除")
-                else tr("Fijar arriba", "Pin to top", "Épingler en haut", "Oben anheften", "Fissa in alto", "上に固定")
-                Box(
-                    Modifier
-                        .size(34.dp)
-                        .clip(CircleShape)
-                        .clickable(onClick = onTogglePin)
-                        .semantics { contentDescription = pinLabel },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        if (note.pinned) Icons.Rounded.PushPin else Icons.Outlined.PushPin,
-                        contentDescription = null,
-                        tint = if (note.pinned) Color(0xFFE5484D) else ink.copy(alpha = 0.35f),
-                        modifier = Modifier.size(20.dp).rotate(30f),
-                    )
-                }
-            }
-        }
-    }
-}
-
-/**
- * Editor de una nota: el propio pósit a lo grande, con su texto (se puede dictar), la paleta de colores y, si ya existía,
- * «Borrar». Guardar sin texto no guarda nada.
+ * Editor de una nota: el propio pósit a lo grande, con el dibujo de su tema (cambia mientras se escribe), el texto (se
+ * puede dictar), el color de la tira y, si ya existía, «Borrar». Guardar sin texto no guarda nada.
  */
 @Composable
 private fun NoteEditorDialog(
@@ -394,8 +329,10 @@ private fun NoteEditorDialog(
     var pinned by rememberSaveable { mutableStateOf(initial.pinned) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { if (initial.id == 0L) runCatching { focus.requestFocus() } }
-    val paper = NoteColors.backgrounds[color].asColor()
-    val ink = NoteColors.INK.asColor()
+    // El fondo y el dibujo siguen al texto: al escribir «llamar a mamá» pasa al de la familia.
+    val art = remember(text) { noteArt(text).style() }
+    val paper by androidx.compose.animation.animateColorAsState(art.background, label = "notePaper")
+    val ink = com.wakeagenda.app.ui.agenda.ArtInk
     val save = { if (text.isNotBlank()) onSave(initial.copy(text = text.trim(), color = color, pinned = pinned)) else onDismiss() }
 
     Dialog(onDismissRequest = save, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -405,9 +342,23 @@ private fun NoteEditorDialog(
                 .padding(horizontal = 20.dp)
                 .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 8.dp, bottomEnd = 28.dp))
                 .background(paper)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .animateContentSize(),
         ) {
+          // Tira del color elegido y dibujo del tema de la nota.
+          Box(Modifier.fillMaxWidth().height(96.dp)) {
+              androidx.compose.animation.Crossfade(targetState = art.image, label = "noteArt") { image ->
+                  androidx.compose.foundation.Image(
+                      androidx.compose.ui.res.painterResource(image),
+                      contentDescription = null,
+                      contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                      alignment = Alignment.CenterEnd,
+                      modifier = Modifier.fillMaxSize(),
+                  )
+              }
+              Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.5f to paper.copy(alpha = 0f), 1f to paper)))
+              Box(Modifier.fillMaxWidth().height(8.dp).background(NoteColors.backgrounds[color].asColor()))
+          }
+          Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     if (initial.id == 0L) tr("Nueva nota", "New note", "Nouvelle note", "Neue Notiz", "Nuova nota", "新しいメモ")
@@ -514,6 +465,7 @@ private fun NoteEditorDialog(
                     modifier = Modifier.weight(1f),
                 )
             }
+          }
         }
     }
 }

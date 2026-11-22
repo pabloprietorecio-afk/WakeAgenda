@@ -168,4 +168,23 @@ class EventScheduleTest {
         assertEquals(Season.SPRING, seasonOf(YearMonth.of(2027, 4)))
         assertEquals(Season.SUMMER, seasonOf(YearMonth.of(2027, 7)))
     }
+
+    @Test fun `dibujo de las notas segun su tema`() {
+        assertEquals(EventArt.FAMILY, EventArtPicker.pickForNote("Avisar a mamá"))
+        assertEquals(EventArt.SHOPPING, EventArtPicker.pickForNote("Comprar tomate y huevos"))
+        assertEquals(EventArt.SHOPPING, EventArtPicker.pickForNote("Leche, huevos, pan"))
+        assertEquals(EventArt.CONTACT, EventArtPicker.pickForNote("Llamar a Luis"))
+        assertEquals(EventArt.HOME, EventArtPicker.pickForNote("Llamar al fontanero"))
+        assertEquals(EventArt.IDEA, EventArtPicker.pickForNote("Idea: app de recetas"))
+        assertEquals(EventArt.BIRTHDAY, EventArtPicker.pickForNote("Regalo cumpleaños Ana"))
+        assertEquals(EventArt.ADMIN, EventArtPicker.pickForNote("Renovar el pasaporte"))
+        assertEquals(EventArt.DINNER, EventArtPicker.pickForNote("Cena con mamá"))
+        assertEquals(EventArt.FAMILY, EventArtPicker.pickForNote("Call mom"))
+        // Sin palabra clave: el tema universal.
+        assertEquals(EventArt.NOTE, EventArtPicker.pickForNote("Contraseña del wifi"))
+        assertEquals(EventArt.NOTE, EventArtPicker.pickForNote("Cosas pendientes"))
+        // En los eventos, la familia ya no depende solo de la categoría.
+        assertEquals(EventArt.FAMILY, EventArtPicker.pick("Visita a los abuelos", EventCategory.PERSONAL))
+        assertEquals(EventArt.BIRTHDAY, EventArtPicker.pick("Cumpleaños de Ana", EventCategory.PERSONAL))
+    }
 }

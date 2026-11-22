@@ -87,6 +87,9 @@ object EventSchedule {
 enum class EventArt {
     DELIVERY, BIRTHDAY, DINNER, FEAST, TRAVEL, HEALTH, WORK,
     PERSONAL, FAMILY, STUDY, HOLIDAY, CAR, TIME_CHANGE, SPORT, SHOW, PET, SHOPPING, HOME, ADMIN, BEAUTY,
+
+    /** Solo en las notas: el tema universal (tablero de pósits), una idea y llamar o escribir a alguien. */
+    NOTE, IDEA, CONTACT,
 }
 
 object EventArtPicker {
@@ -125,6 +128,11 @@ object EventArtPicker {
             prefixes = listOf("reserva", "restaura", "cena", "comida", "almuerzo", "desayuno", "tapeo", "dinner", "lunch", "brunch", "breakfast", "dejeuner", "abendessen", "mittagessen", "fruhstuck", "pranzo", "ristorante", "colazione"),
             exact = listOf("diner", "cenar"),
             japanese = listOf("ディナー", "ランチ", "レストラン", "予約", "食事"),
+        ),
+        EventArt.BIRTHDAY to Words(
+            prefixes = listOf("cumplea", "birthday", "anniversaire", "geburtstag", "compleann"),
+            exact = listOf("cumple", "cumples", "bday"),
+            japanese = listOf("誕生日"),
         ),
         EventArt.HOLIDAY to Words(
             prefixes = listOf("festivo", "feriado", "holiday", "feiertag", "festivita", "inmaculada", "immacolata", "hispanidad", "epifania", "toussaint", "armistice", "ferragosto", "ognissanti", "fronleichnam", "himmelfahrt", "pfingst", "karfreitag", "ostermontag", "neujahr"),
@@ -218,7 +226,80 @@ object EventArtPicker {
             exact = listOf("office", "zoom", "teams", "call"),
             japanese = listOf("会議", "打ち合わせ", "面接"),
         ),
+        // La familia, la última: «cena con mamá» es una cena; «avisar a mamá», familia.
+        EventArt.FAMILY to Words(
+            prefixes = listOf("abuel", "herman", "suegr", "cunad", "sobrin", "nieto", "nieta", "familia", "grandm", "grandp", "grandad", "granny", "famille", "grand-mere", "grand-pere", "familie", "schwester", "bruder", "schwieger", "famiglia", "sorell", "fratell", "nonn", "suocer", "cognat", "nipot"),
+            exact = listOf(
+                "mama", "mami", "papa", "papi", "madre", "padre", "padres", "hijo", "hija", "hijos", "hijas", "tio", "tia", "tios", "tias", "primo", "prima", "primos", "primas", "peques", "ninos",
+                "mom", "mum", "mommy", "mummy", "dad", "daddy", "mother", "father", "parents", "sister", "brother", "daughter", "aunt", "uncle", "cousin", "kids", "family",
+                "maman", "mere", "pere", "soeur", "frere", "fils", "fille", "tante", "oncle", "cousine", "enfants",
+                "mutter", "vater", "mami", "eltern", "sohn", "tochter", "onkel", "oma", "opa", "kinder",
+                "mamma", "babbo", "genitori", "figlio", "figlia", "figli", "zia", "zio", "cugino", "cugina", "bambini",
+            ),
+            japanese = listOf("家族", "お母さん", "お父さん", "母", "父", "祖母", "祖父", "おばあちゃん", "おじいちゃん", "兄", "姉", "弟", "妹", "息子", "娘"),
+        ),
     )
+
+    /** Temas que solo se buscan en las notas (después de los de los eventos). */
+    private val noteThemes: List<Pair<EventArt, Words>> = listOf(
+        // Lista de la compra sin decir «comprar»: «leche, huevos, pan».
+        EventArt.SHOPPING to Words(
+            prefixes = listOf(
+                "huevo", "tomate", "patata", "manzana", "platano", "naranja", "yogur", "galleta", "cereal", "verdura", "fruta", "lechuga", "cebolla", "zanahoria",
+                "detergente", "champu", "jamon", "queso", "pescado", "pollo", "carne", "harina", "azucar", "aceite", "arroz", "legumbre", "garbanzo", "lenteja",
+                "mantequilla", "papel higienico", "suavizante", "lejia", "servilleta", "tomato", "potato", "banana", "cheese", "butter", "yoghurt", "yogurt", "vegetable",
+                "pomme", "fromage", "beurre", "legume", "kartoffel", "tomate", "kase", "butter", "gemuse", "pomodor", "formaggi", "verdur", "burro",
+            ),
+            exact = listOf("leche", "pan", "cafe", "agua", "sal", "milk", "eggs", "egg", "bread", "lait", "oeufs", "pain", "milch", "eier", "brot", "latte", "uova", "pane"),
+            japanese = listOf("牛乳", "卵", "パン", "野菜", "果物", "トマト", "お米"),
+        ),
+        EventArt.CONTACT to Words(
+            prefixes = listOf("llamar", "llama", "telefon", "whatsapp", "mensaje", "correo", "email", "e-mail", "contestar", "responder", "avisar", "avisa", "escribir", "phone", "message", "appeler", "telephon", "anrufen", "anruf", "nachricht", "chiamare", "chiama", "messaggio", "rispondere", "scrivere"),
+            exact = listOf("mail", "sms", "text", "reply", "ring"),
+            phrases = listOf("mandar un mensaje", "send a message"),
+            japanese = listOf("電話", "メール", "連絡", "返信", "ライン"),
+        ),
+        EventArt.IDEA to Words(
+            prefixes = listOf("idea", "ocurrencia", "inventar", "invento", "brainstorm", "idee", "einfall", "pensar", "think"),
+            phrases = listOf("lluvia de ideas"),
+            japanese = listOf("アイデア", "アイディア", "思いつき"),
+        ),
+    )
+
+    private fun tokensOf(text: String): List<String> = normalized(text).split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
+
+    /** El primer tema de los eventos cuyas palabras aparecen en [text], o null si ninguno encaja. */
+    fun match(text: String, skipDelivery: Boolean = false): EventArt? {
+        val tokens = tokensOf(text)
+        val joined = " " + tokens.joinToString(" ") + " "
+        for ((art, words) in themes) {
+            if (art == EventArt.DELIVERY && skipDelivery) continue
+            if (words.matches(tokens, joined, text)) return art
+        }
+        // «Taller» suelto (o «Taller Pepe») es el del coche; «Taller de cerámica» no.
+        val taller = tokens.indexOf("taller")
+        if (taller >= 0 && tokens.getOrNull(taller + 1) !in listOf("de", "del", "para", "sobre")) return EventArt.CAR
+        return null
+    }
+
+    /**
+     * El dibujo de una nota: el del tema de los eventos que encaje («avisar a mamá» → familia, «comprar tomates» →
+     * compras…), si no, uno de los de notas (lista de la compra sin «comprar», llamar o escribir a alguien, una idea) y,
+     * si nada encaja, el universal (tablero de pósits).
+     */
+    fun pickForNote(text: String): EventArt {
+        val tokens = tokensOf(text)
+        val joined = " " + tokens.joinToString(" ") + " "
+        match(text)?.let { art ->
+            // «Call mom»: en una nota es la familia, no una llamada de trabajo.
+            if (art == EventArt.WORK && "call" in tokens && themes.first { it.first == EventArt.FAMILY }.second.matches(tokens, joined, text)) {
+                return EventArt.FAMILY
+            }
+            return art
+        }
+        for ((art, words) in noteThemes) if (words.matches(tokens, joined, text)) return art
+        return EventArt.NOTE
+    }
 
     /**
      * La ilustración de un evento: la del primer tema cuyas palabras aparecen en el título y, si ninguno encaja, la de
@@ -226,17 +307,9 @@ object EventArtPicker {
      */
     fun pick(title: String, category: EventCategory): EventArt {
         if (category == EventCategory.BIRTHDAY) return EventArt.BIRTHDAY
-        val tokens = normalized(title).split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
-        val joined = " " + tokens.joinToString(" ") + " "
         // «Entrega» en trabajo o estudios es una fecha de entrega, no un paquete.
         val workLike = category == EventCategory.WORK || category == EventCategory.STUDIES
-        for ((art, words) in themes) {
-            if (art == EventArt.DELIVERY && workLike) continue
-            if (words.matches(tokens, joined, title)) return art
-        }
-        // «Taller» suelto (o «Taller Pepe») es el del coche; «Taller de cerámica» no.
-        val taller = tokens.indexOf("taller")
-        if (taller >= 0 && tokens.getOrNull(taller + 1) !in listOf("de", "del", "para", "sobre")) return EventArt.CAR
+        match(title, skipDelivery = workLike)?.let { return it }
         return when (category) {
             EventCategory.TRAVEL -> EventArt.TRAVEL
             EventCategory.HEALTH -> EventArt.HEALTH

@@ -67,13 +67,14 @@ import java.time.format.DateTimeFormatter
  */
 
 /** Tinta oscura sobre las ilustraciones (todas son de fondo claro, también en el modo oscuro). */
-private val ArtInk = Color(0xFF1B2440)
+internal val ArtInk = Color(0xFF1B2440)
 private val ArtInkSoft = Color(0xFF39445E)
 
 /** Dibujo y color de fondo (el de su lado izquierdo, donde va el texto) de cada tema. */
-private class ArtStyle(@DrawableRes val image: Int, val background: Color)
+internal class ArtStyle(@DrawableRes val image: Int, val background: Color)
 
-private fun EventArt.style(): ArtStyle = when (this) {
+/** Dibujo y color de fondo de un tema (también lo usan los pósits de las notas). */
+internal fun EventArt.style(): ArtStyle = when (this) {
     EventArt.DELIVERY -> ArtStyle(R.drawable.art_card_delivery, Color(0xFFDDEEF8))
     EventArt.BIRTHDAY -> ArtStyle(R.drawable.art_card_birthday, Color(0xFFFCE5F1))
     EventArt.DINNER -> ArtStyle(R.drawable.art_card_dinner, Color(0xFFF5E3CC))
@@ -94,6 +95,9 @@ private fun EventArt.style(): ArtStyle = when (this) {
     EventArt.HOME -> ArtStyle(R.drawable.art_card_home, Color(0xFFE6EFF5))
     EventArt.ADMIN -> ArtStyle(R.drawable.art_card_admin, Color(0xFFEDF0F5))
     EventArt.BEAUTY -> ArtStyle(R.drawable.art_card_beauty, Color(0xFFFCE9EF))
+    EventArt.NOTE -> ArtStyle(R.drawable.art_card_note, Color(0xFFFFF4D9))
+    EventArt.IDEA -> ArtStyle(R.drawable.art_card_idea, Color(0xFFFFF1DE))
+    EventArt.CONTACT -> ArtStyle(R.drawable.art_card_contact, Color(0xFFE3F4EB))
 }
 
 /** Dibujo del evento (según su título o su categoría). */
