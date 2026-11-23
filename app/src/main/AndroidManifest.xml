@@ -26,6 +26,12 @@
          procesa el servicio de reconocimiento de voz del móvil; la app no lo guarda ni lo envía. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
+    <!-- Play Console: funciones de hardware que Android deduce solas y que, si quedan como obligatorias, excluyen
+         dispositivos. screen.portrait la implica screenOrientation="portrait"; wifi, el permiso ACCESS_WIFI_STATE
+         que añaden las librerías de anuncios/mediación. La app sigue siempre en vertical; solo dejan de filtrar. -->
+    <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />
+    <uses-feature android:name="android.hardware.wifi" android:required="false" />
+
     <!-- Android 11+: necesario para localizar el motor de voz (TextToSpeech) y las apps de mapas («Ir» del evento). -->
     <queries>
         <intent>
