@@ -117,6 +117,9 @@ class LivePlayer(
                 Player.COMMAND_SEEK_FORWARD,
                 Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM,
             )
+        // Reproducir/pausar y preparar se ofrecen siempre (también con la emisión parada o la emisora solo ofrecida):
+        // de ellos depende que el aviso y el coche dibujen el botón ▶ junto al de parar.
+        commands.addAll(Player.COMMAND_PLAY_PAUSE, Player.COMMAND_PREPARE)
         if (canSkip()) {
             commands.addAll(
                 Player.COMMAND_SEEK_TO_PREVIOUS,
