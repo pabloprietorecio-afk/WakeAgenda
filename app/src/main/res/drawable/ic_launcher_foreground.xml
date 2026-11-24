@@ -2,15 +2,21 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <!-- Campanas -->
-    <path android:fillColor="#FFFFFFFF" android:pathData="M30,40a10,10 0,0 1,14 -10l-8,-4a14,14 0,0 0,-6 14z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M78,40a10,10 0,0 0,-14 -10l8,-4a14,14 0,0 1,6 14z" />
-    <!-- Esfera -->
-    <path android:fillColor="#FFFFFFFF" android:pathData="M54,32a26,26 0,1 0,0 52a26,26 0,1 0,0 -52z" />
-    <!-- Manecillas -->
-    <path android:strokeColor="#FFFF5E1A" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M54,46L54,58L63,63" />
-    <!-- Patas -->
-    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="4" android:strokeLineCap="round"
-        android:pathData="M40,82L35,90M68,82L73,90" />
+    <!-- Todo un poco más pequeño (85 %) para que la chispa quepa en la zona segura del icono adaptable. -->
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.85" android:scaleY="0.85">
+        <!-- Campanas -->
+        <path android:fillColor="#FFFFFFFF" android:pathData="M30,40a10,10 0,0 1,14 -10l-8,-4a14,14 0,0 0,-6 14z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M78,40a10,10 0,0 0,-14 -10l8,-4a14,14 0,0 1,6 14z" />
+        <!-- Esfera -->
+        <path android:fillColor="#FFFFFFFF" android:pathData="M54,32a26,26 0,1 0,0 52a26,26 0,1 0,0 -52z" />
+        <!-- Manecillas -->
+        <path android:strokeColor="#FFFF5E1A" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M54,46L54,58L63,63" />
+        <!-- Patas -->
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="4" android:strokeLineCap="round"
+            android:pathData="M40,82L35,90M68,82L73,90" />
+        <!-- Chispa: una grande blanca y una pequeña crema, abajo a la derecha -->
+        <path android:fillColor="#FFFFFFFF" android:pathData="M83,67.5 C84.04,72.96 84.04,72.96 89.5,74 C84.04,75.04 84.04,75.04 83,80.5 C81.96,75.04 81.96,75.04 76.5,74 C81.96,72.96 81.96,72.96 83,67.5z" />
+        <path android:fillColor="#FFFFE2C7" android:pathData="M90.5,60 C90.98,62.52 90.98,62.52 93.5,63 C90.98,63.48 90.98,63.48 90.5,66 C90.02,63.48 90.02,63.48 87.5,63 C90.02,62.52 90.02,62.52 90.5,60z" />
+    </group>
 </vector>
