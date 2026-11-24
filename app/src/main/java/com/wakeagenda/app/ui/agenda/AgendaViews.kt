@@ -398,6 +398,8 @@ internal fun MonthView(
                                         // Un punto por evento con hora, del color de su categoría (o del suyo propio); las
                                         // franjas de varios días se dibujan debajo, continuas.
                                         dotColors = state.eventsByDate[date].orEmpty().filter { !it.isBanner() }.take(3).map { it.accentColor() },
+                                        // Más de tres eventos: tras los tres puntos aparece un "+" para indicar que hay más.
+                                        hasMore = state.eventsByDate[date].orEmpty().count { !it.isBanner() } > 3,
                                         modifier = Modifier.weight(1f),
                                         onClick = {
                                             onSelect(date)
@@ -608,6 +610,7 @@ private fun DayCell(
     selected: Boolean,
     isToday: Boolean,
     dotColors: List<Color>,
+    hasMore: Boolean = false,
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
@@ -643,6 +646,14 @@ private fun DayCell(
                             // En el día elegido (fondo azul) cada punto lleva un borde blanco para que se distinga.
                             .then(if (selected) Modifier.border(1.dp, Color.White, CircleShape) else Modifier),
                     )
+                }
+                if (hasMore) {
+                    // Marca "+" dibujada con dos barras finas: hay más eventos de los que caben en puntos.
+                    val plus = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+                    Box(Modifier.size(7.dp), contentAlignment = Alignment.Center) {
+                        Box(Modifier.width(7.dp).height(2.dp).background(plus, CircleShape))
+                        Box(Modifier.width(2.dp).height(7.dp).background(plus, CircleShape))
+                    }
                 }
             }
         }
