@@ -33,6 +33,7 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Newspaper
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.LocationCity
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -165,6 +166,9 @@ fun MoreScreen(
     var importing by remember { mutableStateOf(false) }
     val context = LocalContext.current
     var editing by remember { mutableStateOf(false) }
+    var choosingTopics by remember { mutableStateOf(false) }
+    remember { com.wakeagenda.app.daily.InterestProfile.load(context) }
+    val topicChoices by com.wakeagenda.app.daily.InterestProfile.choices.collectAsStateWithLifecycle()
     Column(
         Modifier
             .fillMaxSize()
@@ -238,6 +242,12 @@ fun MoreScreen(
                     value = tr("Pídeme lo que quieras", "Ask me anything", "Demande-moi ce que tu veux", "Frag mich alles", "Chiedimi quello che vuoi", "何でも聞いて"),
                     onClick = { context.startActivity(com.wakeagenda.app.assistant.AssistantActivity.intent(context)) },
                 )
+                MoreRow(
+                    Icons.Rounded.Newspaper,
+                    tr("Temas de noticias", "News topics", "Thèmes d’actualité", "Nachrichtenthemen", "Temi delle notizie", "ニュースのテーマ"),
+                    value = topicsSummary(topicChoices),
+                    onClick = { choosingTopics = true },
+                )
                 if (privacyOptionsRequired) {
                     MoreRow(Icons.Rounded.PrivacyTip, tr(
                         "Privacidad y anuncios",
@@ -297,6 +307,7 @@ fun MoreScreen(
     }
 
     if (importing) ImportCalendarDialog(onDismiss = { importing = false })
+    if (choosingTopics) TopicsDialog(onDismiss = { choosingTopics = false })
 
     if (showCredits) CreditsDialog(onDismiss = { showCredits = false })
     if (editing) {

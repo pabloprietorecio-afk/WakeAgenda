@@ -42,7 +42,9 @@ test("rechaza fecha, zona o texto raros", () => {
 
 test("el prompt sale del contrato y coincide con el de la app", () => {
   const b = buildBody("ask", cleanAsk(ask), true);
-  assert.equal(b.model, "claude-sonnet-5-5");
+  assert.equal(b.model, "claude-haiku-5-5");
+  assert.equal(buildBody("ask", cleanAsk({ ...ask, premium: true }), true).model, "claude-sonnet-5-5");
+  assert.equal(buildBody("watch", cleanWatch({ ...ask, topic: "x", premium: true }), true).model, "claude-haiku-5-5");
   assert.match(b.system, /2026-11-21/);
   assert.match(b.system, /sábado/);
   assert.match(b.system, /23:18/);
@@ -146,4 +148,128 @@ test("vigilante: mismo camino con report_date", async () => {
 
 test("sanitize ignora bloques desconocidos y resultados de búsqueda con error", () => {
   assert.deepEqual(sanitize([{ type: "web_search_tool_result", content: { type: "web_search_tool_result_error", error_code: "unavailable" } }, { type: "otro" }]), []);
+});
+
+// ---------- Lote diario y regalos ----------
+
+import { parseFeed, cleanNews, cleanQuestions, toTsv, buildDaily, generateAll, languagesForCron, writeBody } from "./src/daily.js";
+import { cleanGift, giftBody, cleanIdeas } from "./src/gifts.js";
+
+const RSS = `<?xml version="1.0"?><rss><channel><title>Canal</title>
+${Array.from({ length: 8 }, (_, i) => `<item><title><![CDATA[Titular ${i} &amp; más]]></title><link>https://medio.example/n${i}</link><description>&lt;p&gt;Entradilla ${i}&lt;/p&gt;</description></item>`).join("")}
+<item><title>Sin enlace</title><link>javascript:alert(1)</link></item></channel></rss>`;
+
+test("lee el RSS: CDATA, entidades, HTML fuera y sin enlaces raros", () => {
+  const items = parseFeed(RSS);
+  assert.equal(items.length, 8);
+  assert.equal(items[0].title, "Titular 0 & más");
+  assert.equal(items[0].description, "Entradilla 0");
+  assert.equal(items[0].url, "https://medio.example/n0");
+});
+
+test("las noticias toman el enlace y el medio del RSS, nunca del modelo", () => {
+  const items = [{ title: "A", description: "", url: "https://a.example", source: "Medio A" }];
+  const out = cleanNews([
+    { source: 0, title: "Titular", summary: "Resumen", topic: "politics", url: "https://inventado.example" },
+    { source: 0, title: "Repetida", summary: "x", topic: "politics" },
+    { source: 7, title: "No existe", summary: "x", topic: "politics" },
+  ], items);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].url, "https://a.example");
+  assert.equal(out[0].source, "Medio A");
+});
+
+test("las preguntas necesitan 4 opciones distintas y salen en el formato del banco", () => {
+  const items = [{ title: "A", description: "", url: "https://a.example", source: "M" }];
+  const qs = cleanQuestions([
+    { source: 0, question: "¿Quién\tganó?", correct: "Ana", wrong: ["Luis", "Eva", "Juan"], topic: "sports", wikipedia: "Ana" },
+    { source: 0, question: "Mala", correct: "Ana", wrong: ["ana", "Eva", "Juan"], topic: "sports" },
+    { source: 0, question: "Corta", correct: "Ana", wrong: ["Eva"], topic: "sports" },
+  ], items);
+  assert.equal(qs.length, 1);
+  const cols = toTsv(qs[0], "2026-11-26").split("\t");
+  assert.deepEqual(cols, ["CURRENT", "¿Quién ganó?", "Ana", "Luis", "Eva", "Juan", "2026-12-17", "Ana", "2026-11"]);
+});
+
+function fakeApi(handlers) {
+  return async (url, init) => {
+    if (String(url).startsWith("https://api.anthropic.com")) {
+      const body = JSON.parse(init.body);
+      const input = handlers[body.tool_choice.name](body);
+      return new Response(JSON.stringify({ content: [{ type: "tool_use", name: body.tool_choice.name, input }], stop_reason: "tool_use" }));
+    }
+    return new Response(RSS);
+  };
+}
+
+function memoryKv() {
+  const m = new Map();
+  return { put: async (k, v) => { m.set(k, v); }, get: async (k) => m.get(k) ?? null, map: m };
+}
+
+test("el lote del día solo publica las preguntas que pasan la revisión", async () => {
+  const fetchImpl = fakeApi({
+    publish_daily: (body) => {
+      assert.equal(body.model, "claude-haiku-5-5");
+      assert.match(body.messages[0].content, /\[0\] \(El Mundo\) Titular 0/);
+      return {
+        news: [{ source: 0, title: "T0", summary: "S0", topic: "politics" }, { source: 1, title: "T1", summary: "S1", topic: "sports" }],
+        questions: [
+          { source: 0, question: "¿P1?", correct: "A", wrong: ["B", "C", "D"], topic: "politics" },
+          { source: 1, question: "¿P2?", correct: "A", wrong: ["B", "C", "D"], topic: "sports" },
+        ],
+      };
+    },
+    review: () => ({ keep: [1] }),
+  });
+  const d = await buildDaily({ ANTHROPIC_API_KEY: "k" }, "es", "2026-11-26", fetchImpl);
+  assert.equal(d.news.length, 2);
+  assert.equal(d.questions.length, 1);
+  assert.match(d.questions[0].line, /^CURRENT\t¿P2\?/);
+  assert.equal(d.questions[0].topic, "sports");
+});
+
+test("generateAll guarda el último lote; /diario lo sirve y /diario/generar pide la clave", async () => {
+  const DAILY = memoryKv();
+  const fetchImpl = fakeApi({
+    publish_daily: () => ({ news: [{ source: 0, title: "T", summary: "S", topic: "world" }], questions: [] }),
+    review: () => ({ keep: [] }),
+  });
+  const env = { ANTHROPIC_API_KEY: "k", DAILY, DAILY_TOKEN: "secreto" };
+  const report = await generateAll(env, ["fr"], new Date("2026-11-26T04:30:00Z"), fetchImpl);
+  assert.deepEqual(report.fr, { news: 1, questions: 0 });
+  const r = await worker.fetch(new Request("https://w.example/diario?lang=fr"), env, {}, fetchImpl);
+  assert.equal(r.status, 200);
+  assert.equal((await r.json()).date, "2026-11-26");
+  assert.equal((await worker.fetch(new Request("https://w.example/diario?lang=de"), env, {}, fetchImpl)).status, 404);
+  const denied = await worker.fetch(new Request("https://w.example/diario/generar", { method: "POST" }), env, {}, fetchImpl);
+  assert.equal(denied.status, 401);
+  const ok = await worker.fetch(new Request("https://w.example/diario/generar?lang=it", { method: "POST", headers: { authorization: "Bearer secreto" } }), env, {}, fetchImpl);
+  assert.equal(ok.status, 200);
+  assert.ok(DAILY.map.has("daily:it:latest"));
+});
+
+test("cada tarea programada genera sus idiomas", () => {
+  assert.deepEqual(languagesForCron("0 20 * * *"), ["ja"]);
+  assert.ok(!languagesForCron("30 4 * * *").includes("ja"));
+  assert.match(writeBody("ja", "2026-11-26", [{ title: "x", description: "", source: "NHK" }]).system, /日本語/);
+});
+
+test("regalos: datos limpios, modelo Premium e ideas sin enlaces", () => {
+  assert.equal(cleanGift({ about: "  " }), null);
+  const c = cleanGift({ about: "Le encanta el senderismo", age: 40, occasion: "birthday", budget: "50 €", language: "es", country: "ES" });
+  assert.equal(giftBody(c).model, "claude-sonnet-5-5");
+  const ideas = cleanIdeas({ ideas: [{ title: "Mochila", why: "Para sus rutas", price: "40-60 €", search: "mochila senderismo 20 l", url: "https://x" }, { title: "" }] });
+  assert.deepEqual(ideas, [{ title: "Mochila", why: "Para sus rutas", price: "40-60 €", search: "mochila senderismo 20 l" }]);
+});
+
+test("reportar contenido IA: valida y guarda sin datos del usuario", async () => {
+  const DAILY = memoryKv();
+  const bad = await worker.fetch(post("/reportar", { kind: "otro", content: "x" }), { DAILY });
+  assert.equal(bad.status, 400);
+  const ok = await worker.fetch(post("/reportar", { kind: "news", content: "Resumen ofensivo", language: "es" }), { DAILY });
+  assert.equal(ok.status, 200);
+  const [key] = [...DAILY.map.keys()];
+  assert.match(key, /^report:/);
+  assert.deepEqual(JSON.parse(DAILY.map.get(key)), { kind: "news", content: "Resumen ofensivo", language: "es" });
 });

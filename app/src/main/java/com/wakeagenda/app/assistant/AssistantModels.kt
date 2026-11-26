@@ -68,6 +68,8 @@ data class AssistantRequest(
     val language: String,
     /** País de casa del usuario (ISO de 2 letras) o null. */
     val country: String?,
+    /** Premium usa el modelo más capaz (`model_premium` del contrato); el resto, el económico. */
+    val premium: Boolean = false,
 )
 
 /** Una vigilancia que toca comprobar. */

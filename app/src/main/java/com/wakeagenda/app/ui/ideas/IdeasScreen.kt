@@ -1118,6 +1118,8 @@ fun IdeasScreen(onOpenPremium: () -> Unit = {}, viewModel: IdeasViewModel = hilt
             verticalArrangement = Arrangement.spacedBy(18.dp),
             contentPadding = PaddingValues(bottom = 16.dp),
         ) {
+            // Ideas de regalo con IA (Premium; solo si hay servidor configurado).
+            if (filter == null) item(key = "ai_gifts") { AiGiftCard(isPremium = isPremium, onGoPremium = onOpenPremium) }
             itemsIndexed(shown, key = { _, c -> c.name }) { index, category ->
                 Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
                     CategorySection(

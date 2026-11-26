@@ -10,7 +10,7 @@ name: Servidor del asistente IA
 on:
   workflow_dispatch:
   push:
-    branches: [main, fase-ia]
+    branches: [main, fase-ia, fase-ia-diaria]
     paths: ["worker/**", "app/src/main/assets/assistant_spec.json", ".github/workflows/worker.yml"]
 
 jobs:
@@ -58,6 +58,31 @@ jobs:
           [ -n "$have" ] || exit 1
           echo "Subdominio: $have.workers.dev"
           echo "url=https://wakeagenda-asistente.$have.workers.dev" >> "$GITHUB_OUTPUT"
+      - name: Almacén del lote diario (KV)
+        if: steps.secrets.outputs.ok == 'true'
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          A: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          api="https://api.cloudflare.com/client/v4/accounts/$A/storage/kv/namespaces"
+          title="wakeagenda-diario"
+          id=$(curl -s -H "Authorization: Bearer $T" "$api?per_page=100" | jq -r --arg t "$title" '.result[]? | select(.title == $t) | .id' | head -1)
+          if [ -z "$id" ]; then
+            id=$(curl -s -X POST -H "Authorization: Bearer $T" -H "content-type: application/json" -d "{\"title\":\"$title\"}" "$api" | jq -r '.result.id // empty')
+          fi
+          if [ -z "$id" ]; then
+            echo "::error::No se pudo crear el almacén KV. El token de Cloudflare necesita el permiso «Workers KV Storage: Edit»."
+            exit 1
+          fi
+          sed -i "s/__DAILY_KV_ID__/$id/" worker/wrangler.toml
+          echo "Almacén KV: $id"
+      - name: Clave interna para generar el lote al desplegar
+        id: token
+        if: steps.secrets.outputs.ok == 'true'
+        run: |
+          t=$(openssl rand -hex 24)
+          echo "::add-mask::$t"
+          echo "value=$t" >> "$GITHUB_OUTPUT"
       - name: Desplegar en Cloudflare
         if: steps.secrets.outputs.ok == 'true'
         uses: cloudflare/wrangler-action@v3
@@ -67,8 +92,10 @@ jobs:
           workingDirectory: worker
           secrets: |
             ANTHROPIC_API_KEY
+            DAILY_TOKEN
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DAILY_TOKEN: ${{ steps.token.outputs.value }}
       - name: Probar el servidor desplegado
         if: steps.secrets.outputs.ok == 'true'
         run: |
@@ -80,3 +107,13 @@ jobs:
           r=$(curl -s -m 60 -X POST "$url/asistente" -H "content-type: application/json" -d "{\"text\":\"Despiértame mañana a las 7\",\"now\":\"$now\",\"zone\":\"Europe/Madrid\",\"language\":\"es\",\"country\":\"ES\"}")
           echo "Respuesta: $r" | cut -c1-1500
           echo "$r" | jq -e '.content | length > 0' > /dev/null
+          # Lote diario: si aún no hay uno de hoy, se genera ya (si no, se esperaría a la tarea programada).
+          today=$(TZ=Europe/Madrid date +%F)
+          have=$(curl -s "$url/diario?lang=es" | jq -r '.date // empty')
+          if [ "$have" != "$today" ]; then
+            g=$(curl -s -m 280 -X POST -H "Authorization: Bearer ${{ steps.token.outputs.value }}" "$url/diario/generar")
+            echo "Lote generado: $g"
+          fi
+          d=$(curl -s "$url/diario?lang=es")
+          echo "Lote en español: $(echo "$d" | jq -c '{date, noticias: (.news | length), preguntas: (.questions | length)}')"
+          echo "$d" | jq -e '.news | length > 0' > /dev/null

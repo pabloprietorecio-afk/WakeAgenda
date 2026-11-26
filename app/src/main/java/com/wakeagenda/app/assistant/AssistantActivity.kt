@@ -402,6 +402,9 @@ private fun BotBlock(item: ChatItem.Bot, viewModel: AssistantViewModel, onOpenUr
             Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(24.dp, 24.dp, 24.dp, 6.dp), modifier = Modifier.widthIn(max = 340.dp)) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(item.text, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        com.wakeagenda.app.daily.AiReportButton("assistant", item.text)
+                    }
                     for (source in item.sources) {
                         Row(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onOpenUrl(source.url) }.padding(vertical = 4.dp),

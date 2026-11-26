@@ -1,11 +1,17 @@
 // Asistente IA de WakeAgenda (docs/ASISTENTE_IA.md).
 //   POST /asistente  {text, now, zone, language, country}  →  {content: [...], stop_reason}
 //   POST /vigilante  {topic, now, zone, language, country} →  {content: [...], stop_reason}
+//   GET  /diario?lang=es                                    →  lote del día (docs/IA_DIARIA.md), que genera la tarea programada
+//   POST /diario/generar  (Authorization: Bearer DAILY_TOKEN) → genera el lote ya (lo usa el despliegue)
+//   POST /reportar   {kind, content, language} → guarda un aviso de contenido IA inapropiado (política de Google Play)
+//   POST /regalos    {about, relation, age, occasion, budget, language, country} → {ideas: [...]}  (Premium)
 // La app manda solo datos; el prompt y las herramientas salen del contrato app/src/main/assets/assistant_spec.json (el
 // mismo que usa la app en modo de prueba), y la clave de la API nunca sale de aquí. La respuesta se limpia: solo texto,
 // citas, llamadas a herramientas y enlaces de búsqueda (sin el contenido cifrado de la búsqueda web).
 
 import spec from "../../app/src/main/assets/assistant_spec.json" with { type: "json" };
+import { generateAll, languagesForCron, readLatest, LANGUAGES } from "./daily.js";
+import { cleanGift, runGifts } from "./gifts.js";
 
 const API = "https://api.anthropic.com/v1/messages";
 const DAYS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
@@ -30,6 +36,8 @@ function common(b) {
     now, zone,
     language: language in spec.languages ? language : "es",
     country: /^[A-Z]{2}$/.test(country) ? country : "",
+    // La app dice si es Premium (no se puede comprobar aquí): solo cambia el modelo; el abuso lo frena el límite por IP.
+    premium: b.premium === true,
   };
 }
 
@@ -74,7 +82,7 @@ export function buildBody(kind, c, search) {
   if (search) tools.push(searchTool(c));
   tools.push(...structuredClone(watch ? spec.tools_watch : spec.tools_ask));
   return {
-    model: spec.model,
+    model: c.premium && !watch ? spec.model_premium : spec.model,
     max_tokens: spec.max_tokens,
     system: fill(watch ? spec.system_watch : spec.system_ask, c, watch ? c.topic : ""),
     tools,
@@ -137,18 +145,91 @@ const json = (obj, status = 200) =>
 
 const ROUTES = { "/asistente": ["ask", cleanAsk], "/vigilante": ["watch", cleanWatch] };
 
+async function limited(request, env) {
+  const limiter = env.ASSISTANT_IP;
+  if (!limiter) return false;
+  const ip = request.headers.get("cf-connecting-ip") || "?";
+  const { success } = await limiter.limit({ key: ip });
+  return !success;
+}
+
+async function daily(request, env, url, fetchImpl) {
+  if (url.pathname === "/diario/generar") {
+    if (request.method !== "POST") return json({ error: "solo POST" }, 405);
+    const auth = request.headers.get("authorization") || "";
+    if (!env.DAILY_TOKEN || auth !== `Bearer ${env.DAILY_TOKEN}`) return json({ error: "no autorizado" }, 401);
+    const only = url.searchParams.get("lang");
+    const languages = only && LANGUAGES.includes(only) ? [only] : LANGUAGES;
+    return json(await generateAll(env, languages, new Date(), fetchImpl));
+  }
+  if (request.method !== "GET") return json({ error: "solo GET" }, 405);
+  const text = await readLatest(env, url.searchParams.get("lang") || "es");
+  if (!text) return json({ error: "aún no hay lote" }, 404);
+  return new Response(text, {
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=1800" },
+  });
+}
+
+export function cleanReport(b) {
+  const kinds = ["assistant", "news", "gift", "question"];
+  if (!b || typeof b !== "object" || !kinds.includes(b.kind)) return null;
+  const content = oneLine(b.content, 1500);
+  if (!content) return null;
+  return { kind: b.kind, content, language: oneLine(b.language, 5) };
+}
+
+async function report(request, env) {
+  if (request.method !== "POST") return json({ error: "solo POST" }, 405);
+  if (await limited(request, env)) return json({ error: "demasiadas peticiones" }, 429);
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "json no válido" }, 400);
+  }
+  const r = cleanReport(body);
+  if (!r) return json({ error: "datos no válidos" }, 400);
+  if (env.DAILY) {
+    const key = `report:${new Date().toISOString()}:${crypto.randomUUID().slice(0, 8)}`;
+    await env.DAILY.put(key, JSON.stringify(r), { expirationTtl: 180 * 86400 });
+  }
+  console.log("reporte", JSON.stringify(r));
+  return json({ ok: true });
+}
+
+async function gifts(request, env, fetchImpl) {
+  if (request.method !== "POST") return json({ error: "solo POST" }, 405);
+  if (await limited(request, env)) return json({ error: "demasiadas peticiones" }, 429);
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "json no válido" }, 400);
+  }
+  const c = cleanGift(body);
+  if (!c) return json({ error: "datos no válidos" }, 400);
+  if (!env.ANTHROPIC_API_KEY) return json({ error: "falta la clave en el servidor" }, 500);
+  try {
+    return json(await runGifts(env, c, fetchImpl));
+  } catch (e) {
+    return json({ error: String(e?.message || e) }, e?.status || 502);
+  }
+}
+
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(generateAll(env, languagesForCron(event.cron)).then((r) => console.log("lote diario", JSON.stringify(r))));
+  },
+
   async fetch(request, env, _ctx, fetchImpl = fetch) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/diario")) return daily(request, env, url, fetchImpl);
+    if (url.pathname === "/regalos") return gifts(request, env, fetchImpl);
+    if (url.pathname === "/reportar") return report(request, env);
     const route = ROUTES[url.pathname];
     if (!route) return json({ error: "no existe" }, 404);
     if (request.method !== "POST") return json({ error: "solo POST" }, 405);
-    const limiter = env.ASSISTANT_IP;
-    if (limiter) {
-      const ip = request.headers.get("cf-connecting-ip") || "?";
-      const { success } = await limiter.limit({ key: ip });
-      if (!success) return json({ error: "demasiadas peticiones" }, 429);
-    }
+    if (await limited(request, env)) return json({ error: "demasiadas peticiones" }, 429);
     if (Number(request.headers.get("content-length") || 0) > 4000) return json({ error: "demasiado grande" }, 413);
     let body;
     try {

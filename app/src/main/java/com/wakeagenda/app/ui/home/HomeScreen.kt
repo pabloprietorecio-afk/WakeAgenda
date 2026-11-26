@@ -320,7 +320,7 @@ class HomeViewModel @Inject constructor(
             ).also { newsSpeaker = it }
             for ((index, item) in items.withIndex()) {
                 _reading.value = index
-                if (!voice.speak(item.text, com.wakeagenda.app.morning.NewsService.headlinesLocale())) break
+                if (!voice.speak(item.spoken, com.wakeagenda.app.morning.NewsService.headlinesLocale())) break
             }
             _reading.value = -1
         }

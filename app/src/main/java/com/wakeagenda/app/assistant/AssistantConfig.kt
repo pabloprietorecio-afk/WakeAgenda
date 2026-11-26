@@ -52,13 +52,19 @@ class AssistantConfig @Inject constructor(
     // es Premium: este límite y el de peticiones por minuto de worker/ son lo que protege el gasto). Con la clave de
     // prueba de uno mismo no hay límite.
 
-    private fun limited(): Boolean = endpoint() is AssistantEndpoint.Server && !premium.isPremium.value
+    // Premium también tiene un tope (alto) porque usa el modelo caro con búsqueda web: protege el gasto de un uso abusivo.
+
+    val isPremium: Boolean get() = premium.isPremium.value
+
+    private fun limited(): Boolean = endpoint() is AssistantEndpoint.Server
+
+    private fun dailyLimit(): Int = if (isPremium) PREMIUM_DAILY_REQUESTS else FREE_DAILY_REQUESTS
 
     /** Preguntas que quedan hoy; null si no hay límite. */
     fun remainingToday(): Int? {
         if (!limited()) return null
         val used = if (prefs.getLong(KEY_QUOTA_DAY, -1L) == LocalDate.now().toEpochDay()) prefs.getInt(KEY_QUOTA_USED, 0) else 0
-        return (FREE_DAILY_REQUESTS - used).coerceAtLeast(0)
+        return (dailyLimit() - used).coerceAtLeast(0)
     }
 
     fun countRequest() {
@@ -70,7 +76,9 @@ class AssistantConfig @Inject constructor(
 
     companion object {
         /** Preguntas gratis al día sin Premium (con el servidor propio). Cambiarlo aquí es todo lo que hace falta. */
-        const val FREE_DAILY_REQUESTS = 15
+        const val FREE_DAILY_REQUESTS = 5
+        /** Tope diario de Premium (modelo más capaz y búsqueda web). */
+        const val PREMIUM_DAILY_REQUESTS = 40
         private const val PREFS = "wakeagenda_assistant"
         private const val KEY_TEST_KEY = "test_key"
         private const val KEY_QUOTA_DAY = "quota_day"

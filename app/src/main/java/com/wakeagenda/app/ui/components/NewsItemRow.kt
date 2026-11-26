@@ -35,6 +35,8 @@ fun NewsItemRow(item: NewsItem, modifier: Modifier = Modifier, highlighted: Bool
             .then(if (highlighted) Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)) else Modifier)
             .then(
                 if (url != null) Modifier.clickable {
+                    // Abrir una noticia enseña a la app qué temas interesan (solo se guarda en el móvil).
+                    item.topic?.let { com.wakeagenda.app.daily.InterestProfile.recordOpen(context, it) }
                     runCatching {
                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     }
@@ -43,7 +45,22 @@ fun NewsItemRow(item: NewsItem, modifier: Modifier = Modifier, highlighted: Bool
             .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(item.text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+        androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+            Text(
+                item.text,
+                style = if (item.summary != null) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            item.summary?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+        }
+        if (item.summary != null) com.wakeagenda.app.daily.AiReportButton("news", "${item.text}\n${item.summary}")
         if (url != null) {
             Icon(
                 Icons.AutoMirrored.Rounded.OpenInNew,

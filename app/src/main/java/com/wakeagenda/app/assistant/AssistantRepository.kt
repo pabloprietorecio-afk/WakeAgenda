@@ -29,7 +29,7 @@ class AssistantRepository @Inject constructor(
         if (config.endpoint() == AssistantEndpoint.None) return@withContext AssistantOutcome.Failure(FailureKind.NOT_CONFIGURED)
         if (config.remainingToday() == 0) return@withContext AssistantOutcome.Failure(FailureKind.RATE_LIMITED, QUOTA)
         config.countRequest()
-        val request = AssistantRequest(text.trim().take(600), ZonedDateTime.now(), language(), country())
+        val request = AssistantRequest(text.trim().take(600), ZonedDateTime.now(), language(), country(), config.isPremium)
         service.ask(config.endpoint(), request)
     }
 

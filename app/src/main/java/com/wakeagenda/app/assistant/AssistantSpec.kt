@@ -14,6 +14,7 @@ import java.util.Locale
 class AssistantSpec private constructor(private val root: JSONObject) {
 
     val model: String get() = root.getString("model")
+    val modelPremium: String get() = root.optString("model_premium", "").ifBlank { model }
     val anthropicVersion: String get() = root.getString("anthropic_version")
     private val maxTokens: Int get() = root.optInt("max_tokens", 1500)
 
@@ -31,7 +32,7 @@ class AssistantSpec private constructor(private val root: JSONObject) {
         val tools = JSONArray()
         if (search) tools.put(searchTool(request.now, request.country))
         copyTools(root.getJSONArray("tools_ask"), tools)
-        return body(system, tools, request.text)
+        return body(system, tools, request.text, if (request.premium) modelPremium else model)
     }
 
     /** Petición de la comprobación semanal de una fecha vigilada. */
@@ -43,13 +44,13 @@ class AssistantSpec private constructor(private val root: JSONObject) {
         val tools = JSONArray()
         if (search) tools.put(searchTool(request.now, request.country))
         copyTools(root.getJSONArray("tools_watch"), tools)
-        return body(system, tools, request.topic)
+        return body(system, tools, request.topic, model)
     }
 
-    private fun body(system: String, tools: JSONArray, userText: String): JSONObject {
+    private fun body(system: String, tools: JSONArray, userText: String, modelId: String): JSONObject {
         val message = JSONObject().put("role", "user").put("content", userText)
         return JSONObject()
-            .put("model", model)
+            .put("model", modelId)
             .put("max_tokens", maxTokens)
             .put("system", system)
             .put("tools", tools)

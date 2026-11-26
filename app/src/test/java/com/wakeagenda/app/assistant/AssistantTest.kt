@@ -39,7 +39,9 @@ class AssistantTest {
 
     @Test fun `la peticion lleva fecha, idioma, pais y herramientas`() {
         val body = spec.askBody(AssistantRequest("¿dónde veo Maverick?", now, "es", "ES"), search = true)
-        assertEquals("claude-sonnet-5-5", body.getString("model"))
+        assertEquals("claude-haiku-5-5", body.getString("model"))
+        val premiumBody = spec.askBody(AssistantRequest("¿dónde veo Maverick?", now, "es", "ES", premium = true), search = true)
+        assertEquals("claude-sonnet-5-5", premiumBody.getString("model"))
         val system = body.getString("system")
         assertTrue(system.contains("2026-11-21"))
         assertTrue(system.contains("sábado"))

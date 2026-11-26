@@ -63,6 +63,7 @@ class AssistantService(
             is AssistantEndpoint.Server -> {
                 val payload = JSONObject()
                     .put("text", request.text)
+                    .put("premium", request.premium)
                     .put("now", request.now.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME))
                     .put("zone", request.now.zone.id)
                     .put("language", request.language)

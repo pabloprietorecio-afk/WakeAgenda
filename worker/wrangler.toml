@@ -12,3 +12,13 @@ namespace_id = "4481"
   [ratelimits.simple]
   limit = 10
   period = 60
+
+# Lote diario (docs/IA_DIARIA.md): noticias resumidas y preguntas de actualidad por idioma. Horas en UTC:
+# 04:30 → español, inglés, francés, alemán e italiano (5:30 en Madrid en invierno); 20:00 → japonés (5:00 en Tokio).
+[triggers]
+crons = ["30 4 * * *", "0 20 * * *"]
+
+# El despliegue (.github/workflows/worker.yml) crea el almacén si no existe y pone aquí su id.
+[[kv_namespaces]]
+binding = "DAILY"
+id = "__DAILY_KV_ID__"

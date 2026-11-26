@@ -6,10 +6,8 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import com.wakeagenda.app.alarm.AlarmConstants
-import com.wakeagenda.app.alarm.BankLoader
-import com.wakeagenda.app.alarm.QuestionBank
+import com.wakeagenda.app.alarm.BankInstaller
 import com.wakeagenda.app.diagnostics.CrashReporter
-import com.wakeagenda.app.i18n.AppLanguage
 import com.wakeagenda.app.i18n.LanguageManager
 import dagger.hilt.android.HiltAndroidApp
 
@@ -34,29 +32,15 @@ class WakeAgendaApp : Application() {
             com.wakeagenda.app.widget.WakeWidgets.watchPlayback(this)
             // Tras actualizar la app, los widgets ya puestos se repintan con el diseño nuevo.
             com.wakeagenda.app.widget.WakeWidgets.refreshAll(this)
+            // Lote diario con IA (noticias y preguntas de actualidad): solo si hay servidor configurado.
+            com.wakeagenda.app.daily.DailyScheduler.ensure(this)
+            // Avisos de mal tiempo (tormenta, lluvia fuerte, nieve) para los eventos con lugar de las próximas horas.
+            com.wakeagenda.app.weather.WeatherWarningScheduler.ensure(this)
         }
     }
 
-    /**
-     * Suma al banco de preguntas las de assets/: en español las generadas y las curadas de política, geopolítica y
-     * actualidad; en inglés las de questions_en*.tsv; en francés, alemán e italiano los bancos curados questions_*_fr/de/it.tsv. Cada archivo que falte o falle se salta; se sigue con lo que haya.
-     */
-    private fun loadQuestionBank() {
-        val loaded = BankLoader.ASSET_FILES.mapNotNull { name ->
-            runCatching { assets.open(name).bufferedReader().use { BankLoader.parse(it.lineSequence()) } }.getOrNull()
-        }
-        if (loaded.isNotEmpty()) runCatching { QuestionBank.install(BankLoader.merge(loaded)) }
-        val loadedEn = BankLoader.ASSET_FILES_EN.mapNotNull { name ->
-            runCatching { assets.open(name).bufferedReader().use { BankLoader.parse(it.lineSequence()) } }.getOrNull()
-        }
-        if (loadedEn.isNotEmpty()) runCatching { QuestionBank.installEnglish(BankLoader.merge(loadedEn)) }
-        listOf(AppLanguage.FR, AppLanguage.DE, AppLanguage.IT, AppLanguage.JA).forEach { language ->
-            val loadedOther = BankLoader.assetFilesFor(language).mapNotNull { name ->
-                runCatching { assets.open(name).bufferedReader().use { BankLoader.parse(it.lineSequence()) } }.getOrNull()
-            }
-            if (loadedOther.isNotEmpty()) runCatching { QuestionBank.installFor(language, BankLoader.merge(loadedOther)) }
-        }
-    }
+    /** Bancos de preguntas: assets/ más las de actualidad del lote diario guardado (alarm/BankInstaller.kt). */
+    private fun loadQuestionBank() = BankInstaller.load(this)
 
     private fun createChannels() {
         val manager = getSystemService(NotificationManager::class.java)
