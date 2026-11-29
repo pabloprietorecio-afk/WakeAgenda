@@ -26,6 +26,7 @@ class EventShareLinkTest {
             rrule = "FREQ=YEARLY;INTERVAL=1",
             category = EventCategory.FAMILY,
             timeZone = "Atlantic/Canary",
+            uid = "a1b2c3d4e5f6a7b8c9d0",
         )
         val back = EventShareLink.decode(EventShareLink.encode(shared))
         assertEquals(shared, back)
@@ -88,5 +89,19 @@ class EventShareLinkTest {
         assertEquals(first, shared.startMillis)
         assertEquals(first + 3_600_000L, shared.endMillis)
         assertEquals("FREQ=WEEKLY;INTERVAL=1", shared.rrule)
+    }
+
+    @Test
+    fun theSameEventKeepsItsIdSoUpdatesFindTheCopy() {
+        val first = EventShareLink.decode(EventShareLink.encode(EventShareLink.Shared("Cena", at(2026, 12, 18, 21), at(2026, 12, 18, 23), uid = "abcdEFGH1234")))
+        val moved = EventShareLink.decode(EventShareLink.encode(EventShareLink.Shared("Cena (nueva hora)", at(2026, 12, 18, 22), at(2026, 12, 19, 0), uid = "abcdEFGH1234")))
+        assertEquals(first!!.uid, moved!!.uid)
+    }
+
+    @Test
+    fun aTamperedIdIsIgnored() {
+        val raw = java.util.Base64.getUrlEncoder().withoutPadding()
+            .encodeToString("""{"v":1,"t":"X","s":2000,"e":3000,"u":"../../etc"}""".toByteArray())
+        assertNull(EventShareLink.decode(raw)!!.uid)
     }
 }

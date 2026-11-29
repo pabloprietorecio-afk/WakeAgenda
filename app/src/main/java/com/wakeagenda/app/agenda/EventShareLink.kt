@@ -18,7 +18,8 @@ import org.json.JSONObject
  *   servidor: GitHub no ve de qué va el evento.
  * - Con WakeAgenda instalada, Android abre el enlace en la app («Añadir a mi agenda»). Sin ella, la página muestra el
  *   evento, ofrece añadirlo a cualquier calendario (.ics) y el botón de Google Play.
- * - Es una copia: si después cambia el evento, quien lo recibió no se entera.
+ * - Lleva un identificador fijo del evento ([Shared.uid]): si se cambia y se vuelve a compartir, quien ya lo tenía
+ *   recibe una actualización de su copia en vez de un duplicado (ver SharedEventIds).
  *
  * Lógica pura (sin Android), probada en EventShareLinkTest. La página web decodifica el mismo formato.
  */
@@ -44,10 +45,14 @@ object EventShareLink {
         val rrule: String? = null,
         val category: EventCategory = EventCategory.PERSONAL,
         val timeZone: String? = null,
+        /** Identificador fijo del evento compartido (para las actualizaciones); null en enlaces sin él. */
+        val uid: String? = null,
     )
 
+    private val UID = Regex("^[A-Za-z0-9]{8,40}$")
+
     /** Lo que se comparte de un evento: de una serie, la serie entera desde su primera fecha. */
-    fun fromEvent(event: Event, zone: ZoneId = ZoneId.systemDefault()): Shared {
+    fun fromEvent(event: Event, zone: ZoneId = ZoneId.systemDefault(), uid: String? = null): Shared {
         val series = event.repeat != EventRepeat.NONE && event.seriesStartMillis > 0
         val start = if (series) event.seriesStartMillis else event.startMillis
         val end = start + (event.endTimeMillis - event.startMillis).coerceAtLeast(0L)
@@ -61,6 +66,7 @@ object EventShareLink {
             rrule = CalendarExport.rrule(event.repeat, event.repeatEvery, event.repeatUntilEpochDay, zone, event.allDay),
             category = event.category,
             timeZone = event.timeZone,
+            uid = uid?.takeIf { UID.matches(it) },
         )
     }
 
@@ -78,6 +84,7 @@ object EventShareLink {
         if (shared.location.isNotBlank()) o.put("l", shared.location)
         shared.rrule?.let { o.put("r", it) }
         shared.timeZone?.let { o.put("z", it) }
+        shared.uid?.let { o.put("u", it) }
         return Base64.getUrlEncoder().withoutPadding().encodeToString(o.toString().toByteArray(StandardCharsets.UTF_8))
     }
 
@@ -101,6 +108,7 @@ object EventShareLink {
             rrule = o.optString("r").takeIf { it.startsWith("FREQ=") && it.length < 200 },
             category = runCatching { EventCategory.valueOf(o.optString("c")) }.getOrDefault(EventCategory.PERSONAL),
             timeZone = o.optString("z").takeIf { it.isNotBlank() && runCatching { ZoneId.of(it) }.isSuccess },
+            uid = o.optString("u").takeIf { UID.matches(it) },
         )
     }.getOrNull()
 

@@ -257,6 +257,31 @@ private fun com.wakeagenda.app.calendar.ExternalEventDraft.toEditState(): EventE
     )
 }
 
+/**
+ * Llega una actualización de un evento compartido que ya está en la agenda: se aplican sus datos nuevos (título, fecha
+ * y hora, lugar, descripción, categoría y repetición) y se conservan los propios (avisos, color, calendarios…).
+ */
+private fun EventEditState.withSharedUpdate(draft: com.wakeagenda.app.calendar.ExternalEventDraft): EventEditState {
+    val fresh = draft.toEditState()
+    val newLocation = draft.location.trim()
+    val moved = newLocation != location
+    return copy(
+        title = draft.title.ifBlank { title },
+        description = draft.description,
+        descriptionAuto = false,
+        location = newLocation,
+        place = if (moved) null else place,
+        latitude = if (moved) null else latitude,
+        longitude = if (moved) null else longitude,
+        range = if (draft.date != null) fresh.range else range,
+        endTouched = true,
+        category = draft.category,
+        repeat = draft.repeat,
+        repeatEvery = draft.repeatEvery,
+        repeatUntil = draft.repeatUntil,
+    )
+}
+
 /** Otra app pide editar un evento que ya está en WakeAgenda: solo se aplican los textos que manda. */
 private fun EventEditState.withExternalText(draft: com.wakeagenda.app.calendar.ExternalEventDraft): EventEditState {
     val newLocation = draft.location.ifBlank { location }
@@ -509,6 +534,8 @@ class EventEditViewModel @Inject constructor(
         val id = savedStateHandle.get<Long>("id") ?: -1L
         // Lo que otra app pidió añadir al calendario (ver ExternalEventActivity); null si se abre desde WakeAgenda.
         val external = com.wakeagenda.app.agenda.ExternalEventArgs.read(savedStateHandle)
+        // Actualización de un evento compartido por enlace que ya está en la agenda (ver SharedEventIds).
+        val sharedUpdate = savedStateHandle.get<Boolean>(com.wakeagenda.app.agenda.SHARED_UPDATE) == true
         viewModelScope.launch {
             val event = if (id > 0) repository.getEvent(id) else null
             _state.value = if (event != null) {
@@ -535,7 +562,13 @@ class EventEditViewModel @Inject constructor(
                     place = if (event.latitude != null && event.longitude != null) {
                         Place(event.location, "", "", event.latitude, event.longitude)
                     } else null,
-                ).let { if (external != null) it.withExternalText(external) else it }
+                ).let {
+                    when {
+                        external == null -> it
+                        sharedUpdate -> it.withSharedUpdate(external)
+                        else -> it.withExternalText(external)
+                    }
+                }
             } else if (external != null) {
                 external.toEditState()
             } else {
@@ -651,7 +684,7 @@ class EventEditViewModel @Inject constructor(
             val zone = ZoneId.systemDefault()
             val start = EventStorage.startMillis(s.range, zone)
             val end = EventStorage.endMillis(s.range, zone)
-            saveEvent(
+            val savedId = saveEvent(
                 Event(
                     id = s.id,
                     title = s.title.trim().ifBlank { tr("Evento", "Event", "Événement", "Termin", "Evento", "予定") },
@@ -679,6 +712,10 @@ class EventEditViewModel @Inject constructor(
                 calendarIds,
                 onCalendarResult = { showCalendarWriteNotice(appContext, it, CalendarChange.EDIT) },
             )
+            // Evento recibido por enlace: se recuerda cuál es aquí, para que sus actualizaciones lo cambien en vez de duplicarlo.
+            savedStateHandle.get<String>(com.wakeagenda.app.agenda.SHARED_UID)?.let {
+                com.wakeagenda.app.agenda.SharedEventIds.remember(appContext, it, savedId)
+            }
             onSaved()
         }
     }

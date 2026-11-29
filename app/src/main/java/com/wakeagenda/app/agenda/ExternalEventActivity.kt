@@ -136,9 +136,19 @@ class ExternalEventActivity : ComponentActivity() {
                 zone = zone,
                 today = LocalDate.now(zone),
             ).copy(category = shared.category)
-            val args = ExternalEventArgs.bundle(eventId = -1L, occurrenceEpochDay = -1L, draft = sharedDraft)
-                .apply { putBoolean(SHARED_FLAG, true) }
-            show(args, sharedDraft, editing = false, source = null, shared = true)
+            // ¿Es una actualización de un evento compartido que ya está en esta agenda? Entonces se abre ese, con los
+            // cambios, en vez de crear otro.
+            lifecycleScope.launch {
+                val existing = shared.uid
+                    ?.let { SharedEventIds.localIdFor(this@ExternalEventActivity, it) }
+                    ?.takeIf { id -> runCatching { events.getEvent(id) }.getOrNull() != null }
+                val args = ExternalEventArgs.bundle(eventId = existing ?: -1L, occurrenceEpochDay = -1L, draft = sharedDraft).apply {
+                    putBoolean(SHARED_FLAG, true)
+                    shared.uid?.let { putString(SHARED_UID, it) }
+                    putBoolean(SHARED_UPDATE, existing != null)
+                }
+                show(args, sharedDraft, editing = existing != null, source = null, shared = true)
+            }
             return
         }
 
@@ -260,8 +270,10 @@ class ExternalEventActivity : ComponentActivity() {
     }
 }
 
-/** Marca en los argumentos del formulario: viene de un enlace de evento compartido. */
+/** Marcas en los argumentos del formulario: viene de un enlace de evento compartido (y es una actualización). */
 private const val SHARED_FLAG = "ext_shared_link"
+const val SHARED_UID = "ext_share_uid"
+const val SHARED_UPDATE = "ext_share_update"
 
 /** App de origen; [label] e [icon] son null cuando Android no deja verla (la mayoría de las veces). */
 internal data class SourceApp(val label: String?, val icon: ImageBitmap?)
@@ -323,7 +335,8 @@ private fun ExternalSourceCard(source: SourceApp?, draft: ExternalEventDraft?, e
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        if (shared) tr("Te han compartido un evento", "Someone shared an event with you", "On t’a partagé un événement", "Jemand hat einen Termin mit dir geteilt", "Ti hanno condiviso un evento", "予定が共有されました")
+                        if (shared && editing) tr("Actualización de un evento", "Event update", "Mise à jour d’un événement", "Terminaktualisierung", "Aggiornamento di un evento", "予定の更新")
+                        else if (shared) tr("Te han compartido un evento", "Someone shared an event with you", "On t’a partagé un événement", "Jemand hat einen Termin mit dir geteilt", "Ti hanno condiviso un evento", "予定が共有されました")
                         else if (label != null) tr("Desde $label", "From $label", "Depuis $label", "Von $label", "Da $label", "${label} から")
                         else tr("Desde otra app", "From another app", "Depuis une autre app", "Von einer anderen App", "Da un’altra app", "別のアプリから"),
                         style = MaterialTheme.typography.titleMedium,
@@ -331,13 +344,20 @@ private fun ExternalSourceCard(source: SourceApp?, draft: ExternalEventDraft?, e
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        if (shared) tr(
-                            "Revisa los datos y pulsa «Guardar evento» para añadirlo a tu agenda. Es una copia: si quien te lo envió lo cambia, no se actualizará.",
-                            "Check the details and tap “Save event” to add it to your agenda. It’s a copy: if the sender changes it, it won’t update.",
-                            "Vérifie les informations et appuie sur « Enregistrer l’événement » pour l’ajouter à ton agenda. C’est une copie : si l’expéditeur le modifie, il ne sera pas mis à jour.",
-                            "Prüfe die Angaben und tippe auf „Termin speichern“, um ihn in deine Agenda zu übernehmen. Es ist eine Kopie: Ändert der Absender ihn, wird er nicht aktualisiert.",
-                            "Controlla i dati e tocca «Salva evento» per aggiungerlo alla tua agenda. È una copia: se chi te l’ha inviato lo modifica, non si aggiornerà.",
-                            "内容を確認し「予定を保存」をタップしてアジェンダに追加してください。これはコピーなので、送信者が変更しても更新されません。",
+                        if (shared && editing) tr(
+                            "Ya tienes este evento: son los datos nuevos que te han enviado. Revísalos y pulsa «Guardar evento» para actualizarlo.",
+                            "You already have this event: these are the new details you were sent. Check them and tap “Save event” to update it.",
+                            "Tu as déjà cet événement : voici les nouvelles informations reçues. Vérifie-les et appuie sur « Enregistrer l’événement » pour le mettre à jour.",
+                            "Du hast diesen Termin schon: Das sind die neuen Angaben, die du bekommen hast. Prüfe sie und tippe auf „Termin speichern“, um ihn zu aktualisieren.",
+                            "Hai già questo evento: questi sono i nuovi dati ricevuti. Controllali e tocca «Salva evento» per aggiornarlo.",
+                            "この予定はすでにあります。送られてきた新しい内容を確認し「予定を保存」をタップして更新してください。",
+                        ) else if (shared) tr(
+                            "Revisa los datos y pulsa «Guardar evento» para añadirlo a tu agenda. Si quien te lo envió lo cambia y te lo reenvía, se actualizará.",
+                            "Check the details and tap “Save event” to add it to your agenda. If the sender changes it and sends it again, it will update.",
+                            "Vérifie les informations et appuie sur « Enregistrer l’événement » pour l’ajouter à ton agenda. Si l’expéditeur le modifie et te le renvoie, il sera mis à jour.",
+                            "Prüfe die Angaben und tippe auf „Termin speichern“, um ihn in deine Agenda zu übernehmen. Ändert der Absender ihn und schickt ihn erneut, wird er aktualisiert.",
+                            "Controlla i dati e tocca «Salva evento» per aggiungerlo alla tua agenda. Se chi te l’ha inviato lo modifica e te lo rimanda, si aggiornerà.",
+                            "内容を確認し「予定を保存」をタップしてアジェンダに追加してください。送信者が変更して再送すると、更新されます。",
                         ) else if (editing) tr(
                             "Este evento ya está en tu agenda: revisa los cambios y pulsa «Guardar evento».",
                             "This event is already in your agenda: check the changes and tap “Save event”.",

@@ -356,7 +356,10 @@ private fun ShareIconButton(event: Event) {
         icon = Icons.Rounded.Share,
         contentDescription = label,
         onClick = {
-            val text = shareText(event)
+            val update = com.wakeagenda.app.agenda.SharedEventIds.wasShared(context, event.id)
+            val uid = com.wakeagenda.app.agenda.SharedEventIds.uidFor(context, event.id)
+            val text = shareText(event, uid, update)
+            com.wakeagenda.app.agenda.SharedEventIds.markShared(context, event.id)
             val send = android.content.Intent(android.content.Intent.ACTION_SEND)
                 .setType("text/plain")
                 .putExtra(android.content.Intent.EXTRA_SUBJECT, event.title)
@@ -368,16 +371,24 @@ private fun ShareIconButton(event: Event) {
 }
 
 /** «📅 Cena con Ana · Viernes, 16 de mayo · 21:00 – 22:00 · 📍 Casa Lucio» + el enlace para añadirlo. */
-private fun shareText(event: Event): String {
-    val shared = com.wakeagenda.app.agenda.EventShareLink.fromEvent(event)
+private fun shareText(event: Event, uid: String, update: Boolean): String {
+    val shared = com.wakeagenda.app.agenda.EventShareLink.fromEvent(event, uid = uid)
     val zone = com.wakeagenda.app.domain.model.EventTime.displayZone(event)
     val day = Instant.ofEpochMilli(event.startMillis).atZone(zone).toLocalDate()
     val lines = buildList {
+        if (update) add("🔄 " + tr("Evento actualizado", "Updated event", "Événement mis à jour", "Aktualisierter Termin", "Evento aggiornato", "予定が更新されました"))
         add("📅 " + event.title)
         add(day.longLabel() + " · " + event.timeRange())
         if (event.location.isNotBlank()) add("📍 " + event.location.trim())
         add("")
-        add(tr(
+        add(if (update) tr(
+            "Actualízalo en tu agenda:",
+            "Update it in your agenda:",
+            "Mets-le à jour dans ton agenda :",
+            "Aktualisiere ihn in deiner Agenda:",
+            "Aggiornalo nella tua agenda:",
+            "アジェンダで更新：",
+        ) else tr(
             "Añádelo a tu agenda:",
             "Add it to your agenda:",
             "Ajoute-le à ton agenda :",
