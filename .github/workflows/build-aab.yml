@@ -26,8 +26,8 @@ jobs:
       id-token: write   # para identificarse ante Google Cloud sin claves (federación de identidades)
     env:
       # No son secretos: solo dicen qué cuenta de servicio de Google puede usar este repo (y solo este repo puede).
-      PLAY_WIF_PROVIDER: __PROVEEDOR__
-      PLAY_SERVICE_ACCOUNT: __CUENTA__
+      PLAY_WIF_PROVIDER: projects/276738559281/locations/global/workloadIdentityPools/github/providers/wakeagenda
+      PLAY_SERVICE_ACCOUNT: play-publisher@wakeagenda-play-publisher.iam.gserviceaccount.com
 
     steps:
       - name: Checkout
