@@ -1,0 +1,27 @@
+name: Comprobar acceso a Google Play
+
+# Prueba rápida (sin compilar ni subir nada): GitHub se identifica ante Google sin claves y abre/cierra una edición de
+# WakeAgenda en Play Console. Si sale bien, «Build WakeAgenda AAB» con subir_a = production puede publicar sola.
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - id: gauth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/276738559281/locations/global/workloadIdentityPools/github/providers/wakeagenda
+          service_account: play-publisher@wakeagenda-play-publisher.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+      - name: Abrir y cerrar una edición en Play Console
+        env:
+          PLAY_TOKEN: ${{ steps.gauth.outputs.access_token }}
+          PLAY_TRACK: comprobar
+        run: python3 .github/scripts/play_upload.py
