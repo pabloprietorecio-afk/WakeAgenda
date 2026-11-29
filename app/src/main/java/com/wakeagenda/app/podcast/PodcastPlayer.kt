@@ -49,6 +49,7 @@ data class PodcastState(
 class PodcastPlayer @Inject constructor(
     @ApplicationContext private val context: Context,
     private val radio: RadioPlayer,
+    private val downloads: PodcastDownloads,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val _state = MutableStateFlow(PodcastState())
@@ -136,9 +137,23 @@ class PodcastPlayer @Inject constructor(
         val rs = radio.state.value.status
         if (rs == RadioStatus.Playing || rs == RadioStatus.Loading) radio.stop()
         val p = exo()
-        val item = MediaItem.Builder()
+        val item = mediaItem(podcast, episode, useLocal = true)
+        val start = prefs.getLong(key(episode), 0L)
+        _state.value = PodcastState(podcast, episode, PodcastStatus.Loading, start, episode.durationSeconds?.times(1000L) ?: 0L)
+        p.setMediaItem(item, start)
+        p.playWhenReady = true
+        p.prepare()
+        PlaybackHub.setPodcast(session)
+        PlaybackService.start(context)
+        startTicker()
+    }
+
+    /** Si está descargado, suena el archivo del móvil (sin conexión ni gasto de datos); si no, desde su servidor. */
+    private fun mediaItem(podcast: Podcast, episode: PodcastEpisode, useLocal: Boolean): MediaItem {
+        val local = if (useLocal) downloads.localFile(episode.audioUrl) else null
+        return MediaItem.Builder()
             .setMediaId(episode.audioUrl)
-            .setUri(Uri.parse(PodcastUrls.secure(episode.audioUrl)))
+            .setUri(local?.let(Uri::fromFile) ?: Uri.parse(PodcastUrls.secure(episode.audioUrl)))
             .setMediaMetadata(
                 MediaMetadata.Builder()
                     .setTitle(episode.title)
@@ -149,14 +164,23 @@ class PodcastPlayer @Inject constructor(
                     .build(),
             )
             .build()
-        val start = prefs.getLong(key(episode), 0L)
-        _state.value = PodcastState(podcast, episode, PodcastStatus.Loading, start, episode.durationSeconds?.times(1000L) ?: 0L)
-        p.setMediaItem(item, start)
-        p.playWhenReady = true
+    }
+
+    /**
+     * Se va a borrar la descarga de [audioUrl]: si es lo que suena, sigue por el mismo punto pero desde internet, para
+     * que el archivo se pueda borrar sin cortar el episodio.
+     */
+    fun releaseLocal(audioUrl: String) {
+        val s = _state.value
+        val p = player ?: return
+        val podcast = s.podcast ?: return
+        val episode = s.episode ?: return
+        if (episode.audioUrl != audioUrl || p.mediaItemCount == 0) return
+        val pos = p.currentPosition
+        val wasPlaying = p.playWhenReady
+        p.setMediaItem(mediaItem(podcast, episode, useLocal = false), pos)
+        p.playWhenReady = wasPlaying
         p.prepare()
-        PlaybackHub.setPodcast(session)
-        PlaybackService.start(context)
-        startTicker()
     }
 
     fun pause() {

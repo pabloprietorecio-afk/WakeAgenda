@@ -58,8 +58,14 @@ import androidx.lifecycle.viewModelScope
 import com.wakeagenda.app.i18n.LanguageManager
 import com.wakeagenda.app.i18n.appLocale
 import com.wakeagenda.app.i18n.tr
+import com.wakeagenda.app.podcast.DownloadStatus
+import com.wakeagenda.app.podcast.EpisodeDownload
 import com.wakeagenda.app.podcast.Podcast
+import com.wakeagenda.app.podcast.PodcastCountries
+import com.wakeagenda.app.podcast.PodcastDownloads
 import com.wakeagenda.app.podcast.PodcastEpisode
+import com.wakeagenda.app.podcast.PodcastFiles
+import com.wakeagenda.app.podcast.PodcastSettings
 import com.wakeagenda.app.podcast.PodcastFavorites
 import com.wakeagenda.app.podcast.PodcastLoad
 import com.wakeagenda.app.podcast.PodcastPlayer
@@ -82,18 +88,29 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 /** Morado de los pódcasts (el mismo tono en claro y oscuro, con texto blanco encima). */
-private val PodcastPurple = Color(0xFF8E5CF7)
-private val PodcastPurpleDeep = Color(0xFF6A3FD6)
+internal val PodcastPurple = Color(0xFF8E5CF7)
+internal val PodcastPurpleDeep = Color(0xFF6A3FD6)
 
 @HiltViewModel
 class PodcastViewModel @Inject constructor(
     private val service: PodcastService,
     private val player: PodcastPlayer,
     private val favoritesStore: PodcastFavorites,
+    private val downloadsStore: PodcastDownloads,
+    private val settings: PodcastSettings,
     userPrefs: com.wakeagenda.app.data.prefs.UserPrefs,
 ) : ViewModel() {
-    /** Tienda de Apple Podcasts de los destacados (la del idioma de la app, o la de tu país si coincide). */
-    val storefront: String = PodcastService.storefront(LanguageManager.currentOrDefault(), userPrefs.homePlace.value?.countryCode)
+    /** País de la app: el del idioma, o el de tu casa si allí se habla ese idioma. Sale el primero en las banderas. */
+    val homeStorefront: String = PodcastService.storefront(LanguageManager.currentOrDefault(), userPrefs.homePlace.value?.countryCode)
+
+    /** País de los destacados y del buscador, elegido con las banderas (sea cual sea el idioma de la app). */
+    private val _country = MutableStateFlow(settings.country ?: homeStorefront)
+    val country: StateFlow<String> = _country
+    private val storefront: String get() = _country.value
+    private var featuredJob: Job? = null
+
+    val downloads: StateFlow<Map<String, EpisodeDownload>> = downloadsStore.items
+    val wifiOnly: StateFlow<Boolean> = settings.wifiOnly
 
     private val _featured = MutableStateFlow<PodcastLoad<List<Podcast>>>(PodcastLoad.Loading)
     val featured: StateFlow<PodcastLoad<List<Podcast>>> = _featured
@@ -119,11 +136,43 @@ class PodcastViewModel @Inject constructor(
     fun loadFeatured() {
         if (_featured.value is PodcastLoad.Ready) return
         _featured.value = PodcastLoad.Loading
-        viewModelScope.launch {
-            _featured.value = runCatching { service.featured(storefront) }
+        val code = storefront
+        featuredJob?.cancel()
+        featuredJob = viewModelScope.launch {
+            _featured.value = runCatching { service.featured(code) }
                 .fold({ PodcastLoad.Ready(it) }, { PodcastLoad.Failed(networkError()) })
         }
     }
+
+    /** Cambia el país de los destacados (y del buscador); se recuerda para la próxima vez. */
+    fun setCountry(code: String) {
+        val c = code.lowercase()
+        if (c == _country.value) return
+        _country.value = c
+        settings.country = c
+        _featured.value = PodcastLoad.Failed("")
+        loadFeatured()
+        if (_query.value.isNotBlank()) setQuery(_query.value, immediate = true)
+    }
+
+    fun download(episode: PodcastEpisode) {
+        val podcast = _selected.value ?: player.state.value.podcast ?: return
+        downloadsStore.download(podcast, episode)
+    }
+
+    fun download(podcast: Podcast, episode: PodcastEpisode) = downloadsStore.download(podcast, episode)
+
+    /** Cancela o borra la descarga; si es lo que suena, sigue sonando desde internet. */
+    fun deleteDownload(audioUrl: String) {
+        player.releaseLocal(audioUrl)
+        downloadsStore.delete(audioUrl)
+    }
+
+    fun setWifiOnly(value: Boolean) = downloadsStore.setWifiOnly(value)
+    fun downloadsBytes(): Long = downloadsStore.totalBytes()
+
+    /** Pone un episodio descargado desde la lista de descargas (con su pódcast, aunque no esté abierto). */
+    fun playDownloaded(item: EpisodeDownload) = player.play(item.podcast, item.episode)
 
     fun retryFeatured() {
         _featured.value = PodcastLoad.Failed("")
@@ -215,6 +264,41 @@ fun PodcastContent(
     val episodes by viewModel.episodes.collectAsStateWithLifecycle()
     val playing by viewModel.playing.collectAsStateWithLifecycle()
     val favorites by viewModel.favorites.collectAsStateWithLifecycle()
+    val country by viewModel.country.collectAsStateWithLifecycle()
+    val downloads by viewModel.downloads.collectAsStateWithLifecycle()
+    val wifiOnly by viewModel.wifiOnly.collectAsStateWithLifecycle()
+    var showCountries by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf<EpisodeDownload?>(null) }
+    if (showCountries) {
+        CountryPickerDialog(
+            selected = country,
+            onPick = {
+                viewModel.setCountry(it)
+                showCountries = false
+            },
+            onDismiss = { showCountries = false },
+        )
+    }
+    confirmDelete?.let { item ->
+        DeleteDownloadDialog(
+            item = item,
+            onConfirm = {
+                viewModel.deleteDownload(item.episode.audioUrl)
+                confirmDelete = null
+            },
+            onDismiss = { confirmDelete = null },
+        )
+    }
+    /** Toque en el botón de descarga de un episodio: descargar, cancelar, reintentar o (si ya está) preguntar si se borra. */
+    val onDownloadTap: (Podcast?, PodcastEpisode) -> Unit = { pod, ep ->
+        val d = downloads[ep.audioUrl]
+        when {
+            d == null -> if (pod != null) viewModel.download(pod, ep) else viewModel.download(ep)
+            d.status == DownloadStatus.Done -> confirmDelete = d
+            d.status == DownloadStatus.Failed -> viewModel.download(d.podcast, d.episode)
+            else -> viewModel.deleteDownload(ep.audioUrl)
+        }
+    }
     LaunchedEffect(initialQuery) {
         if (!initialQuery.isNullOrBlank()) {
             viewModel.close()
@@ -243,6 +327,8 @@ fun PodcastContent(
                 isFavorite = favorites.any { it.feedUrl == podcast.feedUrl },
                 onToggleFavorite = { viewModel.toggleFavorite(podcast) },
                 savedPosition = viewModel::savedPositionMs,
+                downloads = downloads,
+                onDownload = { onDownloadTap(podcast, it) },
                 onPlay = viewModel::play,
                 onBack = viewModel::close,
                 onRetry = { viewModel.open(podcast) },
@@ -252,6 +338,12 @@ fun PodcastContent(
                 value = query,
                 onValueChange = { viewModel.setQuery(it) },
                 placeholder = tr("Buscar pódcasts…", "Search podcasts…", "Rechercher des podcasts…", "Podcasts suchen …", "Cerca podcast…", "ポッドキャストを検索…"),
+            )
+            CountryRow(
+                home = viewModel.homeStorefront,
+                selected = country,
+                onPick = viewModel::setCountry,
+                onMore = { showCountries = true },
             )
             val listState = rememberLazyListState()
             LazyColumn(
@@ -283,13 +375,34 @@ fun PodcastContent(
                         }
                     }
                 } else {
+                    if (downloads.isNotEmpty()) {
+                        item(key = "dl-head") {
+                            DownloadsHeader(
+                                count = downloads.values.count { it.status == DownloadStatus.Done },
+                                bytes = remember(downloads) { viewModel.downloadsBytes() },
+                                wifiOnly = wifiOnly,
+                                onWifiOnly = viewModel::setWifiOnly,
+                            )
+                        }
+                        items(downloads.values.toList(), key = { "dl" + it.episode.audioUrl }) { d ->
+                            DownloadRow(
+                                item = d,
+                                playingNow = playing.episode?.audioUrl == d.episode.audioUrl && (playing.status == PodcastStatus.Playing || playing.status == PodcastStatus.Loading),
+                                startedMs = viewModel.savedPositionMs(d.episode),
+                                onPlay = {
+                                    if (playing.episode?.audioUrl == d.episode.audioUrl) viewModel.togglePlay() else viewModel.playDownloaded(d)
+                                },
+                                onAction = { onDownloadTap(d.podcast, d.episode) },
+                            )
+                        }
+                    }
                     if (favorites.isNotEmpty()) {
                         item { SectionLabel(tr("Mis pódcasts", "My podcasts", "Mes podcasts", "Meine Podcasts", "I miei podcast", "マイポッドキャスト")) }
                         items(favorites, key = { "f" + it.feedUrl }) { p ->
                             PodcastRow(p, true, { viewModel.open(p) }, { viewModel.toggleFavorite(p) })
                         }
                     }
-                    item { SectionLabel(featuredTitle(viewModel.storefront)) }
+                    item { SectionLabel(featuredTitle(country)) }
                     when (val f = featured) {
                         PodcastLoad.Loading -> item { Loading() }
                         is PodcastLoad.Failed -> item { Failed(f.message, viewModel::retryFeatured) }
@@ -320,7 +433,7 @@ fun PodcastContent(
 
 /** «Lo más escuchado en España» (o el país de la tienda elegida). */
 private fun featuredTitle(storefront: String): String {
-    val country = java.util.Locale("", storefront.uppercase()).getDisplayCountry(appLocale()).ifBlank { storefront.uppercase() }
+    val country = PodcastCountries.flag(storefront) + " " + PodcastCountries.name(storefront, appLocale())
     return tr(
         "Lo más escuchado en $country",
         "Top podcasts in $country",
@@ -412,6 +525,8 @@ private fun androidx.compose.foundation.layout.ColumnScope.EpisodesView(
     isFavorite: Boolean,
     onToggleFavorite: () -> Unit,
     savedPosition: (PodcastEpisode) -> Long,
+    downloads: Map<String, EpisodeDownload>,
+    onDownload: (PodcastEpisode) -> Unit,
     onPlay: (PodcastEpisode) -> Unit,
     onBack: () -> Unit,
     onRetry: () -> Unit,
@@ -461,6 +576,8 @@ private fun androidx.compose.foundation.layout.ColumnScope.EpisodesView(
                         current = playing.episode?.audioUrl == ep.audioUrl,
                         playingNow = playing.episode?.audioUrl == ep.audioUrl && (playing.status == PodcastStatus.Playing || playing.status == PodcastStatus.Loading),
                         startedMs = savedPosition(ep),
+                        download = downloads[ep.audioUrl],
+                        onDownload = { onDownload(ep) },
                         onPlay = { onPlay(ep) },
                     )
                 }
@@ -470,7 +587,15 @@ private fun androidx.compose.foundation.layout.ColumnScope.EpisodesView(
 }
 
 @Composable
-private fun EpisodeRow(episode: PodcastEpisode, current: Boolean, playingNow: Boolean, startedMs: Long, onPlay: () -> Unit) {
+private fun EpisodeRow(
+    episode: PodcastEpisode,
+    current: Boolean,
+    playingNow: Boolean,
+    startedMs: Long,
+    download: EpisodeDownload?,
+    onDownload: () -> Unit,
+    onPlay: () -> Unit,
+) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -498,6 +623,14 @@ private fun EpisodeRow(episode: PodcastEpisode, current: Boolean, playingNow: Bo
             if (meta.isNotBlank()) {
                 Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
+            if (download != null) {
+                Text(
+                    downloadStatusText(download),
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = if (download.status == DownloadStatus.Failed) MaterialTheme.colorScheme.error else PodcastPurple,
+                    maxLines = 1,
+                )
+            }
             if (episode.description.isNotBlank()) {
                 Text(
                     episode.description,
@@ -508,6 +641,8 @@ private fun EpisodeRow(episode: PodcastEpisode, current: Boolean, playingNow: Bo
                 )
             }
         }
+        DownloadButton(download, onDownload)
+        Spacer(Modifier.width(6.dp))
         Box(
             Modifier
                 .size(46.dp)
@@ -617,7 +752,7 @@ private fun NowPlaying(
 }
 
 /** «1 h 05 min», «12:34» para posiciones. */
-private fun durationText(ms: Long): String {
+internal fun durationText(ms: Long): String {
     val total = ms / 1000
     val h = total / 3600
     val m = (total % 3600) / 60
