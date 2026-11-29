@@ -1,0 +1,45 @@
+name: Subir el último AAB a Google Play
+
+# Sube a Google Play el AAB ya compilado de la release «aab-latest» (sin recompilar), con las notas de play/whatsnew.
+# Usa la cuenta de servicio play-publisher sin claves (federación de identidades), como build-aab.yml.
+on:
+  workflow_dispatch:
+    inputs:
+      pista:
+        description: 'Pista de Google Play'
+        type: choice
+        options: [production, internal, comprobar]
+        default: production
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar el AAB de aab-latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dl
+          gh release download aab-latest --dir dl --pattern '*.aab' --pattern '*-mapping.txt'
+          ls -la dl
+          echo "AAB=$(ls dl/*.aab | head -n 1)" >> "$GITHUB_ENV"
+          MAP=$(ls dl/*-mapping.txt 2>/dev/null | head -n 1 || true)
+          echo "MAPPING=$MAP" >> "$GITHUB_ENV"
+      - id: gauth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/276738559281/locations/global/workloadIdentityPools/github/providers/wakeagenda
+          service_account: play-publisher@wakeagenda-play-publisher.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          access_token_lifetime: 3600s
+      - name: Subir a Google Play
+        env:
+          PLAY_TOKEN: ${{ steps.gauth.outputs.access_token }}
+          PLAY_TRACK: ${{ inputs.pista }}
+          NOTES_DIR: play/whatsnew
+        run: python3 .github/scripts/play_upload.py

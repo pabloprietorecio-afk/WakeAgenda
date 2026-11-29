@@ -1,3 +1,4 @@
-• Download podcast episodes to your phone and listen offline (Wi-Fi only by default).
-• New: top podcasts by country (Spain, Italy, Germany, France… and 70+ countries), whatever the language.
+• Share events via WhatsApp or email: one tap adds them to the recipient's agenda, and if you change them you can send the update.
+• Download podcast episodes and listen offline (Wi-Fi only by default).
+• Top podcasts by country (Spain, Italy, Germany… 70+ countries).
 • Improvements and fixes.

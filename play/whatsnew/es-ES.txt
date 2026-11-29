@@ -1,3 +1,4 @@
-• Descarga episodios de pódcasts en el móvil y escúchalos sin conexión (por defecto, solo con Wi-Fi).
-• Nuevo: pódcasts más escuchados por país (España, Italia, Alemania, Francia… y más de 70 países), sea cual sea el idioma.
+• Comparte eventos por WhatsApp o correo: con un toque se añaden a la agenda de quien los recibe, y si los cambias, puedes reenviar la actualización.
+• Descarga episodios de pódcasts y escúchalos sin conexión (por defecto, solo con Wi-Fi).
+• Pódcasts más escuchados por país (España, Italia, Alemania… más de 70 países).
 • Mejoras y correcciones.
