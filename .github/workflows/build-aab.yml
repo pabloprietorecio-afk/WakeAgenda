@@ -9,6 +9,11 @@ on:
         description: 'Prueba sin firmar (solo valida que compila con R8; no sirve para Google Play)'
         type: boolean
         default: false
+      subir_a:
+        description: 'Subir a Google Play: no / comprobar (solo verifica el acceso) / internal (prueba interna) / production (y enviar a revisión)'
+        type: choice
+        options: [no, comprobar, internal, production]
+        default: 'no'
   push:
     tags:
       - 'v*'
@@ -18,6 +23,11 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write   # para identificarse ante Google Cloud sin claves (federación de identidades)
+    env:
+      # No son secretos: solo dicen qué cuenta de servicio de Google puede usar este repo (y solo este repo puede).
+      PLAY_WIF_PROVIDER: __PROVEEDOR__
+      PLAY_SERVICE_ACCOUNT: __CUENTA__
 
     steps:
       - name: Checkout
@@ -173,3 +183,27 @@ jobs:
             if [ $keep = 0 ]; then gh release delete-asset aab-latest "$old" --yes; fi
           done
           exit 0
+
+      # Subida a Google Play con la API oficial, sin claves: GitHub se identifica con su token OIDC y Google le deja
+      # actuar como la cuenta de servicio play-publisher (que tiene permiso en Play Console para publicar WakeAgenda).
+      - name: Identificarse ante Google Play
+        id: gauth
+        if: ${{ success() && !inputs.sin_firma && inputs.subir_a != '' && inputs.subir_a != 'no' }}
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.PLAY_WIF_PROVIDER }}
+          service_account: ${{ env.PLAY_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          access_token_lifetime: 3600s
+
+      - name: Subir a Google Play
+        if: ${{ success() && !inputs.sin_firma && inputs.subir_a != '' && inputs.subir_a != 'no' }}
+        env:
+          PLAY_TOKEN: ${{ steps.gauth.outputs.access_token }}
+          PLAY_TRACK: ${{ inputs.subir_a }}
+          NOTES_DIR: play/whatsnew
+        run: |
+          export AAB="$(ls app/build/outputs/bundle/release/*.aab | head -n 1)"
+          export MAPPING=app/build/outputs/mapping/release/mapping.txt
+          python3 .github/scripts/play_upload.py
