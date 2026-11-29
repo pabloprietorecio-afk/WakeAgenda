@@ -92,7 +92,53 @@ class ExternalEventActivity : ComponentActivity() {
         val current = intent
         val ready = runCatching { current.extras }.getOrNull()?.takeIf { ExternalEventArgs.isArgs(it) }
         if (ready != null) {
-            show(ready, ExternalEventArgs.read(ready), editing = ready.getLong("id", -1L) > 0, source = source)
+            val shared = ready.getBoolean(SHARED_FLAG, false)
+            show(ready, ExternalEventArgs.read(ready), editing = ready.getLong("id", -1L) > 0, source = source, shared = shared)
+            return
+        }
+
+        // Enlace de un evento compartido por otra persona (https://pabloprietorecio-afk.github.io/e/#…).
+        if (current.action == Intent.ACTION_VIEW) {
+            val uri = current.data
+            val payload = EventShareLink.payloadOf(
+                uri?.scheme,
+                uri?.host,
+                uri?.path,
+                uri?.encodedFragment,
+                runCatching { uri?.getQueryParameter(EventShareLink.QUERY) }.getOrNull(),
+            )
+            val shared = EventShareLink.decode(payload)
+            if (shared == null) {
+                Toast.makeText(
+                    this,
+                    tr(
+                        "Este enlace de evento no es válido o está incompleto.",
+                        "This event link isn’t valid or is incomplete.",
+                        "Ce lien d’événement n’est pas valide ou est incomplet.",
+                        "Dieser Terminlink ist ungültig oder unvollständig.",
+                        "Questo link all’evento non è valido o è incompleto.",
+                        "この予定のリンクは無効か、不完全です。",
+                    ),
+                    Toast.LENGTH_LONG,
+                ).show()
+                finish()
+                return
+            }
+            val sharedDraft = ExternalEventRequest.draft(
+                title = shared.title,
+                description = shared.description,
+                location = shared.location,
+                beginMillis = shared.startMillis,
+                endMillis = shared.endMillis,
+                allDay = shared.allDay,
+                rrule = shared.rrule,
+                attendees = emptyList(),
+                zone = zone,
+                today = LocalDate.now(zone),
+            ).copy(category = shared.category)
+            val args = ExternalEventArgs.bundle(eventId = -1L, occurrenceEpochDay = -1L, draft = sharedDraft)
+                .apply { putBoolean(SHARED_FLAG, true) }
+            show(args, sharedDraft, editing = false, source = null, shared = true)
             return
         }
 
@@ -140,7 +186,7 @@ class ExternalEventActivity : ComponentActivity() {
         }
     }
 
-    private fun show(args: Bundle, draft: ExternalEventDraft?, editing: Boolean, source: SourceApp?) {
+    private fun show(args: Bundle, draft: ExternalEventDraft?, editing: Boolean, source: SourceApp?, shared: Boolean = false) {
         // El formulario solo recibe los datos ya revisados, nunca los extras tal cual los manda la otra app
         // (así no puede colarle, por ejemplo, el «id» de otro evento).
         setIntent(Intent(intent).replaceExtras(args))
@@ -173,7 +219,7 @@ class ExternalEventActivity : ComponentActivity() {
                                 finish()
                             },
                             showAdOnSave = false,
-                            header = { ExternalSourceCard(source, draft, editing) },
+                            header = { ExternalSourceCard(source, draft, editing, shared) },
                         )
                     }
                 }
@@ -213,6 +259,9 @@ class ExternalEventActivity : ComponentActivity() {
         return event.id to occurrence
     }
 }
+
+/** Marca en los argumentos del formulario: viene de un enlace de evento compartido. */
+private const val SHARED_FLAG = "ext_shared_link"
 
 /** App de origen; [label] e [icon] son null cuando Android no deja verla (la mayoría de las veces). */
 internal data class SourceApp(val label: String?, val icon: ImageBitmap?)
@@ -257,7 +306,7 @@ private fun Intent.textListExtra(key: String): List<String> = when (val v = rawE
 
 /** Tarjeta grande bajo «Crear evento»: de dónde viene, qué hacer y, si hace falta, qué se ha tenido que adaptar. */
 @Composable
-private fun ExternalSourceCard(source: SourceApp?, draft: ExternalEventDraft?, editing: Boolean) {
+private fun ExternalSourceCard(source: SourceApp?, draft: ExternalEventDraft?, editing: Boolean, shared: Boolean = false) {
     val label = source?.label
     SoftCard(borderColor = Blue.copy(alpha = 0.35f)) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -274,14 +323,22 @@ private fun ExternalSourceCard(source: SourceApp?, draft: ExternalEventDraft?, e
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        if (label != null) tr("Desde $label", "From $label", "Depuis $label", "Von $label", "Da $label", "${label} から")
+                        if (shared) tr("Te han compartido un evento", "Someone shared an event with you", "On t’a partagé un événement", "Jemand hat einen Termin mit dir geteilt", "Ti hanno condiviso un evento", "予定が共有されました")
+                        else if (label != null) tr("Desde $label", "From $label", "Depuis $label", "Von $label", "Da $label", "${label} から")
                         else tr("Desde otra app", "From another app", "Depuis une autre app", "Von einer anderen App", "Da un’altra app", "別のアプリから"),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        if (editing) tr(
+                        if (shared) tr(
+                            "Revisa los datos y pulsa «Guardar evento» para añadirlo a tu agenda. Es una copia: si quien te lo envió lo cambia, no se actualizará.",
+                            "Check the details and tap “Save event” to add it to your agenda. It’s a copy: if the sender changes it, it won’t update.",
+                            "Vérifie les informations et appuie sur « Enregistrer l’événement » pour l’ajouter à ton agenda. C’est une copie : si l’expéditeur le modifie, il ne sera pas mis à jour.",
+                            "Prüfe die Angaben und tippe auf „Termin speichern“, um ihn in deine Agenda zu übernehmen. Es ist eine Kopie: Ändert der Absender ihn, wird er nicht aktualisiert.",
+                            "Controlla i dati e tocca «Salva evento» per aggiungerlo alla tua agenda. È una copia: se chi te l’ha inviato lo modifica, non si aggiornerà.",
+                            "内容を確認し「予定を保存」をタップしてアジェンダに追加してください。これはコピーなので、送信者が変更しても更新されません。",
+                        ) else if (editing) tr(
                             "Este evento ya está en tu agenda: revisa los cambios y pulsa «Guardar evento».",
                             "This event is already in your agenda: check the changes and tap “Save event”.",
                             "Cet événement est déjà dans ton agenda : vérifie les modifications et appuie sur « Enregistrer l’événement ».",

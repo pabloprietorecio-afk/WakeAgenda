@@ -167,6 +167,17 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="vnd.android.cursor.item/event" />
             </intent-filter>
+            <!-- Eventos compartidos por enlace (https://pabloprietorecio-afk.github.io/e/#…): con la app instalada se
+                 abren aquí, en «Añadir a mi agenda». La verificación usa .well-known/assetlinks.json de esa web. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="pabloprietorecio-afk.github.io"
+                    android:pathPrefix="/e" />
+            </intent-filter>
         </activity>
 
         <service

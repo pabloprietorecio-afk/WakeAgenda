@@ -41,6 +41,7 @@ import androidx.compose.material.icons.rounded.Snooze
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.AccessTime
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.Public
@@ -172,6 +173,7 @@ fun DayEventsDialog(
                                     EventDetailBody(event)
                                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                                         EditIconButton(onClick = { onEdit(event) })
+                                        ShareIconButton(event)
                                         DeleteIconButton(onClick = { pendingDelete = event })
                                     }
                                 }
@@ -315,6 +317,7 @@ fun EventDetailDialog(event: Event, onEdit: () -> Unit, onDismiss: () -> Unit, o
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     EditIconButton(onClick = onEdit)
+                    ShareIconButton(event)
                     if (onDelete != null) DeleteIconButton(onClick = onDelete)
                     BigButton(tr(
                         "Cerrar",
@@ -339,6 +342,52 @@ private fun EditIconButton(onClick: () -> Unit) {
         onClick = onClick,
         style = ButtonStyle.Blue,
     )
+}
+
+/**
+ * Compartir el evento con cualquiera (WhatsApp, correo…): un texto con el título, la fecha y el lugar, y el enlace que
+ * lo añade a su agenda (con WakeAgenda) o lo muestra en la web con opción de añadirlo a otro calendario.
+ */
+@Composable
+private fun ShareIconButton(event: Event) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val label = tr("Compartir evento", "Share event", "Partager l’événement", "Termin teilen", "Condividi evento", "予定を共有")
+    IconActionButton(
+        icon = Icons.Rounded.Share,
+        contentDescription = label,
+        onClick = {
+            val text = shareText(event)
+            val send = android.content.Intent(android.content.Intent.ACTION_SEND)
+                .setType("text/plain")
+                .putExtra(android.content.Intent.EXTRA_SUBJECT, event.title)
+                .putExtra(android.content.Intent.EXTRA_TEXT, text)
+            runCatching { context.startActivity(android.content.Intent.createChooser(send, label)) }
+        },
+        style = ButtonStyle.Green,
+    )
+}
+
+/** «📅 Cena con Ana · Viernes, 16 de mayo · 21:00 – 22:00 · 📍 Casa Lucio» + el enlace para añadirlo. */
+private fun shareText(event: Event): String {
+    val shared = com.wakeagenda.app.agenda.EventShareLink.fromEvent(event)
+    val zone = com.wakeagenda.app.domain.model.EventTime.displayZone(event)
+    val day = Instant.ofEpochMilli(event.startMillis).atZone(zone).toLocalDate()
+    val lines = buildList {
+        add("📅 " + event.title)
+        add(day.longLabel() + " · " + event.timeRange())
+        if (event.location.isNotBlank()) add("📍 " + event.location.trim())
+        add("")
+        add(tr(
+            "Añádelo a tu agenda:",
+            "Add it to your agenda:",
+            "Ajoute-le à ton agenda :",
+            "Füge ihn deiner Agenda hinzu:",
+            "Aggiungilo alla tua agenda:",
+            "アジェンダに追加：",
+        ))
+        add(com.wakeagenda.app.agenda.EventShareLink.url(shared))
+    }
+    return lines.joinToString("\n")
 }
 
 /** Papelera roja, solo icono, para borrar un evento sin entrar en su edición. */
