@@ -12,7 +12,7 @@ on:
       subir_a:
         description: 'Subir a Google Play: no / comprobar (solo verifica el acceso) / internal (prueba interna) / production (y enviar a revisión)'
         type: choice
-        options: [no, comprobar, internal, production]
+        options: ['no', comprobar, internal, production]
         default: 'no'
   push:
     tags:
