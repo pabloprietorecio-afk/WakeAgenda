@@ -5,6 +5,7 @@ Sube el AAB a Google Play con la API oficial (Google Play Android Developer API 
 Variables de entorno:
   PLAY_TOKEN   token de acceso OAuth (lo da google-github-actions/auth con la federación de identidades)
   PLAY_TRACK   comprobar | internal | production
+  VERSION_CODE (opcional) versionCode de un AAB que ya está en Google Play: se asigna a la pista sin subirlo otra vez
   AAB          ruta del .aab
   MAPPING      ruta del mapping.txt de R8 (opcional)
   NOTES_DIR    carpeta con las notas de la versión, un archivo por idioma (es-ES.txt, en-GB.txt…)
@@ -57,16 +58,22 @@ def main():
         print("OK: la cuenta de servicio tiene acceso a WakeAgenda en Play Console.")
         return
 
-    aab = os.environ["AAB"]
-    print(f"Subiendo {aab} ({os.path.getsize(aab) // 1048576} MB)…")
-    with open(aab, "rb") as f:
-        bundle = call("POST", f"{UPLOAD}/edits/{edit}/bundles?uploadType=media", data=f.read(),
-                      ctype="application/octet-stream", timeout=900)
-    vc = bundle["versionCode"]
-    print(f"App bundle subido: versionCode {vc}")
+    existing = os.environ.get("VERSION_CODE", "").strip()
+    if existing:
+        # El AAB ya está en Google Play (subido a otra pista): solo se asigna a esta, sin volver a subirlo.
+        vc = int(existing)
+        print(f"Usando el app bundle ya subido: versionCode {vc}")
+    else:
+        aab = os.environ["AAB"]
+        print(f"Subiendo {aab} ({os.path.getsize(aab) // 1048576} MB)…")
+        with open(aab, "rb") as f:
+            bundle = call("POST", f"{UPLOAD}/edits/{edit}/bundles?uploadType=media", data=f.read(),
+                          ctype="application/octet-stream", timeout=900)
+        vc = bundle["versionCode"]
+        print(f"App bundle subido: versionCode {vc}")
 
     mapping = os.environ.get("MAPPING")
-    if mapping and os.path.isfile(mapping):
+    if not existing and mapping and os.path.isfile(mapping):
         try:
             with open(mapping, "rb") as f:
                 call("POST", f"{UPLOAD}/edits/{edit}/apks/{vc}/deobfuscationFiles/proguard?uploadType=media",

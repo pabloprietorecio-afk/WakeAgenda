@@ -10,6 +10,10 @@ on:
         type: choice
         options: [production, internal, comprobar]
         default: production
+      version_code:
+        description: 'Opcional: versionCode de un AAB que ya está en Google Play (se asigna a la pista sin subirlo de nuevo)'
+        type: string
+        default: ''
 
 jobs:
   upload:
@@ -20,6 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Descargar el AAB de aab-latest
+        if: ${{ inputs.version_code == '' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -41,5 +46,6 @@ jobs:
         env:
           PLAY_TOKEN: ${{ steps.gauth.outputs.access_token }}
           PLAY_TRACK: ${{ inputs.pista }}
+          VERSION_CODE: ${{ inputs.version_code }}
           NOTES_DIR: play/whatsnew
         run: python3 .github/scripts/play_upload.py
