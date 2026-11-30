@@ -269,6 +269,17 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+        <!-- Texto completo de un aviso del asistente o del tiempo en una ventana emergente, sin abrir la app
+             (tarea propia: debajo se ve lo que hubiera, no WakeAgenda). -->
+        <activity
+            android:name=".assistant.AiNoticeActivity"
+            android:screenOrientation="portrait"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:theme="@style/Theme.WakeAgenda.Popup" />
         <!-- Asistente IA: comprobaciones de los avisos inteligentes y cosas que se abren a una hora. -->
         <receiver android:name=".assistant.SmartAlertReceiver" android:exported="false" />
         <receiver android:name=".assistant.ScheduledOpenReceiver" android:exported="false" />

@@ -12,7 +12,6 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.wakeagenda.app.R
-import com.wakeagenda.app.agenda.openEventIntent
 import com.wakeagenda.app.alarm.AlarmConstants
 import com.wakeagenda.app.data.prefs.UserPrefs
 import com.wakeagenda.app.domain.model.Event
@@ -242,10 +241,11 @@ class WeatherWarningWorker(context: Context, params: WorkerParameters) : Corouti
         val manager = NotificationManagerCompat.from(applicationContext)
         if (!manager.areNotificationsEnabled()) return false
         val text = WeatherWarnings.areaText(alert.severe, alert.atHome, place, alert.time) + "\n" + WeatherWarnings.message(alert.severe)
-        val launch = applicationContext.packageManager.getLaunchIntentForPackage(applicationContext.packageName)
-        val open = launch?.let {
-            PendingIntent.getActivity(applicationContext, REQUEST_AREA, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        }
+        val open = PendingIntent.getActivity(
+            applicationContext, REQUEST_AREA,
+            com.wakeagenda.app.assistant.AiNoticeActivity.intent(applicationContext, WeatherWarnings.areaTitle(alert.atHome), text, NOTIFICATION_AREA, weather = true),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
         val notification = NotificationCompat.Builder(applicationContext, AlarmConstants.CHANNEL_EVENTS)
             .setSmallIcon(R.drawable.ic_stat_wakeagenda)
             .setContentTitle(WeatherWarnings.areaTitle(alert.atHome))
@@ -286,7 +286,8 @@ class WeatherWarningWorker(context: Context, params: WorkerParameters) : Corouti
         val text = tr("A las $time", "At $time", "À $time", "Um $time", "Alle $time", "${time} に") +
             " · ${event.location}\n${WeatherWarnings.message(severe)}"
         val open = PendingIntent.getActivity(
-            applicationContext, REQUEST_BASE + event.id.toInt(), openEventIntent(applicationContext, event.id, event.startMillis),
+            applicationContext, REQUEST_BASE + event.id.toInt(),
+            com.wakeagenda.app.assistant.AiNoticeActivity.intent(applicationContext, title, text, NOTIFICATION_BASE + event.id.toInt(), eventId = event.id, weather = true),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val notification = NotificationCompat.Builder(applicationContext, AlarmConstants.CHANNEL_EVENTS)

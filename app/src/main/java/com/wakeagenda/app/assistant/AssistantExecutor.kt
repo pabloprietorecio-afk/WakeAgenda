@@ -5,9 +5,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import com.wakeagenda.app.MainActivity
 import com.wakeagenda.app.R
-import com.wakeagenda.app.agenda.EXTRA_EVENT_ID
 import com.wakeagenda.app.alarm.AlarmConstants
 import com.wakeagenda.app.alarm.TimerManager
 import com.wakeagenda.app.calendar.DeviceCalendarSource
@@ -158,44 +156,41 @@ class AssistantExecutor @Inject constructor(
             }
         }.trim()
         val n = SMART_NOTIFICATION_BASE + (alert.id % 100_000L).toInt()
-        val openIntent = if (eventId != null) {
-            Intent(context, MainActivity::class.java).putExtra(EXTRA_EVENT_ID, eventId)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        } else {
-            AssistantActivity.intent(context)
+        val full = body.ifBlank { alert.topic }
+        val share = met && (alert.shareWith.isNotBlank() || event != null)
+        val shareText = if (!share) null else buildString {
+            append(alert.message)
+            if (event != null) append("\n").append(AssistantText.describe(event).let { "${it.title} · ${it.subtitle.substringBefore(" · " + tr("Aviso", "Reminder", "Rappel", "Erinnerung", "Promemoria", "通知"))}" })
+            if (summary.isNotBlank()) append("\n").append(summary)
         }
+        val shareLabel = if (alert.shareWith.isNotBlank()) {
+            tr("Compartir con ", "Share with ", "Partager avec ", "Teilen mit ", "Condividi con ", "共有：") + alert.shareWith.take(30)
+        } else {
+            tr("Compartir", "Share", "Partager", "Teilen", "Condividi", "共有")
+        }
+        // Al tocar el aviso: ventana emergente con el texto completo, sin abrir la app.
+        val openIntent = AiNoticeActivity.intent(context, title, full, n, shareText, shareLabel, eventId)
         val builder = NotificationCompat.Builder(context, AlarmConstants.CHANNEL_EVENTS)
             .setSmallIcon(R.drawable.ic_stat_wakeagenda)
             .setContentTitle(title)
-            .setContentText(body.ifBlank { alert.topic })
+            .setContentText(AssistantText.firstSentence(full))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setContentIntent(PendingIntent.getActivity(context, n, openIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             .setAutoCancel(true)
-        if (met && (alert.shareWith.isNotBlank() || event != null)) {
-            val shareText = buildString {
-                append(alert.message)
-                if (event != null) append("\n").append(AssistantText.describe(event).let { "${it.title} · ${it.subtitle.substringBefore(" · " + tr("Aviso", "Reminder", "Rappel", "Erinnerung", "Promemoria", "通知"))}" })
-                if (summary.isNotBlank()) append("\n").append(summary)
-            }
+        if (shareText != null) {
             val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, shareText)
             val chooser = Intent.createChooser(send, alert.shareWith.ifBlank { null }).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            val label = if (alert.shareWith.isNotBlank()) {
-                tr("Compartir con ", "Share with ", "Partager avec ", "Teilen mit ", "Condividi con ", "共有：") + alert.shareWith.take(30)
-            } else {
-                tr("Compartir", "Share", "Partager", "Teilen", "Condividi", "共有")
-            }
             builder.addAction(
-                0, label,
+                0, shareLabel,
                 PendingIntent.getActivity(context, n + 1, chooser, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT),
             )
         }
-        val full = body.ifBlank { alert.topic }
         com.wakeagenda.app.alarm.CustomNotificationViews.apply(
             builder, context, com.wakeagenda.app.alarm.CustomNotificationViews.Look.AI,
             title = title,
             text = AssistantText.firstSentence(full),
-            pill = tr("Ver", "View", "Voir", "Ansehen", "Vedi", "表示"),
-            detail = full,
+            pill = tr("Leer", "Read", "Lire", "Lesen", "Leggi", "読む"),
+            detail = AssistantText.cutAtSentence(full, 360),
         )
         try {
             manager.notify(n, builder.build())
@@ -363,15 +358,6 @@ class AssistantExecutor @Inject constructor(
     private fun notifyFound(watch: Watch, date: LocalDate, eventId: Long) {
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return
-        val open = Intent(context, MainActivity::class.java)
-            .putExtra(EXTRA_EVENT_ID, eventId)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        val pending = PendingIntent.getActivity(
-            context,
-            (eventId % 100_000L).toInt(),
-            open,
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
         val title = tr("Ya hay fecha", "A date is set", "La date est connue", "Das Datum steht fest", "C’è la data", "日付が決まりました")
         val day = date.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.LONG).withLocale(com.wakeagenda.app.i18n.appLocale()))
         val text = "${watch.eventTitle.ifBlank { watch.topic }}: $day. " + tr(
@@ -386,9 +372,16 @@ class AssistantExecutor @Inject constructor(
             .setSmallIcon(R.drawable.ic_stat_wakeagenda)
             .setContentTitle(title)
             .setContentText(text)
-            .setContentIntent(pending)
+            .setContentIntent(
+                PendingIntent.getActivity(
+                    context,
+                    (eventId % 100_000L).toInt(),
+                    AiNoticeActivity.intent(context, title, text, NOTIFICATION_BASE + (eventId % 100_000L).toInt(), eventId = eventId),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                ),
+            )
             .setAutoCancel(true)
-            .let { com.wakeagenda.app.alarm.CustomNotificationViews.apply(it, context, com.wakeagenda.app.alarm.CustomNotificationViews.Look.AI, title = title, text = text, pill = tr("Ver", "View", "Voir", "Ansehen", "Vedi", "表示"), detail = text) }
+            .let { com.wakeagenda.app.alarm.CustomNotificationViews.apply(it, context, com.wakeagenda.app.alarm.CustomNotificationViews.Look.AI, title = title, text = text, pill = tr("Leer", "Read", "Lire", "Lesen", "Leggi", "読む"), detail = text) }
             .build()
         try {
             manager.notify(NOTIFICATION_BASE + (eventId % 100_000L).toInt(), notification)
