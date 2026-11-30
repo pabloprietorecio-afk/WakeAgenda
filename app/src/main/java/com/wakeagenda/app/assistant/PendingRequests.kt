@@ -25,6 +25,8 @@ data class PendingItem(
     val art: EventArt,
     /** Cuándo toca (para ordenar): la próxima comprobación o la hora programada. */
     val sortAt: Long,
+    /** Todo lo que hay que saber de la petición, para la ventana que se abre al tocar la tarjeta. */
+    val detail: String = subtitle,
 ) {
     enum class Kind { SMART, OPEN, WATCH }
 }
@@ -55,10 +57,16 @@ object PendingRequests {
                 PendingItem.Kind.SMART, a.id, a.message, "$what · $next",
                 if (a.check == SmartCheck.RAIN) EventArt.HOME else EventArtPicker.pick("${a.message} ${a.topic} ${a.event?.title.orEmpty()}", EventCategory.PERSONAL),
                 a.nextAt,
+                smartDetail(a, what, zone),
             )
         }
         val opens = ScheduledOpens.all(app).map { o ->
-            PendingItem(PendingItem.Kind.OPEN, o.id, AppOpener.label(o.target, o.value), whenText(o.atMillis, zone), artFor(o.target), o.atMillis)
+            val label = AppOpener.label(o.target, o.value)
+            PendingItem(
+                PendingItem.Kind.OPEN, o.id, label, whenText(o.atMillis, zone), artFor(o.target), o.atMillis,
+                tr("Abriré", "I’ll open", "J’ouvrirai", "Ich öffne", "Aprirò", "開くもの") + ": " + label + "\n\n" +
+                    tr("Cuándo", "When", "Quand", "Wann", "Quando", "日時") + ": " + whenText(o.atMillis, zone),
+            )
         }
         val watches = WatchStore(app).all().map { w ->
             PendingItem(
@@ -73,6 +81,7 @@ object PendingRequests {
                 ),
                 EventArtPicker.pick(w.eventTitle.ifBlank { w.topic }, EventCategory.PERSONAL),
                 Long.MAX_VALUE - w.createdAt,
+                watchDetail(w, zone),
             )
         }
         return (smart + opens).sortedBy { it.sortAt } + watches
@@ -95,6 +104,46 @@ object PendingRequests {
             }
         }
         touch()
+    }
+
+    private fun line(label: String, value: String) = "$label: $value"
+
+    /** El aviso inteligente completo: qué se comprueba, cuándo, cómo va y qué pasará si se cumple. */
+    private fun smartDetail(a: StoredSmartAlert, what: String, zone: ZoneId): String {
+        val parts = mutableListOf<String>()
+        if (a.check != SmartCheck.RAIN && a.topic.isNotBlank()) {
+            parts += line(tr("Qué compruebo", "What I check", "Ce que je vérifie", "Was ich prüfe", "Cosa controllo", "確認する内容"), a.topic)
+        }
+        parts += line(tr("Cuándo te aviso", "When I’ll tell you", "Quand je te préviens", "Wann ich dich informiere", "Quando ti avviso", "通知する条件"), what)
+        val window = if (a.untilMillis <= a.fromMillis) whenText(a.fromMillis, zone) else whenText(a.fromMillis, zone) + " → " + whenText(a.untilMillis, zone)
+        parts += line(tr("Periodo", "Period", "Période", "Zeitraum", "Periodo", "期間"), window)
+        parts += line(tr("Próxima comprobación", "Next check", "Prochaine vérification", "Nächste Prüfung", "Prossimo controllo", "次の確認"), whenText(a.nextAt, zone)) +
+            " (" + a.checks + "/" + SmartAlertLogic.MAX_CHECKS + ")"
+        if (a.lastSummary.isNotBlank()) {
+            parts += line(tr("Último resultado", "Latest result", "Dernier résultat", "Letztes Ergebnis", "Ultimo risultato", "最新の結果"), a.lastSummary)
+        }
+        a.event?.let { e ->
+            val at = e.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(appLocale())) + (e.time?.let { " $it" } ?: "")
+            val place = if (e.location.isNotBlank()) " · " + e.location else ""
+            parts += line(tr("Si se cumple, creo el evento", "If it happens, I’ll add", "Si c’est le cas, je crée", "Wenn ja, erstelle ich", "Se succede, creo", "条件を満たしたら作成"), "«${e.title}» $at$place")
+        }
+        if (a.shareWith.isNotBlank()) {
+            parts += line(tr("Para compartir con", "To share with", "À partager avec", "Zum Teilen mit", "Da condividere con", "共有先"), a.shareWith)
+        }
+        return parts.joinToString("\n\n")
+    }
+
+    private fun watchDetail(w: Watch, zone: ZoneId): String {
+        val parts = mutableListOf(line(tr("Qué vigilo", "What I’m watching", "Ce que je surveille", "Was ich beobachte", "Cosa seguo", "見守る内容"), w.topic))
+        if (w.eventTitle.isNotBlank()) parts += line(tr("Evento", "Event", "Événement", "Termin", "Evento", "予定"), w.eventTitle)
+        if (w.remindBeforeDays > 0) {
+            parts += line(tr("Aviso", "Reminder", "Rappel", "Erinnerung", "Promemoria", "通知"), "${w.remindBeforeDays} " + tr("días antes", "days before", "jours avant", "Tage vorher", "giorni prima", "日前"))
+        }
+        if (w.lastCheckedAt > 0) {
+            val note = if (w.lastNote.isNotBlank()) " · " + w.lastNote else ""
+            parts += line(tr("Última comprobación", "Last check", "Dernière vérification", "Letzte Prüfung", "Ultimo controllo", "前回の確認"), whenText(w.lastCheckedAt, zone) + note)
+        }
+        return parts.joinToString("\n\n")
     }
 
     private fun artFor(target: AppTarget): EventArt = when (target) {

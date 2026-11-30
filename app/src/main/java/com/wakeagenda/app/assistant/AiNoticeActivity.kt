@@ -92,7 +92,8 @@ class AiNoticeActivity : ComponentActivity() {
             eventId = i.getLongExtra(EXTRA_EVENT, -1L),
             weather = i.getBooleanExtra(EXTRA_WEATHER, false),
         )
-        getSystemService(NotificationManager::class.java)?.cancel(i.getIntExtra(EXTRA_NOTIFICATION, -1))
+        val notificationId = i.getIntExtra(EXTRA_NOTIFICATION, -1)
+        if (notificationId >= 0) getSystemService(NotificationManager::class.java)?.cancel(notificationId)
         setContent {
             val mode by userPrefs.themeMode.collectAsStateWithLifecycle()
             WakeAgendaTheme(darkTheme = mode.isDark(), themeMode = mode) {

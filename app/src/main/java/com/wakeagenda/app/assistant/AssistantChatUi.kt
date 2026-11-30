@@ -385,7 +385,15 @@ internal fun PendingScreen(onClose: () -> Unit) {
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 16.dp),
                 ) {
-                    items(items, key = { "${it.kind}-${it.id}" }) { item -> PendingCard(item, onCancel = { confirm = item }) }
+                    items(items, key = { "${it.kind}-${it.id}" }) { item -> PendingCard(
+                            item,
+                            onOpen = {
+                                runCatching {
+                                    context.startActivity(AiNoticeActivity.intent(context, item.title, item.detail, notificationId = -1))
+                                }
+                            },
+                            onCancel = { confirm = item },
+                        ) }
                 }
             }
         }
@@ -413,11 +421,11 @@ private val PendingInkSoft = Color(0xFF39445E)
 
 /** Tarjeta como las de la agenda: el dibujo del tema a la derecha, fundido con el color de fondo hacia el texto. */
 @Composable
-private fun PendingCard(item: PendingItem, onCancel: () -> Unit) {
+private fun PendingCard(item: PendingItem, onOpen: () -> Unit, onCancel: () -> Unit) {
     val art = item.art.style()
     val fill = art.background
     val shape = RoundedCornerShape(14.dp)
-    Box(Modifier.fillMaxWidth().clip(shape).background(fill)) {
+    Box(Modifier.fillMaxWidth().clip(shape).background(fill).clickable(onClick = onOpen)) {
         Box(Modifier.matchParentSize()) {
             Image(
                 painterResource(art.image),
