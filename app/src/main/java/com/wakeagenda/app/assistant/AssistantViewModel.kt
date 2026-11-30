@@ -39,6 +39,8 @@ data class AssistantUiState(
     val canPasteKey: Boolean = false,
     /** Preguntas que quedan hoy; null = sin límite. */
     val remaining: Int? = null,
+    /** El cupo es mensual (Premium IA), no diario. */
+    val monthly: Boolean = false,
 )
 
 @HiltViewModel
@@ -66,6 +68,7 @@ class AssistantViewModel @Inject constructor(
         available = config.isAvailable,
         canPasteKey = config.canPasteKey,
         remaining = config.remainingToday(),
+        monthly = config.quotaIsMonthly,
     )
 
     fun send(raw: String) {
@@ -182,8 +185,6 @@ class AssistantViewModel @Inject constructor(
         }
     }
 
-    private val quotaLimit: Int
-        get() = if (config.isPremium) AssistantConfig.PREMIUM_DAILY_REQUESTS else AssistantConfig.FREE_DAILY_REQUESTS
 
     private fun failureText(f: AssistantOutcome.Failure): String {
         val base = when (f.kind) {
@@ -205,13 +206,20 @@ class AssistantViewModel @Inject constructor(
             )
             FailureKind.RATE_LIMITED ->
                 if (f.detail == AssistantRepository.QUOTA) {
-                    tr(
-                        "Has usado las ${quotaLimit} preguntas de hoy. Mañana tendrás más; con Premium tienes muchas más y un asistente más capaz.",
-                        "You’ve used today’s ${quotaLimit} questions. You’ll get more tomorrow; Premium gives you many more and a smarter assistant.",
-                        "Tu as utilisé les ${quotaLimit} questions du jour. Demain, tu en auras d’autres ; avec Premium, bien plus et un assistant plus capable.",
-                        "Du hast die ${quotaLimit} Fragen für heute verbraucht. Morgen gibt es neue; mit Premium viel mehr und einen klügeren Assistenten.",
-                        "Hai usato le ${quotaLimit} domande di oggi. Domani ne avrai altre; con Premium molte di più e un assistente più capace.",
-                        "今日の ${quotaLimit} 回の質問を使い切りました。明日また使えます。Premium ならもっと多く、より賢いアシスタントを使えます。",
+                    if (config.quotaIsMonthly) tr(
+                        "Has usado las ${AssistantConfig.AI_MONTHLY_REQUESTS} preguntas de este mes. El mes que viene tendrás más; mientras, puedes comprar un pack de 100 en Premium.",
+                        "You’ve used this month’s ${AssistantConfig.AI_MONTHLY_REQUESTS} questions. You’ll get more next month; meanwhile you can buy a pack of 100 in Premium.",
+                        "Tu as utilisé les ${AssistantConfig.AI_MONTHLY_REQUESTS} questions du mois. Le mois prochain, tu en auras d’autres ; en attendant, un pack de 100 est disponible dans Premium.",
+                        "Du hast die ${AssistantConfig.AI_MONTHLY_REQUESTS} Fragen dieses Monats verbraucht. Nächsten Monat gibt es neue; bis dahin gibt es in Premium ein 100er-Paket.",
+                        "Hai usato le ${AssistantConfig.AI_MONTHLY_REQUESTS} domande del mese. Il mese prossimo ne avrai altre; intanto puoi comprare un pacchetto da 100 in Premium.",
+                        "今月の ${AssistantConfig.AI_MONTHLY_REQUESTS} 回の質問を使い切りました。来月また使えます。それまでは Premium で 100 回パックを購入できます。",
+                    ) else tr(
+                        "Has usado las ${AssistantConfig.FREE_DAILY_REQUESTS} preguntas gratis de hoy. Mañana tendrás más. Con Premium IA tienes ${AssistantConfig.AI_MONTHLY_REQUESTS} al mes, o compra un pack de 100 preguntas.",
+                        "You’ve used today’s ${AssistantConfig.FREE_DAILY_REQUESTS} free questions. You’ll get more tomorrow. Premium AI gives you ${AssistantConfig.AI_MONTHLY_REQUESTS} a month, or buy a pack of 100.",
+                        "Tu as utilisé les ${AssistantConfig.FREE_DAILY_REQUESTS} questions gratuites du jour. Demain, tu en auras d’autres. Premium IA en offre ${AssistantConfig.AI_MONTHLY_REQUESTS} par mois, ou achète un pack de 100.",
+                        "Du hast die ${AssistantConfig.FREE_DAILY_REQUESTS} kostenlosen Fragen für heute verbraucht. Morgen gibt es neue. Mit Premium KI hast du ${AssistantConfig.AI_MONTHLY_REQUESTS} im Monat, oder kauf ein 100er-Paket.",
+                        "Hai usato le ${AssistantConfig.FREE_DAILY_REQUESTS} domande gratuite di oggi. Domani ne avrai altre. Con Premium IA ne hai ${AssistantConfig.AI_MONTHLY_REQUESTS} al mese, oppure compra un pacchetto da 100.",
+                        "今日の無料質問 ${AssistantConfig.FREE_DAILY_REQUESTS} 回を使い切りました。明日また使えます。Premium IA なら月 ${AssistantConfig.AI_MONTHLY_REQUESTS} 回、または 100 回パックを購入できます。",
                     )
                 } else {
                     tr(

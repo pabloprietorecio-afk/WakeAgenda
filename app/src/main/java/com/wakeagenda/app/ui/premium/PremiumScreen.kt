@@ -16,6 +16,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -85,6 +88,8 @@ fun PremiumScreen(onBack: () -> Unit, viewModel: AdsViewModel = hiltViewModel())
             }
             Text("Premium", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground)
         }
+
+        AiPlans(viewModel, activity)
 
         SoftCard {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -218,6 +223,8 @@ fun PremiumScreen(onBack: () -> Unit, viewModel: AdsViewModel = hiltViewModel())
             )
         }
 
+        AiPackCard(viewModel, activity)
+
         val message = when (val s = status) {
             PurchaseStatus.Pending -> tr(
                 "Tu pago está pendiente. Premium se activará cuando Google Play lo confirme.",
@@ -284,4 +291,143 @@ internal fun Context.findActivity(): Activity? {
         c = c.baseContext
     }
     return null
+}
+
+
+/** «Premium IA»: la suscripción (mensual o anual) con todo lo de «Sin anuncios» más el asistente IA a lo grande. */
+@Composable
+private fun AiPlans(viewModel: AdsViewModel, activity: Activity?) {
+    val aiPremium by viewModel.isAiPremium.collectAsStateWithLifecycle()
+    val prices by viewModel.prices.collectAsStateWithLifecycle()
+    val status by viewModel.status.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val purple = com.wakeagenda.app.ui.components.AiPurple
+    androidx.compose.foundation.layout.Box(
+        Modifier
+            .fillMaxWidth()
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(28.dp))
+            .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(com.wakeagenda.app.ui.components.AiPurpleLight, purple))),
+    ) {
+        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                androidx.compose.foundation.layout.Box(
+                    Modifier.size(56.dp).clip(androidx.compose.foundation.shape.CircleShape).background(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.2f)),
+                    contentAlignment = Alignment.Center,
+                ) { Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(32.dp)) }
+                Spacer(Modifier.width(14.dp))
+                Column {
+                    Text("Premium IA", style = MaterialTheme.typography.headlineSmall, color = androidx.compose.ui.graphics.Color.White)
+                    Text(
+                        if (aiPremium) tr("Activo. ¡Gracias!", "Active. Thank you!", "Actif. Merci !", "Aktiv. Danke!", "Attivo. Grazie!", "有効です。ありがとうございます！")
+                        else tr("Tu asistente personal, sin límites cortos", "Your personal assistant, without tight limits", "Ton assistant personnel, sans limites serrées", "Dein persönlicher Assistent, ohne enge Grenzen", "Il tuo assistente personale, senza limiti stretti", "あなた専用のアシスタントを思い切り"),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.9f),
+                    )
+                }
+            }
+            val white = androidx.compose.ui.graphics.Color.White
+            for (line in listOf(
+                tr("${com.wakeagenda.app.assistant.AssistantConfig.AI_MONTHLY_REQUESTS} preguntas al mes (en vez de ${com.wakeagenda.app.assistant.AssistantConfig.FREE_DAILY_REQUESTS} al día)", "${com.wakeagenda.app.assistant.AssistantConfig.AI_MONTHLY_REQUESTS} questions a month (instead of ${com.wakeagenda.app.assistant.AssistantConfig.FREE_DAILY_REQUESTS} a day)", "${com.wakeagenda.app.assistant.AssistantConfig.AI_MONTHLY_REQUESTS} questions par mois (au lieu de ${com.wakeagenda.app.assistant.AssistantConfig.FREE_DAILY_REQUESTS} par jour)", "${com.wakeagenda.app.assistant.AssistantConfig.AI_MONTHLY_REQUESTS} Fragen im Monat (statt ${com.wakeagenda.app.assistant.AssistantConfig.FREE_DAILY_REQUESTS} am Tag)", "${com.wakeagenda.app.assistant.AssistantConfig.AI_MONTHLY_REQUESTS} domande al mese (invece di ${com.wakeagenda.app.assistant.AssistantConfig.FREE_DAILY_REQUESTS} al giorno)", "月 ${com.wakeagenda.app.assistant.AssistantConfig.AI_MONTHLY_REQUESTS} 回の質問（1 日 ${com.wakeagenda.app.assistant.AssistantConfig.FREE_DAILY_REQUESTS} 回ではなく）"),
+                tr("${com.wakeagenda.app.assistant.AssistantConfig.AI_ADVANCED_MONTHLY} respuestas avanzadas al mes con el modelo más capaz", "${com.wakeagenda.app.assistant.AssistantConfig.AI_ADVANCED_MONTHLY} advanced answers a month with the most capable model", "${com.wakeagenda.app.assistant.AssistantConfig.AI_ADVANCED_MONTHLY} réponses avancées par mois avec le modèle le plus performant", "${com.wakeagenda.app.assistant.AssistantConfig.AI_ADVANCED_MONTHLY} erweiterte Antworten im Monat mit dem stärksten Modell", "${com.wakeagenda.app.assistant.AssistantConfig.AI_ADVANCED_MONTHLY} risposte avanzate al mese con il modello più capace", "最も高性能なモデルで月 ${com.wakeagenda.app.assistant.AssistantConfig.AI_ADVANCED_MONTHLY} 回の高度な回答"),
+                tr("Hasta 10 avisos inteligentes a la vez (Bitcoin, resultados, lluvia…)", "Up to 10 smart alerts at once (Bitcoin, results, rain…)", "Jusqu’à 10 alertes intelligentes à la fois (Bitcoin, résultats, pluie…)", "Bis zu 10 smarte Hinweise gleichzeitig (Bitcoin, Ergebnisse, Regen …)", "Fino a 10 avvisi intelligenti insieme (Bitcoin, risultati, pioggia…)", "スマート通知を同時に 10 件まで（ビットコイン、結果、雨など）"),
+                tr("Ideas de regalo a medida con IA", "Tailor-made AI gift ideas", "Idées cadeaux sur mesure par IA", "KI-Geschenkideen nach Maß", "Idee regalo su misura con l’IA", "AI によるぴったりのギフトアイデア"),
+                tr("Y todo lo de «Sin anuncios»: sin publicidad, radio y TV internacionales", "Plus everything in “No ads”: no ads, international radio and TV", "Et tout « Sans pub » : sans publicité, radio et TV internationales", "Und alles aus „Ohne Werbung“: keine Werbung, internationales Radio und TV", "E tutto di «Senza annunci»: niente pubblicità, radio e TV internazionali", "「広告なし」の内容もすべて：広告なし、海外のラジオとテレビ"),
+            )) {
+                Row(verticalAlignment = Alignment.Top) {
+                    Text("✓", color = white, style = MaterialTheme.typography.titleMedium, modifier = Modifier.width(24.dp))
+                    Text(line, color = white, style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+            if (aiPremium) {
+                BigButton(
+                    text = tr("Gestionar suscripción", "Manage subscription", "Gérer l’abonnement", "Abo verwalten", "Gestisci abbonamento", "サブスクリプションを管理"),
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                android.content.Intent(
+                                    android.content.Intent.ACTION_VIEW,
+                                    android.net.Uri.parse("https://play.google.com/store/account/subscriptions?sku=${com.wakeagenda.app.ads.PremiumManager.SUBS_ID}&package=${context.packageName}"),
+                                ),
+                            )
+                        }
+                    },
+                    style = ButtonStyle.Soft,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            } else {
+                val ready = status != PurchaseStatus.Working && activity != null
+                BigButton(
+                    text = prices.monthly?.let { tr("Mensual · $it", "Monthly · $it", "Mensuel · $it", "Monatlich · $it", "Mensile · $it", "月額 · ${it}") }
+                        ?: tr("Cargando precio…", "Loading price…", "Chargement du prix…", "Preis wird geladen …", "Caricamento del prezzo…", "価格を読み込み中…"),
+                    onClick = { activity?.let { viewModel.purchase(it, com.wakeagenda.app.ads.PremiumProduct.AI_MONTHLY) } },
+                    icon = Icons.Rounded.AutoAwesome,
+                    style = ButtonStyle.Orange,
+                    enabled = ready && prices.monthly != null,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                BigButton(
+                    text = prices.yearly?.let { tr("Anual · $it (ahorras)", "Yearly · $it (save)", "Annuel · $it (économise)", "Jährlich · $it (sparen)", "Annuale · $it (risparmi)", "年額 · ${it}（お得）") }
+                        ?: tr("Anual", "Yearly", "Annuel", "Jährlich", "Annuale", "年額"),
+                    onClick = { activity?.let { viewModel.purchase(it, com.wakeagenda.app.ads.PremiumProduct.AI_YEARLY) } },
+                    style = ButtonStyle.Soft,
+                    enabled = ready && prices.yearly != null,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text(
+                    tr(
+                        "Se renueva sola. Puedes cancelarla cuando quieras desde Google Play.",
+                        "Renews automatically. Cancel anytime in Google Play.",
+                        "Renouvellement automatique. Annulable à tout moment dans Google Play.",
+                        "Verlängert sich automatisch. Jederzeit in Google Play kündbar.",
+                        "Si rinnova automaticamente. Puoi annullarla quando vuoi da Google Play.",
+                        "自動更新されます。Google Play からいつでも解約できます。",
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = white.copy(alpha = 0.85f),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+    }
+}
+
+/** Pack de preguntas sueltas, para quien prefiere no suscribirse. */
+@Composable
+private fun AiPackCard(viewModel: AdsViewModel, activity: Activity?) {
+    val prices by viewModel.prices.collectAsStateWithLifecycle()
+    val credits by viewModel.credits.collectAsStateWithLifecycle()
+    val status by viewModel.status.collectAsStateWithLifecycle()
+    val n = com.wakeagenda.app.ads.PremiumManager.PACK_QUESTIONS
+    SoftCard {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                com.wakeagenda.app.ui.components.AiBadge(size = 44.dp)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(tr("$n preguntas al asistente", "$n assistant questions", "$n questions à l’assistant", "$n Fragen an den Assistenten", "$n domande all’assistente", "アシスタントへの質問 $n 回"), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                    Text(
+                        tr("Sin suscripción. Se usan cuando se acaban las gratis del día y no caducan.", "No subscription. Used when the day’s free ones run out; they never expire.", "Sans abonnement. Utilisées quand les gratuites du jour sont épuisées ; elles n’expirent pas.", "Ohne Abo. Werden genutzt, wenn die kostenlosen des Tages aufgebraucht sind; sie verfallen nicht.", "Senza abbonamento. Si usano quando finiscono quelle gratuite del giorno e non scadono.", "サブスクなし。その日の無料分を使い切ったら使われ、期限はありません。"),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            if (credits > 0) {
+                Text(
+                    tr("Te quedan $credits", "You have $credits left", "Il t’en reste $credits", "Noch $credits übrig", "Te ne restano $credits", "残り $credits 回"),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = com.wakeagenda.app.ui.components.AiPurple,
+                )
+            }
+            BigButton(
+                text = prices.pack?.let { tr("Comprar · $it", "Buy · $it", "Acheter · $it", "Kaufen · $it", "Acquista · $it", "購入 · ${it}") }
+                    ?: tr("Cargando precio…", "Loading price…", "Chargement du prix…", "Preis wird geladen …", "Caricamento del prezzo…", "価格を読み込み中…"),
+                onClick = { activity?.let { viewModel.purchase(it, com.wakeagenda.app.ads.PremiumProduct.PACK_100) } },
+                style = ButtonStyle.Soft,
+                enabled = prices.pack != null && status != PurchaseStatus.Working && activity != null,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
 }

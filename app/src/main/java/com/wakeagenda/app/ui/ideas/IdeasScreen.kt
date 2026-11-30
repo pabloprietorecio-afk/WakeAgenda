@@ -990,6 +990,7 @@ fun IdeasScreen(onOpenPremium: () -> Unit = {}, viewModel: IdeasViewModel = hilt
     val favoriteTv by viewModel.favoriteTv.collectAsStateWithLifecycle()
     val tvChannels by viewModel.tvChannels.collectAsStateWithLifecycle()
     val isPremium by adsViewModel.isPremium.collectAsStateWithLifecycle()
+    val isAiPremium by adsViewModel.isAiPremium.collectAsStateWithLifecycle()
     // Hoja para elegir la app de mapas (la primera vez con varias instaladas, o al mantener pulsado «Mapas»).
     var mapsChooser by rememberSaveable { mutableStateOf(false) }
     if (mapsChooser) MapsAppChooserSheet(onDismiss = { mapsChooser = false })
@@ -1119,7 +1120,7 @@ fun IdeasScreen(onOpenPremium: () -> Unit = {}, viewModel: IdeasViewModel = hilt
             contentPadding = PaddingValues(bottom = 16.dp),
         ) {
             // Ideas de regalo con IA (Premium; solo si hay servidor configurado).
-            if (filter == null) item(key = "ai_gifts") { AiGiftCard(isPremium = isPremium, onGoPremium = onOpenPremium) }
+            if (filter == null) item(key = "ai_gifts") { AiGiftCard(isPremium = isAiPremium, onGoPremium = onOpenPremium) }
             itemsIndexed(shown, key = { _, c -> c.name }) { index, category ->
                 Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
                     CategorySection(

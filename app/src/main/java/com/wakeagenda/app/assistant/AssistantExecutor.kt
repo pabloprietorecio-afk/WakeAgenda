@@ -97,17 +97,17 @@ class AssistantExecutor @Inject constructor(
     private fun createSmartAlert(a: AssistantAction.SmartAlert): ExecResult {
         val id = System.currentTimeMillis()
         val stored = SmartAlertLogic.toStored(a, id, ZoneId.systemDefault())
-        val max = if (config.isPremium) MAX_SMART_PREMIUM else MAX_SMART_FREE
+        val max = config.maxSmartAlerts
         if (!smartAlerts.add(stored, max)) {
             return ExecResult(
                 ok = false,
                 summary = tr(
-                    "Ya tienes $max avisos inteligentes en marcha." + if (config.isPremium) "" else " Con Premium, hasta $MAX_SMART_PREMIUM.",
-                    "You already have $max smart alerts running." + if (config.isPremium) "" else " With Premium, up to $MAX_SMART_PREMIUM.",
-                    "Tu as déjà $max alertes intelligentes en cours." + if (config.isPremium) "" else " Avec Premium, jusqu’à $MAX_SMART_PREMIUM.",
-                    "Du hast schon $max smarte Hinweise aktiv." + if (config.isPremium) "" else " Mit Premium bis zu $MAX_SMART_PREMIUM.",
-                    "Hai già $max avvisi intelligenti attivi." + if (config.isPremium) "" else " Con Premium, fino a $MAX_SMART_PREMIUM.",
-                    "スマート通知はすでに $max 件動いています。" + if (config.isPremium) "" else "Premium なら $MAX_SMART_PREMIUM 件まで。",
+                    (if (max == 1) "Ya tienes un aviso inteligente en marcha." else "Ya tienes $max avisos inteligentes en marcha.") + if (config.isAiPremium) "" else " Con Premium IA, hasta ${AssistantConfig.MAX_SMART_PREMIUM}.",
+                    "You already have $max smart alerts running." + if (config.isAiPremium) "" else " With Premium AI, up to ${AssistantConfig.MAX_SMART_PREMIUM}.",
+                    "Tu as déjà $max alertes intelligentes en cours." + if (config.isAiPremium) "" else " Avec Premium IA, jusqu’à ${AssistantConfig.MAX_SMART_PREMIUM}.",
+                    "Du hast schon $max smarte Hinweise aktiv." + if (config.isAiPremium) "" else " Mit Premium KI bis zu ${AssistantConfig.MAX_SMART_PREMIUM}.",
+                    "Hai già $max avvisi intelligenti attivi." + if (config.isAiPremium) "" else " Con Premium IA, fino a ${AssistantConfig.MAX_SMART_PREMIUM}.",
+                    "スマート通知はすでに $max 件動いています。" + if (config.isAiPremium) "" else "Premium IA なら ${AssistantConfig.MAX_SMART_PREMIUM} 件まで。",
                 ),
             )
         }
@@ -409,7 +409,5 @@ class AssistantExecutor @Inject constructor(
     private companion object {
         const val NOTIFICATION_BASE = 61_000
         const val SMART_NOTIFICATION_BASE = 670_000
-        const val MAX_SMART_FREE = 3
-        const val MAX_SMART_PREMIUM = 10
     }
 }

@@ -249,6 +249,7 @@ internal fun rememberChatSounds(): ChatSounds {
 internal fun ChatHeader(
     busy: Boolean,
     remaining: Int?,
+    monthly: Boolean,
     pendingCount: Int,
     canPasteKey: Boolean,
     onBack: () -> Unit,
@@ -270,7 +271,7 @@ internal fun ChatHeader(
                     Text("WakeAgenda IA", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 19.sp, maxLines = 1)
                     val status = when {
                         busy -> tr("escribiendo…", "typing…", "écrit…", "schreibt…", "sta scrivendo…", "入力中…")
-                        remaining != null -> tr("en línea", "online", "en ligne", "online", "online", "オンライン") + " · " + remainingShort(remaining)
+                        remaining != null -> tr("en línea", "online", "en ligne", "online", "online", "オンライン") + " · " + remainingShort(remaining, monthly)
                         else -> tr("en línea", "online", "en ligne", "online", "online", "オンライン")
                     }
                     Text(status, color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -293,8 +294,10 @@ internal fun ChatHeader(
     }
 }
 
-private fun remainingShort(n: Int): String = when (n) {
-    1 -> tr("te queda 1 pregunta hoy", "1 question left today", "1 question restante", "noch 1 Frage heute", "ti resta 1 domanda", "残り 1 回")
+private fun remainingShort(n: Int, monthly: Boolean): String = when {
+    monthly && n == 1 -> tr("te queda 1 pregunta este mes", "1 question left this month", "1 question restante ce mois-ci", "noch 1 Frage diesen Monat", "ti resta 1 domanda questo mese", "今月残り 1 回")
+    monthly -> tr("te quedan $n preguntas este mes", "$n questions left this month", "$n questions restantes ce mois-ci", "noch $n Fragen diesen Monat", "ti restano $n domande questo mese", "今月残り $n 回")
+    n == 1 -> tr("te queda 1 pregunta hoy", "1 question left today", "1 question restante", "noch 1 Frage heute", "ti resta 1 domanda", "残り 1 回")
     else -> tr("te quedan $n preguntas hoy", "$n questions left today", "$n questions restantes", "noch $n Fragen heute", "ti restano $n domande", "残り $n 回")
 }
 

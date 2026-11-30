@@ -27,9 +27,8 @@ class AssistantRepository @Inject constructor(
 
     suspend fun ask(text: String, history: List<Turn> = emptyList()): AssistantOutcome<AssistantReply> = withContext(Dispatchers.IO) {
         if (config.endpoint() == AssistantEndpoint.None) return@withContext AssistantOutcome.Failure(FailureKind.NOT_CONFIGURED)
-        if (config.remainingToday() == 0) return@withContext AssistantOutcome.Failure(FailureKind.RATE_LIMITED, QUOTA)
-        config.countRequest()
-        val request = AssistantRequest(text.trim().take(600), ZonedDateTime.now(), language(), country(), config.isPremium, history)
+        val ticket = config.take() ?: return@withContext AssistantOutcome.Failure(FailureKind.RATE_LIMITED, QUOTA)
+        val request = AssistantRequest(text.trim().take(600), ZonedDateTime.now(), language(), country(), ticket.advanced, history)
         service.ask(config.endpoint(), request)
     }
 

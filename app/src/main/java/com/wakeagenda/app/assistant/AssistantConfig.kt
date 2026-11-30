@@ -47,41 +47,72 @@ class AssistantConfig @Inject constructor(
 
     val isAvailable: Boolean get() = endpoint() != AssistantEndpoint.None
 
-    // ---------- Límite diario ----------
-    // Con el servidor propio, quien no es Premium tiene [FREE_DAILY_REQUESTS] preguntas al día (el servidor no sabe quién
-    // es Premium: este límite y el de peticiones por minuto de worker/ son lo que protege el gasto). Con la clave de
-    // prueba de uno mismo no hay límite.
+    // ---------- Cupos ----------
+    // Con el servidor propio el asistente tiene cupo (el servidor no sabe quién paga: estos límites y el de peticiones por
+    // minuto de worker/ son lo que protege el gasto). Con la clave de prueba de uno mismo no hay límite.
+    //  - Gratis (y «Sin anuncios»): [FREE_DAILY_REQUESTS] al día con el modelo económico.
+    //  - Premium IA (suscripción): [AI_MONTHLY_REQUESTS] al mes; las [AI_ADVANCED_MONTHLY] primeras con el modelo avanzado.
+    //  - Packs: cuando se acaba lo anterior, se gasta una pregunta comprada (modelo económico).
 
-    // Premium también tiene un tope (alto) porque usa el modelo caro con búsqueda web: protege el gasto de un uso abusivo.
-
+    /** Sin anuncios y funciones Premium (compra única o suscripción). */
     val isPremium: Boolean get() = premium.isPremium.value
+
+    /** Suscripción Premium IA. */
+    val isAiPremium: Boolean get() = premium.isAiPremium.value
 
     private fun limited(): Boolean = endpoint() is AssistantEndpoint.Server
 
-    private fun dailyLimit(): Int = if (isPremium) PREMIUM_DAILY_REQUESTS else FREE_DAILY_REQUESTS
+    private fun today(): Long = LocalDate.now().toEpochDay()
+    private fun month(): Int = LocalDate.now().let { it.year * 12 + it.monthValue }
 
-    /** Preguntas que quedan hoy; null si no hay límite. */
-    fun remainingToday(): Int? {
-        if (!limited()) return null
-        val used = if (prefs.getLong(KEY_QUOTA_DAY, -1L) == LocalDate.now().toEpochDay()) prefs.getInt(KEY_QUOTA_USED, 0) else 0
-        return (dailyLimit() - used).coerceAtLeast(0)
+    private fun usedToday(): Int = if (prefs.getLong(KEY_QUOTA_DAY, -1L) == today()) prefs.getInt(KEY_QUOTA_USED, 0) else 0
+    private fun usedThisMonth(): Int = if (prefs.getInt(KEY_MONTH, -1) == month()) prefs.getInt(KEY_MONTH_USED, 0) else 0
+
+    /** Lo que queda del cupo propio (hoy o este mes, según el plan), sin contar los packs. */
+    private fun ownLeft(): Int =
+        if (isAiPremium) (AI_MONTHLY_REQUESTS - usedThisMonth()).coerceAtLeast(0) else (FREE_DAILY_REQUESTS - usedToday()).coerceAtLeast(0)
+
+    /** Preguntas que quedan ahora (cupo + packs); null si no hay límite. */
+    fun remainingToday(): Int? = if (!limited()) null else ownLeft() + premium.credits.value
+
+    /** El cupo propio es mensual (Premium IA) y no diario. */
+    val quotaIsMonthly: Boolean get() = isAiPremium
+
+    /** Una pregunta concedida; [advanced] = con el modelo más capaz. */
+    class Ticket(val advanced: Boolean)
+
+    /** Gasta una pregunta del cupo (o de un pack). null si no queda ninguna. */
+    @Synchronized
+    fun take(): Ticket? {
+        if (!limited()) return Ticket(advanced = isAiPremium)
+        if (ownLeft() > 0) {
+            if (isAiPremium) {
+                val used = usedThisMonth()
+                prefs.edit().putInt(KEY_MONTH, month()).putInt(KEY_MONTH_USED, used + 1).apply()
+                return Ticket(advanced = used < AI_ADVANCED_MONTHLY)
+            }
+            prefs.edit().putLong(KEY_QUOTA_DAY, today()).putInt(KEY_QUOTA_USED, usedToday() + 1).apply()
+            return Ticket(advanced = false)
+        }
+        return if (premium.useCredit()) Ticket(advanced = false) else null
     }
 
-    fun countRequest() {
-        if (!limited()) return
-        val today = LocalDate.now().toEpochDay()
-        val used = if (prefs.getLong(KEY_QUOTA_DAY, -1L) == today) prefs.getInt(KEY_QUOTA_USED, 0) else 0
-        prefs.edit().putLong(KEY_QUOTA_DAY, today).putInt(KEY_QUOTA_USED, used + 1).apply()
-    }
+    /** Avisos inteligentes que se pueden tener a la vez. */
+    val maxSmartAlerts: Int get() = if (isAiPremium) MAX_SMART_PREMIUM else MAX_SMART_FREE
 
     companion object {
-        /** Preguntas gratis al día sin Premium (con el servidor propio). Cambiarlo aquí es todo lo que hace falta. */
-        const val FREE_DAILY_REQUESTS = 5
-        /** Tope diario de Premium (modelo más capaz y búsqueda web). */
-        const val PREMIUM_DAILY_REQUESTS = 40
+        /** Preguntas gratis al día (también con «Sin anuncios»). Cambiarlo aquí es todo lo que hace falta. */
+        const val FREE_DAILY_REQUESTS = 3
+        /** Cupo mensual de la suscripción Premium IA y, de él, cuántas van con el modelo avanzado. */
+        const val AI_MONTHLY_REQUESTS = 300
+        const val AI_ADVANCED_MONTHLY = 30
+        const val MAX_SMART_FREE = 1
+        const val MAX_SMART_PREMIUM = 10
         private const val PREFS = "wakeagenda_assistant"
         private const val KEY_TEST_KEY = "test_key"
         private const val KEY_QUOTA_DAY = "quota_day"
         private const val KEY_QUOTA_USED = "quota_used"
+        private const val KEY_MONTH = "quota_month"
+        private const val KEY_MONTH_USED = "quota_month_used"
     }
 }

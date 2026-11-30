@@ -205,6 +205,7 @@ private fun AssistantScreen(
             ChatHeader(
                 busy = state.busy,
                 remaining = state.remaining,
+                monthly = state.monthly,
                 pendingCount = pendingCount,
                 canPasteKey = state.canPasteKey,
                 onBack = onClose,
