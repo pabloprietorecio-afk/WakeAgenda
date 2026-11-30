@@ -1,6 +1,19 @@
 package com.wakeagenda.app.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.offset
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -18,8 +31,9 @@ import androidx.compose.ui.unit.sp
 import com.wakeagenda.app.i18n.tr
 
 /** Morado de todo lo que hace la IA, el mismo icono «IA» en toda la app. */
-val AiPurple = Color(0xFF7C4DFF)
-val AiPurpleLight = Color(0xFFA37BFF)
+/** El lila del asistente de A Chess Way (mismo tono en las dos apps). */
+val AiPurple = Color(0xFF5B48C8)
+val AiPurpleLight = Color(0xFF8577E6)
 
 /** Icono morado con «IA» (en inglés «AI»): marca los sitios donde interviene la inteligencia artificial. */
 @Composable
@@ -40,3 +54,73 @@ fun AiBadge(size: Dp = 44.dp, modifier: Modifier = Modifier) {
         )
     }
 }
+
+/**
+ * Botón flotante del asistente IA, como el de A Chess Way: redondo, lila, con destellos, abajo a la derecha y encima de
+ * la barra, en todas las pantallas. Se puede arrastrar a donde se quiera y el sitio se recuerda. Se esconde mientras el
+ * teclado está abierto.
+ */
+@androidx.compose.runtime.Composable
+fun AiFab(bottomOffset: Dp, modifier: Modifier = Modifier) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val prefs = androidx.compose.runtime.remember { context.getSharedPreferences("wakeagenda_ai_fab", android.content.Context.MODE_PRIVATE) }
+    val imeOpen = WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
+    if (imeOpen) return
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxSize()) {
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val side = 62.dp
+        val sidePx = with(density) { side.toPx() }
+        val margin = with(density) { 14.dp.toPx() }
+        val maxX = (constraints.maxWidth - sidePx - margin).coerceAtLeast(margin)
+        val top = with(density) { 40.dp.toPx() }
+        val maxY = (constraints.maxHeight - sidePx - margin).coerceAtLeast(top)
+        val defaultX = (constraints.maxWidth - sidePx - with(density) { 20.dp.toPx() }).coerceAtLeast(margin)
+        val defaultY = (constraints.maxHeight - sidePx - with(density) { bottomOffset.toPx() }).coerceIn(top, maxY)
+        val savedX = prefs.getFloat("x", -1f)
+        val savedY = prefs.getFloat("y", -1f)
+        var pos by androidx.compose.runtime.remember(constraints.maxWidth, constraints.maxHeight, bottomOffset) {
+            androidx.compose.runtime.mutableStateOf(
+                if (savedX >= 0f && savedY >= 0f) {
+                    androidx.compose.ui.geometry.Offset((savedX * constraints.maxWidth).coerceIn(margin, maxX), (savedY * constraints.maxHeight).coerceIn(top, maxY))
+                } else {
+                    androidx.compose.ui.geometry.Offset(defaultX, defaultY)
+                },
+            )
+        }
+        val label = tr("Asistente IA", "AI assistant", "Assistant IA", "KI-Assistent", "Assistente IA", "AI アシスタント")
+        Box(
+            Modifier
+                .offset { androidx.compose.ui.unit.IntOffset(pos.x.toInt(), pos.y.toInt()) }
+                .size(side)
+                .shadow(10.dp, androidx.compose.foundation.shape.CircleShape, ambientColor = AiPurple, spotColor = AiPurple)
+                .clip(androidx.compose.foundation.shape.CircleShape)
+                .background(Brush.linearGradient(listOf(AiPurpleLight, AiPurple)))
+                .pointerInput(maxX, maxY) {
+                    detectDragGestures(
+                        onDragEnd = {
+                            prefs.edit()
+                                .putFloat("x", pos.x / constraints.maxWidth)
+                                .putFloat("y", pos.y / constraints.maxHeight)
+                                .apply()
+                        },
+                    ) { change, drag ->
+                        change.consume()
+                        pos = androidx.compose.ui.geometry.Offset((pos.x + drag.x).coerceIn(margin, maxX), (pos.y + drag.y).coerceIn(top, maxY))
+                    }
+                }
+                .clickable(onClickLabel = label) {
+                    context.startActivity(com.wakeagenda.app.assistant.AssistantActivity.intent(context))
+                }
+                .semantics { contentDescription = label },
+            contentAlignment = Alignment.Center,
+        ) {
+            androidx.compose.material3.Icon(
+                androidx.compose.material.icons.Icons.Rounded.AutoAwesome,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(32.dp),
+            )
+        }
+    }
+}
+

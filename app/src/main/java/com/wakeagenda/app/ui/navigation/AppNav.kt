@@ -302,6 +302,11 @@ fun AppNav() {
                     modifier = Modifier.align(Alignment.BottomCenter),
                 )
             }
+
+            // Botón lila del asistente IA, como en A Chess Way: en todas las pantallas, encima de la barra.
+            com.wakeagenda.app.ui.components.AiFab(
+                bottomOffset = if (showBar) 96.dp + navInset + bannerSlot + 18.dp else navInset + 96.dp,
+            )
         }
     }
     }
