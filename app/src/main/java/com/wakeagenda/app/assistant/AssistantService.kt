@@ -68,6 +68,11 @@ class AssistantService(
                     .put("zone", request.now.zone.id)
                     .put("language", request.language)
                     .put("country", request.country.orEmpty())
+                    .put("history", JSONArray().apply {
+                        for (t in request.history.takeLast(8)) {
+                            put(JSONObject().put("role", if (t.fromUser) "user" else "assistant").put("text", t.text.take(1200)))
+                        }
+                    })
                 parse(post(endpoint.baseUrl + "/asistente", serverHeaders(), payload)) { AssistantParser.parseReply(it, local) }
             }
             is AssistantEndpoint.Direct -> {
@@ -98,6 +103,26 @@ class AssistantService(
             }
         }
     }
+
+    fun check(endpoint: AssistantEndpoint, request: CheckRequest): AssistantOutcome<CheckOutcome> =
+        when (endpoint) {
+            AssistantEndpoint.None -> AssistantOutcome.Failure(FailureKind.NOT_CONFIGURED)
+            is AssistantEndpoint.Server -> {
+                val payload = JSONObject()
+                    .put("topic", request.topic)
+                    .put("condition", request.condition)
+                    .put("now", request.now.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME))
+                    .put("zone", request.now.zone.id)
+                    .put("language", request.language)
+                    .put("country", request.country.orEmpty())
+                parse(post(endpoint.baseUrl + "/comprobar", serverHeaders(), payload)) { AssistantParser.parseCheck(it) }
+            }
+            is AssistantEndpoint.Direct -> {
+                parse(direct(endpoint.apiKey, spec.checkBody(request, search = true)) { spec.checkBody(request, search = false) }) {
+                    AssistantParser.parseCheck(it)
+                }
+            }
+        }
 
     // ---------- Conexión ----------
 

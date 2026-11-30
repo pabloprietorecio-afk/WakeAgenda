@@ -68,6 +68,31 @@ object AssistantParser {
         return base.copy(sources = distinct(sources))
     }
 
+    fun parseCheck(json: JSONObject): CheckOutcome {
+        val content = json.optJSONArray("content") ?: JSONArray()
+        val sources = mutableListOf<Source>()
+        var outcome: CheckOutcome? = null
+        for (i in 0 until content.length()) {
+            val block = content.optJSONObject(i) ?: continue
+            when (str(block, "type")) {
+                "text" -> collectCitations(block.optJSONArray("citations"), sources)
+                "web_search_tool_result" -> collectResults(block.optJSONArray("content"), sources)
+                "tool_use" -> if (str(block, "name") == "report_check") {
+                    val input = block.optJSONObject("input") ?: JSONObject()
+                    outcome = CheckOutcome(
+                        met = input.optBoolean("met", false),
+                        settled = input.optBoolean("settled", false),
+                        summary = clean(str(input, "summary"), 400),
+                        sources = emptyList(),
+                    )
+                }
+            }
+        }
+        // Sin report_check no se sabe nada: se trata como «no se cumple» y se vuelve a comprobar.
+        val base = outcome ?: CheckOutcome(false, false, "", emptyList())
+        return base.copy(sources = distinct(sources))
+    }
+
     internal fun parseAction(name: String, input: JSONObject?, now: LocalDateTime): AssistantAction? {
         if (input == null) return null
         return try {
@@ -76,6 +101,8 @@ object AssistantParser {
                 "create_event" -> event(input, now)
                 "create_reminder" -> reminder(input, now)
                 "watch_date" -> watch(input)
+                "smart_alert" -> smart(input, now)
+                "open_in_app" -> openInApp(input, now)
                 else -> null
             }
         } catch (e: DateTimeException) {
@@ -162,6 +189,49 @@ object AssistantParser {
         val title = clean(str(input, "event_title"), 100)
         if (topic.isEmpty() || title.isEmpty()) return null
         return AssistantAction.WatchDate(topic, title, input.optInt("remind_before_days", 0).coerceIn(0, 60))
+    }
+
+    /** Como mucho una semana de comprobaciones: cada una cuesta (búsqueda web). */
+    const val SMART_MAX_DAYS = 7L
+
+    private fun smart(input: JSONObject, now: LocalDateTime): AssistantAction? {
+        val check = if (str(input, "check").trim().equals("rain", ignoreCase = true)) SmartCheck.RAIN else SmartCheck.WEB
+        val topic = clean(str(input, "topic"), 200)
+        if (topic.isEmpty() && check == SmartCheck.WEB) return null
+        val condition = clean(str(input, "condition"), 200)
+        val from = LocalDateTime.parse(str(input, "from").trim()).withSecond(0).withNano(0)
+        val untilText = str(input, "until").trim()
+        var until = if (untilText.isEmpty()) from else LocalDateTime.parse(untilText).withSecond(0).withNano(0)
+        if (until.isBefore(from)) until = from
+        if (!until.isAfter(now)) return null
+        if (from.isAfter(now.plusDays(SMART_MAX_DAYS + 1))) return null
+        // «Desde ahora»: la primera comprobación, en un minuto.
+        val start = if (from.isAfter(now)) from else now.plusMinutes(1).withSecond(0).withNano(0)
+        val end = minOf(until, start.plusDays(SMART_MAX_DAYS))
+        val eventInput = input.optJSONObject("event")
+        val event = if (eventInput == null) null else (event(eventInput, now) as? AssistantAction.CreateEvent ?: return null)
+        val message = clean(str(input, "message"), 120).ifEmpty { topic }
+        if (message.isEmpty()) return null
+        return AssistantAction.SmartAlert(
+            check = check,
+            topic = topic,
+            condition = condition,
+            from = start,
+            until = maxOf(end, start),
+            message = message,
+            event = event,
+            shareWith = clean(str(input, "share_with"), 80),
+        )
+    }
+
+    private fun openInApp(input: JSONObject, now: LocalDateTime): AssistantAction? {
+        val target = AppTarget.entries.firstOrNull { it.name.equals(str(input, "target").trim(), ignoreCase = true) } ?: return null
+        val value = clean(str(input, "value"), 100)
+        if ((target == AppTarget.NAVIGATE || target == AppTarget.PLACES) && value.isEmpty()) return null
+        val atText = str(input, "at").trim()
+        val at = if (atText.isEmpty()) null else LocalDateTime.parse(atText).withSecond(0).withNano(0)
+        if (at != null && (!at.isAfter(now) || at.isAfter(now.plusDays(400)))) return null
+        return AssistantAction.OpenInApp(target, value, at)
     }
 
     /** Texto de un campo; ausente o null, vacío (org.json devolvería la palabra «null»). */

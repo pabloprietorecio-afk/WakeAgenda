@@ -69,15 +69,33 @@ class AssistantViewModel @Inject constructor(
     fun send(raw: String) {
         val text = raw.trim()
         if (text.isEmpty() || _state.value.busy) return
+        val history = historyOf(_state.value.items)
         _state.update { snapshot(it.items + ChatItem.User(text), busy = true) }
         viewModelScope.launch {
-            val item = when (val outcome = repository.ask(text)) {
+            val item = when (val outcome = repository.ask(text, history)) {
                 is AssistantOutcome.Success -> botItem(outcome.value)
                 is AssistantOutcome.Failure -> ChatItem.Notice(failureText(outcome))
             }
             _state.update { snapshot(it.items + item, busy = false) }
+            // Abrir algo ya («pon La 1») no necesita confirmación: se hace al momento.
+            if (item is ChatItem.Bot) {
+                item.cards.filter { val a = it.action; a is AssistantAction.OpenInApp && a.at == null }.forEach { save(it.id) }
+            }
         }
     }
+
+    /** Lo hablado hasta ahora (texto del usuario y del asistente; los avisos de error no cuentan). */
+    private fun historyOf(items: List<ChatItem>): List<Turn> = items.mapNotNull { item ->
+        when (item) {
+            is ChatItem.User -> Turn(fromUser = true, text = item.text)
+            is ChatItem.Bot -> {
+                val actions = item.cards.joinToString("; ") { AssistantText.describe(it.action).let { t -> "${t.title} (${t.subtitle})" } }
+                val text = listOf(item.text, if (actions.isEmpty()) "" else "[Propuesto: $actions]").filter { it.isNotBlank() }.joinToString(" ")
+                if (text.isBlank()) null else Turn(fromUser = false, text = text)
+            }
+            is ChatItem.Notice -> null
+        }
+    }.takeLast(8)
 
     private fun botItem(reply: AssistantReply): ChatItem {
         if (reply.text.isEmpty() && reply.actions.isEmpty()) {

@@ -269,5 +269,8 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+        <!-- Asistente IA: comprobaciones de los avisos inteligentes y cosas que se abren a una hora. -->
+        <receiver android:name=".assistant.SmartAlertReceiver" android:exported="false" />
+        <receiver android:name=".assistant.ScheduledOpenReceiver" android:exported="false" />
     </application>
 </manifest>

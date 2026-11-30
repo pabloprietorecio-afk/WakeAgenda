@@ -51,7 +51,7 @@ class AssistantTest {
         assertTrue(system.contains("ES"))
         assertFalse(system.contains("{"))
         val names = toolNames(body)
-        assertEquals(listOf("web_search", "create_alarm", "create_event", "create_reminder", "watch_date"), names)
+        assertEquals(listOf("web_search", "create_alarm", "create_event", "create_reminder", "watch_date", "open_in_app", "smart_alert"), names)
         val search = body.getJSONArray("tools").getJSONObject(0)
         assertEquals("ES", search.getJSONObject("user_location").getString("country"))
         assertEquals("Europe/Madrid", search.getJSONObject("user_location").getString("timezone"))
@@ -62,7 +62,7 @@ class AssistantTest {
 
     @Test fun `sin busqueda no se ofrece web_search y sin pais no hay ubicacion`() {
         val body = spec.askBody(AssistantRequest("hola", now, "en", null), search = false)
-        assertEquals(listOf("create_alarm", "create_event", "create_reminder", "watch_date"), toolNames(body))
+        assertEquals(listOf("create_alarm", "create_event", "create_reminder", "watch_date", "open_in_app", "smart_alert"), toolNames(body))
         assertTrue(body.getString("system").contains("English"))
         assertTrue(body.getString("system").contains("desconocido"))
         val withSearch = spec.askBody(AssistantRequest("hola", now, "en", ""), search = true)
@@ -403,5 +403,99 @@ class AssistantTest {
         val b = AssistantService(direct, spec).checkWatch(AssistantEndpoint.Direct("k"), WatchRequest("elecciones", now, "es", "ES"))
         assertEquals(listOf("web_search", "report_date"), toolNames(direct.bodies.single()))
         assertEquals(LocalDate.of(2027, 5, 23), (b as AssistantOutcome.Success).value.date)
+    }
+
+    // ---------- Avisos inteligentes, abrir cosas y conversación ----------
+
+    @Test fun `aviso inteligente de Bitcoin con ventana de comprobacion`() {
+        val a = AssistantParser.parseAction(
+            "smart_alert",
+            json("""{"check":"web","topic":"precio de Bitcoin en dólares","condition":"supera 80000 dólares","from":"2026-11-22T08:00","until":"2026-11-22T23:00","message":"Bitcoin supera 80.000 $"}"""),
+            local,
+        ) as AssistantAction.SmartAlert
+        assertEquals(SmartCheck.WEB, a.check)
+        assertEquals(LocalDateTime.of(2026, 11, 22, 8, 0), a.from)
+        assertEquals(LocalDateTime.of(2026, 11, 22, 23, 0), a.until)
+        assertNull(a.event)
+    }
+
+    @Test fun `aviso de lluvia, desde ahora y con evento y compartir`() {
+        val rain = AssistantParser.parseAction(
+            "smart_alert", json("""{"check":"rain","topic":"","from":"2026-11-22T08:15","message":"Coge el paraguas"}"""), local,
+        ) as AssistantAction.SmartAlert
+        assertEquals(SmartCheck.RAIN, rain.check)
+        assertEquals(rain.from, rain.until)
+        val match = AssistantParser.parseAction(
+            "smart_alert",
+            json("""{"check":"web","topic":"partido del Real Madrid","condition":"se ha suspendido","from":"2026-11-21T20:00","until":"2026-11-22T21:00","message":"Partido suspendido","event":{"title":"Cena","date":"2026-11-22","time":"21:00"},"share_with":"grupo Futboleros"}"""),
+            local,
+        ) as AssistantAction.SmartAlert
+        // «Desde ahora»: la primera comprobación, en un minuto.
+        assertEquals(local.plusMinutes(1).withSecond(0), match.from)
+        assertEquals("Cena", match.event?.title)
+        assertEquals("grupo Futboleros", match.shareWith)
+        // Ya pasado, sin tema o con un evento mal formado: se descarta.
+        assertNull(AssistantParser.parseAction("smart_alert", json("""{"check":"web","topic":"x","from":"2026-11-20T08:00","message":"m"}"""), local))
+        assertNull(AssistantParser.parseAction("smart_alert", json("""{"check":"web","topic":"","from":"2026-11-22T08:00","message":"m"}"""), local))
+        assertNull(AssistantParser.parseAction("smart_alert", json("""{"check":"web","topic":"x","from":"2026-11-22T08:00","message":"m","event":{"title":""}}"""), local))
+    }
+
+    @Test fun `abrir La 1 manana a las 7 o la radio ya`() {
+        val tv = AssistantParser.parseAction("open_in_app", json("""{"target":"tv","value":"La 1","at":"2026-11-22T07:00"}"""), local) as AssistantAction.OpenInApp
+        assertEquals(AppTarget.TV, tv.target)
+        assertEquals(LocalDateTime.of(2026, 11, 22, 7, 0), tv.at)
+        val radio = AssistantParser.parseAction("open_in_app", json("""{"target":"RADIO","value":"Cadena SER"}"""), local) as AssistantAction.OpenInApp
+        assertNull(radio.at)
+        assertNull(AssistantParser.parseAction("open_in_app", json("""{"target":"navigate"}"""), local))
+        assertNull(AssistantParser.parseAction("open_in_app", json("""{"target":"tv","at":"2026-11-20T07:00"}"""), local))
+        assertNull(AssistantParser.parseAction("open_in_app", json("""{"target":"cocina"}"""), local))
+    }
+
+    @Test fun `resultado de una comprobacion`() {
+        val r = AssistantParser.parseCheck(reply(toolUse("report_check", """{"met":true,"settled":false,"summary":"Bitcoin cotiza a 81.200 $ (CoinDesk, 10:05)."}""")))
+        assertTrue(r.met)
+        assertFalse(r.settled)
+        assertTrue(r.summary.contains("81.200"))
+        assertFalse(AssistantParser.parseCheck(reply(text("no sé"))).met)
+    }
+
+    @Test fun `la comprobacion lleva la condicion y report_check`() {
+        val body = spec.checkBody(CheckRequest("precio de Bitcoin", "supera 80000", now, "es", "ES"), search = true)
+        assertEquals(listOf("web_search", "report_check"), toolNames(body))
+        assertTrue(body.getString("system").contains("supera 80000"))
+        assertFalse(body.getString("system").contains("{condition}"))
+        assertEquals("claude-haiku-5-5", body.getString("model"))
+    }
+
+    @Test fun `la conversacion sigue: historial alternado y acabado en el asistente`() {
+        val history = listOf(Turn(false, "hola"), Turn(true, "¿qué tiempo hace?"), Turn(true, "en Madrid"), Turn(false, "Soleado"), Turn(true, "sin respuesta"))
+        val body = spec.askBody(AssistantRequest("¿y mañana?", now, "es", "ES", history = history), search = false)
+        val messages = body.getJSONArray("messages")
+        assertEquals(3, messages.length())
+        assertEquals("user", messages.getJSONObject(0).getString("role"))
+        assertEquals("¿qué tiempo hace?\nen Madrid", messages.getJSONObject(0).getString("content"))
+        assertEquals("assistant", messages.getJSONObject(1).getString("role"))
+        assertEquals("¿y mañana?", messages.getJSONObject(2).getString("content"))
+    }
+
+    @Test fun `reparto de comprobaciones y lluvia`() {
+        val h = 3_600_000L
+        assertEquals(0L, SmartAlertLogic.step(0, 0))
+        assertEquals(30 * 60_000L, SmartAlertLogic.step(0, h))
+        assertEquals(6 * h, SmartAlertLogic.step(0, 7 * 24 * h))
+        val alert = StoredSmartAlert(1, SmartCheck.WEB, "t", "c", 0, 15 * h, "m", null, "", nextAt = 0, checks = 1)
+        assertEquals(15 * h / 7, SmartAlertLogic.nextAfter(alert, 0))
+        assertNull(SmartAlertLogic.nextAfter(alert.copy(checks = SmartAlertLogic.MAX_CHECKS), 0))
+        assertNull(SmartAlertLogic.nextAfter(alert.copy(nextAt = 15 * h), 15 * h))
+        val day = LocalDateTime.of(2026, 11, 22, 8, 15)
+        fun hour(hh: Int, code: Int, pct: Int = 0) = com.wakeagenda.app.weather.HourSample(day.withHour(hh).withMinute(0), 10.0, code, pct, 0.0, 0.0, 50, 0.0, true)
+        assertTrue(SmartAlertLogic.isRainy(listOf(hour(9, 3), hour(17, 61)), day))
+        assertTrue(SmartAlertLogic.isRainy(listOf(hour(12, 3, pct = 70)), day))
+        assertFalse(SmartAlertLogic.isRainy(listOf(hour(6, 63), hour(12, 2)), day))
+    }
+
+    @Test fun `la radio se encuentra por su nombre`() {
+        assertEquals("Cadena SER", AppOpener.findStation("la SER", emptyList(), "ES")?.name)
+        assertNull(AppOpener.findStation("", emptyList(), "ES"))
     }
 }

@@ -17,6 +17,7 @@ class BootReceiver : BroadcastReceiver() {
     @Inject lateinit var rescheduleAll: RescheduleAllUseCase
     @Inject lateinit var timer: TimerManager
     @Inject lateinit var dailySummary: com.wakeagenda.app.agenda.DailySummary
+    @Inject lateinit var smartAlerts: com.wakeagenda.app.assistant.SmartAlertStore
 
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action
@@ -27,6 +28,8 @@ class BootReceiver : BroadcastReceiver() {
                 rescheduleAll()
                 timer.restore()
                 dailySummary.refresh()
+                runCatching { com.wakeagenda.app.assistant.SmartAlertScheduler.arm(context, smartAlerts) }
+                runCatching { com.wakeagenda.app.assistant.ScheduledOpens.restore(context) }
             } finally {
                 pending.finish()
             }

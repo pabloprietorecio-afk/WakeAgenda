@@ -45,7 +45,46 @@ sealed interface AssistantAction {
 
     /** Vigilar una fecha que aún no existe; al salir, se crea un evento de todo el día con aviso [remindBeforeDays] antes. */
     data class WatchDate(val topic: String, val eventTitle: String, val remindBeforeDays: Int) : AssistantAction
+
+    /**
+     * Aviso inteligente: entre [from] y [until] la app comprueba [topic] (en la web o con la previsión del tiempo) y avisa
+     * con [message] si se cumple [condition] (vacía = avisar con el resultado). Al cumplirse puede crear [event] y la
+     * notificación lleva «Compartir» si hay [shareWith] (la app nunca envía mensajes sola).
+     */
+    data class SmartAlert(
+        val check: SmartCheck,
+        val topic: String,
+        val condition: String,
+        val from: LocalDateTime,
+        val until: LocalDateTime,
+        val message: String,
+        val event: CreateEvent?,
+        val shareWith: String,
+    ) : AssistantAction
+
+    /** Abrir algo de la app ya ([at] = null) o a una hora: un canal de TV, una emisora, una ruta… */
+    data class OpenInApp(val target: AppTarget, val value: String, val at: LocalDateTime?) : AssistantAction
 }
+
+enum class SmartCheck { WEB, RAIN }
+
+/** Lo que el asistente puede abrir dentro de la app (o en la app de mapas). */
+enum class AppTarget { TV, RADIO, PODCAST, NEWS, WEATHER, TRIVIA, NOTES, AGENDA, ALARMS, NAVIGATE, PLACES }
+
+/** Un turno anterior del chat, para que el asistente siga la conversación. */
+data class Turn(val fromUser: Boolean, val text: String)
+
+/** Resultado de comprobar un aviso inteligente. [settled]: ya no tiene sentido volver a comprobarlo. */
+data class CheckOutcome(val met: Boolean, val settled: Boolean, val summary: String, val sources: List<Source>)
+
+/** Una comprobación de aviso inteligente que toca hacer. */
+data class CheckRequest(
+    val topic: String,
+    val condition: String,
+    val now: java.time.ZonedDateTime,
+    val language: String,
+    val country: String?,
+)
 
 /** Una fuente web que respalda la respuesta (siempre https). */
 data class Source(val title: String, val url: String)
@@ -70,6 +109,8 @@ data class AssistantRequest(
     val country: String?,
     /** Premium usa el modelo más capaz (`model_premium` del contrato); el resto, el económico. */
     val premium: Boolean = false,
+    /** Lo hablado antes en el chat (los últimos turnos). */
+    val history: List<Turn> = emptyList(),
 )
 
 /** Una vigilancia que toca comprobar. */

@@ -32,7 +32,24 @@ class AssistantSpec private constructor(private val root: JSONObject) {
         val tools = JSONArray()
         if (search) tools.put(searchTool(request.now, request.country))
         copyTools(root.getJSONArray("tools_ask"), tools)
-        return body(system, tools, request.text, if (request.premium) modelPremium else model)
+        val body = body(system, tools, request.text, if (request.premium) modelPremium else model)
+        val messages = JSONArray()
+        for (turn in historyMessages(request.history)) messages.put(turn)
+        messages.put(JSONObject().put("role", "user").put("content", request.text))
+        return body.put("messages", messages)
+    }
+
+    /** Petición de la comprobación de un aviso inteligente (siempre el modelo económico). */
+    fun checkBody(request: CheckRequest, search: Boolean): JSONObject {
+        val system = fill(
+            root.getString("system_check"),
+            request.now, request.language, request.country, topic = request.topic,
+        ).replace("{condition}", request.condition)
+        val tools = JSONArray()
+        if (search) tools.put(searchTool(request.now, request.country))
+        copyTools(root.getJSONArray("tools_check"), tools)
+        val ask = if (request.condition.isBlank()) request.topic else "${request.topic}. ¿Se cumple: ${request.condition}?"
+        return body(system, tools, ask, model)
     }
 
     /** Petición de la comprobación semanal de una fecha vigilada. */
@@ -87,6 +104,25 @@ class AssistantSpec private constructor(private val root: JSONObject) {
     }
 
     companion object {
+        /**
+         * Turnos anteriores para la API: como mucho los 8 últimos, empezando por el usuario, alternando (los seguidos del
+         * mismo lado se unen) y acabando en el asistente. Igual que cleanHistory del servidor.
+         */
+        fun historyMessages(history: List<Turn>): List<JSONObject> {
+            data class T(val user: Boolean, var text: String)
+            val turns = mutableListOf<T>()
+            for (turn in history.takeLast(8)) {
+                val text = turn.text.replace(Regex("[ \\t]+"), " ").trim().take(1200)
+                if (text.isEmpty()) continue
+                val last = turns.lastOrNull()
+                if (last != null && last.user == turn.fromUser) last.text = (last.text + "\n" + text).take(1600)
+                else turns.add(T(turn.fromUser, text))
+            }
+            while (turns.isNotEmpty() && !turns.first().user) turns.removeAt(0)
+            while (turns.isNotEmpty() && turns.last().user) turns.removeAt(turns.size - 1)
+            return turns.map { JSONObject().put("role", if (it.user) "user" else "assistant").put("content", it.text) }
+        }
+
         fun parse(json: String): AssistantSpec = AssistantSpec(JSONObject(json))
     }
 }

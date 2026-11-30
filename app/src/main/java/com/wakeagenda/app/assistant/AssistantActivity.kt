@@ -42,6 +42,8 @@ import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.AlertDialog
@@ -295,10 +297,12 @@ private fun RoundIcon(
 @Composable
 private fun EmptyState(available: Boolean, canPasteKey: Boolean, onExample: (String) -> Unit, onPasteKey: () -> Unit) {
     val examples = listOf(
-        tr("Avísame una semana antes de las elecciones", "Remind me a week before the elections", "Préviens-moi une semaine avant les élections", "Erinnere mich eine Woche vor den Wahlen", "Avvisami una settimana prima delle elezioni", "選挙の 1 週間前に知らせて"),
-        tr("¿Dónde puedo ver Top Gun: Maverick?", "Where can I watch Top Gun: Maverick?", "Où puis-je regarder Top Gun : Maverick ?", "Wo kann ich Top Gun: Maverick sehen?", "Dove posso vedere Top Gun: Maverick?", "トップガン マーヴェリックはどこで見られる？"),
-        tr("Despiértame mañana a las 7", "Wake me up tomorrow at 7", "Réveille-moi demain à 7 h", "Weck mich morgen um 7 Uhr", "Svegliami domani alle 7", "明日の 7 時に起こして"),
-        tr("El viernes a las 18:00 recuérdame llamar al dentista", "Friday at 6 pm remind me to call the dentist", "Vendredi à 18 h, rappelle-moi d’appeler le dentiste", "Erinnere mich Freitag um 18 Uhr, den Zahnarzt anzurufen", "Venerdì alle 18 ricordami di chiamare il dentista", "金曜 18 時に歯医者へ電話するよう知らせて"),
+        tr("Avísame mañana si el Bitcoin supera los 80.000 dólares", "Tell me tomorrow if Bitcoin goes above 80,000 dollars", "Préviens-moi demain si le Bitcoin dépasse 80 000 dollars", "Sag mir morgen Bescheid, wenn Bitcoin über 80.000 Dollar steigt", "Avvisami domani se il Bitcoin supera gli 80.000 dollari", "明日ビットコインが8万ドルを超えたら知らせて"),
+        tr("Avísame mañana a las 9 con los resultados del escrutinio de las elecciones", "Tomorrow at 9, tell me the election results", "Demain à 9 h, donne-moi les résultats des élections", "Sag mir morgen um 9 die Wahlergebnisse", "Domani alle 9 dimmi i risultati delle elezioni", "明日9時に選挙の開票結果を教えて"),
+        tr("Si mañana va a llover, recuérdame a las 8:15 que coja el paraguas", "If it’s going to rain tomorrow, remind me at 8:15 to take an umbrella", "S’il pleut demain, rappelle-moi à 8 h 15 de prendre un parapluie", "Wenn es morgen regnet, erinnere mich um 8:15 an den Schirm", "Se domani piove, ricordami alle 8:15 di prendere l’ombrello", "明日雨なら8時15分に傘を持つよう知らせて"),
+        tr("Si se suspende el partido del Madrid de mañana, crea una cena a las 21:00 y compártela con el grupo Futboleros", "If tomorrow’s Real Madrid match is called off, add a dinner at 9 pm and share it with the Football group", "Si le match du Real demain est annulé, crée un dîner à 21 h et partage-le avec le groupe Foot", "Wenn das Real-Spiel morgen ausfällt, trag ein Abendessen um 21 Uhr ein und teile es mit der Fußballgruppe", "Se la partita del Real di domani salta, crea una cena alle 21 e condividila con il gruppo Calcio", "明日のレアルの試合が中止なら21時に夕食を入れてサッカー仲間と共有して"),
+        tr("Abre La 1 mañana a las 07:00", "Open BBC One tomorrow at 7:00", "Ouvre TF1 demain à 7 h", "Öffne morgen um 7 Uhr Das Erste", "Apri Rai 1 domani alle 7", "明日7時にNHK総合を開いて"),
+        tr("¿Qué puedo cenar con huevos, patatas y espinacas?", "What can I cook with eggs, potatoes and spinach?", "Que cuisiner avec des œufs, des pommes de terre et des épinards ?", "Was koche ich mit Eiern, Kartoffeln und Spinat?", "Cosa cucino con uova, patate e spinaci?", "卵とじゃがいもとほうれん草で何が作れる？"),
     )
     Column(
         Modifier.fillMaxSize().padding(horizontal = 20.dp),
@@ -431,6 +435,8 @@ private fun ActionCardView(card: ActionCard, onSave: () -> Unit, onDiscard: () -
         is AssistantAction.CreateEvent -> Triple(Icons.Rounded.Event, Blue, BlueSoft)
         is AssistantAction.CreateReminder -> Triple(Icons.Rounded.Notifications, Violet, VioletSoft)
         is AssistantAction.WatchDate -> Triple(Icons.Rounded.Visibility, Amber, AmberSoft)
+        is AssistantAction.SmartAlert -> Triple(Icons.Rounded.NotificationsActive, com.wakeagenda.app.ui.components.AiPurple, com.wakeagenda.app.ui.components.AiPurple.copy(alpha = 0.14f))
+        is AssistantAction.OpenInApp -> Triple(Icons.Rounded.PlayArrow, Blue, BlueSoft)
     }
     val dimmed = card.status == CardStatus.DISCARDED
     SoftCard(contentPadding = 14.dp) {

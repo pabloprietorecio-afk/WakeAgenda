@@ -50,6 +50,8 @@ class AssistantExecutor @Inject constructor(
     private val calendarSource: DeviceCalendarSource,
     private val calendarWriter: DeviceCalendarWriter,
     private val userPrefs: UserPrefs,
+    private val smartAlerts: SmartAlertStore,
+    private val config: AssistantConfig,
 ) {
 
     suspend fun execute(action: AssistantAction): ExecResult = when (action) {
@@ -57,6 +59,159 @@ class AssistantExecutor @Inject constructor(
         is AssistantAction.CreateEvent -> createEvent(action)
         is AssistantAction.CreateReminder -> createReminder(action)
         is AssistantAction.WatchDate -> createWatch(action)
+        is AssistantAction.SmartAlert -> createSmartAlert(action)
+        is AssistantAction.OpenInApp -> openInApp(action)
+    }
+
+    // ---------- Abrir cosas de la app ----------
+
+    private fun openInApp(a: AssistantAction.OpenInApp): ExecResult {
+        val at = a.at
+        if (at != null) {
+            val millis = at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+            val id = System.currentTimeMillis()
+            ScheduledOpens.add(context, ScheduledOpen(id, a.target, a.value, millis))
+            return ExecResult(
+                ok = true,
+                summary = tr("Programado", "Scheduled", "Programmé", "Geplant", "Programmato", "予約しました") +
+                    " · " + AssistantText.dateText(at.toLocalDate()) + " " + at.toLocalTime(),
+                undo = { ScheduledOpens.remove(context, id) },
+            )
+        }
+        if (a.target == AppTarget.RADIO) {
+            val playing = ScheduledOpens.playRadio(context, a.value)
+            if (playing != null) {
+                return ExecResult(true, tr("Sonando: $playing", "Now playing: $playing", "En cours : $playing", "Läuft: $playing", "In onda: $playing", "再生中：$playing"))
+            }
+        }
+        return try {
+            context.startActivity(AppOpener.intent(context, a.target, a.value).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            ExecResult(true, tr("Abierto", "Opened", "Ouvert", "Geöffnet", "Aperto", "開きました"))
+        } catch (e: android.content.ActivityNotFoundException) {
+            ExecResult(false, tr("No hay ninguna app para abrirlo.", "No app can open it.", "Aucune app ne peut l’ouvrir.", "Keine App kann das öffnen.", "Nessuna app può aprirlo.", "開けるアプリがありません。"))
+        }
+    }
+
+    // ---------- Avisos inteligentes ----------
+
+    private fun createSmartAlert(a: AssistantAction.SmartAlert): ExecResult {
+        val id = System.currentTimeMillis()
+        val stored = SmartAlertLogic.toStored(a, id, ZoneId.systemDefault())
+        val max = if (config.isPremium) MAX_SMART_PREMIUM else MAX_SMART_FREE
+        if (!smartAlerts.add(stored, max)) {
+            return ExecResult(
+                ok = false,
+                summary = tr(
+                    "Ya tienes $max avisos inteligentes en marcha." + if (config.isPremium) "" else " Con Premium, hasta $MAX_SMART_PREMIUM.",
+                    "You already have $max smart alerts running." + if (config.isPremium) "" else " With Premium, up to $MAX_SMART_PREMIUM.",
+                    "Tu as déjà $max alertes intelligentes en cours." + if (config.isPremium) "" else " Avec Premium, jusqu’à $MAX_SMART_PREMIUM.",
+                    "Du hast schon $max smarte Hinweise aktiv." + if (config.isPremium) "" else " Mit Premium bis zu $MAX_SMART_PREMIUM.",
+                    "Hai già $max avvisi intelligenti attivi." + if (config.isPremium) "" else " Con Premium, fino a $MAX_SMART_PREMIUM.",
+                    "スマート通知はすでに $max 件動いています。" + if (config.isPremium) "" else "Premium なら $MAX_SMART_PREMIUM 件まで。",
+                ),
+            )
+        }
+        SmartAlertScheduler.arm(context, smartAlerts)
+        return ExecResult(
+            ok = true,
+            summary = tr(
+                "Aviso inteligente activado",
+                "Smart alert on",
+                "Alerte intelligente activée",
+                "Smarter Hinweis aktiviert",
+                "Avviso intelligente attivato",
+                "スマート通知をオンにしました",
+            ),
+            undo = {
+                smartAlerts.remove(id)
+                SmartAlertScheduler.arm(context, smartAlerts)
+            },
+        )
+    }
+
+    /**
+     * Fin de un aviso inteligente. Si se cumplió: crea el evento (si lo había) y avisa con [summary]; la notificación lleva
+     * «Compartir» si el usuario quería mandarlo a alguien. Si no se cumplió, avisa de ello con el último dato; si no se
+     * pudo comprobar ([failed]), también lo dice.
+     */
+    suspend fun completeSmartAlert(alert: StoredSmartAlert, met: Boolean, summary: String, failed: Boolean = false) {
+        var eventId: Long? = null
+        val event = alert.event
+        if (met && event != null) {
+            eventId = runCatching { saveEventAction(event) }.getOrNull()
+        }
+        val manager = NotificationManagerCompat.from(context)
+        if (!manager.areNotificationsEnabled()) return
+        val title = when {
+            met -> alert.message
+            failed -> tr("No he podido comprobarlo", "I couldn’t check it", "Je n’ai pas pu vérifier", "Ich konnte es nicht prüfen", "Non sono riuscito a verificarlo", "確認できませんでした")
+            alert.condition.isBlank() -> alert.message
+            else -> tr("No se ha cumplido", "It didn’t happen", "Ce n’est pas arrivé", "Ist nicht eingetreten", "Non si è verificato", "条件は満たされませんでした")
+        }
+        val body = buildString {
+            if (!met && !failed && alert.condition.isNotBlank()) append(alert.condition.replaceFirstChar { it.uppercase() }).append(". ")
+            if (failed) append(alert.topic).append(". ")
+            append(summary)
+            if (met && event != null && eventId != null) {
+                append(if (isEmpty()) "" else "\n")
+                append(tr("He creado en tu agenda: ", "Added to your calendar: ", "Ajouté à ton agenda : ", "Eingetragen: ", "Aggiunto in agenda: ", "予定に追加：") + AssistantText.describe(event).let { "${it.title} (${it.subtitle})" })
+            }
+        }.trim()
+        val n = SMART_NOTIFICATION_BASE + (alert.id % 100_000L).toInt()
+        val openIntent = if (eventId != null) {
+            Intent(context, MainActivity::class.java).putExtra(EXTRA_EVENT_ID, eventId)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        } else {
+            AssistantActivity.intent(context)
+        }
+        val builder = NotificationCompat.Builder(context, AlarmConstants.CHANNEL_EVENTS)
+            .setSmallIcon(R.drawable.ic_stat_wakeagenda)
+            .setContentTitle(title)
+            .setContentText(body.ifBlank { alert.topic })
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body.ifBlank { alert.topic }))
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setContentIntent(PendingIntent.getActivity(context, n, openIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+            .setAutoCancel(true)
+        if (met && (alert.shareWith.isNotBlank() || event != null)) {
+            val shareText = buildString {
+                append(alert.message)
+                if (event != null) append("\n").append(AssistantText.describe(event).let { "${it.title} · ${it.subtitle.substringBefore(" · " + tr("Aviso", "Reminder", "Rappel", "Erinnerung", "Promemoria", "通知"))}" })
+                if (summary.isNotBlank()) append("\n").append(summary)
+            }
+            val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, shareText)
+            val chooser = Intent.createChooser(send, alert.shareWith.ifBlank { null }).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            val label = if (alert.shareWith.isNotBlank()) {
+                tr("Compartir con ", "Share with ", "Partager avec ", "Teilen mit ", "Condividi con ", "共有：") + alert.shareWith.take(30)
+            } else {
+                tr("Compartir", "Share", "Partager", "Teilen", "Condividi", "共有")
+            }
+            builder.addAction(
+                0, label,
+                PendingIntent.getActivity(context, n + 1, chooser, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT),
+            )
+        }
+        try {
+            manager.notify(n, builder.build())
+        } catch (e: SecurityException) {
+            // Sin permiso de notificaciones.
+        }
+    }
+
+    private suspend fun saveEventAction(a: AssistantAction.CreateEvent): Long {
+        val zone = ZoneId.systemDefault()
+        val range = timeRange(a)
+        val event = Event(
+            title = a.title,
+            startMillis = EventStorage.startMillis(range, zone),
+            endMillis = EventStorage.endMillis(range, zone),
+            allDay = range.allDay,
+            location = a.location,
+            category = EventCategory.entries.firstOrNull { it.name == a.category.name } ?: EventCategory.PERSONAL,
+            reminders = a.remindBeforeMinutes,
+        )
+        val id = saveEvent(event, calendarIdsForNewEvent())
+        WakeWidgets.refreshAll(context)
+        return id
     }
 
     private suspend fun createAlarm(a: AssistantAction.CreateAlarm): ExecResult {
@@ -253,5 +408,8 @@ class AssistantExecutor @Inject constructor(
 
     private companion object {
         const val NOTIFICATION_BASE = 61_000
+        const val SMART_NOTIFICATION_BASE = 670_000
+        const val MAX_SMART_FREE = 3
+        const val MAX_SMART_PREMIUM = 10
     }
 }

@@ -25,17 +25,22 @@ class AssistantRepository @Inject constructor(
         AssistantService(UrlConnectionTransport(), AssistantSpec.parse(text))
     }
 
-    suspend fun ask(text: String): AssistantOutcome<AssistantReply> = withContext(Dispatchers.IO) {
+    suspend fun ask(text: String, history: List<Turn> = emptyList()): AssistantOutcome<AssistantReply> = withContext(Dispatchers.IO) {
         if (config.endpoint() == AssistantEndpoint.None) return@withContext AssistantOutcome.Failure(FailureKind.NOT_CONFIGURED)
         if (config.remainingToday() == 0) return@withContext AssistantOutcome.Failure(FailureKind.RATE_LIMITED, QUOTA)
         config.countRequest()
-        val request = AssistantRequest(text.trim().take(600), ZonedDateTime.now(), language(), country(), config.isPremium)
+        val request = AssistantRequest(text.trim().take(600), ZonedDateTime.now(), language(), country(), config.isPremium, history)
         service.ask(config.endpoint(), request)
     }
 
     /** Comprobación semanal de una fecha vigilada (la hace un trabajo en segundo plano; no cuenta para el límite). */
     suspend fun checkWatch(topic: String): AssistantOutcome<WatchOutcome> = withContext(Dispatchers.IO) {
         service.checkWatch(config.endpoint(), WatchRequest(topic, ZonedDateTime.now(), language(), country()))
+    }
+
+    /** Comprobación de un aviso inteligente (en segundo plano; no cuenta para el límite diario). */
+    suspend fun check(topic: String, condition: String): AssistantOutcome<CheckOutcome> = withContext(Dispatchers.IO) {
+        service.check(config.endpoint(), CheckRequest(topic, condition, ZonedDateTime.now(), language(), country()))
     }
 
     private fun language(): String = LanguageManager.currentOrDefault().tag

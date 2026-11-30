@@ -1,6 +1,7 @@
 // Asistente IA de WakeAgenda (docs/ASISTENTE_IA.md).
 //   POST /asistente  {text, now, zone, language, country}  →  {content: [...], stop_reason}
 //   POST /vigilante  {topic, now, zone, language, country} →  {content: [...], stop_reason}
+//   POST /comprobar  {topic, condition, now, zone, language, country} → {content: [...]} (avisos inteligentes)
 //   GET  /diario?lang=es                                    →  lote del día (docs/IA_DIARIA.md), que genera la tarea programada
 //   POST /diario/generar  (Authorization: Bearer DAILY_TOKEN) → genera el lote ya (lo usa el despliegue)
 //   POST /reportar   {kind, content, language} → guarda un aviso de contenido IA inapropiado (política de Google Play)
@@ -46,7 +47,31 @@ export function cleanAsk(b) {
   const c = common(b);
   const text = oneLine(b?.text, 600);
   if (!c || text.length === 0) return null;
-  return { ...c, text };
+  return { ...c, text, history: cleanHistory(b?.history) };
+}
+
+// Lo hablado antes en el chat (texto solo, como mucho 8 turnos): empieza por el usuario, alterna y acaba en el asistente.
+export function cleanHistory(raw) {
+  if (!Array.isArray(raw)) return [];
+  const turns = [];
+  for (const t of raw.slice(-8)) {
+    const role = t?.role === "assistant" ? "assistant" : t?.role === "user" ? "user" : null;
+    const text = String(t?.text ?? "").replace(/[ \t]+/g, " ").trim().slice(0, 1200);
+    if (!role || !text) continue;
+    const last = turns[turns.length - 1];
+    if (last && last.role === role) last.content = `${last.content}\n${text}`.slice(0, 1600);
+    else turns.push({ role, content: text });
+  }
+  while (turns.length && turns[0].role !== "user") turns.shift();
+  while (turns.length && turns[turns.length - 1].role !== "assistant") turns.pop();
+  return turns;
+}
+
+export function cleanCheck(b) {
+  const c = common(b);
+  const topic = oneLine(b?.topic, 200);
+  if (!c || topic.length === 0) return null;
+  return { ...c, topic, condition: oneLine(b?.condition, 200), premium: false };
 }
 
 export function cleanWatch(b) {
@@ -75,18 +100,27 @@ function searchTool(c) {
   return tool;
 }
 
-// Igual que AssistantSpec.askBody / watchBody en la app.
+// Igual que AssistantSpec.askBody / watchBody / checkBody en la app.
 export function buildBody(kind, c, search) {
-  const watch = kind === "watch";
   const tools = [];
   if (search) tools.push(searchTool(c));
-  tools.push(...structuredClone(watch ? spec.tools_watch : spec.tools_ask));
+  if (kind === "watch") {
+    tools.push(...structuredClone(spec.tools_watch));
+    return { model: spec.model, max_tokens: spec.max_tokens, system: fill(spec.system_watch, c, c.topic), tools, messages: [{ role: "user", content: c.topic }] };
+  }
+  if (kind === "check") {
+    tools.push(...structuredClone(spec.tools_check));
+    const system = fill(spec.system_check, c, c.topic).replaceAll("{condition}", c.condition || "");
+    const ask = c.condition ? `${c.topic}. ¿Se cumple: ${c.condition}?` : c.topic;
+    return { model: spec.model, max_tokens: spec.max_tokens, system, tools, messages: [{ role: "user", content: ask }] };
+  }
+  tools.push(...structuredClone(spec.tools_ask));
   return {
-    model: c.premium && !watch ? spec.model_premium : spec.model,
+    model: c.premium ? spec.model_premium : spec.model,
     max_tokens: spec.max_tokens,
-    system: fill(watch ? spec.system_watch : spec.system_ask, c, watch ? c.topic : ""),
+    system: fill(spec.system_ask, c, ""),
     tools,
-    messages: [{ role: "user", content: watch ? c.topic : c.text }],
+    messages: [...(c.history ?? []), { role: "user", content: c.text }],
   };
 }
 
@@ -143,7 +177,7 @@ export async function runClaude(env, kind, c, fetchImpl = fetch) {
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json; charset=utf-8" } });
 
-const ROUTES = { "/asistente": ["ask", cleanAsk], "/vigilante": ["watch", cleanWatch] };
+const ROUTES = { "/asistente": ["ask", cleanAsk], "/vigilante": ["watch", cleanWatch], "/comprobar": ["check", cleanCheck] };
 
 async function limited(request, env) {
   const limiter = env.ASSISTANT_IP;
@@ -230,7 +264,7 @@ export default {
     if (!route) return json({ error: "no existe" }, 404);
     if (request.method !== "POST") return json({ error: "solo POST" }, 405);
     if (await limited(request, env)) return json({ error: "demasiadas peticiones" }, 429);
-    if (Number(request.headers.get("content-length") || 0) > 4000) return json({ error: "demasiado grande" }, 413);
+    if (Number(request.headers.get("content-length") || 0) > 16000) return json({ error: "demasiado grande" }, 413);
     let body;
     try {
       body = await request.json();

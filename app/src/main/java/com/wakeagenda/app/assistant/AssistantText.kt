@@ -33,6 +33,37 @@ internal object AssistantText {
                 "日付を見守り、正式に決まったら予定に追加します",
             ) + if (action.remindBeforeDays > 0) " · " + remindText(listOf(action.remindBeforeDays * 1440)) else "",
         )
+        is AssistantAction.SmartAlert -> describeSmart(action)
+        is AssistantAction.OpenInApp -> CardText(
+            AppOpener.label(action.target, action.value),
+            action.at?.let { dateText(it.toLocalDate()) + " · " + LocalTime.of(it.hour, it.minute) }
+                ?: tr("Ahora", "Now", "Maintenant", "Jetzt", "Ora", "今すぐ"),
+        )
+    }
+
+    /** «Bitcoin supera los 80.000 $» · «Lo compruebo mañana de 08:00 a 23:00 · Crea: Cena 21:00 · Compartir con…». */
+    private fun describeSmart(a: AssistantAction.SmartAlert): CardText {
+        val day = dateText(a.from.toLocalDate())
+        val fromTime = LocalTime.of(a.from.hour, a.from.minute)
+        val untilTime = LocalTime.of(a.until.hour, a.until.minute)
+        val window = when {
+            a.until == a.from -> "$day · $fromTime"
+            a.until.toLocalDate() == a.from.toLocalDate() -> "$day · $fromTime–$untilTime"
+            else -> "$day $fromTime → ${dateText(a.until.toLocalDate())} $untilTime"
+        }
+        val what = when {
+            a.check == SmartCheck.RAIN -> tr("Si va a llover", "If it’s going to rain", "S’il va pleuvoir", "Falls es regnet", "Se pioverà", "雨が降るなら")
+            a.condition.isNotBlank() -> tr("Si ", "If ", "Si ", "Falls ", "Se ", "") + a.condition
+            else -> tr("Con el resultado de: ", "With the result of: ", "Avec le résultat de : ", "Mit dem Ergebnis: ", "Con il risultato di: ", "結果：") + a.topic
+        }
+        val parts = mutableListOf(what, window)
+        a.event?.let { e ->
+            parts.add(tr("crea", "adds", "crée", "erstellt", "crea", "作成") + " «" + e.title + "»" + (e.time?.let { " $it" } ?: ""))
+        }
+        if (a.shareWith.isNotBlank()) {
+            parts.add(tr("botón para compartir con ", "share button for ", "bouton pour partager avec ", "Teilen-Knopf für ", "pulsante per condividere con ", "共有ボタン：") + a.shareWith)
+        }
+        return CardText(a.message, parts.joinToString(" · "))
     }
 
     private fun describeAlarm(a: AssistantAction.CreateAlarm): CardText {
