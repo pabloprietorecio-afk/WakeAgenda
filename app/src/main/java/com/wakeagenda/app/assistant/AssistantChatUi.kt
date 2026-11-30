@@ -436,7 +436,10 @@ private fun PendingCard(item: PendingItem, onOpen: () -> Unit, onCancel: () -> U
             )
             Box(
                 Modifier.fillMaxSize().background(
-                    Brush.horizontalGradient(0f to fill, 0.38f to fill, 0.52f to fill.copy(alpha = 0.7f), 0.7f to fill.copy(alpha = 0f), 1f to fill.copy(alpha = 0f)),
+                    // Fondo liso bajo todo el texto; el dibujo solo asoma en el borde derecho, detrás del botón de cancelar.
+                    Brush.horizontalGradient(
+                        0f to fill, 0.6f to fill, 0.72f to fill.copy(alpha = 0.88f), 0.86f to fill.copy(alpha = 0.45f), 1f to fill.copy(alpha = 0.2f),
+                    ),
                 ),
             )
         }
@@ -448,8 +451,8 @@ private fun PendingCard(item: PendingItem, onOpen: () -> Unit, onCancel: () -> U
                     PendingItem.Kind.WATCH -> tr("Fecha vigilada", "Watched date", "Date surveillée", "Beobachtetes Datum", "Data seguita", "見守り中の日付")
                 }
                 Text(kind.uppercase(), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = AiPurple, letterSpacing = 0.8.sp)
-                Text(item.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = PendingInk, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth(0.85f))
-                Text(item.subtitle, style = MaterialTheme.typography.bodyMedium, color = PendingInkSoft, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth(0.85f))
+                Text(item.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = PendingInk, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth(0.8f))
+                Text(item.subtitle, style = MaterialTheme.typography.bodyMedium, color = PendingInkSoft, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth(0.8f))
             }
             Box(
                 Modifier.padding(6.dp).size(44.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.85f)).clickable(onClick = onCancel),
