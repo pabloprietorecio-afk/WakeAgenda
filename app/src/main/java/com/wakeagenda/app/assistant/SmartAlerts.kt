@@ -318,7 +318,7 @@ class SmartAlertWorker(context: Context, params: WorkerParameters) : CoroutineWo
                     "De la pluie est prévue aujourd’hui à $place.",
                     "Heute wird in $place Regen erwartet.",
                     "Oggi è prevista pioggia a $place.",
-                    "今日は$placeで雨の予報です。",
+                    "今日は${place}で雨の予報です。",
                 ),
             )
         }
