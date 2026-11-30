@@ -1,12 +1,12 @@
 name: Probar asistente IA
 
-# Envía una pregunta al servidor desplegado y muestra el estado y la respuesta, para diagnosticar errores.
+# Envía preguntas reales al servidor desplegado y muestra el estado y la respuesta, para diagnosticar.
 on:
   workflow_dispatch:
     inputs:
       texto:
         description: 'Pregunta para el asistente'
-        default: 'avisa mañana a las 9:09 de cómo han quedado las elecciones'
+        default: 'Abre La 1 mañana a las 07:00'
 
 jobs:
   probar:
@@ -19,9 +19,13 @@ jobs:
         run: |
           [ -n "$URL" ] || { echo "::error::Falta la variable AI_ENDPOINT"; exit 1; }
           now=$(TZ=Europe/Madrid date +%Y-%m-%dT%H:%M:%S.%3N+01:00)
-          body=$(jq -n --arg t "$TEXTO" --arg n "$now" '{text:$t, now:$n, zone:"Europe/Madrid", language:"es", country:"ES"}')
-          for premium in false; do
-            code=$(curl -s -m 90 -o /tmp/r.json -w "%{http_code}" -X POST "$URL/asistente" -H "content-type: application/json" -d "$body")
-            echo "HTTP $code"
-            head -c 2500 /tmp/r.json; echo
+          ask() {
+            code=$(curl -s -m 120 -o /tmp/r.json -w "%{http_code}" -X POST "$URL/$1" -H "content-type: application/json" -d "$2")
+            echo "== $1 → HTTP $code"; head -c 3000 /tmp/r.json; echo; echo
+          }
+          ask asistente "$(jq -n --arg t "$TEXTO" --arg n "$now" '{text:$t, now:$n, zone:"Europe/Madrid", language:"es", country:"ES"}')"
+          for t in "Avísame mañana si el Bitcoin supera los 80.000 dólares" "Si mañana va a llover recuérdame a las 8:15 que coja el paraguas" "¿Qué puedo cenar con huevos, patatas y espinacas?"; do
+            ask asistente "$(jq -n --arg t "$t" --arg n "$now" '{text:$t, now:$n, zone:"Europe/Madrid", language:"es", country:"ES"}')"
           done
+          ask asistente "$(jq -n --arg n "$now" '{text:"¿y en Barcelona?", now:$n, zone:"Europe/Madrid", language:"es", country:"ES", history:[{role:"user",text:"¿Qué tiempo hará mañana en Madrid?"},{role:"assistant",text:"Mañana en Madrid, soleado con máximas de 14 grados."}]}')"
+          ask comprobar "$(jq -n --arg n "$now" '{topic:"precio actual de Bitcoin en dólares", condition:"el precio supera 80000 dólares", now:$n, zone:"Europe/Madrid", language:"es", country:"ES"}')"
