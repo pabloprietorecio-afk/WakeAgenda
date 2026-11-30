@@ -1,0 +1,27 @@
+name: Probar asistente IA
+
+# Envía una pregunta al servidor desplegado y muestra el estado y la respuesta, para diagnosticar errores.
+on:
+  workflow_dispatch:
+    inputs:
+      texto:
+        description: 'Pregunta para el asistente'
+        default: 'avisa mañana a las 9:09 de cómo han quedado las elecciones'
+
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Preguntar
+        env:
+          URL: ${{ vars.AI_ENDPOINT }}
+          TEXTO: ${{ inputs.texto }}
+        run: |
+          [ -n "$URL" ] || { echo "::error::Falta la variable AI_ENDPOINT"; exit 1; }
+          now=$(TZ=Europe/Madrid date +%Y-%m-%dT%H:%M:00+01:00)
+          body=$(jq -n --arg t "$TEXTO" --arg n "$now" '{text:$t, now:$n, zone:"Europe/Madrid", language:"es", country:"ES"}')
+          for premium in false; do
+            code=$(curl -s -m 90 -o /tmp/r.json -w "%{http_code}" -X POST "$URL/asistente" -H "content-type: application/json" -d "$body")
+            echo "HTTP $code"
+            head -c 2500 /tmp/r.json; echo
+          done
