@@ -1,8 +1,10 @@
 package com.wakeagenda.app.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
@@ -70,7 +72,8 @@ fun AiFab(bottomOffset: Dp, modifier: Modifier = Modifier) {
     if (imeOpen) return
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxSize()) {
         val density = androidx.compose.ui.platform.LocalDensity.current
-        val side = 62.dp
+        // Del tamaño del de A Chess Way: visible pero sin tapar contenido.
+        val side = 52.dp
         val sidePx = with(density) { side.toPx() }
         val margin = with(density) { 14.dp.toPx() }
         val maxX = (constraints.maxWidth - sidePx - margin).coerceAtLeast(margin)
@@ -89,6 +92,7 @@ fun AiFab(bottomOffset: Dp, modifier: Modifier = Modifier) {
                 },
             )
         }
+        val openAssistant = { context.startActivity(com.wakeagenda.app.assistant.AssistantActivity.intent(context)) }
         val label = tr("Asistente IA", "AI assistant", "Assistant IA", "KI-Assistent", "Assistente IA", "AI アシスタント")
         val version by com.wakeagenda.app.assistant.PendingRequests.version.collectAsStateWithLifecycle()
         var pending by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
@@ -102,37 +106,57 @@ fun AiFab(bottomOffset: Dp, modifier: Modifier = Modifier) {
             Modifier
                 .offset { androidx.compose.ui.unit.IntOffset(pos.x.toInt(), pos.y.toInt()) }
                 .size(side)
+                // Un solo detector para tocar y arrastrar: si el dedo se mueve más que el umbral es un arrastre (y el
+                // sitio se guarda); si no, al levantarlo es un toque y abre el asistente.
                 .pointerInput(maxX, maxY) {
-                    detectDragGestures(
-                        onDragEnd = {
-                            prefs.edit()
-                                .putFloat("x", pos.x / constraints.maxWidth)
-                                .putFloat("y", pos.y / constraints.maxHeight)
-                                .apply()
-                        },
-                    ) { change, drag ->
-                        change.consume()
-                        pos = androidx.compose.ui.geometry.Offset((pos.x + drag.x).coerceIn(margin, maxX), (pos.y + drag.y).coerceIn(top, maxY))
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        var dragging = false
+                        var travelled = androidx.compose.ui.geometry.Offset.Zero
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                            if (!change.pressed) {
+                                if (dragging) {
+                                    prefs.edit()
+                                        .putFloat("x", pos.x / constraints.maxWidth)
+                                        .putFloat("y", pos.y / constraints.maxHeight)
+                                        .apply()
+                                } else {
+                                    openAssistant()
+                                }
+                                change.consume()
+                                break
+                            }
+                            val delta = change.position - change.previousPosition
+                            travelled += delta
+                            if (!dragging && travelled.getDistance() > viewConfiguration.touchSlop) dragging = true
+                            if (dragging) {
+                                pos = androidx.compose.ui.geometry.Offset((pos.x + delta.x).coerceIn(margin, maxX), (pos.y + delta.y).coerceIn(top, maxY))
+                            }
+                            change.consume()
+                        }
                     }
                 }
-                .semantics { contentDescription = described },
+                .semantics {
+                    contentDescription = described
+                    role = androidx.compose.ui.semantics.Role.Button
+                    onClick { openAssistant(); true }
+                },
         ) {
             Box(
                 Modifier
                     .fillMaxSize()
-                    .shadow(10.dp, androidx.compose.foundation.shape.CircleShape, ambientColor = AiPurple, spotColor = AiPurple)
+                    .shadow(8.dp, androidx.compose.foundation.shape.CircleShape, ambientColor = AiPurple, spotColor = AiPurple)
                     .clip(androidx.compose.foundation.shape.CircleShape)
-                    .background(Brush.linearGradient(listOf(AiPurpleLight, AiPurple)))
-                    .clickable(onClickLabel = label) {
-                        context.startActivity(com.wakeagenda.app.assistant.AssistantActivity.intent(context))
-                    },
+                    .background(Brush.linearGradient(listOf(AiPurpleLight, AiPurple))),
                 contentAlignment = Alignment.Center,
             ) {
                 androidx.compose.material3.Icon(
                     androidx.compose.material.icons.Icons.Rounded.AutoAwesome,
                     contentDescription = null,
                     tint = Color.White,
-                    modifier = Modifier.size(32.dp),
+                    modifier = Modifier.size(27.dp),
                 )
             }
             if (pending > 0) {
@@ -141,7 +165,7 @@ fun AiFab(bottomOffset: Dp, modifier: Modifier = Modifier) {
                     Modifier
                         .align(Alignment.TopEnd)
                         .offset(x = 4.dp, y = (-2).dp)
-                        .size(22.dp)
+                        .size(19.dp)
                         .clip(androidx.compose.foundation.shape.CircleShape)
                         .background(Color.White)
                         .padding(2.dp)
@@ -152,7 +176,7 @@ fun AiFab(bottomOffset: Dp, modifier: Modifier = Modifier) {
                     Text(
                         if (pending > 9) "9+" else pending.toString(),
                         color = Color.White,
-                        fontSize = 11.sp,
+                        fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                     )
