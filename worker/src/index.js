@@ -276,7 +276,10 @@ export default {
     if (!c) return json({ error: "datos no válidos" }, 400);
     if (!env.ANTHROPIC_API_KEY) return json({ error: "falta la clave en el servidor" }, 500);
     try {
-      return json(await runClaude(env, kind, c, fetchImpl));
+      let out = await runClaude(env, kind, c, fetchImpl);
+      // A veces la respuesta llega solo con resultados de búsqueda, sin texto ni acciones: se repite una vez.
+      if (!out.content.some((b) => b.type === "text" || b.type === "tool_use")) out = await runClaude(env, kind, c, fetchImpl);
+      return json(out);
     } catch (e) {
       return json({ error: String(e?.message || e) }, e?.status || 502);
     }
