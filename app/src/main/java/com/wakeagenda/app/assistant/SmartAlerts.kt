@@ -176,6 +176,7 @@ class SmartAlertStore @Inject constructor(@ApplicationContext context: Context) 
             array.put(o)
         }
         prefs.edit().putString(KEY, array.toString()).apply()
+        PendingRequests.touch()
     }
 
     private companion object {

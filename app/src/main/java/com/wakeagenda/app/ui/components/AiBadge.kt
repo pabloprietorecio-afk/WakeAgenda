@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.offset
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.input.pointer.pointerInput
@@ -88,13 +90,18 @@ fun AiFab(bottomOffset: Dp, modifier: Modifier = Modifier) {
             )
         }
         val label = tr("Asistente IA", "AI assistant", "Assistant IA", "KI-Assistent", "Assistente IA", "AI アシスタント")
+        val version by com.wakeagenda.app.assistant.PendingRequests.version.collectAsStateWithLifecycle()
+        var pending by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+        androidx.compose.runtime.LaunchedEffect(version) {
+            pending = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                com.wakeagenda.app.assistant.PendingRequests.count(context)
+            }
+        }
+        val described = if (pending > 0) "$label · " + tr("$pending pendientes", "$pending pending", "$pending en attente", "$pending offen", "$pending in attesa", "保留 $pending 件") else label
         Box(
             Modifier
                 .offset { androidx.compose.ui.unit.IntOffset(pos.x.toInt(), pos.y.toInt()) }
                 .size(side)
-                .shadow(10.dp, androidx.compose.foundation.shape.CircleShape, ambientColor = AiPurple, spotColor = AiPurple)
-                .clip(androidx.compose.foundation.shape.CircleShape)
-                .background(Brush.linearGradient(listOf(AiPurpleLight, AiPurple)))
                 .pointerInput(maxX, maxY) {
                     detectDragGestures(
                         onDragEnd = {
@@ -108,18 +115,49 @@ fun AiFab(bottomOffset: Dp, modifier: Modifier = Modifier) {
                         pos = androidx.compose.ui.geometry.Offset((pos.x + drag.x).coerceIn(margin, maxX), (pos.y + drag.y).coerceIn(top, maxY))
                     }
                 }
-                .clickable(onClickLabel = label) {
-                    context.startActivity(com.wakeagenda.app.assistant.AssistantActivity.intent(context))
-                }
-                .semantics { contentDescription = label },
-            contentAlignment = Alignment.Center,
+                .semantics { contentDescription = described },
         ) {
-            androidx.compose.material3.Icon(
-                androidx.compose.material.icons.Icons.Rounded.AutoAwesome,
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(32.dp),
-            )
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .shadow(10.dp, androidx.compose.foundation.shape.CircleShape, ambientColor = AiPurple, spotColor = AiPurple)
+                    .clip(androidx.compose.foundation.shape.CircleShape)
+                    .background(Brush.linearGradient(listOf(AiPurpleLight, AiPurple)))
+                    .clickable(onClickLabel = label) {
+                        context.startActivity(com.wakeagenda.app.assistant.AssistantActivity.intent(context))
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                androidx.compose.material3.Icon(
+                    androidx.compose.material.icons.Icons.Rounded.AutoAwesome,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(32.dp),
+                )
+            }
+            if (pending > 0) {
+                // Numerito de peticiones pendientes, como los de los chats.
+                Box(
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .offset(x = 4.dp, y = (-2).dp)
+                        .size(22.dp)
+                        .clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(Color.White)
+                        .padding(2.dp)
+                        .clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(Color(0xFFE5484D)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        if (pending > 9) "9+" else pending.toString(),
+                        color = Color.White,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                    )
+                }
+            }
         }
     }
 }

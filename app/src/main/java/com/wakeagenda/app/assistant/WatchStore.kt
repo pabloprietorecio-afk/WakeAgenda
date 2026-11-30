@@ -84,6 +84,7 @@ class WatchStore @Inject constructor(@ApplicationContext context: Context) {
             )
         }
         prefs.edit().putString(KEY_LIST, array.toString()).apply()
+        PendingRequests.touch()
     }
 
     companion object {

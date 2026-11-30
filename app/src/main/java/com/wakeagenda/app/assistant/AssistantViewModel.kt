@@ -23,9 +23,11 @@ data class ActionCard(
 )
 
 sealed interface ChatItem {
-    data class User(val text: String) : ChatItem
-    data class Bot(val text: String, val sources: List<Source>, val cards: List<ActionCard>) : ChatItem
-    data class Notice(val text: String) : ChatItem
+    /** Cuándo llegó el mensaje (la hora del bocadillo). */
+    val at: Long
+    data class User(val text: String, override val at: Long = System.currentTimeMillis()) : ChatItem
+    data class Bot(val text: String, val sources: List<Source>, val cards: List<ActionCard>, override val at: Long = System.currentTimeMillis()) : ChatItem
+    data class Notice(val text: String, override val at: Long = System.currentTimeMillis()) : ChatItem
 }
 
 data class AssistantUiState(

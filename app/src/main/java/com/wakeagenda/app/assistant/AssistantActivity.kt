@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
@@ -175,7 +176,8 @@ private fun AssistantScreen(
     val listState = rememberLazyListState()
     val rows = state.items.size + if (state.busy) 1 else 0
     LaunchedEffect(rows) {
-        if (rows > 0) listState.animateScrollToItem(rows - 1)
+        // Las dos primeras filas son «Hoy» y el aviso de privacidad.
+        if (rows > 0) listState.animateScrollToItem(rows + 1)
     }
     val submit = {
         val text = input.trim()
@@ -185,23 +187,34 @@ private fun AssistantScreen(
         }
     }
 
-    Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
-            ScreenHeader(
-                title = tr("Pídeme lo que quieras", "Ask me anything", "Demande-moi ce que tu veux", "Frag mich, was du willst", "Chiedimi quello che vuoi", "何でも聞いてください"),
-                subtitle = remainingText(state.remaining)
-                    ?: tr("Alarmas, citas, avisos y preguntas", "Alarms, events, reminders and questions", "Alarmes, rendez-vous, rappels et questions", "Wecker, Termine, Erinnerungen und Fragen", "Sveglie, appuntamenti, promemoria e domande", "アラーム・予定・リマインダー・質問"),
-                modifier = Modifier.padding(horizontal = 20.dp),
-                trailing = {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (state.canPasteKey) {
-                            RoundIcon(Icons.Rounded.Settings, tr("Clave de la API", "API key", "Clé d’API", "API-Schlüssel", "Chiave API", "API キー"), Color.Transparent) { keyDialog = true }
-                        }
-                        RoundIcon(Icons.Rounded.Close, tr("Cerrar", "Close", "Fermer", "Schließen", "Chiudi", "閉じる"), Color.Transparent, onClick = onClose)
-                    }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val sounds = rememberChatSounds()
+    var showPending by remember { mutableStateOf(false) }
+    val pendingVersion by PendingRequests.version.collectAsStateWithLifecycle()
+    var pendingCount by remember { mutableStateOf(0) }
+    LaunchedEffect(pendingVersion) { pendingCount = PendingRequests.count(context) }
+    // «Bup» con cada mensaje nuevo (no con los que ya estaban al abrir).
+    var heard by remember { mutableStateOf(state.items.size) }
+    LaunchedEffect(state.items.size) {
+        if (state.items.size > heard) state.items.lastOrNull()?.let { sounds.play(fromUser = it is ChatItem.User) }
+        heard = state.items.size
+    }
+
+    Surface(color = ChatColors.wallpaper(), modifier = Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
+            ChatHeader(
+                busy = state.busy,
+                remaining = state.remaining,
+                pendingCount = pendingCount,
+                canPasteKey = state.canPasteKey,
+                onBack = onClose,
+                onKey = { keyDialog = true },
+                onPending = { showPending = true },
+                onPremium = {
+                    context.startActivity(com.wakeagenda.app.widget.WidgetLinks.open(context, com.wakeagenda.app.widget.WidgetLinks.PREMIUM))
                 },
             )
-
+            Column(Modifier.weight(1f).fillMaxWidth().navigationBarsPadding().imePadding()) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (state.items.isEmpty()) {
                     EmptyState(
@@ -213,18 +226,21 @@ private fun AssistantScreen(
                 } else {
                     LazyColumn(
                         state = listState,
-                        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 10.dp),
                     ) {
+                        item { DayChip(tr("Hoy", "Today", "Aujourd’hui", "Heute", "Oggi", "今日")) }
+                        item { ChatNote(privacyNote(), privacyIcon) }
                         items(state.items) { item ->
                             when (item) {
-                                is ChatItem.User -> UserBubble(item.text)
+                                is ChatItem.User -> UserBubble(item.text, item.at)
                                 is ChatItem.Bot -> BotBlock(item, viewModel, onOpenUrl)
-                                is ChatItem.Notice -> NoticeBubble(item.text)
+                                is ChatItem.Notice -> NoticeBubble(item.text, item.at)
                             }
                         }
                         if (state.busy) {
-                            item { ThinkingBubble() }
+                            item { TypingBubble() }
                         }
                     }
                 }
@@ -253,11 +269,13 @@ private fun AssistantScreen(
                     keyboardActions = KeyboardActions(onSend = { submit() }),
                 )
                 RoundIcon(Icons.Rounded.Mic, tr("Hablar", "Speak", "Parler", "Sprechen", "Parla", "話す"), BlueSoft, tint = Blue, size = 56, enabled = state.available && !state.busy, onClick = onMic)
-                RoundIcon(Icons.Rounded.ArrowUpward, tr("Enviar", "Send", "Envoyer", "Senden", "Invia", "送信"), Orange, tint = Color.White, size = 56, enabled = state.available && !state.busy && input.isNotBlank()) { submit() }
+                RoundIcon(Icons.Rounded.ArrowUpward, tr("Enviar", "Send", "Envoyer", "Senden", "Invia", "送信"), com.wakeagenda.app.ui.components.AiPurple, tint = Color.White, size = 56, enabled = state.available && !state.busy && input.isNotBlank()) { submit() }
+            }
             }
         }
     }
 
+    if (showPending) PendingScreen(onClose = { showPending = false })
     if (keyDialog) KeyDialog(current = testKey, onSave = { viewModel.setTestKey(it); keyDialog = false }, onDismiss = { keyDialog = false })
 }
 
@@ -364,37 +382,16 @@ private fun EmptyState(available: Boolean, canPasteKey: Boolean, onExample: (Str
 }
 
 @Composable
-private fun UserBubble(text: String) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-        Surface(
-            color = Orange,
-            shape = RoundedCornerShape(24.dp, 24.dp, 6.dp, 24.dp),
-            modifier = Modifier.widthIn(max = 300.dp),
-        ) {
-            Text(text, Modifier.padding(horizontal = 16.dp, vertical = 12.dp), color = Color.White, style = MaterialTheme.typography.bodyLarge)
-        }
+private fun UserBubble(text: String, at: Long) {
+    ChatBubble(fromUser = true, time = at) {
+        Text(text, color = ChatColors.ink(), style = MaterialTheme.typography.bodyLarge)
     }
 }
 
 @Composable
-private fun NoticeBubble(text: String) {
-    Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth()) {
-        Text(text, Modifier.padding(16.dp), color = ErrorRed, style = MaterialTheme.typography.bodyLarge)
-    }
-}
-
-@Composable
-private fun ThinkingBubble() {
-    Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(24.dp)) {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            com.wakeagenda.app.ui.components.AiBadge(size = 26.dp)
-            Spacer(Modifier.width(10.dp))
-            Text(
-                tr("Pensando… (si hay que buscar en la web, tarda un poco)", "Thinking… (searching the web takes a moment)", "Je réfléchis… (une recherche web prend un instant)", "Ich denke nach… (die Websuche dauert einen Moment)", "Sto pensando… (la ricerca sul web richiede un attimo)", "考え中…（ウェブ検索には少し時間がかかります）"),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+private fun NoticeBubble(text: String, at: Long) {
+    ChatBubble(fromUser = false, time = at) {
+        Text(text, color = ErrorRed, style = MaterialTheme.typography.bodyLarge)
     }
 }
 
@@ -402,9 +399,9 @@ private fun ThinkingBubble() {
 private fun BotBlock(item: ChatItem.Bot, viewModel: AssistantViewModel, onOpenUrl: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (item.text.isNotEmpty()) {
-            Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(24.dp, 24.dp, 24.dp, 6.dp), modifier = Modifier.widthIn(max = 340.dp)) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(item.text, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
+            ChatBubble(fromUser = false, time = item.at) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(item.text, color = ChatColors.ink(), style = MaterialTheme.typography.bodyLarge)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                         com.wakeagenda.app.daily.AiReportButton("assistant", item.text)
                     }

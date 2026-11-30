@@ -159,6 +159,7 @@ object ScheduledOpens {
         val array = JSONArray()
         list.forEach { array.put(JSONObject().put("id", it.id).put("target", it.target.name).put("value", it.value).put("at", it.atMillis)) }
         prefs(context).edit().putString(KEY, array.toString()).apply()
+        PendingRequests.touch()
     }
 
     /** Pone la emisora pedida si se encuentra y se puede (las internacionales son Premium). Devuelve su nombre o null. */
