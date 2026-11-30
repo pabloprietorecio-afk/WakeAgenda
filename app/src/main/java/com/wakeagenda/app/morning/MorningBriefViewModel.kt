@@ -244,7 +244,7 @@ class MorningBriefViewModel @Inject constructor(
                     _state.update { it.copy(newsPhase = NewsPhase.READING, headlines = result.items) }
                     if (prefs.morningVoice.value) {
                         for (headline in result.items) {
-                            if (speaker?.speak(headline.text, NewsService.headlinesLocale()) != true) break
+                            if (speaker?.speak(headline.spoken, NewsService.headlinesLocale()) != true) break
                         }
                     }
                     _state.update { it.copy(newsPhase = NewsPhase.DONE) }

@@ -1,6 +1,7 @@
 {
   "_comment": "Contrato único del asistente IA de WakeAgenda (docs/ASISTENTE_IA.md). Lo leen la app (AssistantSpec.kt, modo clave de prueba) y el servidor (worker/src/index.js). Si se cambia aquí, cambian los dos.",
-  "model": "claude-sonnet-5-5",
+  "model": "claude-haiku-5-5",
+  "model_premium": "claude-sonnet-5-5",
   "max_tokens": 1500,
   "anthropic_version": "2023-06-01",
   "web_search": {

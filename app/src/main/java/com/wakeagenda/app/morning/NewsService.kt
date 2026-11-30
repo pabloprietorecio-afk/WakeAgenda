@@ -11,8 +11,19 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import javax.xml.parsers.DocumentBuilderFactory
 
-/** Un titular con su origen y la dirección de la noticia (null si el RSS no la trae). */
-data class NewsItem(val text: String, val url: String?)
+/**
+ * Un titular con su origen y la dirección de la noticia (null si el RSS no la trae). Las noticias del lote diario con IA
+ * traen además un resumen y su tema (para aprender los gustos al abrirlas).
+ */
+data class NewsItem(
+    val text: String,
+    val url: String?,
+    val summary: String? = null,
+    val topic: com.wakeagenda.app.daily.NewsTopic? = null,
+) {
+    /** Lo que se lee en voz alta: el titular y, si lo hay, el resumen. */
+    val spoken: String get() = if (summary.isNullOrBlank()) text else "$text. $summary"
+}
 
 data class NewsFeed(val source: String, val url: String)
 
@@ -21,11 +32,21 @@ sealed interface NewsResult {
     data class Unavailable(val message: String) : NewsResult
 }
 
-/** Titulares de portada vía RSS. Solo hay fuentes de España; las demás zonas muestran un aviso claro. */
+/**
+ * Titulares del día. Si hay lote diario con IA (daily/), salen de él: resumidos y ordenados según los gustos del
+ * usuario ([com.wakeagenda.app.daily.InterestProfile]). Si no, de las portadas RSS como siempre. En español solo hay
+ * fuentes de España; las demás zonas muestran un aviso claro.
+ */
 @Singleton
-class NewsService @Inject constructor() {
+class NewsService @Inject constructor(
+    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
+    private val daily: com.wakeagenda.app.daily.DailyRepository,
+) {
 
     suspend fun headlines(countryCode: String?, maxItems: Int = 6): NewsResult = withContext(Dispatchers.IO) {
+        if (!countryCode.isNullOrBlank() && feedsFor(countryCode) != null) {
+            fromDaily(maxItems)?.let { return@withContext it }
+        }
         if (countryCode.isNullOrBlank()) {
             return@withContext NewsResult.Unavailable(tr(
                 "Elige tu ciudad en «Más» para oír las noticias de tu zona.",
@@ -60,6 +81,15 @@ class NewsService @Inject constructor() {
             "ニュースを読み込めませんでした。接続を確認してください。",
         ))
         else NewsResult.Headlines(collected.take(maxItems))
+    }
+
+    /** Noticias del lote diario, personalizadas; null si no hay lote reciente (se usan las portadas RSS). */
+    private suspend fun fromDaily(maxItems: Int): NewsResult? {
+        if (!daily.isAvailable) return null
+        val batch = daily.current() ?: run { daily.refresh(); daily.current() } ?: return null
+        val ranked = com.wakeagenda.app.daily.InterestProfile.rank(context, batch.news, maxItems)
+        if (ranked.isEmpty()) return null
+        return NewsResult.Headlines(ranked.map { NewsItem("${it.source}: ${it.title}", it.url, it.summary.ifBlank { null }, it.topic) })
     }
 
     private fun download(url: String): ByteArray {

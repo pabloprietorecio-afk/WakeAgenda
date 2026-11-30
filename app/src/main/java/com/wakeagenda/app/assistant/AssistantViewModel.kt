@@ -162,6 +162,9 @@ class AssistantViewModel @Inject constructor(
         }
     }
 
+    private val quotaLimit: Int
+        get() = if (config.isPremium) AssistantConfig.PREMIUM_DAILY_REQUESTS else AssistantConfig.FREE_DAILY_REQUESTS
+
     private fun failureText(f: AssistantOutcome.Failure): String {
         val base = when (f.kind) {
             FailureKind.NOT_CONFIGURED -> tr(
@@ -183,12 +186,12 @@ class AssistantViewModel @Inject constructor(
             FailureKind.RATE_LIMITED ->
                 if (f.detail == AssistantRepository.QUOTA) {
                     tr(
-                        "Has usado las ${AssistantConfig.FREE_DAILY_REQUESTS} preguntas de hoy. Mañana tendrás más; con Premium no hay límite.",
-                        "You’ve used today’s ${AssistantConfig.FREE_DAILY_REQUESTS} questions. You’ll get more tomorrow; Premium has no limit.",
-                        "Tu as utilisé les ${AssistantConfig.FREE_DAILY_REQUESTS} questions du jour. Demain, tu en auras d’autres ; sans limite avec Premium.",
-                        "Du hast die ${AssistantConfig.FREE_DAILY_REQUESTS} Fragen für heute verbraucht. Morgen gibt es neue; mit Premium gibt es kein Limit.",
-                        "Hai usato le ${AssistantConfig.FREE_DAILY_REQUESTS} domande di oggi. Domani ne avrai altre; con Premium non c’è limite.",
-                        "今日の ${AssistantConfig.FREE_DAILY_REQUESTS} 回の質問を使い切りました。明日また使えます。Premium なら無制限です。",
+                        "Has usado las ${quotaLimit} preguntas de hoy. Mañana tendrás más; con Premium tienes muchas más y un asistente más capaz.",
+                        "You’ve used today’s ${quotaLimit} questions. You’ll get more tomorrow; Premium gives you many more and a smarter assistant.",
+                        "Tu as utilisé les ${quotaLimit} questions du jour. Demain, tu en auras d’autres ; avec Premium, bien plus et un assistant plus capable.",
+                        "Du hast die ${quotaLimit} Fragen für heute verbraucht. Morgen gibt es neue; mit Premium viel mehr und einen klügeren Assistenten.",
+                        "Hai usato le ${quotaLimit} domande di oggi. Domani ne avrai altre; con Premium molte di più e un assistente più capace.",
+                        "今日の ${quotaLimit} 回の質問を使い切りました。明日また使えます。Premium ならもっと多く、より賢いアシスタントを使えます。",
                     )
                 } else {
                     tr(

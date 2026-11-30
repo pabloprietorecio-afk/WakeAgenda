@@ -16,7 +16,7 @@ Escribes o dictas una petición; Claude contesta (buscando en la web si hace fal
 4. Para probar sin Worker: en un APK *debug*, ⚙ en la pantalla del asistente → pegar clave (solo se guarda en el móvil).
 
 ## Límites y puntos sin verificar
-- Gratis: 15 preguntas/día (solo modo servidor, sin Premium). El Worker no comprueba Premium.
+- Gratis: 5 preguntas/día con Haiku 5.5; Premium: 40/día con Sonnet 5.5 (`model` / `model_premium` del contrato). El Worker no comprueba Premium.
 - El tipo de herramienta `web_search_20250305` **no se pudo verificar** contra la documentación; si la API lo rechaza (HTTP 400) la app reintenta sin búsqueda web.
 - Coste por pregunta: sin medir.
 - Un vigilante se revisa como mucho cada 6 días y se abandona a los 425.
