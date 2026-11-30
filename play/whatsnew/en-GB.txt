@@ -1,4 +1,4 @@
-• Share events via WhatsApp or email: one tap adds them to the recipient's agenda, and if you change them you can send the update.
-• Download podcast episodes and listen offline (Wi-Fi only by default).
-• Top podcasts by country (Spain, Italy, Germany… 70+ countries).
-• Improvements and fixes.
+• New AI assistant: ask it anything and control the app in your own words ("open BBC One tomorrow at 7").
+• Smart alerts: "tell me if Bitcoin goes above $80,000" or "if it rains, remind me to take an umbrella".
+• Daily news summaries, current-affairs questions on the alarm and bad-weather warnings for your area.
+• New Premium AI (monthly or yearly) and a 100-question pack.

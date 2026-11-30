@@ -1,4 +1,4 @@
-• Comparte eventos por WhatsApp o correo: con un toque se añaden a la agenda de quien los recibe, y si los cambias, puedes reenviar la actualización.
-• Descarga episodios de pódcasts y escúchalos sin conexión (por defecto, solo con Wi-Fi).
-• Pódcasts más escuchados por país (España, Italia, Alemania… más de 70 países).
-• Mejoras y correcciones.
+• Nuevo asistente con IA: pregúntale lo que quieras y maneja la app con tus palabras («abre La 1 mañana a las 7»).
+• Avisos inteligentes: «avísame si el Bitcoin supera los 80.000 $» o «si llueve, recuérdame el paraguas».
+• Noticias del día resumidas, preguntas de actualidad en la alarma y avisos de mal tiempo en tu zona.
+• Nuevo Premium IA (mensual o anual) y pack de 100 preguntas.
