@@ -21,7 +21,7 @@ jobs:
           now=$(TZ=Europe/Madrid date +%Y-%m-%dT%H:%M:%S.%3N+01:00)
           ask() {
             code=$(curl -s -m 120 -o /tmp/r.json -w "%{http_code}" -X POST "$URL/$1" -H "content-type: application/json" -d "$2")
-            echo "== $1 → HTTP $code"; head -c 3000 /tmp/r.json; echo; echo
+            echo "== $1 → HTTP $code"; jq -c "[.content[]|select(.type!=\"web_search_tool_result\")]" /tmp/r.json 2>/dev/null || head -c 3000 /tmp/r.json; echo; echo
           }
           ask asistente "$(jq -n --arg t "$TEXTO" --arg n "$now" '{text:$t, now:$n, zone:"Europe/Madrid", language:"es", country:"ES"}')"
           for t in "Avísame mañana si el Bitcoin supera los 80.000 dólares" "Si mañana va a llover recuérdame a las 8:15 que coja el paraguas" "¿Qué puedo cenar con huevos, patatas y espinacas?"; do
