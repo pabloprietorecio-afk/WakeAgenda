@@ -159,7 +159,7 @@ export function writeBody(language, date, items) {
   const name = LANGUAGE_NAMES[language];
   return {
     model: DAILY_MODEL,
-    max_tokens: 6000,
+    max_tokens: 10000,
     system:
       `Eres el editor de noticias de WakeAgenda, una app de despertador. Hoy es ${date}. Escribe TODO en ${name}.\n\n` +
       `Solo puedes usar la información de la lista de noticias que te da el usuario: no añadas datos de memoria, ni cifras, ni fechas que no estén en ella.\n\n` +
@@ -202,8 +202,8 @@ async function callClaude(env, body, fetchImpl) {
   if (!r.ok) throw new Error(`api ${r.status}`);
   const data = await r.json();
   const use = (data.content ?? []).find((b) => b.type === "tool_use");
-  if (!use) throw new Error("sin respuesta de herramienta");
-  return use.input ?? {};
+  if (!use) throw new Error(`sin respuesta de herramienta (${data.stop_reason})`);
+  return { ...(use.input ?? {}), _stop: data.stop_reason };
 }
 
 // ---------- Limpieza ----------
@@ -257,8 +257,13 @@ export function toTsv(q, date) {
 export async function buildDaily(env, language, date, fetchImpl = fetch) {
   const items = await collectItems(language, fetchImpl);
   if (items.length < 5) throw new Error(`pocas noticias (${items.length})`);
-  const written = await callClaude(env, writeBody(language, date, items), fetchImpl);
-  const news = cleanNews(written.news, items);
+  // Si la respuesta llega cortada o sin noticias válidas, se pide una vez más.
+  let written = await callClaude(env, writeBody(language, date, items), fetchImpl);
+  let news = cleanNews(written.news, items);
+  if (news.length === 0) {
+    written = await callClaude(env, writeBody(language, date, items), fetchImpl);
+    news = cleanNews(written.news, items);
+  }
   let questions = cleanQuestions(written.questions, items);
   if (questions.length > 0) {
     try {
@@ -269,7 +274,7 @@ export async function buildDaily(env, language, date, fetchImpl = fetch) {
       questions = []; // Sin revisión no se publica ninguna pregunta; las noticias sí.
     }
   }
-  if (news.length === 0) throw new Error("sin noticias válidas");
+  if (news.length === 0) throw new Error(`sin noticias válidas (${written._stop}, ${Array.isArray(written.news) ? written.news.length : "sin lista"} propuestas, ${items.length} titulares)`);
   return {
     version: 1,
     language,
