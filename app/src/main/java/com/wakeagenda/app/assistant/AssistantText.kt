@@ -14,6 +14,25 @@ internal data class CardText(val title: String, val subtitle: String)
 
 internal object AssistantText {
 
+    /** La primera frase (para la línea corta de un aviso). */
+    fun firstSentence(text: String): String {
+        val t = text.trim()
+        val end = Regex("[.!?。](\\s|$)").find(t)?.range?.first ?: return t
+        return t.substring(0, end + 1)
+    }
+
+    /** Recorta [text] a [max] caracteres sin dejar palabras ni frases a medias. */
+    fun cutAtSentence(text: String, max: Int): String {
+        val t = text.trim()
+        if (t.length <= max) return t
+        val head = t.substring(0, max)
+        val sentence = Regex("[.!?。](\\s|$)").findAll(head).lastOrNull()?.range?.first
+        if (sentence != null && sentence > max / 3) return head.substring(0, sentence + 1)
+        val space = head.lastIndexOf(' ')
+        return (if (space > max / 2) head.substring(0, space) else head).trimEnd(',', ';', ':', ' ') + "…"
+    }
+
+
     fun describe(action: AssistantAction): CardText = when (action) {
         is AssistantAction.CreateAlarm -> describeAlarm(action)
         is AssistantAction.CreateEvent -> describeEvent(action)

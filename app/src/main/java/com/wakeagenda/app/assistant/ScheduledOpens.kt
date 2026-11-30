@@ -212,6 +212,9 @@ class ScheduledOpenReceiver : BroadcastReceiver() {
             .setContentIntent(open)
             .setFullScreenIntent(open, true)
             .setAutoCancel(true)
+            .let {
+                com.wakeagenda.app.alarm.CustomNotificationViews.apply(it, context, com.wakeagenda.app.alarm.CustomNotificationViews.Look.AI, title = title, text = text, pill = tr("Abrir", "Open", "Ouvrir", "Öffnen", "Apri", "開く"))
+            }
             .build()
         try {
             manager.notify(ScheduledOpens.NOTIFICATION_BASE + (id % 100_000L).toInt(), notification)

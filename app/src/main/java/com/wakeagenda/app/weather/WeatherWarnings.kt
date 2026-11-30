@@ -250,10 +250,18 @@ class WeatherWarningWorker(context: Context, params: WorkerParameters) : Corouti
             .setSmallIcon(R.drawable.ic_stat_wakeagenda)
             .setContentTitle(WeatherWarnings.areaTitle(alert.atHome))
             .setContentText(WeatherWarnings.areaText(alert.severe, alert.atHome, place, alert.time))
-            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setContentIntent(open)
             .setAutoCancel(true)
+            .let {
+                com.wakeagenda.app.alarm.CustomNotificationViews.apply(
+                    it, applicationContext, com.wakeagenda.app.alarm.CustomNotificationViews.Look.EVENT,
+                    title = WeatherWarnings.areaTitle(alert.atHome),
+                    text = WeatherWarnings.areaText(alert.severe, alert.atHome, place, alert.time),
+                    pill = tr("Ver", "View", "Voir", "Ansehen", "Vedi", "表示"),
+                    detail = WeatherWarnings.message(alert.severe),
+                )
+            }
             .build()
         return try {
             manager.notify(NOTIFICATION_AREA, notification)
@@ -285,10 +293,18 @@ class WeatherWarningWorker(context: Context, params: WorkerParameters) : Corouti
             .setSmallIcon(R.drawable.ic_stat_wakeagenda)
             .setContentTitle(title)
             .setContentText(WeatherWarnings.message(severe))
-            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setContentIntent(open)
             .setAutoCancel(true)
+            .let {
+                com.wakeagenda.app.alarm.CustomNotificationViews.apply(
+                    it, applicationContext, com.wakeagenda.app.alarm.CustomNotificationViews.Look.EVENT,
+                    title = title,
+                    text = WeatherWarnings.message(severe),
+                    pill = tr("Ver", "View", "Voir", "Ansehen", "Vedi", "表示"),
+                    detail = text,
+                )
+            }
             .build()
         return try {
             manager.notify(NOTIFICATION_BASE + event.id.toInt(), notification)

@@ -16,6 +16,8 @@ object CustomNotificationViews {
     enum class Look(val background: Int, val pillColor: Int, val accent: Int) {
         ALARM(R.drawable.notif_bg_alarm, 0xFFFF5E1A.toInt(), 0xFFFF7A1A.toInt()),
         EVENT(R.drawable.notif_bg_event, 0xFF2F7BF5.toInt(), 0xFF2F7BF5.toInt()),
+        /** Avisos del asistente IA (avisos inteligentes, cosas programadas, fechas vigiladas): lila. */
+        AI(R.drawable.notif_bg_ai, 0xFF5B48C8.toInt(), 0xFF5B48C8.toInt()),
     }
 
     /**

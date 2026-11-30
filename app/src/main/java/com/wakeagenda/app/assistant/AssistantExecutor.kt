@@ -168,7 +168,6 @@ class AssistantExecutor @Inject constructor(
             .setSmallIcon(R.drawable.ic_stat_wakeagenda)
             .setContentTitle(title)
             .setContentText(body.ifBlank { alert.topic })
-            .setStyle(NotificationCompat.BigTextStyle().bigText(body.ifBlank { alert.topic }))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setContentIntent(PendingIntent.getActivity(context, n, openIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             .setAutoCancel(true)
@@ -190,6 +189,14 @@ class AssistantExecutor @Inject constructor(
                 PendingIntent.getActivity(context, n + 1, chooser, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT),
             )
         }
+        val full = body.ifBlank { alert.topic }
+        com.wakeagenda.app.alarm.CustomNotificationViews.apply(
+            builder, context, com.wakeagenda.app.alarm.CustomNotificationViews.Look.AI,
+            title = title,
+            text = AssistantText.firstSentence(full),
+            pill = tr("Ver", "View", "Voir", "Ansehen", "Vedi", "表示"),
+            detail = full,
+        )
         try {
             manager.notify(n, builder.build())
         } catch (e: SecurityException) {
@@ -379,9 +386,9 @@ class AssistantExecutor @Inject constructor(
             .setSmallIcon(R.drawable.ic_stat_wakeagenda)
             .setContentTitle(title)
             .setContentText(text)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(pending)
             .setAutoCancel(true)
+            .let { com.wakeagenda.app.alarm.CustomNotificationViews.apply(it, context, com.wakeagenda.app.alarm.CustomNotificationViews.Look.AI, title = title, text = text, pill = tr("Ver", "View", "Voir", "Ansehen", "Vedi", "表示"), detail = text) }
             .build()
         try {
             manager.notify(NOTIFICATION_BASE + (eventId % 100_000L).toInt(), notification)

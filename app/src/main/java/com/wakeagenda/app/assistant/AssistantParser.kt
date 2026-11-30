@@ -82,7 +82,7 @@ object AssistantParser {
                     outcome = CheckOutcome(
                         met = input.optBoolean("met", false),
                         settled = input.optBoolean("settled", false),
-                        summary = clean(str(input, "summary"), 400),
+                        summary = AssistantText.cutAtSentence(clean(str(input, "summary"), 600), 360),
                         sources = emptyList(),
                     )
                 }

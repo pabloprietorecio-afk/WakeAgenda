@@ -498,4 +498,12 @@ class AssistantTest {
         assertEquals("Cadena SER", AppOpener.findStation("la SER", emptyList(), "ES")?.name)
         assertNull(AppOpener.findStation("", emptyList(), "ES"))
     }
+
+    @Test fun `el resumen se corta en una frase completa`() {
+        val long = "El escrutinio no es definitivo. Según 29n.voto, PP 132 escaños, PSOE 116, Vox 52; el escrutinio oficial empieza el 4 de diciembre. Un medio habla de escaños distintos y de otras cosas que no caben."
+        val cut = AssistantText.cutAtSentence(long, 160)
+        assertTrue(cut.endsWith("diciembre."))
+        assertEquals("El escrutinio no es definitivo.", AssistantText.firstSentence(long))
+        assertTrue(AssistantText.cutAtSentence("una frase larga sin puntos que hay que cortar por algún sitio razonable", 30).endsWith("…"))
+    }
 }
