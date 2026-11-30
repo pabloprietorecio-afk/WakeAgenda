@@ -22,6 +22,14 @@ function fakeFetch(...responses) {
 }
 const names = (b) => b.tools.map((t) => t.name);
 
+test("acepta la hora con fracciones de segundo, como la envía Android", () => {
+  const base = { text: "hola", zone: "Europe/Madrid", language: "es", country: "ES" };
+  for (const now of ["2026-11-30T02:04:12.123+01:00", "2026-11-30T02:04:12.123456+01:00", "2026-11-30T02:04:12.123456789+01:00", "2026-11-30T02:04:12+01:00"]) {
+    assert.ok(cleanAsk({ ...base, now }), now);
+  }
+  assert.equal(cleanAsk({ ...base, now: "ayer" }), null);
+});
+
 test("datos válidos y saneados", () => {
   const c = cleanAsk({ ...ask, text: "  hola \n  mundo  ", language: "xx", country: "es" });
   assert.equal(c.text, "hola mundo");
