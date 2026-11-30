@@ -467,7 +467,7 @@ class AssistantTest {
         assertEquals("claude-haiku-5-5", body.getString("model"))
     }
 
-    @Test fun `la conversacion sigue: historial alternado y acabado en el asistente`() {
+    @Test fun `la conversacion sigue con historial alternado y acabado en el asistente`() {
         val history = listOf(Turn(false, "hola"), Turn(true, "¿qué tiempo hace?"), Turn(true, "en Madrid"), Turn(false, "Soleado"), Turn(true, "sin respuesta"))
         val body = spec.askBody(AssistantRequest("¿y mañana?", now, "es", "ES", history = history), search = false)
         val messages = body.getJSONArray("messages")
