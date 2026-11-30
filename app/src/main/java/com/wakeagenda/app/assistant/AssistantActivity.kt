@@ -37,7 +37,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.ArrowUpward
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.Link
@@ -344,7 +343,7 @@ private fun EmptyState(available: Boolean, canPasteKey: Boolean, onExample: (Str
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconBadge(Icons.Rounded.AutoAwesome, tint = Orange, background = OrangeSoft, size = 44.dp)
+            com.wakeagenda.app.ui.components.AiBadge(size = 44.dp)
             Spacer(Modifier.width(12.dp))
             Text(
                 tr("Prueba a decirme…", "Try saying…", "Essaie de me dire…", "Probiere zum Beispiel…", "Prova a dirmi…", "こう言ってみてください…"),
@@ -384,7 +383,7 @@ private fun NoticeBubble(text: String) {
 private fun ThinkingBubble() {
     Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(24.dp)) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = Orange, modifier = Modifier.size(20.dp))
+            com.wakeagenda.app.ui.components.AiBadge(size = 26.dp)
             Spacer(Modifier.width(10.dp))
             Text(
                 tr("Pensando… (si hay que buscar en la web, tarda un poco)", "Thinking… (searching the web takes a moment)", "Je réfléchis… (une recherche web prend un instant)", "Ich denke nach… (die Websuche dauert einen Moment)", "Sto pensando… (la ricerca sul web richiede un attimo)", "考え中…（ウェブ検索には少し時間がかかります）"),

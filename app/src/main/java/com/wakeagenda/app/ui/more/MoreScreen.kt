@@ -241,6 +241,7 @@ fun MoreScreen(
                     tr("Asistente IA", "AI assistant", "Assistant IA", "KI-Assistent", "Assistente IA", "AI アシスタント"),
                     value = tr("Pídeme lo que quieras", "Ask me anything", "Demande-moi ce que tu veux", "Frag mich alles", "Chiedimi quello che vuoi", "何でも聞いて"),
                     onClick = { context.startActivity(com.wakeagenda.app.assistant.AssistantActivity.intent(context)) },
+                    leading = { com.wakeagenda.app.ui.components.AiBadge() },
                 )
                 MoreRow(
                     Icons.Rounded.Newspaper,
@@ -344,7 +345,7 @@ fun MoreScreen(
 }
 
 @Composable
-internal fun MoreRow(icon: ImageVector, title: String, value: String? = null, onClick: () -> Unit) {
+internal fun MoreRow(icon: ImageVector, title: String, value: String? = null, leading: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -354,7 +355,7 @@ internal fun MoreRow(icon: ImageVector, title: String, value: String? = null, on
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconBadge(icon, tint = Blue, background = BlueSoft, size = 44.dp)
+        if (leading != null) leading() else IconBadge(icon, tint = Blue, background = BlueSoft, size = 44.dp)
         Spacer(Modifier.width(14.dp))
         Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
         if (value != null) {
