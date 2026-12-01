@@ -45,6 +45,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -326,14 +327,16 @@ private fun FloatingBar(current: String?, onSelect: (String) -> Unit, modifier: 
             .padding(horizontal = 6.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceAround,
     ) {
+        // Con letra grande (≥ 130 %) seis etiquetas no caben: solo se rotula la pestaña activa, que gana ancho.
+        val largeText = com.wakeagenda.app.ui.components.isLargeText()
         tabs.forEach { tab ->
             val selected = tab.route == current
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
-                    .weight(1f)
+                    .weight(if (largeText && selected) 1.8f else 1f)
                     .clip(RoundedCornerShape(22.dp))
-                    .clickable { onSelect(tab.route) }
+                    .clickable(onClickLabel = tab.label) { onSelect(tab.route) }
                     .padding(vertical = 6.dp),
             ) {
                 Icon(
@@ -342,14 +345,15 @@ private fun FloatingBar(current: String?, onSelect: (String) -> Unit, modifier: 
                     tint = if (selected) tab.accent() else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(28.dp),
                 )
-                Text(
-                    tab.label,
-                    style = MaterialTheme.typography.bodySmall,
-                    softWrap = false,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                    color = if (selected) tab.accent() else MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                )
+                if (!largeText || selected) {
+                    // Se encoge un poco antes que cortarse en «Alar…».
+                    com.wakeagenda.app.ui.components.AutoShrinkText(
+                        tab.label,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (selected) tab.accent() else MaterialTheme.colorScheme.onSurfaceVariant,
+                        minFontSize = 9.sp,
+                    )
+                }
             }
         }
     }

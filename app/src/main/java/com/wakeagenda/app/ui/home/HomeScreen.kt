@@ -572,7 +572,13 @@ fun HomeScreen(
         )
     }
 
-    Column(Modifier.fillMaxSize()) {
+    // Letra grande o pantalla estrecha: lo que va lado a lado se apila y la pantalla pasa a desplazarse.
+    val stack = com.wakeagenda.app.ui.components.shouldStack()
+    Column(
+        Modifier
+            .fillMaxSize()
+            .then(if (stack) Modifier.verticalScroll(rememberScrollState()) else Modifier),
+    ) {
         // Cabecera con amanecer, saludo y logo
         Box(Modifier.fillMaxWidth()) {
             val hour by produceState(LocalTime.now().hour) {
@@ -657,11 +663,13 @@ fun HomeScreen(
                 val radio by viewModel.radioState.collectAsStateWithLifecycle()
                 RadioStrip(radio, onStop = viewModel::stopRadio, onRestart = viewModel::restartRadio)
                 // Botonera translúcida ovalada: noticias, tiempo y sugerencia del día, junto a la frase.
-                Row(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                com.wakeagenda.app.ui.components.StackOrRow(
+                    stack = stack,
+                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp),
+                    spacing = 10.dp,
+                    first = { flex ->
                     Box(
-                        Modifier
-                            .weight(1f)
-                            .padding(end = 10.dp)
+                        flex
                             .clip(RoundedCornerShape(16.dp))
                             .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.62f))
                             .heightIn(min = 64.dp)
@@ -673,6 +681,8 @@ fun HomeScreen(
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                     }
+                    },
+                    second = {
                     Row(
                         Modifier
                             .clip(CircleShape)
@@ -743,77 +753,86 @@ fun HomeScreen(
                             },
                         )
                     }
-                }
+                    },
+                )
             }
         }
 
         Column(
             Modifier
-                .weight(1f)
+                .then(if (stack) Modifier else Modifier.weight(1f))
                 .padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .height(IntrinsicSize.Max),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
+            com.wakeagenda.app.ui.components.StackOrRow(
+                stack = stack,
+                modifier = Modifier.fillMaxWidth(),
+                spacing = 14.dp,
+                equalHeight = true,
+                secondFlexible = true,
+                first = { flex ->
                 NextAlarmCard(
                     next = state.nextAlarm,
                     onClick = { state.nextAlarm?.let { onEditAlarm(it.alarm.id) } ?: onNewAlarm() },
                     onDisable = viewModel::disable,
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight(),
+                    modifier = flex,
                 )
+                },
+                second = { flex ->
                 NextEventCard(
                     event = state.nextEvent,
                     // Primero la ficha del evento (la misma que en la agenda); desde ella, «Editar».
                     onClick = { state.nextEvent?.let { eventDetail = it } ?: onNewEvent() },
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight(),
+                    modifier = flex,
                 )
-            }
+                },
+            )
 
             // Atajos bajo «Nueva alarma»: alarma rápida y temporizador.
             var quickSheet by remember { mutableStateOf<com.wakeagenda.app.ui.alarms.QuickMode?>(null) }
             val context = androidx.compose.ui.platform.LocalContext.current
             // Mismo reparto que las tarjetas de arriba: mitad izquierda (los tres iconos, cuadrados, bajo «Próxima alarma»)
             // y mitad derecha («Nuevo evento», bajo «Próximo evento»), con el mismo hueco entre ambas.
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            com.wakeagenda.app.ui.components.StackOrRow(
+                stack = stack,
                 modifier = Modifier.fillMaxWidth(),
-            ) {
-                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                spacing = if (stack) 12.dp else 14.dp,
+                secondFlexible = true,
+                first = { flex ->
+                // Apilado, los tres cuadrados no pasan de 84 dp para no ocupar media pantalla.
+                Row(
+                    if (stack) Modifier.fillMaxWidth().heightIn(max = 84.dp) else flex,
+                    horizontalArrangement = Arrangement.spacedBy(if (stack) 12.dp else 8.dp, Alignment.CenterHorizontally),
+                ) {
                     QuickActionIcon(
                         Icons.Rounded.Alarm, Icons.Rounded.Add,
                         tr("Nueva alarma", "New alarm", "Nouvelle alarme", "Neuer Wecker", "Nuova sveglia", "新しいアラーム"),
-                        Modifier.weight(1f).aspectRatio(1f),
+                        Modifier.weight(1f, fill = !stack).aspectRatio(1f, matchHeightConstraintsFirst = stack),
                         onClick = onNewAlarm,
                     )
                     QuickActionIcon(
                         Icons.Rounded.Alarm, Icons.Rounded.Bolt,
                         tr("Alarma rápida", "Quick alarm", "Alarme rapide", "Schnellwecker", "Sveglia rapida", "クイックアラーム"),
-                        Modifier.weight(1f).aspectRatio(1f),
+                        Modifier.weight(1f, fill = !stack).aspectRatio(1f, matchHeightConstraintsFirst = stack),
                     ) { quickSheet = com.wakeagenda.app.ui.alarms.QuickMode.ALARM }
                     QuickActionIcon(
                         Icons.Rounded.Timer, Icons.AutoMirrored.Rounded.Undo,
                         tr("Temporizador", "Timer", "Minuteur", "Timer", "Timer", "タイマー"),
-                        Modifier.weight(1f).aspectRatio(1f),
+                        Modifier.weight(1f, fill = !stack).aspectRatio(1f, matchHeightConstraintsFirst = stack),
                     ) { quickSheet = com.wakeagenda.app.ui.alarms.QuickMode.TIMER }
                 }
+                },
+                second = { flex ->
                 BigButton(
                     text = tr("Nuevo evento", "New event", "Nouvel événement", "Neuer Termin", "Nuovo evento", "新しい予定"),
                     onClick = onNewEvent,
                     icon = Icons.Rounded.Add,
                     style = ButtonStyle.Blue,
                     compact = true,
-                    modifier = Modifier.weight(1f).height(54.dp),
+                    modifier = flex.heightIn(min = 54.dp),
                 )
-            }
+                },
+            )
             quickSheet?.let { mode ->
                 com.wakeagenda.app.ui.alarms.QuickSheet(
                     mode = mode,
@@ -919,8 +938,11 @@ fun HomeScreen(
                 }
             }
             // Lo que cabe: la pantalla no se desplaza, así que se enseñan tantos eventos como espacio quede.
-            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-                val slots = (maxHeight / EVENT_SLOT_HEIGHT).toInt()
+            BoxWithConstraints(
+                (if (stack) Modifier.heightIn(min = EVENT_SLOT_HEIGHT * 2) else Modifier.weight(1f)).fillMaxWidth(),
+            ) {
+                // Apilada (con desplazamiento) no hay alto máximo: se enseñan todos los de hoy.
+                val slots = if (maxHeight == androidx.compose.ui.unit.Dp.Infinity) Int.MAX_VALUE else (maxHeight / EVENT_SLOT_HEIGHT).toInt()
                 val events = state.todayEvents
                 when {
                     slots <= 0 -> Unit
@@ -992,21 +1014,22 @@ private fun NextAlarmCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Alarm, contentDescription = null, tint = Orange, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(tr(
+                com.wakeagenda.app.ui.components.AutoShrinkText(tr(
                     "Próxima alarma",
                     "Next alarm",
                     "Prochaine alarme",
                     "Nächster Wecker",
                     "Prossima sveglia",
                     "次のアラーム",
-                ), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                ), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
             }
             Spacer(Modifier.height(8.dp))
             if (next != null) {
-                Text(
+                com.wakeagenda.app.ui.components.AutoShrinkText(
                     next.alarm.timeText(),
                     style = MaterialTheme.typography.displayMedium.copy(fontSize = 38.sp),
                     color = MaterialTheme.colorScheme.onSurface,
+                    minFontSize = 22.sp,
                 )
                 Text(
                     next.alarm.label.ifBlank { next.alarm.repeatSummary() },
@@ -1061,14 +1084,14 @@ private fun NextEventCard(event: Event?, onClick: () -> Unit, modifier: Modifier
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = Blue, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(tr(
+                com.wakeagenda.app.ui.components.AutoShrinkText(tr(
                     "Próximo evento",
                     "Next event",
                     "Prochain événement",
                     "Nächster Termin",
                     "Prossimo evento",
                     "次の予定",
-                ), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                ), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
             }
             Spacer(Modifier.height(8.dp))
             if (event != null) {
