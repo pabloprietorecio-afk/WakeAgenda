@@ -19,7 +19,17 @@ import javax.inject.Singleton
  * Un temporizador en curso: su [id] y, o bien el instante [endAt] en que sonará (en marcha) o bien los
  * [remainingMs] restantes (pausado).
  */
-data class RunningTimer(val id: Long, val endAt: Long? = null, val remainingMs: Long? = null, val label: String = "") {
+data class RunningTimer(
+    val id: Long,
+    val endAt: Long? = null,
+    val remainingMs: Long? = null,
+    val label: String = "",
+    /**
+     * `true` si es un aviso a una hora concreta («avísame mañana a las 8:30…», creado por voz o por el asistente IA):
+     * no se enseña como cuenta atrás en Inicio ni en Alarmas, sino como tarjeta en «Pendientes».
+     */
+    val reminder: Boolean = false,
+) {
     /** `true` cuando la cuenta atrás está pausada (sin instante de fin, solo ms restantes guardados). */
     val paused: Boolean get() = endAt == null
 }
@@ -42,6 +52,10 @@ class TimerManager @Inject constructor(
     /** Todos los temporizadores (en marcha y pausados). */
     val timers: StateFlow<List<RunningTimer>> = _timers.asStateFlow()
 
+    private val _countdowns = MutableStateFlow(_timers.value.filterNot { it.reminder })
+    /** Solo las cuentas atrás de verdad (sin los avisos a una hora concreta, que van a «Pendientes»). */
+    val countdowns: StateFlow<List<RunningTimer>> = _countdowns.asStateFlow()
+
     /** Arranca un temporizador de [minutes] minutos y devuelve su id. */
     fun start(minutes: Int, label: String = ""): Long = startAt(System.currentTimeMillis() + minutes * 60_000L, label)
 
@@ -49,7 +63,7 @@ class TimerManager @Inject constructor(
      * Arranca un temporizador que suena en el instante [endAt] (milisegundos) con el texto [label] (vacío = «Temporizador»).
      * Lo usan los avisos por voz: «avísame a las 18:30 llamar a mamá».
      */
-    fun startAt(endAt: Long, label: String = ""): Long {
+    fun startAt(endAt: Long, label: String = "", reminder: Boolean = false): Long {
         val id = prefs.getLong(KEY_NEXT_ID, 1L)
         // El texto se guarda aparte: al sonar, la cuenta atrás ya se ha borrado de la lista ([onFired]).
         prefs.edit()
@@ -57,9 +71,9 @@ class TimerManager @Inject constructor(
             .putString(labelKey(id), label.trim())
             .remove(labelKey(id - LABELS_KEPT))
             .apply()
-        val list = _timers.value + RunningTimer(id, endAt = endAt, label = label.trim())
+        val list = _timers.value + RunningTimer(id, endAt = endAt, label = label.trim(), reminder = reminder)
         save(list)
-        _timers.value = list
+        publish(list)
         schedule(id, endAt)
         return id
     }
@@ -111,7 +125,7 @@ class TimerManager @Inject constructor(
             still
         }
         if (list.size != _timers.value.size) save(list)
-        _timers.value = list
+        publish(list)
         return any
     }
 
@@ -121,27 +135,20 @@ class TimerManager @Inject constructor(
     private fun replace(id: Long, transform: (RunningTimer) -> RunningTimer?) {
         val list = _timers.value.mapNotNull { if (it.id == id) transform(it) else it }
         save(list)
+        publish(list)
+    }
+
+    /** Actualiza las dos listas y, si hay avisos de por medio, la pantalla «Pendientes» y el numerito del botón lila. */
+    private fun publish(list: List<RunningTimer>) {
+        val touchedReminders = list.any { it.reminder } || _timers.value.any { it.reminder }
         _timers.value = list
+        _countdowns.value = list.filterNot { it.reminder }
+        if (touchedReminders) com.wakeagenda.app.assistant.PendingRequests.touch()
     }
 
     private fun load(): List<RunningTimer> {
         val raw = prefs.getString(KEY_LIST, null)
-        if (raw != null) {
-            return try {
-                val arr = JSONArray(raw)
-                (0 until arr.length()).mapNotNull { i ->
-                    val o = arr.getJSONObject(i)
-                    RunningTimer(
-                        id = o.getLong("id"),
-                        endAt = if (o.isNull("endAt")) null else o.getLong("endAt"),
-                        remainingMs = if (o.isNull("remainingMs")) null else o.getLong("remainingMs"),
-                        label = o.optString("label", ""),
-                    )
-                }
-            } catch (e: Exception) {
-                emptyList()
-            }
-        }
+        if (raw != null) return parse(raw)
         // Primera vez con la versión nueva: antes solo existía un temporizador, sin id, en la clave antigua.
         val legacyEnd = prefs.getLong(KEY_END_LEGACY, 0L)
         prefs.edit().remove(KEY_END_LEGACY).apply()
@@ -163,6 +170,7 @@ class TimerManager @Inject constructor(
             o.put("endAt", t.endAt ?: JSONObject.NULL)
             o.put("remainingMs", t.remainingMs ?: JSONObject.NULL)
             o.put("label", t.label)
+            o.put("reminder", t.reminder)
             arr.put(o)
         }
         prefs.edit().putString(KEY_LIST, arr.toString()).apply()
@@ -202,8 +210,42 @@ class TimerManager @Inject constructor(
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
+    /** Acceso al temporizador único de la app desde código sin Hilt (la pantalla «Pendientes»). */
+    @dagger.hilt.EntryPoint
+    @dagger.hilt.InstallIn(dagger.hilt.components.SingletonComponent::class)
+    interface Access {
+        fun timerManager(): TimerManager
+    }
+
     companion object {
         private const val TAG = "TimerManager"
+
+        fun get(context: Context): TimerManager =
+            dagger.hilt.android.EntryPointAccessors.fromApplication(context.applicationContext, Access::class.java).timerManager()
+
+        /** Avisos a una hora concreta todavía por sonar, leídos de lo guardado (para «Pendientes»). */
+        fun storedReminders(context: Context): List<RunningTimer> =
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_LIST, null)
+                ?.let(::parse).orEmpty()
+                .filter { it.reminder && (it.endAt ?: 0L) > System.currentTimeMillis() }
+
+        private fun parse(raw: String): List<RunningTimer> = try {
+            val arr = JSONArray(raw)
+            (0 until arr.length()).map { i ->
+                val o = arr.getJSONObject(i)
+                val label = o.optString("label", "")
+                RunningTimer(
+                    id = o.getLong("id"),
+                    endAt = if (o.isNull("endAt")) null else o.getLong("endAt"),
+                    remainingMs = if (o.isNull("remainingMs")) null else o.getLong("remainingMs"),
+                    label = label,
+                    // Guardados antes de existir la marca: los que llevan texto venían de un aviso por voz o del asistente.
+                    reminder = if (o.has("reminder")) o.getBoolean("reminder") else label.isNotBlank(),
+                )
+            }
+        } catch (e: Exception) {
+            emptyList()
+        }
         private const val PREFS = "wakeagenda_timer"
         private const val KEY_LIST = "timers"
         private const val KEY_NEXT_ID = "next_id"

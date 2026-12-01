@@ -328,6 +328,9 @@ fun WakeLogo(modifier: Modifier = Modifier) {
                     withStyle(SpanStyle(color = Orange)) { append("Agenda") }
                 },
                 style = MaterialTheme.typography.headlineMedium,
+                // Nunca en vertical letra a letra, aunque a la derecha haya poco sitio.
+                maxLines = 1,
+                softWrap = false,
             )
             Text(
                 tr(
@@ -340,6 +343,8 @@ fun WakeLogo(modifier: Modifier = Modifier) {
                 ),
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
         }
     }

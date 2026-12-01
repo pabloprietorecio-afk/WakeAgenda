@@ -420,7 +420,7 @@ class VoiceCommandActivity : ComponentActivity() {
             else stage = Stage.NotUnderstood(com.wakeagenda.app.ui.components.SpokenNumbers.toDigits(spoken))
             return
         }
-        val id = timers.startAt(reminder.at.toInstant().toEpochMilli(), reminder.label)
+        val id = timers.startAt(reminder.at.toInstant().toEpochMilli(), reminder.label, reminder = true)
         WakeWidgets.refreshAll(this)
         stage = Stage.Done(id, reminder)
     }

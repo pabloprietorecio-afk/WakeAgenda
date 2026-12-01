@@ -28,7 +28,7 @@ data class PendingItem(
     /** Todo lo que hay que saber de la petición, para la ventana que se abre al tocar la tarjeta. */
     val detail: String = subtitle,
 ) {
-    enum class Kind { SMART, OPEN, WATCH }
+    enum class Kind { SMART, OPEN, WATCH, REMINDER }
 }
 
 /**
@@ -84,7 +84,18 @@ object PendingRequests {
                 watchDetail(w, zone),
             )
         }
-        return (smart + opens).sortedBy { it.sortAt } + watches
+        val reminders = com.wakeagenda.app.alarm.TimerManager.storedReminders(app).map { r ->
+            val at = r.endAt ?: 0L
+            PendingItem(
+                PendingItem.Kind.REMINDER, r.id, r.label.ifBlank { com.wakeagenda.app.alarm.TimerManager.title() },
+                whenText(at, zone),
+                EventArtPicker.pick(r.label, EventCategory.PERSONAL),
+                at,
+                tr("Te avisaré", "I’ll remind you", "Je te rappellerai", "Ich erinnere dich", "Ti avviserò", "通知内容") + ": " + r.label + "\n\n" +
+                    tr("Cuándo", "When", "Quand", "Wann", "Quando", "日時") + ": " + whenText(at, zone),
+            )
+        }
+        return (smart + opens + reminders).sortedBy { it.sortAt } + watches
     }
 
     /** Cancela una petición pendiente. */
@@ -97,6 +108,10 @@ object PendingRequests {
                 SmartAlertScheduler.arm(app, store)
             }
             PendingItem.Kind.OPEN -> ScheduledOpens.remove(app, item.id)
+            PendingItem.Kind.REMINDER -> {
+                com.wakeagenda.app.alarm.TimerManager.get(app).remove(item.id)
+                com.wakeagenda.app.widget.WakeWidgets.refreshAll(app)
+            }
             PendingItem.Kind.WATCH -> {
                 val store = WatchStore(app)
                 store.remove(item.id)

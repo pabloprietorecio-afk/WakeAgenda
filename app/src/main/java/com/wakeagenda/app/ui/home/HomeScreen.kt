@@ -9,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -192,7 +193,7 @@ class HomeViewModel @Inject constructor(
     }
 
     /** Todos los temporizadores (en marcha y pausados): las tarjetas de la pantalla principal. */
-    val timers: StateFlow<List<com.wakeagenda.app.alarm.RunningTimer>> = timer.timers
+    val timers: StateFlow<List<com.wakeagenda.app.alarm.RunningTimer>> = timer.countdowns
 
     private val _tvChannels = MutableStateFlow<com.wakeagenda.app.tv.TvChannelsResult?>(null)
     val tvChannels: StateFlow<com.wakeagenda.app.tv.TvChannelsResult?> = _tvChannels
@@ -609,12 +610,26 @@ fun HomeScreen(
                             modifier = Modifier.padding(top = 4.dp),
                         )
                         if (timers.isNotEmpty()) {
-                            Row(
-                                Modifier.padding(top = 6.dp),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                                timers.take(2).forEach { t ->
-                                    HomeTimerChip(t, Modifier.weight(1f, fill = false)) { showTimerList = true }
+                            // Una sola píldora (la que antes acaba) y, si hay más, un «+N»: dos píldoras juntas
+                            // estrechaban el logo hasta ponerlo en vertical.
+                            val next = timers.minByOrNull { t ->
+                                t.endAt?.minus(System.currentTimeMillis()) ?: (t.remainingMs ?: Long.MAX_VALUE)
+                            }!!
+                            Box(Modifier.padding(top = 6.dp)) {
+                                HomeTimerChip(next) { showTimerList = true }
+                                if (timers.size > 1) {
+                                    Text(
+                                        "+${timers.size - 1}",
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White,
+                                        modifier = Modifier
+                                            .align(Alignment.TopEnd)
+                                            .offset(x = 6.dp, y = (-6).dp)
+                                            .clip(CircleShape)
+                                            .background(Color(0xFFFF8A3D))
+                                            .padding(horizontal = 6.dp, vertical = 1.dp),
+                                    )
                                 }
                             }
                         }

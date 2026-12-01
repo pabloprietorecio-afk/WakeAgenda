@@ -281,7 +281,7 @@ class AssistantExecutor @Inject constructor(
 
     private fun createReminder(a: AssistantAction.CreateReminder): ExecResult {
         val at = a.at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        val id = timers.startAt(at, a.text)
+        val id = timers.startAt(at, a.text, reminder = true)
         WakeWidgets.refreshAll(context)
         return ExecResult(
             ok = true,

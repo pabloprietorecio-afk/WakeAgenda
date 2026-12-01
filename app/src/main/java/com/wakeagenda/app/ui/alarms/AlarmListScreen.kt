@@ -103,7 +103,7 @@ class AlarmListViewModel @Inject constructor(
 ) : ViewModel() {
 
     /** Todos los temporizadores (en marcha y pausados) para la lista. */
-    val timers: StateFlow<List<com.wakeagenda.app.alarm.RunningTimer>> = timer.timers
+    val timers: StateFlow<List<com.wakeagenda.app.alarm.RunningTimer>> = timer.countdowns
 
     fun startTimer(minutes: Int) = timer.start(minutes)
     fun pauseTimer(id: Long) = timer.pause(id)

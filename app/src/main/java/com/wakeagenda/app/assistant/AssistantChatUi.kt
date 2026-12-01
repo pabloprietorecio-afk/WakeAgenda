@@ -449,6 +449,7 @@ private fun PendingCard(item: PendingItem, onOpen: () -> Unit, onCancel: () -> U
                     PendingItem.Kind.SMART -> tr("Aviso inteligente", "Smart alert", "Alerte intelligente", "Smarter Hinweis", "Avviso intelligente", "スマート通知")
                     PendingItem.Kind.OPEN -> tr("Programado", "Scheduled", "Programmé", "Geplant", "Programmato", "予約")
                     PendingItem.Kind.WATCH -> tr("Fecha vigilada", "Watched date", "Date surveillée", "Beobachtetes Datum", "Data seguita", "見守り中の日付")
+                    PendingItem.Kind.REMINDER -> tr("Aviso", "Reminder", "Rappel", "Erinnerung", "Promemoria", "通知")
                 }
                 Text(kind.uppercase(), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = AiPurple, letterSpacing = 0.8.sp)
                 Text(item.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = PendingInk, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth(0.8f))
