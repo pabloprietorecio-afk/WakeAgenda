@@ -283,6 +283,13 @@ private fun AiGiftDialog(viewModel: AiGiftsViewModel, onDismiss: () -> Unit) {
                             onValueChange = { about = it.take(400) },
                             label = { Text(tr("¿Cómo es? Gustos, aficiones, edad…", "What are they like? Tastes, hobbies, age…", "Comment est-elle ? Goûts, loisirs, âge…", "Wie ist die Person? Vorlieben, Hobbys, Alter …", "Com’è? Gusti, passioni, età…", "どんな人？好み・趣味・年齢など")) },
                             minLines = 3,
+                            // Dictar por voz: lo dicho se añade a lo escrito, así se puede dictar en varias veces.
+                            trailingIcon = {
+                                com.wakeagenda.app.ui.components.DictationButton(
+                                    onResult = { spoken -> about = com.wakeagenda.app.ui.components.appendDictated(about, spoken).take(400) },
+                                    size = 40.dp,
+                                )
+                            },
                             modifier = Modifier.fillMaxWidth(),
                         )
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
