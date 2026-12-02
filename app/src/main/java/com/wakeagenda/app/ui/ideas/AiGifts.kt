@@ -84,6 +84,55 @@ object GiftParser {
     }.getOrDefault(emptyList())
 }
 
+/** Resultado de la llamada al servidor: así el mensaje de error dice qué ha pasado de verdad. */
+sealed interface GiftReply {
+    data class Ok(val body: String) : GiftReply
+    data class Server(val code: Int, val detail: String) : GiftReply
+    data object Network : GiftReply
+}
+
+object GiftErrors {
+    fun message(reply: GiftReply?): String = when (reply) {
+        GiftReply.Network, null -> tr(
+            "No he podido conectar con el servidor de ideas. Revisa la conexión y vuelve a probar.",
+            "I couldn’t reach the ideas server. Check your connection and try again.",
+            "Je n’ai pas pu joindre le serveur d’idées. Vérifie ta connexion et réessaie.",
+            "Der Ideen-Server ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
+            "Non riesco a raggiungere il server delle idee. Controlla la connessione e riprova.",
+            "アイデアのサーバーに接続できませんでした。接続を確認してもう一度お試しください。",
+        )
+        is GiftReply.Server -> if (reply.code == 429) tr(
+            "Demasiadas peticiones seguidas. Espera un minuto y vuelve a probar.",
+            "Too many requests in a row. Wait a minute and try again.",
+            "Trop de demandes d’affilée. Attends une minute et réessaie.",
+            "Zu viele Anfragen hintereinander. Warte eine Minute und versuche es erneut.",
+            "Troppe richieste di fila. Aspetta un minuto e riprova.",
+            "リクエストが続きすぎました。1分待ってからもう一度お試しください。",
+        ) else tr(
+            "El servidor de ideas ha fallado. Vuelve a probar en un rato.",
+            "The ideas server failed. Try again in a while.",
+            "Le serveur d’idées a échoué. Réessaie dans un moment.",
+            "Der Ideen-Server hatte einen Fehler. Versuche es später erneut.",
+            "Il server delle idee ha avuto un errore. Riprova tra poco.",
+            "アイデアのサーバーでエラーが起きました。しばらくしてからもう一度お試しください。",
+        ) + code(reply)
+        is GiftReply.Ok -> tr(
+            "Esta vez no han salido ideas. Prueba a contarlo de otra forma.",
+            "No ideas came out this time. Try describing it another way.",
+            "Aucune idée cette fois. Essaie de le décrire autrement.",
+            "Diesmal kamen keine Ideen. Beschreib es einmal anders.",
+            "Questa volta non sono uscite idee. Prova a descriverlo in un altro modo.",
+            "今回はアイデアが出ませんでした。別の言い方で試してください。",
+        )
+    }
+
+    /** Código corto para poder buscar el fallo en el log del servidor, p. ej. «(502 · api 400)». */
+    private fun code(r: GiftReply.Server): String {
+        val parts = listOfNotNull(r.code.takeIf { it > 0 }?.toString(), r.detail.ifBlank { null })
+        return if (parts.isEmpty()) "" else parts.joinToString(" · ", prefix = " (", postfix = ")")
+    }
+}
+
 /**
  * Ideas de regalo con IA (Premium). Solo sale del móvil lo que el usuario escribe sobre la persona (sin nombre), la
  * ocasión, el presupuesto, el idioma y el país. El servidor (worker/src/gifts.js) guarda la clave de la API.
@@ -109,31 +158,38 @@ class AiGiftsViewModel @Inject constructor(private val userPrefs: UserPrefs) : V
                 .put("country", userPrefs.homePlace.value?.countryCode.orEmpty().uppercase())
                 .put("premium", true)
             val reply = withContext(Dispatchers.IO) { post("${BuildConfig.AI_ENDPOINT.trim().trimEnd('/')}/regalos", body.toString()) }
-            val ideas = reply?.let(GiftParser::parse).orEmpty()
-            _state.value = if (ideas.isNotEmpty()) GiftState.Ideas(ideas) else GiftState.Error(tr(
-                "No he podido pensar ideas ahora. Revisa la conexión y vuelve a probar.",
-                "I couldn’t come up with ideas right now. Check your connection and try again.",
-                "Je n’ai pas pu trouver d’idées pour l’instant. Vérifie ta connexion et réessaie.",
-                "Gerade fallen mir keine Ideen ein. Prüfe deine Verbindung und versuche es erneut.",
-                "Non sono riuscito a trovare idee ora. Controlla la connessione e riprova.",
-                "今はアイデアを出せませんでした。接続を確認してもう一度お試しください。",
-            ))
+            val ideas = (reply as? GiftReply.Ok)?.let { GiftParser.parse(it.body) }.orEmpty()
+            _state.value = if (ideas.isNotEmpty()) GiftState.Ideas(ideas) else GiftState.Error(GiftErrors.message(reply))
         }
     }
 
-    private fun post(url: String, json: String): String? {
-        val c = (URL(url).openConnection() as HttpURLConnection).apply {
-            requestMethod = "POST"
-            doOutput = true
-            connectTimeout = 10_000
-            readTimeout = 60_000
-            setRequestProperty("content-type", "application/json")
+    private fun post(url: String, json: String): GiftReply {
+        val c = try {
+            (URL(url).openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                doOutput = true
+                connectTimeout = 10_000
+                readTimeout = 60_000
+                setRequestProperty("content-type", "application/json")
+            }
+        } catch (_: Exception) {
+            return GiftReply.Network
         }
         return try {
             c.outputStream.use { it.write(json.toByteArray(Charsets.UTF_8)) }
-            if (c.responseCode !in 200..299) null else c.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+            val code = c.responseCode
+            if (code in 200..299) {
+                GiftReply.Ok(c.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
+            } else {
+                val detail = runCatching {
+                    c.errorStream?.bufferedReader(Charsets.UTF_8)?.use { JSONObject(it.readText()).optString("error") }
+                }.getOrNull().orEmpty()
+                GiftReply.Server(code, detail.take(40))
+            }
+        } catch (_: java.io.IOException) {
+            GiftReply.Network
         } catch (_: Exception) {
-            null
+            GiftReply.Server(0, "")
         } finally {
             c.disconnect()
         }

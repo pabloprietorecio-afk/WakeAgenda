@@ -59,7 +59,7 @@ export function giftBody(c) {
   ].filter(Boolean).join("\n");
   return {
     model: spec.model_premium ?? spec.model,
-    max_tokens: 1200,
+    max_tokens: 2000,
     system:
       `Eres un asesor de regalos de la app WakeAgenda. Responde SIEMPRE en ${spec.languages[c.language]}. ` +
       `Propón entre 4 y 6 ideas variadas y concretas (algún objeto, alguna experiencia, algo hecho a mano o personal), ` +
@@ -78,18 +78,35 @@ export function cleanIdeas(input) {
     .slice(0, 6);
 }
 
-export async function runGifts(env, c, fetchImpl = fetch) {
-  const r = await fetchImpl("https://api.anthropic.com/v1/messages", {
+// Si la API falla o devuelve la respuesta sin ideas, se apunta en el log de Cloudflare el motivo real (código y
+// mensaje de la API, nunca lo que escribió el usuario) y se repite una vez con el modelo económico.
+export async function runGifts(env, c, fetchImpl = fetch, log = console.log) {
+  const call = (body) => fetchImpl("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "content-type": "application/json", "anthropic-version": spec.anthropic_version, "x-api-key": env.ANTHROPIC_API_KEY },
-    body: JSON.stringify(giftBody(c)),
+    body: JSON.stringify(body),
   });
-  if (!r.ok) {
-    const e = new Error(`api ${r.status}`);
-    e.status = r.status === 429 || r.status === 529 ? 503 : 502;
-    throw e;
+  const first = giftBody(c);
+  const fallback = first.model === spec.model ? null : { ...first, model: spec.model };
+  let lastError = null;
+  for (const body of fallback ? [first, fallback] : [first]) {
+    const r = await call(body);
+    if (!r.ok) {
+      const detail = one(await r.text().catch(() => ""), 400);
+      log("regalos: fallo de la API", JSON.stringify({ model: body.model, status: r.status, detail }));
+      lastError = new Error(`api ${r.status}`);
+      lastError.status = r.status === 429 || r.status === 529 ? 503 : 502;
+      // Clave, permisos o saturación: con otro modelo saldría igual.
+      if ([401, 403, 429, 529].includes(r.status)) break;
+      continue;
+    }
+    const data = await r.json();
+    const use = (data.content ?? []).find((b) => b.type === "tool_use");
+    const ideas = cleanIdeas(use?.input);
+    if (ideas.length) return { ideas };
+    log("regalos: respuesta sin ideas", JSON.stringify({ model: body.model, stop_reason: data.stop_reason, blocks: (data.content ?? []).map((b) => b.type) }));
+    lastError = new Error("sin ideas");
+    lastError.status = 502;
   }
-  const data = await r.json();
-  const use = (data.content ?? []).find((b) => b.type === "tool_use");
-  return { ideas: cleanIdeas(use?.input) };
+  throw lastError;
 }

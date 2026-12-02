@@ -189,7 +189,7 @@ test("sanitize ignora bloques desconocidos y resultados de búsqueda con error",
 // ---------- Lote diario y regalos ----------
 
 import { parseFeed, cleanNews, cleanQuestions, toTsv, buildDaily, generateAll, languagesForCron, writeBody } from "./src/daily.js";
-import { cleanGift, giftBody, cleanIdeas } from "./src/gifts.js";
+import { cleanGift, giftBody, cleanIdeas, runGifts } from "./src/gifts.js";
 
 const RSS = `<?xml version="1.0"?><rss><channel><title>Canal</title>
 ${Array.from({ length: 8 }, (_, i) => `<item><title><![CDATA[Titular ${i} &amp; más]]></title><link>https://medio.example/n${i}</link><description>&lt;p&gt;Entradilla ${i}&lt;/p&gt;</description></item>`).join("")}
@@ -297,6 +297,39 @@ test("regalos: datos limpios, modelo Premium e ideas sin enlaces", () => {
   assert.equal(giftBody(c).model, "claude-sonnet-5-5");
   const ideas = cleanIdeas({ ideas: [{ title: "Mochila", why: "Para sus rutas", price: "40-60 €", search: "mochila senderismo 20 l", url: "https://x" }, { title: "" }] });
   assert.deepEqual(ideas, [{ title: "Mochila", why: "Para sus rutas", price: "40-60 €", search: "mochila senderismo 20 l" }]);
+});
+
+test("regalos: si la API falla se apunta el motivo y se repite con el modelo económico", async () => {
+  const c = cleanGift({ about: "Le gusta correr", occasion: "christmas", language: "es" });
+  const ok = { content: [{ type: "tool_use", input: { ideas: [{ title: "Reloj GPS", why: "Para correr", price: "200 €", search: "reloj gps running" }] } }] };
+  const models = [];
+  const logs = [];
+  const fetchMock = async (_u, init) => {
+    const body = JSON.parse(init.body);
+    models.push(body.model);
+    return body.model === "claude-sonnet-5-5"
+      ? new Response(JSON.stringify({ error: { message: "modelo no disponible" } }), { status: 400 })
+      : new Response(JSON.stringify(ok), { status: 200 });
+  };
+  const out = await runGifts({ ANTHROPIC_API_KEY: "k" }, c, fetchMock, (...a) => logs.push(a.join(" ")));
+  assert.deepEqual(models, ["claude-sonnet-5-5", "claude-haiku-5-5"]);
+  assert.equal(out.ideas[0].title, "Reloj GPS");
+  assert.match(logs[0], /400/);
+  assert.match(logs[0], /modelo no disponible/);
+  assert.doesNotMatch(logs.join(" "), /correr/);
+});
+
+test("regalos: sin ideas o con la clave mal da error claro y no se reintenta en vano", async () => {
+  const c = cleanGift({ about: "Le gusta leer", language: "es" });
+  const logs = [];
+  const empty = async () => new Response(JSON.stringify({ stop_reason: "max_tokens", content: [{ type: "text", text: "..." }] }), { status: 200 });
+  await assert.rejects(runGifts({ ANTHROPIC_API_KEY: "k" }, c, empty, (...a) => logs.push(a.join(" "))), /sin ideas/);
+  assert.equal(logs.length, 2);
+  assert.match(logs[0], /max_tokens/);
+  let calls = 0;
+  const badKey = async () => { calls++; return new Response("{}", { status: 401 }); };
+  await assert.rejects(runGifts({ ANTHROPIC_API_KEY: "k" }, c, badKey, () => {}), (e) => e.message === "api 401" && e.status === 502);
+  assert.equal(calls, 1);
 });
 
 test("reportar contenido IA: valida y guarda sin datos del usuario", async () => {
