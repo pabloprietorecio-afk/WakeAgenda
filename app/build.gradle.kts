@@ -152,6 +152,7 @@ dependencies {
     // Mediación de AdMob: otras redes pujan por cada espacio. Se activan en la consola de AdMob (grupos de mediación).
     implementation(libs.mediation.meta)
     implementation(libs.mediation.applovin)
+    implementation(libs.mediation.mintegral)
     implementation(libs.unity.ads)
     implementation(libs.mediation.unity)
     implementation(libs.play.billing)
@@ -161,4 +162,9 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation("org.json:json:20240303")
     testImplementation(libs.kotlinx.coroutines.test)
+}
+
+// Mantener Google Mobile Ads clásico y evitar clases duplicadas con el SDK de nueva generación.
+configurations.configureEach {
+    exclude(group = "com.google.android.libraries.ads.mobile.sdk", module = "ads-mobile-sdk")
 }
