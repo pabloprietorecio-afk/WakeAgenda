@@ -41,6 +41,12 @@ import com.google.android.gms.ads.nativead.MediaView
 import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdView
 
+private tailrec fun Context.adActivity(): android.app.Activity? = when (this) {
+    is android.app.Activity -> this
+    is android.content.ContextWrapper -> baseContext.adActivity()
+    else -> null
+}
+
 /** Margen alrededor del banner (enlace «Quitar anuncios» incluido). */
 private const val BANNER_MARGIN_DP = 34
 
@@ -58,7 +64,7 @@ fun bannerAdSize(context: Context): AdSize {
 fun bannerSlotDp(context: Context): Int = bannerAdSize(context).height + BANNER_MARGIN_DP
 
 /**
- * Banner fijo de 320x50. Se crea una sola vez y se mantiene; [visible] solo lo muestra u oculta
+ * Banner adaptativo con reintento en tamaño estándar; [visible] solo lo muestra u oculta
  * (y pausa su refresco al ocultarlo). Avisa con [onLoadedChange] para reservar espacio solo si hay anuncio.
  */
 @Composable
@@ -75,44 +81,76 @@ fun BannerAd(
         // (y AdMob lo cuenta como anuncio mal colocado).
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             val widthDp = maxWidth.value.toInt()
-            val retry = remember { android.os.Handler(android.os.Looper.getMainLooper()) }
-            val adView = remember(widthDp) {
-                AdView(context).apply {
-                    setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, widthDp))
-                    adUnitId = AdIds.banner
-                    var failures = 0
-                    adListener = object : AdListener() {
+            val host = context.adActivity() ?: return@BoxWithConstraints
+            if (widthDp <= 0) return@BoxWithConstraints
+            val notify by androidx.compose.runtime.rememberUpdatedState(onLoadedChange)
+            var failures by remember(host, widthDp) { mutableStateOf(0) }
+            var attempt by remember(host, widthDp) { mutableStateOf(0) }
+            var waiting by remember(host, widthDp) { mutableStateOf(false) }
+            androidx.compose.runtime.LaunchedEffect(waiting, visible, host, widthDp) {
+                if (waiting && visible) {
+                    kotlinx.coroutines.delay(MediationPolicy.retryMs(failures))
+                    waiting = false
+                    attempt++
+                }
+            }
+            androidx.compose.runtime.key(host, widthDp, attempt) {
+                val adView = remember {
+                    AdView(host).apply {
+                        val adaptive = AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(host, widthDp)
+                        val standard = when (MediationPolicy.fallbackWidth(widthDp, failures)) {
+                            728 -> AdSize.LEADERBOARD
+                            320 -> AdSize.BANNER
+                            else -> null
+                        }
+                        setAdSize(standard?.takeIf { it.height <= adaptive.height } ?: adaptive)
+                        adUnitId = AdIds.banner
+                    }
+                }
+                DisposableEffect(adView) {
+                    var disposed = false
+                    adView.adListener = object : AdListener() {
                         override fun onAdLoaded() {
+                            if (disposed) return
                             failures = 0
-                            onLoadedChange(true)
+                            waiting = false
+                            notify(true)
                         }
 
                         override fun onAdFailedToLoad(error: LoadAdError) {
-                            onLoadedChange(false)
-                            // Un banner que falla no vuelve a pedir anuncio por sí solo: se reintenta con esperas
-                            // crecientes (30 s, 1 min, 2 min… hasta 5 min) para no dejar el hueco vacío toda la sesión.
-                            val wait = (30_000L shl failures.coerceAtMost(4)).coerceAtMost(5 * 60_000L)
+                            if (disposed || waiting) return
+                            notify(false)
                             failures++
-                            retry.postDelayed({ loadAd(AdRequest.Builder().build()) }, wait)
+                            waiting = true
+                            if (com.wakeagenda.app.BuildConfig.DEBUG) {
+                                android.util.Log.d("WakeAds", "Banner ${adView.adSize}: ${error.code}")
+                                error.responseInfo?.adapterResponses?.forEach {
+                                    android.util.Log.d("WakeAds", "${it.adapterClassName}: ${it.adError?.code}")
+                                }
+                            }
                         }
                     }
-                    loadAd(AdRequest.Builder().build())
+                    onDispose {
+                        disposed = true
+                        adView.destroy()
+                    }
                 }
-            }
-            DisposableEffect(adView) {
-                onDispose {
-                    retry.removeCallbacksAndMessages(null)
-                    adView.destroy()
+                var requested by remember { mutableStateOf(false) }
+                DisposableEffect(adView, visible) {
+                    if (visible && !host.isDestroyed && !host.isFinishing) {
+                        adView.resume()
+                        if (!requested) {
+                            requested = true
+                            adView.loadAd(AdRequest.Builder().build())
+                        }
+                    } else adView.pause()
+                    onDispose { }
                 }
+                AndroidView(
+                    factory = { adView },
+                    update = { it.visibility = if (visible) View.VISIBLE else View.GONE },
+                )
             }
-            DisposableEffect(adView, visible) {
-                if (visible) adView.resume() else adView.pause()
-                onDispose { }
-            }
-            AndroidView(
-                factory = { adView },
-                update = { it.visibility = if (visible) View.VISIBLE else View.GONE },
-            )
         }
         if (visible && showRemoveLink) RemoveAdsLink(onRemoveAds)
     }
@@ -124,10 +162,10 @@ fun BannerAd(
  */
 @Composable
 fun NativeAdCard(modifier: Modifier = Modifier, onRemoveAds: () -> Unit = {}) {
-    val context = LocalContext.current
-    var nativeAd by remember { mutableStateOf<NativeAd?>(null) }
+    val context = LocalContext.current.adActivity() ?: return
+    var nativeAd by remember(context) { mutableStateOf<NativeAd?>(null) }
 
-    DisposableEffect(Unit) {
+    DisposableEffect(context) {
         var disposed = false
         val loader = AdLoader.Builder(context, AdIds.native)
             .forNativeAd { ad ->

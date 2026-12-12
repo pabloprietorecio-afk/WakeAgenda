@@ -53,6 +53,12 @@ class AdsManager @Inject constructor(
         .stateIn(scope, SharingStarted.Eagerly, false)
 
     private var interstitial: InterstitialAd? = null
+    private var loadedAt = 0L
+    private var nextInterstitialAttempt = 0L
+    private fun freshInterstitial(): InterstitialAd? {
+        if (!MediationPolicy.fresh(android.os.SystemClock.elapsedRealtime() - loadedAt)) interstitial = null
+        return interstitial
+    }
     private var loadingInterstitial = false
     private val retryHandler = Handler(Looper.getMainLooper())
     private var interstitialFailures = 0
@@ -68,7 +74,12 @@ class AdsManager @Inject constructor(
             combine(consent.canRequestAds, premium.isPremium) { canRequest, isPremium -> canRequest && !isPremium }
                 .collect { if (it) initializeSdk() }
         }
-        scope.launch { adsEnabled.collect { if (it) { preloadInterstitial(); preloadAppOpen() } } }
+        scope.launch { adsEnabled.collect { if (it) { preloadInterstitial(); preloadAppOpen() } else {
+            interstitial = null
+            appOpenAd = null
+            retryHandler.removeCallbacksAndMessages(null)
+            nextInterstitialAttempt = 0L
+        } } }
     }
 
     // ---------- Anuncio de apertura: uno de cada [OPENS_PER_APP_OPEN] veces que se abre la app ----------
@@ -102,6 +113,7 @@ class AdsManager @Inject constructor(
 
         override fun onActivityResumed(activity: Activity) {
             resumedActivity = activity
+            preloadInterstitial()
             tryShowAppOpen()
         }
 
@@ -146,6 +158,7 @@ class AdsManager @Inject constructor(
             object : AppOpenAd.AppOpenAdLoadCallback() {
                 override fun onAdLoaded(ad: AppOpenAd) {
                     loadingAppOpen = false
+                    if (!adsEnabled.value) return
                     appOpenFailures = 0
                     appOpenAd = ad
                     appOpenLoadedAt = System.currentTimeMillis()
@@ -155,6 +168,7 @@ class AdsManager @Inject constructor(
                 override fun onAdFailedToLoad(error: LoadAdError) {
                     loadingAppOpen = false
                     appOpenAd = null
+                    if (!adsEnabled.value) return
                     // Sin anuncio (sin conexión, sin demanda…): se vuelve a intentar más tarde para la próxima apertura.
                     appOpenFailures++
                     retryHandler.postDelayed({ preloadAppOpen() }, backoff(appOpenFailures))
@@ -217,23 +231,34 @@ class AdsManager @Inject constructor(
                     .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_PG)
                     .build(),
             )
-            MobileAds.initialize(context) { sdkReady.value = true }
+            MobileAds.initialize(context) { status ->
+                if (com.wakeagenda.app.BuildConfig.DEBUG) {
+                    status.adapterStatusMap.forEach { (name, adapter) ->
+                        android.util.Log.d("WakeAds", "$name: ${adapter.initializationState}")
+                    }
+                }
+                sdkReady.value = true
+            }
         }
     }
 
     // ---------- Intersticial: solo en pausas naturales (tras guardar una alarma o un evento, entre preguntas del Trivial) ----------
 
     private fun preloadInterstitial() {
-        if (loadingInterstitial || interstitial != null || !adsEnabled.value) return
+        if (loadingInterstitial || freshInterstitial() != null || !adsEnabled.value) return
+        val host = resumedActivity as? com.wakeagenda.app.MainActivity ?: return
+        if (host.isFinishing || host.isDestroyed || android.os.SystemClock.elapsedRealtime() < nextInterstitialAttempt) return
         loadingInterstitial = true
         InterstitialAd.load(
-            context,
+            host,
             AdIds.interstitial,
             AdRequest.Builder().build(),
             object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(ad: InterstitialAd) {
                     loadingInterstitial = false
+                    if (!adsEnabled.value) return
                     interstitialFailures = 0
+                    loadedAt = android.os.SystemClock.elapsedRealtime()
                     interstitial = ad
                 }
 
@@ -242,7 +267,10 @@ class AdsManager @Inject constructor(
                     interstitial = null
                     // Se reintenta solo, para tenerlo listo en el próximo guardado o pausa del Trivial.
                     interstitialFailures++
-                    retryHandler.postDelayed({ preloadInterstitial() }, backoff(interstitialFailures))
+                    if (!adsEnabled.value) return
+                    val wait = backoff(interstitialFailures)
+                    nextInterstitialAttempt = android.os.SystemClock.elapsedRealtime() + wait
+                    retryHandler.postDelayed({ preloadInterstitial() }, wait)
                 }
             },
         )
@@ -255,7 +283,7 @@ class AdsManager @Inject constructor(
     fun onItemSaved(activity: Activity) {
         if (!adsEnabled.value) return
         val now = System.currentTimeMillis()
-        val ad = interstitial
+        val ad = freshInterstitial()
         if (ad == null || now - lastFullScreenAt < MIN_INTERVAL_MS) {
             preloadInterstitial()
             return
@@ -268,7 +296,9 @@ class AdsManager @Inject constructor(
         }
         // Un instante después de cerrar la pantalla de edición, para que la transición termine.
         Handler(Looper.getMainLooper()).postDelayed({
-            if (!activity.isFinishing && !activity.isDestroyed) ad.show(activity)
+            if (adsEnabled.value && resumedActivity === activity && !showingFullScreen &&
+                !activity.isFinishing && !activity.isDestroyed
+            ) ad.show(activity) else preloadInterstitial()
         }, 350)
     }
 
@@ -289,10 +319,10 @@ class AdsManager @Inject constructor(
      * enseguida. Si no estaba listo, se vuelve a intentar en la siguiente pregunta.
      */
     fun onTriviaNext(activity: Activity, onContinue: () -> Unit) {
-        val ad = interstitial
+        val ad = freshInterstitial()
         val now = System.currentTimeMillis()
         val due = adsEnabled.value && prefs.getInt(KEY_TRIVIA, 0) >= TRIVIA_QUESTIONS_PER_AD
-        if (!due || ad == null || now - lastFullScreenAt < TRIVIA_MIN_GAP_MS || activity.isFinishing) {
+        if (showingFullScreen || resumedActivity !== activity || activity.isDestroyed || !due || ad == null || now - lastFullScreenAt < TRIVIA_MIN_GAP_MS || activity.isFinishing) {
             if (due) preloadInterstitial()
             onContinue()
             return
