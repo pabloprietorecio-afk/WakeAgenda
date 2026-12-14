@@ -23,7 +23,7 @@ android {
         targetSdk = 36 // Requisito de Google Play desde el 31/08/2026
         // En GitHub Actions el versionCode sube en cada ejecución (GITHUB_RUN_NUMBER).
         versionCode = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1)
-        versionName = "0.1.0"
+        versionName = "0.1.1"
 
         // Clave de Google Places (opcional): variable de entorno PLACES_API_KEY o propiedad de Gradle.
         // Sin clave, «Sugerir» usa OpenStreetMap (sin valoraciones).

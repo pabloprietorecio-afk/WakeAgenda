@@ -1,4 +1,2 @@
-• New AI assistant: ask it anything and control the app in your own words ("open BBC One tomorrow at 7").
-• Smart alerts: "tell me if Bitcoin goes above $80,000" or "if it rains, remind me to take an umbrella".
-• Daily news summaries, current-affairs questions on the alarm and bad-weather warnings for your area.
-• New Premium AI (monthly or yearly) and a 100-question pack.
+• Internal measurement and privacy improvements: the app respects your consent choice for ads and analytics.
+• Bug fixes and stability improvements.

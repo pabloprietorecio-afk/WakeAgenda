@@ -1,4 +1,2 @@
-• Nouvel assistant IA : pose-lui n’importe quelle question et pilote l’appli avec tes mots (« ouvre TF1 demain à 7 h »).
-• Alertes intelligentes : « préviens-moi si le Bitcoin dépasse 80 000 $ » ou « s’il pleut, rappelle-moi le parapluie ».
-• Actualités du jour résumées, questions d’actualité sur l’alarme et alertes météo près de chez toi.
-• Nouveau Premium IA (mensuel ou annuel) et pack de 100 questions.
+• Améliorations internes de mesure et de confidentialité : l'application respecte votre choix de consentement pour les publicités et l'analyse.
+• Corrections et améliorations de stabilité.
