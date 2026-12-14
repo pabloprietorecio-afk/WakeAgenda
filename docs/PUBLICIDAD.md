@@ -32,3 +32,12 @@
 - Google Mobile Ads SDK **23.6.0**: se eligió por compatibilidad con Kotlin 2.0.21 (las 24.1+ exigen Kotlin 2.1). Google indica que este SDK está en modo mantenimiento y recomienda migrar al «GMA Next-Gen SDK» en el futuro.
 - Billing Library **8.3.0** (Google exige la 8 o superior en nuevas apps y actualizaciones desde el 31/08/2026, con prórroga posible hasta el 01/11/2026).
 - El estado Premium se guarda en el móvil y se revalida con Google Play en cada arranque (los reembolsos se detectan al reconectar). No hay servidor propio: para un producto de solo «quitar anuncios» es suficiente.
+
+## Analytics y señal post-instalación
+
+Firebase Analytics registra `first_open` (automático), `primera_alarma`/`alarma_guardada` al guardar
+una alarma y `ad_impression` con valor y moneda en banner, nativo, intersticial y app-open, para que
+Google Ads pueda optimizar a activación y no solo a instalaciones. Consent Mode denegado por defecto;
+se concede según el consentimiento UMP. Puesta en marcha (registrar la app en Firebase, descargar
+`google-services.json`, vincular AdMob/Play/Google Ads y actualizar Seguridad de los datos):
+ver `docs/ANALYTICS.md`.

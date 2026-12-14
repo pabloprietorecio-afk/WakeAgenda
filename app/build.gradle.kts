@@ -6,6 +6,13 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
+// Firebase Analytics: el plugin solo se aplica si existe app/google-services.json (descargado de la
+// consola de Firebase al registrar la app com.wakeagenda.app; ver docs/ANALYTICS.md). Sin el archivo
+// la app compila igual y Analytics queda inactivo (no se inventa ninguna configuración).
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "com.wakeagenda.app"
     compileSdk = 36
@@ -16,7 +23,7 @@ android {
         targetSdk = 36 // Requisito de Google Play desde el 31/08/2026
         // En GitHub Actions el versionCode sube en cada ejecución (GITHUB_RUN_NUMBER).
         versionCode = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1)
-        versionName = "0.1.0"
+        versionName = "0.1.1"
 
         // Clave de Google Places (opcional): variable de entorno PLACES_API_KEY o propiedad de Gradle.
         // Sin clave, «Sugerir» usa OpenStreetMap (sin valoraciones).
@@ -149,6 +156,8 @@ dependencies {
     implementation(libs.androidx.media3.session)
 
     implementation(libs.play.services.ads)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
     // Mediación de AdMob: otras redes pujan por cada espacio. Se activan en la consola de AdMob (grupos de mediación).
     implementation(libs.mediation.meta)
     implementation(libs.mediation.applovin)

@@ -1,4 +1,2 @@
-• Nuevo asistente con IA: pregúntale lo que quieras y maneja la app con tus palabras («abre La 1 mañana a las 7»).
-• Avisos inteligentes: «avísame si el Bitcoin supera los 80.000 $» o «si llueve, recuérdame el paraguas».
-• Noticias del día resumidas, preguntas de actualidad en la alarma y avisos de mal tiempo en tu zona.
-• Nuevo Premium IA (mensual o anual) y pack de 100 preguntas.
+• Mejoras internas de medición y privacidad: la app respeta tu elección de consentimiento para anuncios y análisis.
+• Correcciones y mejoras de estabilidad.

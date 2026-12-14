@@ -14,6 +14,7 @@ import com.google.android.gms.ads.RequestConfiguration
 import com.google.android.gms.ads.appopen.AppOpenAd
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
+import com.wakeagenda.app.analytics.Analytics
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -40,6 +41,7 @@ class AdsManager @Inject constructor(
     @ApplicationContext private val context: Context,
     val consent: ConsentManager,
     val premium: PremiumManager,
+    private val analytics: Analytics,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val prefs = context.getSharedPreferences("wakeagenda_ads", Context.MODE_PRIVATE)
@@ -160,6 +162,7 @@ class AdsManager @Inject constructor(
                     loadingAppOpen = false
                     if (!adsEnabled.value) return
                     appOpenFailures = 0
+                    ad.setOnPaidEventListener { analytics.adImpression("app_open", it) }
                     appOpenAd = ad
                     appOpenLoadedAt = System.currentTimeMillis()
                     tryShowAppOpen()
@@ -258,6 +261,7 @@ class AdsManager @Inject constructor(
                     loadingInterstitial = false
                     if (!adsEnabled.value) return
                     interstitialFailures = 0
+                    ad.setOnPaidEventListener { analytics.adImpression("interstitial", it) }
                     loadedAt = android.os.SystemClock.elapsedRealtime()
                     interstitial = ad
                 }

@@ -2,6 +2,7 @@ package com.wakeagenda.app.ads
 
 import android.app.Activity
 import android.content.Context
+import com.wakeagenda.app.analytics.Analytics
 import com.google.android.ump.ConsentInformation
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
@@ -21,6 +22,7 @@ import javax.inject.Singleton
 @Singleton
 class ConsentManager @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val analytics: Analytics,
 ) {
     private val info: ConsentInformation get() = UserMessagingPlatform.getConsentInformation(context)
 
@@ -61,9 +63,30 @@ class ConsentManager @Inject constructor(
         onDone()
     }
 
+    init {
+        // Consent Mode de Analytics según el consentimiento ya guardado (denegado por defecto en el manifiesto).
+        analytics.setConsent(analyticsConsentGranted())
+    }
+
     private fun refresh() {
+        analytics.setConsent(analyticsConsentGranted())
         _canRequestAds.value = info.canRequestAds()
         _privacyOptionsRequired.value = isPrivacyOptionsRequired()
+    }
+
+    /**
+     * Analytics solo recoge con consentimiento: fuera del EEE (no requerido) o si el usuario aceptó
+     * el almacenamiento de información en el dispositivo (finalidad 1 del TCF que guarda UMP).
+     */
+    private fun analyticsConsentGranted(): Boolean = when (info.consentStatus) {
+        ConsentInformation.ConsentStatus.NOT_REQUIRED -> true
+        ConsentInformation.ConsentStatus.OBTAINED -> {
+            val purposes = context
+                .getSharedPreferences("IABTCF", Context.MODE_PRIVATE)
+                .getString("IABTCF_PurposeConsents", "") ?: ""
+            purposes.startsWith("1")
+        }
+        else -> false
     }
 
     private fun isPrivacyOptionsRequired() =
