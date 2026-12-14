@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "27507556829",
+    "project_id": "wakeagenda-652c8",
+    "storage_bucket": "wakeagenda-652c8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:27507556829:android:4a0e7fc0a5f771e062b634",
+        "android_client_info": {
+          "package_name": "com.wakeagenda.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD-hHB6F1_jQaT03eWO5V53dgCnFShkzz4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
