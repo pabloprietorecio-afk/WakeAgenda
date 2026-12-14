@@ -1,5 +1,6 @@
 package com.wakeagenda.app.ads
 
+import com.wakeagenda.app.analytics.Analytics
 import com.wakeagenda.app.i18n.tr
 import android.content.Context
 import android.graphics.Typeface
@@ -105,6 +106,8 @@ fun BannerAd(
                         }
                         setAdSize(standard?.takeIf { it.height <= adaptive.height } ?: adaptive)
                         adUnitId = AdIds.banner
+                        val analytics = Analytics(context.applicationContext)
+                        setOnPaidEventListener { analytics.adImpression("banner", it) }
                     }
                 }
                 DisposableEffect(adView) {
@@ -169,6 +172,9 @@ fun NativeAdCard(modifier: Modifier = Modifier, onRemoveAds: () -> Unit = {}) {
         var disposed = false
         val loader = AdLoader.Builder(context, AdIds.native)
             .forNativeAd { ad ->
+                ad.setOnPaidEventListener {
+                    Analytics(context.applicationContext).adImpression("native", it)
+                }
                 if (disposed) {
                     ad.destroy()
                 } else {

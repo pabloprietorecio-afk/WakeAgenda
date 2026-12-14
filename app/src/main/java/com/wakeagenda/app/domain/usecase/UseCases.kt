@@ -1,5 +1,6 @@
 package com.wakeagenda.app.domain.usecase
 
+import com.wakeagenda.app.analytics.Analytics
 import com.wakeagenda.app.calendar.CalendarLock
 import com.wakeagenda.app.calendar.CalendarTwoWay
 import com.wakeagenda.app.calendar.CalendarWriteResult
@@ -16,11 +17,14 @@ import javax.inject.Inject
 class SaveAlarmUseCase @Inject constructor(
     private val repository: AlarmRepository,
     private val scheduler: AlarmScheduler,
+    private val analytics: Analytics,
 ) {
     suspend operator fun invoke(alarm: Alarm): Long {
         val id = repository.upsert(alarm)
         val saved = alarm.copy(id = id)
         if (saved.enabled) scheduler.schedule(saved) else scheduler.cancel(id)
+        // Señal de activación para Google Ads (primera_alarma una sola vez; ver docs/ANALYTICS.md).
+        analytics.alarmaGuardada()
         return id
     }
 }

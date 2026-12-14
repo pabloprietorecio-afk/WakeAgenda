@@ -6,6 +6,13 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
+// Firebase Analytics: el plugin solo se aplica si existe app/google-services.json (descargado de la
+// consola de Firebase al registrar la app com.wakeagenda.app; ver docs/ANALYTICS.md). Sin el archivo
+// la app compila igual y Analytics queda inactivo (no se inventa ninguna configuración).
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "com.wakeagenda.app"
     compileSdk = 36
@@ -149,6 +156,8 @@ dependencies {
     implementation(libs.androidx.media3.session)
 
     implementation(libs.play.services.ads)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
     // Mediación de AdMob: otras redes pujan por cada espacio. Se activan en la consola de AdMob (grupos de mediación).
     implementation(libs.mediation.meta)
     implementation(libs.mediation.applovin)
