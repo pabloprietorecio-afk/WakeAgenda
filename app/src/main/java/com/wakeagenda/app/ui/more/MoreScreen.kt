@@ -136,7 +136,7 @@ class MoreViewModel @Inject constructor(
     /** `true` si el usuario eligió su ciudad a mano; si no, se detecta sola con el GPS. */
     val homeIsManual: Boolean get() = prefs.homeIsManual
 
-    /** Vuelve a la ciudad automática (GPS). */
+    /** Vuelve a la ciudad automática. */
     fun clearHomePlace() {
         prefs.setHomePlace(null)
         viewModelScope.launch { homeLocator.detect() }
@@ -586,18 +586,18 @@ internal fun CityDialog(current: String?, viewModel: MoreViewModel, onDismiss: (
                         "Ricerca della tua posizione…",
                         "現在地を探しています…",
                     ) else tr(
-                        "Usar mi ubicación (GPS)",
-                        "Use my location (GPS)",
-                        "Utiliser ma position (GPS)",
-                        "Meinen Standort verwenden (GPS)",
-                        "Usa la mia posizione (GPS)",
-                        "現在地を使う（GPS）",
+                        "Usar mi ubicación",
+                        "Use my location",
+                        "Utiliser ma position",
+                        "Meinen Standort verwenden",
+                        "Usa la mia posizione",
+                        "現在地を使う",
                     ),
                     onClick = {
                         val fine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
                         val coarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
                         if (fine || coarse) locate()
-                        else permission.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
+                        else permission.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION))
                     },
                     icon = Icons.Rounded.MyLocation,
                     style = ButtonStyle.Soft,
