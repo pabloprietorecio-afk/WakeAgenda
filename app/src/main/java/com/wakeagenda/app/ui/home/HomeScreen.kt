@@ -340,7 +340,7 @@ class HomeViewModel @Inject constructor(
         super.onCleared()
     }
 
-    /** Detecta la ciudad y el país con el GPS (ver [com.wakeagenda.app.weather.HomeLocator]). */
+    /** Detecta la ciudad y el país con la ubicación disponible (ver [com.wakeagenda.app.weather.HomeLocator]). */
     fun detectHome() {
         viewModelScope.launch { homeLocator.detect() }
     }
@@ -509,12 +509,12 @@ fun HomeScreen(
         if (showForecast) viewModel.loadForecast()
         if (showTip) viewModel.loadTip()
     }
-    // Primera vez: se pide el permiso de ubicación al abrir, para detectar ciudad y país automáticamente.
+    // Primera vez: basta la ubicación aproximada para detectar ciudad y país automáticamente.
     androidx.compose.runtime.LaunchedEffect(Unit) {
         if (!viewModel.hasLocationPermission() && !viewModel.locationAskedAtStart()) {
             viewModel.markLocationAskedAtStart()
             locationPermission.launch(
-                arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION),
+                arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION),
             )
         }
     }
@@ -729,7 +729,7 @@ fun HomeScreen(
                                 if (!granted && !askedLocation) {
                                     // Se pide una sola vez, para mostrar el tiempo de donde está el usuario.
                                     askedLocation = true
-                                    locationPermission.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION))
+                                    locationPermission.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION))
                                 } else {
                                     viewModel.loadForecast()
                                 }
@@ -746,7 +746,7 @@ fun HomeScreen(
                                     androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
                                 if (!granted && !askedLocation) {
                                     askedLocation = true
-                                    locationPermission.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION))
+                                    locationPermission.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION))
                                 } else {
                                     viewModel.loadTip()
                                 }

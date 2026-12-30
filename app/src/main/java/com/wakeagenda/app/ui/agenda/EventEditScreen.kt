@@ -773,13 +773,15 @@ fun EventEditScreen(
     val adsViewModel: AdsViewModel = hiltViewModel()
     val activity = context.findActivity()
     val locationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
-        if (result.values.any { it }) viewModel.useCurrentLocation() else viewModel.locationPermissionDenied()
+        // Si se mantiene la ubicación aproximada tras pedir más precisión, sigue siendo válida.
+        val coarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        if (result.values.any { it } || coarse) viewModel.useCurrentLocation() else viewModel.locationPermissionDenied()
     }
     val adsEnabled by adsViewModel.adsEnabled.collectAsStateWithLifecycle()
     fun requestCurrentLocation() {
         val fine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        val coarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        if (fine || coarse) viewModel.useCurrentLocation()
+        // Solo una acción explícita que necesita localizar el evento puede solicitar más precisión.
+        if (fine) viewModel.useCurrentLocation()
         else locationPermission.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
     }
 
